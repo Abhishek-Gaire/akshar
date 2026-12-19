@@ -533,6 +533,44 @@ abstract class AbstractEditorInstance(context: Context) {
     }
 
     /**
+     * Atomically replaces [charsToDelete] UTF-16 code units immediately preceding the cursor
+     * with [replacement] and updates the expected editor state + composing region.
+     * Used for 1-tap correction / transliteration undo.
+     */
+    protected fun replaceTextBeforeCursor(charsToDelete: Int, replacement: String): Boolean {
+        val ic = currentInputConnection() ?: return false
+        val content = activeContent
+        if (activeInfo.isRawInputEditor || content.selection.isNotValid || content.selection.isSelectionMode) {
+            return false
+        }
+        if (charsToDelete <= 0 || charsToDelete > content.textBeforeSelection.length) {
+            return false
+        }
+        runBlocking {
+            val newTextBefore = buildString {
+                append(content.textBeforeSelection.dropLast(charsToDelete))
+                append(replacement)
+            }
+            val newSelection = EditorRange.cursor(content.selection.start - charsToDelete + replacement.length)
+            val newContent = content.generateCopy(
+                selection = newSelection,
+                textBeforeSelection = newTextBefore,
+                selectedText = "",
+            )
+            expectedContentQueue.push(newContent)
+            ic.beginBatchEdit()
+            ic.finishComposingText()
+            ic.deleteSurroundingText(charsToDelete, 0)
+            if (replacement.isNotEmpty()) {
+                ic.commitText(replacement, 1)
+            }
+            ic.setComposingRegion(newContent.composing)
+            ic.endBatchEdit()
+        }
+        return true
+    }
+
+    /**
      * Gets [n] characters before the cursor's current position. The resulting string may be any
      * length ranging from 0 to n.
      *

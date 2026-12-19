@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -94,17 +95,39 @@ interface UserDictionaryDao {
     @Query("$SELECT_ALL_FROM_WORDS WHERE ${UserDictionary.Words.WORD} LIKE '%' || :word || '%' AND $LOCALE_MATCHES")
     fun query(word: String, locale: FlorisLocale?): List<UserDictionaryEntry>
 
+    @Query(
+        "$SELECT_ALL_FROM_WORDS WHERE ${UserDictionary.Words.WORD} LIKE :prefix || '%' " +
+            "AND (${UserDictionary.Words.LOCALE} = :locale OR ${UserDictionary.Words.LOCALE} = :baseLanguage OR ${UserDictionary.Words.LOCALE} IS NULL) " +
+            "ORDER BY ${UserDictionary.Words.FREQUENCY} DESC"
+    )
+    fun queryPrefix(prefix: String, locale: FlorisLocale?, baseLanguage: String?): List<UserDictionaryEntry>
+
     @Query("$SELECT_ALL_FROM_WORDS WHERE ${UserDictionary.Words.SHORTCUT} = :shortcut")
     fun queryShortcut(shortcut: String): List<UserDictionaryEntry>
 
     @Query("$SELECT_ALL_FROM_WORDS WHERE ${UserDictionary.Words.SHORTCUT} = :shortcut AND $LOCALE_MATCHES")
     fun queryShortcut(shortcut: String, locale: FlorisLocale?): List<UserDictionaryEntry>
 
+    @Query(
+        "$SELECT_ALL_FROM_WORDS WHERE ${UserDictionary.Words.SHORTCUT} = :shortcut " +
+            "AND (${UserDictionary.Words.LOCALE} = :locale OR ${UserDictionary.Words.LOCALE} = :baseLanguage OR ${UserDictionary.Words.LOCALE} IS NULL) " +
+            "ORDER BY ${UserDictionary.Words.FREQUENCY} DESC"
+    )
+    fun queryShortcutForLanguage(shortcut: String, locale: FlorisLocale?, baseLanguage: String?): List<UserDictionaryEntry>
+
     @Query(SELECT_ALL_FROM_WORDS)
     fun queryAll(): List<UserDictionaryEntry>
 
     @Query("$SELECT_ALL_FROM_WORDS WHERE (${UserDictionary.Words.LOCALE} = :locale AND :locale IS NOT NULL) OR (${UserDictionary.Words.LOCALE} IS NULL AND :locale IS NULL)")
     fun queryAll(locale: FlorisLocale?): List<UserDictionaryEntry>
+
+    @Query(
+        "$SELECT_ALL_FROM_WORDS WHERE ${UserDictionary.Words.LOCALE} = :locale " +
+            "OR ${UserDictionary.Words.LOCALE} = :baseLanguage " +
+            "OR ${UserDictionary.Words.LOCALE} IS NULL " +
+            "ORDER BY ${UserDictionary.Words.FREQUENCY} DESC"
+    )
+    fun queryAllForLanguage(locale: FlorisLocale?, baseLanguage: String?): List<UserDictionaryEntry>
 
     @Query("$SELECT_ALL_FROM_WORDS WHERE ${UserDictionary.Words.WORD} = :word")
     fun queryExact(word: String): List<UserDictionaryEntry>
@@ -228,7 +251,7 @@ abstract class FlorisUserDictionaryDatabase : RoomDatabase(), UserDictionaryData
     abstract override fun userDictionaryDao(): UserDictionaryDao
 
     override fun reset() {
-        TODO("Not yet implemented")
+        userDictionaryDao().deleteAll()
     }
 
     class Converters {
@@ -278,6 +301,24 @@ class SystemUserDictionaryDatabase(context: Context) : UserDictionaryDatabase {
             }
         }
 
+        override fun queryPrefix(prefix: String, locale: FlorisLocale?, baseLanguage: String?): List<UserDictionaryEntry> {
+            return if (locale == null && baseLanguage == null) {
+                queryResolver(
+                    selection = "${UserDictionary.Words.WORD} LIKE ? AND ${UserDictionary.Words.LOCALE} IS NULL",
+                    selectionArgs = arrayOf("$prefix%"),
+                    sortOrder = SORT_BY_FREQ_DESC,
+                )
+            } else {
+                val locTag = locale?.localeTag() ?: baseLanguage ?: ""
+                val langTag = baseLanguage ?: locale?.language ?: locTag
+                queryResolver(
+                    selection = "${UserDictionary.Words.WORD} LIKE ? AND (${UserDictionary.Words.LOCALE} = ? OR ${UserDictionary.Words.LOCALE} = ? OR ${UserDictionary.Words.LOCALE} IS NULL)",
+                    selectionArgs = arrayOf("$prefix%", locTag, langTag),
+                    sortOrder = SORT_BY_FREQ_DESC,
+                )
+            }
+        }
+
         override fun queryShortcut(shortcut: String): List<UserDictionaryEntry> {
             return queryResolver(
                 selection = "${UserDictionary.Words.SHORTCUT} = ?",
@@ -302,6 +343,14 @@ class SystemUserDictionaryDatabase(context: Context) : UserDictionaryDatabase {
             }
         }
 
+        override fun queryShortcutForLanguage(
+            shortcut: String,
+            locale: FlorisLocale?,
+            baseLanguage: String?,
+        ): List<UserDictionaryEntry> {
+            return queryShortcut(shortcut, locale)
+        }
+
         override fun queryAll(): List<UserDictionaryEntry> {
             return queryResolver(
                 selection = null,
@@ -321,6 +370,24 @@ class SystemUserDictionaryDatabase(context: Context) : UserDictionaryDatabase {
                 queryResolver(
                     selection = "${UserDictionary.Words.LOCALE} = ?",
                     selectionArgs = arrayOf(locale.localeTag()),
+                    sortOrder = SORT_BY_FREQ_DESC,
+                )
+            }
+        }
+
+        override fun queryAllForLanguage(locale: FlorisLocale?, baseLanguage: String?): List<UserDictionaryEntry> {
+            return if (locale == null && baseLanguage == null) {
+                queryResolver(
+                    selection = "${UserDictionary.Words.LOCALE} IS NULL",
+                    selectionArgs = null,
+                    sortOrder = SORT_BY_FREQ_DESC,
+                )
+            } else {
+                val locTag = locale?.localeTag() ?: baseLanguage ?: ""
+                val langTag = baseLanguage ?: locale?.language ?: locTag
+                queryResolver(
+                    selection = "${UserDictionary.Words.LOCALE} = ? OR ${UserDictionary.Words.LOCALE} = ? OR ${UserDictionary.Words.LOCALE} IS NULL",
+                    selectionArgs = arrayOf(locTag, langTag),
                     sortOrder = SORT_BY_FREQ_DESC,
                 )
             }
@@ -368,40 +435,45 @@ class SystemUserDictionaryDatabase(context: Context) : UserDictionaryDatabase {
 
         override fun queryLanguageList(): List<FlorisLocale?> {
             val resolver = applicationContext.get()?.contentResolver ?: return listOf()
-            val cursor = resolver.query(
-                UserDictionary.Words.CONTENT_URI,
-                PROJECTIONS_LANGUAGE,
-                null,
-                null,
-                null
-            ) ?: return listOf()
-            if (cursor.count <= 0) {
-                return listOf()
-            }
-            val localeIndex = cursor.getColumnIndex(UserDictionary.Words.LOCALE)
-            val retList = mutableSetOf<FlorisLocale?>()
-            while (cursor.moveToNext()) {
-                val localeStr = cursor.getString(localeIndex)
-                if (localeStr == null) {
-                    retList.add(null)
-                } else {
-                    retList.add(FlorisLocale.fromTag(localeStr))
+            return runCatching {
+                val cursor = resolver.query(
+                    UserDictionary.Words.CONTENT_URI,
+                    PROJECTIONS_LANGUAGE,
+                    null,
+                    null,
+                    null
+                ) ?: return listOf()
+                cursor.use {
+                    if (it.count <= 0) {
+                        return listOf()
+                    }
+                    val localeIndex = it.getColumnIndex(UserDictionary.Words.LOCALE)
+                    val retList = mutableSetOf<FlorisLocale?>()
+                    while (it.moveToNext()) {
+                        val localeStr = it.getString(localeIndex)
+                        if (localeStr == null) {
+                            retList.add(null)
+                        } else {
+                            retList.add(FlorisLocale.fromTag(localeStr))
+                        }
+                    }
+                    retList.toList()
                 }
-            }
-            cursor.close()
-            return retList.toList()
+            }.getOrElse { emptyList() }
         }
 
         private fun queryResolver(selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): List<UserDictionaryEntry> {
             val resolver = applicationContext.get()?.contentResolver ?: return listOf()
-            val cursor = resolver.query(
-                UserDictionary.Words.CONTENT_URI,
-                PROJECTIONS,
-                selection,
-                selectionArgs,
-                sortOrder
-            ) ?: return listOf()
-            return parseEntries(cursor).also { cursor.close() }
+            return runCatching {
+                val cursor = resolver.query(
+                    UserDictionary.Words.CONTENT_URI,
+                    PROJECTIONS,
+                    selection,
+                    selectionArgs,
+                    sortOrder
+                ) ?: return listOf()
+                cursor.use { parseEntries(it) }
+            }.getOrElse { emptyList() }
         }
 
         private fun parseEntries(cursor: Cursor): List<UserDictionaryEntry> {
@@ -437,7 +509,7 @@ class SystemUserDictionaryDatabase(context: Context) : UserDictionaryDatabase {
                 put(UserDictionary.Words.APP_ID, 0)
                 put(UserDictionary.Words.SHORTCUT, entry.shortcut)
             }
-            resolver.insert(UserDictionary.Words.CONTENT_URI, contentValues)
+            runCatching { resolver.insert(UserDictionary.Words.CONTENT_URI, contentValues) }
         }
 
         override fun update(entry: UserDictionaryEntry) {
@@ -448,12 +520,25 @@ class SystemUserDictionaryDatabase(context: Context) : UserDictionaryDatabase {
                 put(UserDictionary.Words.LOCALE, entry.locale)
                 put(UserDictionary.Words.SHORTCUT, entry.shortcut)
             }
-            resolver.update(UserDictionary.Words.CONTENT_URI, contentValues, "${UserDictionary.Words._ID} = ${entry.id}", null)
+            runCatching {
+                resolver.update(
+                    UserDictionary.Words.CONTENT_URI,
+                    contentValues,
+                    "${UserDictionary.Words._ID} = ?",
+                    arrayOf(entry.id.toString()),
+                )
+            }
         }
 
         override fun delete(entry: UserDictionaryEntry) {
             val resolver = applicationContext.get()?.contentResolver ?: return
-            resolver.delete(UserDictionary.Words.CONTENT_URI, "${UserDictionary.Words._ID} = ${entry.id}", null)
+            runCatching {
+                resolver.delete(
+                    UserDictionary.Words.CONTENT_URI,
+                    "${UserDictionary.Words._ID} = ?",
+                    arrayOf(entry.id.toString()),
+                )
+            }
         }
 
         override fun deleteAll() {
@@ -466,7 +551,7 @@ class SystemUserDictionaryDatabase(context: Context) : UserDictionaryDatabase {
     }
 
     override fun reset() {
-        TODO("Not yet implemented")
+        // System user dictionary cannot be bulk-reset by a third-party IME
     }
 }
 

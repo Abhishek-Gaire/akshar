@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -133,6 +134,9 @@ data class TextKeyData(
                 IME_UI_MODE_TEXT,
                 IME_UI_MODE_MEDIA,
                 IME_UI_MODE_CLIPBOARD,
+                IME_UI_MODE_HANDWRITING,
+                IME_UI_MODE_TEXT_EDITING,
+                IME_UI_MODE_NEPALI_UTILITIES,
                 SYSTEM_INPUT_METHOD_PICKER,
                 SYSTEM_PREV_INPUT_METHOD,
                 SYSTEM_NEXT_INPUT_METHOD,
@@ -423,6 +427,24 @@ data class TextKeyData(
             type = KeyType.SYSTEM_GUI,
             code = KeyCode.IME_UI_MODE_CLIPBOARD,
             label = "ime_ui_mode_clipboard",
+        )
+        /** Predefined key data for [KeyCode.IME_UI_MODE_HANDWRITING] */
+        val IME_UI_MODE_HANDWRITING = TextKeyData(
+            type = KeyType.SYSTEM_GUI,
+            code = KeyCode.IME_UI_MODE_HANDWRITING,
+            label = "ime_ui_mode_handwriting",
+        )
+        /** Predefined key data for [KeyCode.IME_UI_MODE_TEXT_EDITING] */
+        val IME_UI_MODE_TEXT_EDITING = TextKeyData(
+            type = KeyType.SYSTEM_GUI,
+            code = KeyCode.IME_UI_MODE_TEXT_EDITING,
+            label = "ime_ui_mode_text_editing",
+        )
+        /** Predefined key data for [KeyCode.IME_UI_MODE_NEPALI_UTILITIES] */
+        val IME_UI_MODE_NEPALI_UTILITIES = TextKeyData(
+            type = KeyType.SYSTEM_GUI,
+            code = KeyCode.IME_UI_MODE_NEPALI_UTILITIES,
+            label = "ime_ui_mode_nepali_utilities",
         )
 
         /** Predefined key data for [KeyCode.SYSTEM_INPUT_METHOD_PICKER] */

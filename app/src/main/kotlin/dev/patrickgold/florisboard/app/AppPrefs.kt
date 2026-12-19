@@ -159,6 +159,10 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
 
     val correction = Correction()
     inner class Correction {
+        val autoCorrect = boolean(
+            key = "correction__auto_correct",
+            default = true,
+        )
         val autoCapitalization = boolean(
             key = "correction__auto_capitalization",
             default = true,
@@ -504,7 +508,7 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         )
         val utilityKeyAction = enum(
             key = "keyboard__utility_key_action",
-            default = UtilityKeyAction.DYNAMIC_SWITCH_LANGUAGE_EMOJIS,
+            default = UtilityKeyAction.SWITCH_LANGUAGE,
         )
         val spaceBarMode = enum(
             key = "keyboard__space_bar_display_mode",
@@ -849,6 +853,21 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
                 if (QuickAction.InsertKey(TextKeyData.TOGGLE_RESIZE_MODE) !in newArrangement) {
                     newArrangement = newArrangement.copy(
                         dynamicActions = newArrangement.dynamicActions.plus(QuickAction.InsertKey(TextKeyData.TOGGLE_RESIZE_MODE))
+                    )
+                }
+                if (QuickAction.InsertKey(TextKeyData.IME_UI_MODE_NEPALI_UTILITIES) !in newArrangement) {
+                    newArrangement = newArrangement.copy(
+                        dynamicActions = newArrangement.dynamicActions.plus(QuickAction.InsertKey(TextKeyData.IME_UI_MODE_NEPALI_UTILITIES))
+                    )
+                }
+                if (QuickAction.InsertKey(TextKeyData.IME_UI_MODE_HANDWRITING) !in newArrangement) {
+                    newArrangement = newArrangement.copy(
+                        dynamicActions = newArrangement.dynamicActions.plus(QuickAction.InsertKey(TextKeyData.IME_UI_MODE_HANDWRITING))
+                    )
+                }
+                if (QuickAction.InsertKey(TextKeyData.IME_UI_MODE_TEXT_EDITING) !in newArrangement) {
+                    newArrangement = newArrangement.copy(
+                        dynamicActions = newArrangement.dynamicActions.plus(QuickAction.InsertKey(TextKeyData.IME_UI_MODE_TEXT_EDITING))
                     )
                 }
                 val json = QuickActionJsonConfig.encodeToString(newArrangement.distinct())

@@ -1,0 +1,15 @@
+{
+  "uniqueId": "nepali-hunspell-mpp",
+  "name": "Nepali Hunspell Dictionary (Madan Puraskar Pustakalaya)",
+  "description": "Separable LGPL-2.1 Nepali (ne_NP) linguistic wordlist and affix rules originally compiled by Madan Puraskar Pustakalaya (Release 1.1, 2006-10-17) and distributed via LibreOffice dictionaries.",
+  "developers": [
+    {
+      "name": "Madan Puraskar Pustakalaya (MPP) Contributors",
+      "organisationUrl": "https://madanpuraskar.org"
+    }
+  ],
+  "website": "https://github.com/LibreOffice/dictionaries/tree/master/ne_NP",
+  "licenses": [
+    "lgpl-2.1"
+  ]
+}

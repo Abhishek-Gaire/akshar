@@ -283,13 +283,13 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         }
     }
 
-    fun commitCandidate(candidate: SuggestionCandidate) {
+    fun commitCandidate(candidate: SuggestionCandidate, isAutoCommitted: Boolean = false) {
         scope.launch {
             candidate.sourceProvider?.notifySuggestionAccepted(subtypeManager.activeSubtype, candidate)
         }
         when (candidate) {
             is ClipboardSuggestionCandidate -> editorInstance.commitClipboardItem(candidate.clipboardItem)
-            else -> editorInstance.commitCompletion(candidate)
+            else -> editorInstance.commitCompletion(candidate, isAutoCommitted = isAutoCommitted)
         }
     }
 
@@ -424,6 +424,21 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             it.isManualSelectionModeStart = false
             it.isManualSelectionModeEnd = false
         }
+        if (unit == OperationUnit.CHARACTERS) {
+            val reverted = editorInstance.tryRevertLastCommittedCandidate()
+            if (reverted != null) {
+                nlpManager.markRawWordReverted(reverted.rawTypedText)
+                reverted.candidate.sourceProvider?.let { sourceProvider ->
+                    scope.launch {
+                        sourceProvider.notifySuggestionReverted(
+                            subtype = subtypeManager.activeSubtype,
+                            candidate = reverted.candidate,
+                        )
+                    }
+                }
+                return
+            }
+        }
         revertPreviouslyAcceptedCandidate()
         editorInstance.deleteBackwards(unit)
     }
@@ -476,9 +491,8 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
      */
     private fun handleLanguageSwitch() {
         when (prefs.keyboard.utilityKeyAction.get()) {
-            UtilityKeyAction.DYNAMIC_SWITCH_LANGUAGE_EMOJIS,
-            UtilityKeyAction.SWITCH_LANGUAGE -> subtypeManager.switchToNextSubtype()
-            else -> FlorisImeService.switchToNextInputMethod()
+            UtilityKeyAction.SWITCH_KEYBOARD_APP -> FlorisImeService.switchToNextInputMethod()
+            else -> subtypeManager.switchToNextSubtype()
         }
     }
 
@@ -540,11 +554,13 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
      */
     fun handleHardwareKeyboardSpace() {
         val candidate = nlpManager.getAutoCommitCandidate()
-        candidate?.let { commitCandidate(it) }
+        candidate?.let { commitCandidate(it, isAutoCommitted = true) }
         // Skip handling changing to characters keyboard and double space periods
         // TODO: this is whether we commit space after selecting candidate. Should be determined by SuggestionProvider
         if (!subtypeManager.activeSubtype.primaryLocale.supportsAutoSpace &&
-                candidate != null) { /* Do nothing */ } else {
+                candidate != null) { /* Do nothing */ } else if (candidate != null) {
+            editorInstance.commitTextPreservingRevert(KeyCode.SPACE.toChar().toString())
+        } else {
             editorInstance.commitText(KeyCode.SPACE.toChar().toString())
         }
     }
@@ -555,7 +571,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
      */
     private fun handleSpace(data: KeyData) {
         val candidate = nlpManager.getAutoCommitCandidate()
-        candidate?.let { commitCandidate(it) }
+        candidate?.let { commitCandidate(it, isAutoCommitted = true) }
         if (prefs.keyboard.spaceBarSwitchesToCharacters.get()) {
             when (activeState.keyboardMode) {
                 KeyboardMode.NUMERIC_ADVANCED,
@@ -578,7 +594,9 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         }
         // TODO: this is whether we commit space after selecting candidate. Should be determined by SuggestionProvider
         if (!subtypeManager.activeSubtype.primaryLocale.supportsAutoSpace &&
-                candidate != null) { /* Do nothing */ } else {
+                candidate != null) { /* Do nothing */ } else if (candidate != null) {
+            editorInstance.commitTextPreservingRevert(KeyCode.SPACE.toChar().toString())
+        } else {
             editorInstance.commitText(KeyCode.SPACE.toChar().toString())
         }
     }
@@ -609,10 +627,16 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     /**
      * Handles a [KeyCode.TOGGLE_AUTOCORRECT] event.
      */
-    private fun handleToggleAutocorrect() {
+    private suspend fun handleToggleAutocorrect() {
+        val newState = !prefs.correction.autoCorrect.get()
+        prefs.correction.autoCorrect.set(newState)
         lastToastReference.get()?.cancel()
         lastToastReference = WeakReference(
-            appContext.showLongToastSync("Autocorrect toggle is a placeholder and not yet implemented")
+            if (newState) {
+                appContext.showLongToast(R.string.autocorrect__toast_after_enabled)
+            } else {
+                appContext.showLongToast(R.string.autocorrect__toast_after_disabled)
+            }
         )
     }
 
@@ -744,7 +768,10 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             KeyCode.IME_UI_MODE_TEXT -> activeState.imeUiMode = ImeUiMode.TEXT
             KeyCode.IME_UI_MODE_MEDIA -> activeState.imeUiMode = ImeUiMode.MEDIA
             KeyCode.IME_UI_MODE_CLIPBOARD -> activeState.imeUiMode = ImeUiMode.CLIPBOARD
-            KeyCode.VOICE_INPUT -> FlorisImeService.switchToVoiceInputMethod()
+            KeyCode.IME_UI_MODE_HANDWRITING -> activeState.imeUiMode = ImeUiMode.HANDWRITING
+            KeyCode.IME_UI_MODE_TEXT_EDITING -> activeState.imeUiMode = ImeUiMode.TEXT_EDITING
+            KeyCode.IME_UI_MODE_NEPALI_UTILITIES -> activeState.imeUiMode = ImeUiMode.NEPALI_UTILITIES
+            KeyCode.VOICE_INPUT -> activeState.imeUiMode = ImeUiMode.VOICE
             KeyCode.KANA_SWITCHER -> handleKanaSwitch()
             KeyCode.KANA_HIRA -> handleKanaHira()
             KeyCode.KANA_KATA -> handleKanaKata()
@@ -770,7 +797,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                 activeState.isActionsEditorVisible = !activeState.isActionsEditorVisible
             }
             KeyCode.TOGGLE_INCOGNITO_MODE -> scope.launch { handleToggleIncognitoMode() }
-            KeyCode.TOGGLE_AUTOCORRECT -> handleToggleAutocorrect()
+            KeyCode.TOGGLE_AUTOCORRECT -> scope.launch { handleToggleAutocorrect() }
             KeyCode.UNDO -> editorInstance.performUndo()
             KeyCode.VIEW_CHARACTERS -> activeState.keyboardMode = KeyboardMode.CHARACTERS
             KeyCode.VIEW_NUMERIC -> activeState.keyboardMode = KeyboardMode.NUMERIC
@@ -806,10 +833,18 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                     else -> when (data.type) {
                         KeyType.CHARACTER, KeyType.NUMERIC ->{
                             val text = data.asString(isForDisplay = false)
+                            var didAutoCommit = false
                             if (!UCharacter.isUAlphabetic(UCharacter.codePointAt(text, 0))) {
-                                nlpManager.getAutoCommitCandidate()?.let { commitCandidate(it) }
+                                nlpManager.getAutoCommitCandidate()?.let {
+                                    commitCandidate(it, isAutoCommitted = true)
+                                    didAutoCommit = true
+                                }
                             }
-                            editorInstance.commitChar(text)
+                            if (didAutoCommit) {
+                                editorInstance.commitCharPreservingRevert(text)
+                            } else {
+                                editorInstance.commitChar(text)
+                            }
                         }
                         else -> {
                             flogError(LogTopic.KEY_EVENTS) { "Received unknown key: $data" }
@@ -1043,7 +1078,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                 keyboard = SmartbarQuickActionsKeyboard,
                 editorInfo = editorInfo,
                 state = state,
-                subtype = Subtype.DEFAULT,
+                subtype = subtype,
             )
         }
     }

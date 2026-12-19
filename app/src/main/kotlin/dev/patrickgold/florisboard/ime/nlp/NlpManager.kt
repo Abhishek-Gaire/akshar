@@ -28,10 +28,12 @@ import dev.patrickgold.florisboard.ime.clipboard.provider.ItemType
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.editor.EditorContent
 import dev.patrickgold.florisboard.ime.editor.EditorRange
+import dev.patrickgold.florisboard.ime.editor.InputAttributes
 import dev.patrickgold.florisboard.ime.media.emoji.EmojiSuggestionProvider
 import dev.patrickgold.florisboard.ime.nlp.latin.LatinLanguageProvider
 import dev.patrickgold.florisboard.ime.nlp.nepali.NepaliDevanagariProvider
 import dev.patrickgold.florisboard.ime.nlp.nepali.NepaliRomanizedProvider
+import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import dev.patrickgold.florisboard.keyboardManager
 import dev.patrickgold.florisboard.lib.util.NetworkUtils
 import dev.patrickgold.florisboard.subtypeManager
@@ -196,7 +198,22 @@ class NlpManager(context: Context) {
             || prefs.emoji.suggestionEnabled.get()
             || providerForcesSuggestionOn(subtypeManager.activeSubtype)
 
+    @Volatile
+    private var lastRevertedRawWord: String? = null
+
+    fun markRawWordReverted(rawWord: String) {
+        lastRevertedRawWord = rawWord.takeIf { it.isNotEmpty() }
+    }
+
+    fun clearRevertedRawWordIfChanged(currentComposing: String) {
+        val reverted = lastRevertedRawWord ?: return
+        if (currentComposing != reverted) {
+            lastRevertedRawWord = null
+        }
+    }
+
     fun suggest(subtype: Subtype, content: EditorContent) {
+        clearRevertedRawWordIfChanged(content.composingText)
         val reqTime = SystemClock.uptimeMillis()
         scope.launch {
             val emojiSuggestions = when {
@@ -251,7 +268,16 @@ class NlpManager(context: Context) {
     }
 
     fun getAutoCommitCandidate(): SuggestionCandidate? {
-        return activeCandidates.firstOrNull { it.isEligibleForAutoCommit }
+        val composing = editorInstance.activeContent.composingText
+        if (composing.isNotEmpty() && composing == lastRevertedRawWord) {
+            return null
+        }
+        val candidate = activeCandidates.firstOrNull { it.isEligibleForAutoCommit } ?: return null
+        val isRomanizedProvider = candidate.sourceProvider?.providerId == NepaliRomanizedProvider.ProviderId
+        if (!isRomanizedProvider && !prefs.correction.autoCorrect.get()) {
+            return null
+        }
+        return candidate
     }
 
     fun removeSuggestion(subtype: Subtype, candidate: SuggestionCandidate): Boolean {
@@ -369,19 +395,26 @@ class NlpManager(context: Context) {
             allowPossiblyOffensive: Boolean,
             isPrivateSession: Boolean,
         ): List<SuggestionCandidate> {
-            // Check if enabled
+            // Check if enabled and never leak clipboard suggestions in incognito, password, or sensitive contexts
             if (!prefs.clipboard.suggestionEnabled.get()) return emptyList()
+            if (isPrivateSession) return emptyList()
+            if (keyboardManager.activeState.keyVariation == KeyVariation.PASSWORD) return emptyList()
+            val variation = editorInstance.activeInfo.inputAttributes.variation
+            if (variation == InputAttributes.Variation.PASSWORD ||
+                variation == InputAttributes.Variation.VISIBLE_PASSWORD ||
+                variation == InputAttributes.Variation.WEB_PASSWORD
+            ) {
+                return emptyList()
+            }
 
             val currentItem = validateClipboardItem(clipboardManager.primaryClip, lastClipboardItemId, content.text)
                 ?: return emptyList()
+            if (currentItem.isSensitive) return emptyList()
 
             return buildList {
                 val now = System.currentTimeMillis()
                 if ((now - currentItem.creationTimestampMs) < prefs.clipboard.suggestionTimeout.get() * 1000) {
                     add(ClipboardSuggestionCandidate(currentItem, sourceProvider = this@ClipboardSuggestionProvider, context = context))
-                    if (currentItem.isSensitive) {
-                        return@buildList
-                    }
                     if (currentItem.type == ItemType.TEXT) {
                         val text = currentItem.stringRepresentation()
                         val matches = buildList {

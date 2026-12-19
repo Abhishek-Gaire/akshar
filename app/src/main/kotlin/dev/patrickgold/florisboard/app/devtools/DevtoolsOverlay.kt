@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.patrickgold.florisboard.BuildConfig
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.appContext
 import dev.patrickgold.florisboard.clipboardManager
@@ -81,19 +83,19 @@ fun DevtoolsOverlay(modifier: Modifier = Modifier) {
         LocalContentColor provides Color.White,
     ) {
         Column(modifier = modifier.fillMaxSize()) {
-            if (devtoolsEnabled && showPrimaryClip) {
+            if (BuildConfig.DEBUG && devtoolsEnabled && showPrimaryClip) {
                 DevtoolsClipboardOverlay()
             }
-            if (devtoolsEnabled && showInputStateOverlay) {
+            if (BuildConfig.DEBUG && devtoolsEnabled && showInputStateOverlay) {
                 DevtoolsInputStateOverlay()
             }
             if (debugLayoutResult?.allLayoutsSuccess() == false) {
                 DevtoolsLastLayoutComputationOverlay(debugLayoutResult)
             }
-            if (devtoolsEnabled && showSpellingOverlay) {
+            if (BuildConfig.DEBUG && devtoolsEnabled && showSpellingOverlay) {
                 DevtoolsSpellingOverlay()
             }
-            if (devtoolsEnabled && showInlineAutofillOverlay && AndroidVersion.ATLEAST_API30_R) {
+            if (BuildConfig.DEBUG && devtoolsEnabled && showInlineAutofillOverlay && AndroidVersion.ATLEAST_API30_R) {
                 DevtoolsInlineAutofillOverlay()
             }
             val loadFailure = themeInfo.loadFailure

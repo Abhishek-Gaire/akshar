@@ -26,39 +26,41 @@ import dev.patrickgold.florisboard.ime.nlp.SpellingResult
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.SuggestionProvider
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
-import org.akshar.linguistics.NepaliCoreLexicon
-import org.akshar.linguistics.RomanizedNepaliTransliterator
+import dev.patrickgold.florisboard.keyboardManager
 
 /**
  * Offline Romanized Nepali transliteration and suggestion provider powered by the
- * shared Kotlin Multiplatform `:core:nepali-linguistics` engine.
+ * shared Kotlin Multiplatform `:core:nepali-linguistics` engine, backed by the verified
+ * 50,000-word Nepali dictionary (LibreOffice/MPP LGPL-2.1), 58,000-word English SCOWL
+ * dictionary for natural bilingual code-switching, and the user's personal dictionary overlay.
  *
  * Always forces the suggestion strip active ([forcesSuggestionOn] = true) so Latin
  * Romanized keystrokes are transliterated into Devanagari candidates in real time,
  * while preserving verbatim Latin/English tokens for mixed-language typing.
  */
 class NepaliRomanizedProvider(
-    @Suppress("unused") private val context: Context,
+    private val context: Context,
 ) : SpellingProvider, SuggestionProvider {
     companion object {
         const val ProviderId = "org.akshar.nlp.providers.nepali.romanized"
     }
 
+    private val keyboardManager by context.keyboardManager()
+
     override val providerId: String = ProviderId
     override val forcesSuggestionOn: Boolean get() = true
 
-    private val transliterator by lazy { RomanizedNepaliTransliterator(NepaliCoreLexicon.default()) }
-
     override suspend fun create() {
-        // Warm lazy lexicon on first preload or suggestion
+        AksharLinguisticsStore.ensureLoaded(context)
     }
 
     override suspend fun preload(subtype: Subtype) {
-        transliterator
+        AksharLinguisticsStore.ensureLoaded(context)
+        AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
     }
 
     override suspend fun destroy() {
-        // Pure Kotlin in-memory structures require no manual teardown
+        // Shared process-wide structures require no per-provider teardown
     }
 
     override suspend fun spell(
@@ -70,7 +72,24 @@ class NepaliRomanizedProvider(
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
     ): SpellingResult {
-        return SpellingResult.validWord()
+        AksharLinguisticsStore.ensureLoaded(context)
+        val overlay = AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
+        if (AksharLinguisticsStore.nepaliAutocorrect.isValidWord(word, overlay) ||
+            AksharLinguisticsStore.englishEngine.isKnownEnglishWord(word)
+        ) {
+            return SpellingResult.validWord()
+        }
+        val suggestions = AksharLinguisticsStore.nepaliAutocorrect.corrections(
+            typed = word,
+            maxCandidates = maxSuggestionCount.coerceIn(1, 5),
+            allowPossiblyOffensive = allowPossiblyOffensive,
+            overlay = overlay,
+        ).map { it.word }
+        return if (suggestions.isNotEmpty()) {
+            SpellingResult.typo(suggestions.toTypedArray())
+        } else {
+            SpellingResult.validWord()
+        }
     }
 
     override suspend fun suggest(
@@ -80,13 +99,18 @@ class NepaliRomanizedProvider(
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
     ): List<SuggestionCandidate> {
+        AksharLinguisticsStore.ensureLoaded(context)
         val raw = content.composingText
         if (raw.isBlank()) return emptyList()
         val prevWord = extractPreviousWord(content.textBeforeSelection, raw)
-        val candidates = transliterator.transliterate(
+        val overlay = AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
+        val candidates = AksharLinguisticsStore.romanizedTransliterator.transliterate(
             romanizedWord = raw,
             previousNepaliWord = prevWord,
             maxCandidates = maxCandidateCount.coerceIn(1, 8),
+            overlay = overlay,
+            allowPossiblyOffensive = allowPossiblyOffensive,
+            englishEngine = AksharLinguisticsStore.englishEngine,
         )
         return candidates.map { candidate ->
             WordSuggestionCandidate(
@@ -94,7 +118,7 @@ class NepaliRomanizedProvider(
                 secondaryText = if (!candidate.isVerbatim) raw else null,
                 confidence = candidate.confidence.coerceIn(0.0, 1.0),
                 isEligibleForAutoCommit = candidate.isAutoCommit,
-                isEligibleForUserRemoval = false,
+                isEligibleForUserRemoval = !candidate.isVerbatim,
                 sourceProvider = this,
             )
         }
@@ -122,14 +146,25 @@ class NepaliRomanizedProvider(
     }
 
     override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
-        // Local personalization hook (Week 2, respects isPrivateSession)
+        // Explicit user additions go through Personal Dictionary; no silent background collection.
     }
 
     override suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {
-        // Rejection learning hook (Week 2)
+        val rawTyped = candidate.secondaryText?.toString().orEmpty()
+        val rejected = candidate.text.toString()
+        val isPrivate = keyboardManager.activeState.isIncognitoMode
+        if (rawTyped.isNotEmpty() && rejected.isNotEmpty()) {
+            AksharLinguisticsStore.recordRejection(
+                rawTyped = rawTyped,
+                rejectedText = rejected,
+                isPrivateSession = isPrivate,
+            )
+        }
     }
 
-    override suspend fun removeSuggestion(subtype: Subtype, candidate: SuggestionCandidate): Boolean = false
+    override suspend fun removeSuggestion(subtype: Subtype, candidate: SuggestionCandidate): Boolean {
+        return AksharLinguisticsStore.blockSuggestion(candidate.text.toString())
+    }
 
     override suspend fun getListOfWords(subtype: Subtype): List<String> = emptyList()
 

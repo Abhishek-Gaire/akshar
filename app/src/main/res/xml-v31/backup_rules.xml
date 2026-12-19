@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2021-2025 The FlorisBoard Contributors
+    Modified 2026 by The Akshar Contributors
+-->
 <data-extraction-rules>
     <cloud-backup>
         <include
@@ -7,7 +11,7 @@
         <include
             domain="file"
             path="ime"/>
-        <include
+        <exclude
             domain="database"
             path="floris_user_dictionary"/>
     </cloud-backup>

@@ -80,6 +80,12 @@
     <string name="quick_action__ime_ui_mode_clipboard__tooltip">क्लिपबोर्ड इतिहास खोल्नुहोस्</string>
     <string name="quick_action__ime_ui_mode_media">इमोजी</string>
     <string name="quick_action__ime_ui_mode_media__tooltip">इमोजी प्यानल खोल्नुहोस्</string>
+    <string name="quick_action__ime_ui_mode_handwriting">हस्तलेखन</string>
+    <string name="quick_action__ime_ui_mode_handwriting__tooltip">नेपाली हस्तलेखन प्याड खोल्नुहोस्</string>
+    <string name="quick_action__ime_ui_mode_text_editing">पाठ सम्पादन</string>
+    <string name="quick_action__ime_ui_mode_text_editing__tooltip">पाठ सम्पादन र कर्सर नियन्त्रण खोल्नुहोस्</string>
+    <string name="quick_action__ime_ui_mode_nepali_utilities">नेपाली उपकरण</string>
+    <string name="quick_action__ime_ui_mode_nepali_utilities__tooltip">विक्रम संवत् मिति, प्रीति रूपान्तरक र नेपाली वाक्यांश खोल्नुहोस्</string>
     <string name="quick_action__language_switch">भाषा बदल्नुहोस्</string>
     <string name="quick_action__language_switch__tooltip">भाषा परिवर्तन गर्नुहोस्</string>
     <string name="quick_action__settings">सेटिङहरू</string>
@@ -488,6 +494,10 @@
     <string name="pref__suggestion__api30_inline_suggestions_enabled__summary">अटोफिल सेवाहरूद्वारा प्रदान गरिएका इनलाइन सुझावहरू देखाउनुहोस्</string>
     <string name="pref__suggestion__incognito_mode__label">गुप्त मोड</string>
     <string name="pref__correction__title">सुधारहरू</string>
+    <string name="pref__correction__auto_correct__label">सन्तुलित स्वतः सुधार</string>
+    <string name="pref__correction__auto_correct__summary">स्पेस थिच्दा स्पष्ट टाइपो सुधार गर्नुहोस् (तुरुन्त ब्याकस्पेस थिचेर पूर्ववत गर्न सकिन्छ)। परम्परागत बकमान सुझाव-मात्र रहन्छ।</string>
+    <string name="autocorrect__toast_after_enabled">सन्तुलित स्वतः सुधार सक्षम पारियो</string>
+    <string name="autocorrect__toast_after_disabled">सन्तुलित स्वतः सुधार असक्षम पारियो</string>
     <string name="pref__correction__auto_capitalization__label">स्वतः ठूलो अक्षर</string>
     <string name="pref__correction__auto_capitalization__summary">हालको इनपुट सन्दर्भअनुसार अङ्ग्रेजी शब्दको पहिलो अक्षर ठूलो पार्नुहोस्</string>
     <string name="pref__correction__auto_space_punctuation__label">विरामचिह्नपछि स्वतः स्पेस</string>

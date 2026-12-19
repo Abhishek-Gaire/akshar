@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,11 +18,14 @@
 package dev.patrickgold.florisboard.ime.dictionary
 
 import android.content.Context
+import androidx.core.os.UserManagerCompat
 import androidx.room.Room
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.lib.FlorisLocale
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.lang.ref.WeakReference
 
 /**
@@ -34,7 +38,11 @@ class DictionaryManager private constructor(context: Context) {
     private var florisUserDictionaryDatabase: FlorisUserDictionaryDatabase? = null
     private var systemUserDictionaryDatabase: SystemUserDictionaryDatabase? = null
 
+    private val _changeVersion = MutableStateFlow(0L)
+    val changeVersion = _changeVersion.asStateFlow()
+
     companion object {
+        @Volatile
         private var defaultInstance: DictionaryManager? = null
 
         fun init(applicationContext: Context): DictionaryManager {
@@ -42,6 +50,8 @@ class DictionaryManager private constructor(context: Context) {
             defaultInstance = instance
             return instance
         }
+
+        fun defaultOrNull(): DictionaryManager? = defaultInstance
 
         fun default(): DictionaryManager {
             val instance = defaultInstance
@@ -55,55 +65,132 @@ class DictionaryManager private constructor(context: Context) {
         }
     }
 
+    fun notifyUserDictionaryChanged() {
+        _changeVersion.value = _changeVersion.value + 1L
+    }
+
     fun queryUserDictionary(word: String, locale: FlorisLocale): List<SuggestionCandidate> {
+        loadUserDictionariesIfNecessary()
         val florisDao = florisUserDictionaryDao()
         val systemDao = systemUserDictionaryDao()
         if (florisDao == null && systemDao == null) {
             return emptyList()
         }
-        return buildList {
-            if (prefs.dictionary.enableFlorisUserDictionary.get()) {
-                florisDao?.query(word, locale)?.let {
-                    for (entry in it) {
-                        add(WordSuggestionCandidate(entry.word, confidence = entry.freq / 255.0))
-                    }
-                }
-                florisDao?.queryShortcut(word, locale)?.let {
-                    for (entry in it) {
-                        add(WordSuggestionCandidate(entry.word, confidence = entry.freq / 255.0))
-                    }
-                }
-            }
-            if (prefs.dictionary.enableSystemUserDictionary.get()) {
-                systemDao?.query(word, locale)?.let {
-                    for (entry in it) {
-                        add(WordSuggestionCandidate(entry.word, confidence = entry.freq / 255.0))
-                    }
-                }
-                systemDao?.queryShortcut(word, locale)?.let {
-                    for (entry in it) {
-                        add(WordSuggestionCandidate(entry.word, confidence = entry.freq / 255.0))
-                    }
+        val baseLang = locale.language.takeIf { it.isNotBlank() }
+        val seen = linkedMapOf<String, WordSuggestionCandidate>()
+        fun collect(entries: List<UserDictionaryEntry>?) {
+            if (entries == null) return
+            for (entry in entries) {
+                val candidate = WordSuggestionCandidate(
+                    text = entry.word,
+                    confidence = (entry.freq.coerceIn(FREQUENCY_MIN, FREQUENCY_MAX) / 255.0),
+                )
+                val existing = seen[entry.word]
+                if (existing == null || candidate.confidence > existing.confidence) {
+                    seen[entry.word] = candidate
                 }
             }
         }
+        if (prefs.dictionary.enableFlorisUserDictionary.get()) {
+            collect(runCatching { florisDao?.queryShortcutForLanguage(word, locale, baseLang) }.getOrNull())
+            collect(runCatching { florisDao?.queryPrefix(word, locale, baseLang) }.getOrNull())
+        }
+        if (prefs.dictionary.enableSystemUserDictionary.get()) {
+            collect(runCatching { systemDao?.queryShortcutForLanguage(word, locale, baseLang) }.getOrNull())
+            collect(runCatching { systemDao?.queryPrefix(word, locale, baseLang) }.getOrNull())
+        }
+        return seen.values.sortedByDescending { it.confidence }
+    }
 
+    /**
+     * Loads all personal dictionary entries matching [locale], its base language, or
+     * "All languages" (`locale == null`). Safe to call from Direct Boot or restricted contexts.
+     */
+    fun queryAllUserEntries(locale: FlorisLocale): List<UserDictionaryEntry> {
+        loadUserDictionariesIfNecessary()
+        val florisDao = florisUserDictionaryDao()
+        val systemDao = systemUserDictionaryDao()
+        if (florisDao == null && systemDao == null) {
+            return emptyList()
+        }
+        val baseLang = locale.language.takeIf { it.isNotBlank() }
+        val dedup = linkedMapOf<Pair<String, String?>, UserDictionaryEntry>()
+        fun collect(entries: List<UserDictionaryEntry>?) {
+            if (entries == null) return
+            for (entry in entries) {
+                val key = entry.word to entry.shortcut
+                val existing = dedup[key]
+                if (existing == null || entry.freq > existing.freq) {
+                    dedup[key] = entry
+                }
+            }
+        }
+        if (prefs.dictionary.enableFlorisUserDictionary.get()) {
+            collect(runCatching { florisDao?.queryAllForLanguage(locale, baseLang) }.getOrNull())
+        }
+        if (prefs.dictionary.enableSystemUserDictionary.get()) {
+            collect(runCatching { systemDao?.queryAllForLanguage(locale, baseLang) }.getOrNull())
+        }
+        return dedup.values.toList()
+    }
+
+    /**
+     * Inserts or boosts a word in Akshar's local Room personal dictionary.
+     * Callers must never invoke this during incognito / private sessions.
+     */
+    fun addOrBoostUserWord(
+        word: String,
+        locale: FlorisLocale?,
+        freq: Int = FREQUENCY_MAX,
+        shortcut: String? = null,
+    ): Boolean {
+        val trimmed = word.trim()
+        if (trimmed.isEmpty()) return false
+        loadUserDictionariesIfNecessary()
+        val dao = florisUserDictionaryDao() ?: return false
+        val clampedFreq = freq.coerceIn(FREQUENCY_MIN, FREQUENCY_MAX)
+        return runCatching {
+            val existing = dao.queryExact(trimmed, locale)
+            if (existing.isNotEmpty()) {
+                val current = existing.first()
+                dao.update(
+                    current.copy(
+                        freq = maxOf(current.freq, clampedFreq),
+                        shortcut = shortcut ?: current.shortcut,
+                    )
+                )
+            } else {
+                dao.insert(
+                    UserDictionaryEntry(
+                        id = 0,
+                        word = trimmed,
+                        freq = clampedFreq,
+                        locale = locale?.localeTag(),
+                        shortcut = shortcut?.trim()?.takeIf { it.isNotEmpty() },
+                    )
+                )
+            }
+            notifyUserDictionaryChanged()
+            true
+        }.getOrDefault(false)
     }
 
     fun spell(word: String, locale: FlorisLocale): Boolean {
+        loadUserDictionariesIfNecessary()
         val florisDao = florisUserDictionaryDao()
         val systemDao = systemUserDictionaryDao()
         if (florisDao == null && systemDao == null) {
             return false
         }
+        val baseLang = locale.language.takeIf { it.isNotBlank() }
         var ret = false
         if (prefs.dictionary.enableFlorisUserDictionary.get()) {
-            ret = ret || florisDao?.queryExactFuzzyLocale(word, locale)?.isNotEmpty() ?: false
-            ret = ret || florisDao?.queryShortcut(word, locale)?.isNotEmpty() ?: false
+            ret = ret || runCatching { florisDao?.queryExactFuzzyLocale(word, locale)?.isNotEmpty() }.getOrNull() ?: false
+            ret = ret || runCatching { florisDao?.queryShortcutForLanguage(word, locale, baseLang)?.isNotEmpty() }.getOrNull() ?: false
         }
         if (prefs.dictionary.enableSystemUserDictionary.get()) {
-            ret = ret || systemDao?.queryExactFuzzyLocale(word, locale)?.isNotEmpty() ?: false
-            ret = ret || systemDao?.queryShortcut(word, locale)?.isNotEmpty() ?: false
+            ret = ret || runCatching { systemDao?.queryExactFuzzyLocale(word, locale)?.isNotEmpty() }.getOrNull() ?: false
+            ret = ret || runCatching { systemDao?.queryShortcutForLanguage(word, locale, baseLang)?.isNotEmpty() }.getOrNull() ?: false
         }
         return ret
     }
@@ -147,16 +234,21 @@ class DictionaryManager private constructor(context: Context) {
     @Synchronized
     fun loadUserDictionariesIfNecessary() {
         val context = applicationContext.get() ?: return
+        if (!UserManagerCompat.isUserUnlocked(context)) return
 
         if (florisUserDictionaryDatabase == null && prefs.dictionary.enableFlorisUserDictionary.get()) {
-            florisUserDictionaryDatabase = Room.databaseBuilder(
-                context,
-                FlorisUserDictionaryDatabase::class.java,
-                FlorisUserDictionaryDatabase.DB_FILE_NAME
-            ).allowMainThreadQueries().build()
+            runCatching {
+                florisUserDictionaryDatabase = Room.databaseBuilder(
+                    context,
+                    FlorisUserDictionaryDatabase::class.java,
+                    FlorisUserDictionaryDatabase.DB_FILE_NAME
+                ).allowMainThreadQueries().build()
+            }
         }
         if (systemUserDictionaryDatabase == null && prefs.dictionary.enableSystemUserDictionary.get()) {
-            systemUserDictionaryDatabase = SystemUserDictionaryDatabase(context)
+            runCatching {
+                systemUserDictionaryDatabase = SystemUserDictionaryDatabase(context)
+            }
         }
     }
 

@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2021-2025 The FlorisBoard Contributors
+    Modified 2026 by The Akshar Contributors
+-->
 <full-backup-content>
     <include
         domain="root"
@@ -6,7 +10,7 @@
     <include
         domain="file"
         path="ime"/>
-    <include
+    <exclude
         domain="database"
         path="floris_user_dictionary"/>
 </full-backup-content>

@@ -19,6 +19,11 @@ package org.akshar.linguistics
 /**
  * Conservative Devanagari word completion and next-word prediction for the traditional (Bakaman)
  * layout. Suggestions are never auto-committed.
+ *
+ * Optional per-call [UserLexiconOverlay] support (Phase 2): the shortcut expansion of the exact
+ * prefix is offered first, personal words are boosted and completed, and blocked words are never
+ * offered. Possibly offensive lexicon entries are filtered unless `allowPossiblyOffensive` is `true`.
+ * With the default arguments the behaviour is identical to Phase 1.
  */
 class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLexicon.default()) {
 
@@ -30,40 +35,76 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
         devanagariPrefix: String,
         previousNepaliWord: String? = null,
         maxCandidates: Int = 5,
+        overlay: UserLexiconOverlay? = null,
+        allowPossiblyOffensive: Boolean = false,
     ): List<TransliterationCandidate> {
         if (maxCandidates <= 0) return emptyList()
         val prefix = DevanagariUnicodeComposer.normalizeDevanagari(devanagariPrefix.trim())
         val previous = previousNepaliWord?.trim()?.takeIf { it.isNotEmpty() }
             ?.let { DevanagariUnicodeComposer.normalizeDevanagari(it) }
         if (prefix.isEmpty()) {
-            return if (previous != null) predictNextWords(previous, maxCandidates) else emptyList()
+            return if (previous != null) {
+                predictNextWords(previous, maxCandidates, overlay, allowPossiblyOffensive)
+            } else {
+                emptyList()
+            }
         }
-        if (!DevanagariUnicodeComposer.containsDevanagari(prefix)) return emptyList()
+        val expansion = if (maxCandidates >= 2) overlay?.expansionFor(prefix) else null
+        if (!DevanagariUnicodeComposer.containsDevanagari(prefix)) {
+            return if (expansion != null) listOf(TransliterationCandidate(expansion, 1.0, isAutoCommit = false)) else emptyList()
+        }
 
-        val scored = lexicon.wordsWithPrefix(prefix).map { e ->
-            var s = 2.0 * frequencyNorm(e.frequency)
-            if (e.word == prefix) s -= 0.5
+        // Only the most frequent matches, bigram successors and personal words can rank in the top
+        // [maxCandidates], so the candidate pool stays small even for a 50,000-word lexicon.
+        val pool = LinkedHashMap<String, Int>()
+        for (e in lexicon.wordsWithPrefix(prefix, maxCandidates + POOL_MARGIN)) pool[e.word] = e.frequency
+        if (previous != null) {
+            for ((w, _) in lexicon.nextWords(previous)) if (w.startsWith(prefix)) pool[w] = lexicon.frequencyOf(w)
+        }
+        overlay?.personalWordsWithPrefix(prefix)?.forEach { p ->
+            if (DevanagariUnicodeComposer.containsDevanagari(p.word)) pool[p.word] = maxOf(pool[p.word] ?: 0, p.frequency)
+        }
+
+        val scored = pool.entries.filter { (w, _) ->
+            (allowPossiblyOffensive || !lexicon.isPossiblyOffensive(w)) && overlay?.isBlocked(w) != true
+        }.map { (w, freq) ->
+            var s = 2.0 * frequencyNorm(freq)
+            if (w == prefix) s -= 0.5
             if (previous != null) {
-                val bw = lexicon.bigramWeight(previous, e.word)
+                val bw = lexicon.bigramWeight(previous, w)
                 if (bw > 0) s += 1.5 + bw / 100.0
             }
-            e.word to s
+            if (overlay != null && overlay.isPersonalWord(w)) s += PERSONAL_BOOST
+            w to s
         }.sortedWith(compareByDescending<Pair<String, Double>> { it.second }.thenBy { it.first })
-            .take(maxCandidates)
+            .take(if (expansion != null) maxCandidates - 1 else maxCandidates)
 
         val conf = softmax(scored.map { it.second })
-        return scored.mapIndexed { i, (w, _) -> TransliterationCandidate(w, conf[i], isAutoCommit = false) }
+        val body = scored.mapIndexed { i, (w, _) -> TransliterationCandidate(w, conf[i], isAutoCommit = false) }
+        return if (expansion != null) listOf(TransliterationCandidate(expansion, 1.0, isAutoCommit = false)) + body else body
     }
 
     /** Words that typically follow [previousNepaliWord], strongest first. */
-    fun predictNextWords(previousNepaliWord: String, maxCandidates: Int = 5): List<TransliterationCandidate> {
+    fun predictNextWords(
+        previousNepaliWord: String,
+        maxCandidates: Int = 5,
+        overlay: UserLexiconOverlay? = null,
+        allowPossiblyOffensive: Boolean = false,
+    ): List<TransliterationCandidate> {
         if (maxCandidates <= 0) return emptyList()
         val previous = DevanagariUnicodeComposer.normalizeDevanagari(previousNepaliWord.trim())
         if (previous.isEmpty()) return emptyList()
-        val next = lexicon.nextWords(previous).take(maxCandidates)
+        val next = lexicon.nextWords(previous).filter { (w, _) ->
+            (allowPossiblyOffensive || !lexicon.isPossiblyOffensive(w)) && overlay?.isBlocked(w) != true
+        }.take(maxCandidates)
         val total = next.sumOf { it.second }.toDouble()
         return next.map { (w, weight) ->
             TransliterationCandidate(w, if (total > 0) weight / total else 0.0, isAutoCommit = false)
         }
+    }
+
+    private companion object {
+        const val POOL_MARGIN = 32
+        const val PERSONAL_BOOST = 1.0
     }
 }

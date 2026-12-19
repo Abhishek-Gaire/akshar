@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,6 +26,9 @@ import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardHistoryDao
 import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardHistoryDatabase
 import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardItem
 import dev.patrickgold.florisboard.ime.clipboard.provider.ItemType
+import dev.patrickgold.florisboard.ime.editor.InputAttributes
+import dev.patrickgold.florisboard.ime.text.key.KeyVariation
+import dev.patrickgold.florisboard.keyboardManager
 import java.io.Closeable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -91,6 +95,7 @@ class ClipboardManager(
     private val prefs by FlorisPreferenceStore
     private val appContext by context.appContext()
     private val editorInstance by context.editorInstance()
+    private val keyboardManager by context.keyboardManager()
     private val systemClipboardManager = context.systemService(AndroidClipboardManager::class)
 
     private val ioScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -162,12 +167,31 @@ class ClipboardManager(
     }
 
     /**
+     * Returns true when the active input session is private or sensitive (incognito mode,
+     * no-personalized-learning flag, password key variation, or password/PIN input variation).
+     */
+    internal fun isPrivateOrSensitiveInput(): Boolean {
+        val activeState = keyboardManager.activeState
+        val activeInfo = editorInstance.activeInfo
+        if (activeState.isIncognitoMode) return true
+        if (activeInfo.imeOptions.flagNoPersonalizedLearning) return true
+        if (activeState.keyVariation == KeyVariation.PASSWORD) return true
+        return when (activeInfo.inputAttributes.variation) {
+            InputAttributes.Variation.PASSWORD,
+            InputAttributes.Variation.VISIBLE_PASSWORD,
+            InputAttributes.Variation.WEB_PASSWORD -> true
+            else -> false
+        }
+    }
+
+    /**
      * Called by system clipboard when the system primary clip has changed.
      */
     override fun onPrimaryClipChanged() {
         val syncBehavior = prefs.clipboard.syncToFloris.get()
         if (!prefs.clipboard.useInternalClipboard.get() || syncBehavior != ClipboardSyncBehavior.NO_EVENTS) {
             val systemPrimaryClip = systemClipboardManager.primaryClip
+            val privateSessionAtChange = isPrivateOrSensitiveInput()
             ioScope.launch {
                 val isDuplicate: Boolean
                 primaryClipLastFromCallbackGuard.withLock {
@@ -204,9 +228,22 @@ class ClipboardManager(
 
                 val isEqual = internalPrimaryClip?.isEqualTo(systemPrimaryClip) == true
                 if (!isEqual) {
-                    val item = ClipboardItem.fromClipData(appContext, systemPrimaryClip, cloneUri = true)
+                    val privateSession = privateSessionAtChange || isPrivateOrSensitiveInput()
+                    val isClipSensitive = ClipboardItem.isClipDataSensitive(systemPrimaryClip)
+                    val rawItem = ClipboardItem.fromClipData(
+                        context = appContext,
+                        data = systemPrimaryClip,
+                        cloneUri = !privateSession && !isClipSensitive,
+                    )
+                    val item = if (privateSession && !rawItem.isSensitive) {
+                        rawItem.copy(isSensitive = true)
+                    } else {
+                        rawItem
+                    }
                     primaryClip = item
-                    insertOrMoveBeginning(item)
+                    if (!item.isSensitive && !privateSession) {
+                        insertOrMoveBeginning(item)
+                    }
                 }
             }
         }
@@ -224,7 +261,10 @@ class ClipboardManager(
      * Wraps some plaintext in a ClipData and calls [addNewClip]
      */
     fun addNewPlaintext(newText: String) {
-        val newData = ClipboardItem.text(newText)
+        val isSensitive = isPrivateOrSensitiveInput()
+        val newData = ClipboardItem.text(newText).let {
+            if (isSensitive) it.copy(isSensitive = true) else it
+        }
         addNewClip(newData)
     }
 
@@ -232,6 +272,9 @@ class ClipboardManager(
      * Adds a new item to the clipboard history (if enabled).
      */
     private fun insertOrMoveBeginning(newItem: ClipboardItem) {
+        if (newItem.isSensitive || isPrivateOrSensitiveInput()) {
+            return
+        }
         if (prefs.clipboard.historyEnabled.get()) {
             val historyElement = currentHistory.all.firstOrNull { item ->
                 item.type == ItemType.TEXT && item.text == newItem.text && item.isSensitive == newItem.isSensitive
@@ -291,6 +334,7 @@ class ClipboardManager(
     }
 
     fun insertClip(item: ClipboardItem) {
+        if (item.isSensitive) return
         ioScope.launch {
             val id = clipHistoryDao?.insert(item)
             item.id = id ?: 0

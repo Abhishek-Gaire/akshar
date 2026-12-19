@@ -37,6 +37,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
+import dev.patrickgold.florisboard.BuildConfig
 import dev.patrickgold.florisboard.app.devtools.AndroidLocalesScreen
 import dev.patrickgold.florisboard.app.devtools.AndroidSettingsScreen
 import dev.patrickgold.florisboard.app.devtools.DevtoolsScreen
@@ -324,13 +325,15 @@ object Routes {
             composableWithDeepLink(Settings.ProjectLicense::class) { ProjectLicenseScreen() }
             composableWithDeepLink(Settings.ThirdPartyLicenses::class) { ThirdPartyLicensesScreen() }
 
-            composableWithDeepLink(Devtools.Home::class) { DevtoolsScreen() }
-            composableWithDeepLink(Devtools.AndroidLocales::class) { AndroidLocalesScreen() }
-            composableWithDeepLink(Devtools.AndroidSettings::class) { navBackStack ->
-                val payload = navBackStack.toRoute<Devtools.AndroidSettings>()
-                AndroidSettingsScreen(payload.name)
+            if (BuildConfig.DEBUG) {
+                composableWithDeepLink(Devtools.Home::class) { DevtoolsScreen() }
+                composableWithDeepLink(Devtools.AndroidLocales::class) { AndroidLocalesScreen() }
+                composableWithDeepLink(Devtools.AndroidSettings::class) { navBackStack ->
+                    val payload = navBackStack.toRoute<Devtools.AndroidSettings>()
+                    AndroidSettingsScreen(payload.name)
+                }
+                composableWithDeepLink(Devtools.ExportDebugLog::class) { ExportDebugLogScreen() }
             }
-            composableWithDeepLink(Devtools.ExportDebugLog::class) { ExportDebugLogScreen() }
 
             composableWithDeepLink(Ext.Home::class) { ExtensionHomeScreen() }
             composableWithDeepLink(Ext.List::class) { navBackStack ->

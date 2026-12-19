@@ -1,0 +1,15 @@
+{
+  "uniqueId": "scowl-en-us",
+  "name": "SCOWL en_US English Word List (Size 60)",
+  "description": "Permissive MIT/BSD-style English (en_US) dictionary derived from SCOWL Version 2020.12.07 by Kevin Atkinson (with contributions from Alan Beale and Geoff Kuenning's BSD-licensed Ispell affix rules).",
+  "developers": [
+    {
+      "name": "Kevin Atkinson (SCOWL)",
+      "organisationUrl": "http://wordlist.aspell.net/"
+    }
+  ],
+  "website": "https://github.com/LibreOffice/dictionaries/tree/master/en",
+  "licenses": [
+    "MIT"
+  ]
+}

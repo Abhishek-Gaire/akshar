@@ -63,6 +63,28 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
     val phantomSpace = PhantomSpaceState()
     val massSelection = MassSelectionState()
 
+    /**
+     * Tracks the most recent suggestion/transliteration/autocorrection commit so an immediate
+     * Backspace can atomically revert the committed text (plus any immediately appended space
+     * or punctuation) back to the raw typed text.
+     */
+    data class LastCommittedCandidate(
+        val rawTypedText: String,
+        val committedText: String,
+        val trailingText: String,
+        val expectedCursorEnd: Int,
+        val candidate: SuggestionCandidate,
+        val isAutoCommitted: Boolean,
+    )
+
+    @Volatile
+    var lastCommittedCandidate: LastCommittedCandidate? = null
+        private set
+
+    fun clearLastCommittedCandidate() {
+        lastCommittedCandidate = null
+    }
+
     private fun currentInputConnection() = FlorisImeService.currentInputConnection()
 
     override fun handleStartInputView(editorInfo: FlorisEditorInfo, isRestart: Boolean) {
@@ -128,6 +150,10 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
     override fun handleSelectionUpdate(oldSelection: EditorRange, newSelection: EditorRange, composing: EditorRange) {
         autoSpace.setInactiveFromUpdate()
         phantomSpace.setInactiveFromUpdate()
+        val last = lastCommittedCandidate
+        if (last != null && (newSelection.isSelectionMode || (expectedContent() == null && newSelection.end != last.expectedCursorEnd))) {
+            lastCommittedCandidate = null
+        }
         if (massSelection.isActive) {
             super.handleMassSelectionUpdate(newSelection, composing)
         } else {
@@ -160,6 +186,7 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
     fun setSelection(start: Int, end: Int): Boolean {
         autoSpace.setInactive()
         phantomSpace.setInactive()
+        lastCommittedCandidate = null
         val selection = EditorRange.normalized(start, end)
         return super.setSelection(selection)
     }
@@ -195,6 +222,7 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
     }
 
     override fun commitChar(char: String): Boolean {
+        lastCommittedCandidate = null
         val isInsertAutoSpaceBeforeChar = shouldInsertAutoSpaceBefore(char)
         val isInsertAutoSpaceAfterChar = shouldInsertAutoSpaceAfter(char)
         val isDeletePreviousSpace = isInsertAutoSpaceAfterChar && autoSpace.isActive
@@ -214,6 +242,27 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
     }
 
     /**
+     * Commits a separator/punctuation character immediately after an auto-committed candidate
+     * while preserving [lastCommittedCandidate] so 1-tap Backspace can revert both.
+     */
+    fun commitCharPreservingRevert(char: String): Boolean {
+        val prevUndo = lastCommittedCandidate
+        val prevBefore = activeContent.textBeforeSelection
+        val ok = commitChar(char)
+        if (ok && prevUndo != null) {
+            val afterBefore = activeContent.textBeforeSelection
+            if (afterBefore.startsWith(prevBefore)) {
+                val appended = afterBefore.substring(prevBefore.length)
+                lastCommittedCandidate = prevUndo.copy(
+                    trailingText = prevUndo.trailingText + appended,
+                    expectedCursorEnd = activeContent.selection.end,
+                )
+            }
+        }
+        return ok
+    }
+
+    /**
      * Commits the given [text] to this editor instance and adjusts both the cursor position and
      * composing region, if any.
      *
@@ -226,6 +275,7 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
      * @return True on success, false if an error occurred or the input connection is invalid.
      */
     override fun commitText(text: String): Boolean {
+        lastCommittedCandidate = null
         val isPhantomSpaceActive = phantomSpace.determine(text)
         autoSpace.setInactive()
         phantomSpace.setInactive()
@@ -237,6 +287,27 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
     }
 
     /**
+     * Commits trailing text (such as a Space) immediately after an auto-committed candidate
+     * while preserving [lastCommittedCandidate] so 1-tap Backspace can revert both.
+     */
+    fun commitTextPreservingRevert(text: String): Boolean {
+        val prevUndo = lastCommittedCandidate
+        val prevBefore = activeContent.textBeforeSelection
+        val ok = commitText(text)
+        if (ok && prevUndo != null) {
+            val afterBefore = activeContent.textBeforeSelection
+            if (afterBefore.startsWith(prevBefore)) {
+                val appended = afterBefore.substring(prevBefore.length)
+                lastCommittedCandidate = prevUndo.copy(
+                    trailingText = prevUndo.trailingText + appended,
+                    expectedCursorEnd = activeContent.selection.end,
+                )
+            }
+        }
+        return ok
+    }
+
+    /**
      * Completes the given [candidate] in the current composing region. Does nothing if the current
      * input editor is not rich or if the input connection is invalid.
      *
@@ -244,20 +315,22 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
      * Phantom space will be activated if the text is committed.
      *
      * @param candidate The candidate to complete in this editor.
+     * @param isAutoCommitted True when triggered automatically on space/punctuation rather than tap.
      *
      * @return True on success, false if an error occurred or the input connection is invalid.
      */
-    fun commitCompletion(candidate: SuggestionCandidate): Boolean {
+    fun commitCompletion(candidate: SuggestionCandidate, isAutoCommitted: Boolean = false): Boolean {
         val text = candidate.text.toString()
         if (text.isEmpty() || activeInfo.isRawInputEditor) return false
         val content = activeContent
-        return if (content.composing.isValid) {
+        val rawTyped = if (content.composing.isValid) content.composingText else ""
+        val committed = if (content.composing.isValid) {
             phantomSpace.setActive(showComposingRegion = false, candidate = candidate)
             super.finalizeComposingText(text)
         } else {
             val isPhantomSpaceActive = phantomSpace.determine(text)
             phantomSpace.setActive(showComposingRegion = false, candidate = candidate)
-            return if (isPhantomSpaceActive) {
+            if (isPhantomSpaceActive) {
                 super.commitText("$SPACE$text")
             } else {
                 super.commitText(text)
@@ -266,6 +339,45 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
                 updateLastCommitPosition()
             }
         }
+        lastCommittedCandidate = if (committed && rawTyped.isNotEmpty() && rawTyped != text) {
+            LastCommittedCandidate(
+                rawTypedText = rawTyped,
+                committedText = text,
+                trailingText = "",
+                expectedCursorEnd = activeContent.selection.end,
+                candidate = candidate,
+                isAutoCommitted = isAutoCommitted,
+            )
+        } else {
+            null
+        }
+        return committed
+    }
+
+    /**
+     * Attempts a 1-tap revert of the most recently committed correction or transliteration
+     * (including any immediately appended space/punctuation) back to the original typed text.
+     *
+     * @return The reverted [LastCommittedCandidate] if reverted, or null if no revert applied.
+     */
+    fun tryRevertLastCommittedCandidate(): LastCommittedCandidate? {
+        val last = lastCommittedCandidate ?: return null
+        lastCommittedCandidate = null
+        val content = activeContent
+        if (activeInfo.isRawInputEditor || content.selection.isSelectionMode) {
+            return null
+        }
+        val expectedSuffix = last.committedText + last.trailingText
+        if (expectedSuffix.isEmpty() || !content.textBeforeSelection.endsWith(expectedSuffix)) {
+            return null
+        }
+        autoSpace.setInactive()
+        phantomSpace.setInactive()
+        val reverted = replaceTextBeforeCursor(
+            charsToDelete = expectedSuffix.length,
+            replacement = last.rawTypedText,
+        )
+        return if (reverted) last else null
     }
 
     /**
@@ -347,6 +459,7 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         }
         autoSpace.setInactive()
         phantomSpace.setInactive()
+        lastCommittedCandidate = null
         return if (content.selection.isSelectionMode) {
             commitText("")
         } else runBlocking {
@@ -365,6 +478,7 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         val content = activeContent
         autoSpace.setInactive()
         phantomSpace.setInactive()
+        lastCommittedCandidate = null
         return if (content.selection.isSelectionMode) {
             commitText("")
         } else runBlocking {
@@ -543,6 +657,7 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         super.reset()
         autoSpace.setInactive()
         phantomSpace.setInactive()
+        lastCommittedCandidate = null
         massSelection.reset()
     }
 

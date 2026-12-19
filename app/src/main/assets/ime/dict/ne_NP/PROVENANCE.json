@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "locale": "ne-NP",
+  "dictionary_version": "akshar_ne_v1",
+  "generated_date_utc": "2026-12-19",
+  "generator": "tools/dict-pipeline/build_dictionaries.py",
+  "license": "LGPL-2.1",
+  "license_spdx": "LGPL-2.1-only",
+  "license_boundary": "Separable LGPL-2.1 linguistic data pack; kept strictly separate from Apache-2.0 application source code.",
+  "attribution": "Madan Puraskar Pustakalaya (MPP), Patan Dhoka, Lalitpur, Nepal — Contributors: Amar Gurung, Bal Krishna Bal, Basanta Karki, Basanta Shrestha, Ishwor Sharma, Laxmi Prasad Khatiwada, Paras Pradhan, Prajol Shrestha, Subir Pradhanang.",
+  "provisional_frequencies": true,
+  "frequency_note": "Quantized 1..255 provisional frequency weighting prioritizing everyday Nepali function words, core verbs/pronouns, and Akshar complex validation words pending future open corpus frequency calibration (IndicCorp/Leipzig).",
+  "living_essentials_note": "Includes a small audited set of Akshar-contributed living Nepal Academy standard forms (e.g. तपाईं, र, लाई, मलाई, गर्नुहोस्, खान्छ, पिउनु) and secondary living variants (flags bit 1 / value 2) dedicated compatibly into this LGPL-2.1 data pack.",
+  "flags_bitmask": {
+    "1": "OFFENSIVE_OR_NOSUGGEST (suppress unsolicited suggestions; never censors explicit typing)",
+    "2": "LIVING_VARIANT (secondary living orthographic variant)"
+  },
+  "sources": {
+    "dic": {
+      "filename": "ne_NP.dic",
+      "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/master/ne_NP/ne_NP.dic",
+      "sha256": "f3e8877d0f7f12c3ab7ef812388a77c20a9fcd3f8cc24d973709ec517150598d"
+    },
+    "aff": {
+      "filename": "ne_NP.aff",
+      "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/master/ne_NP/ne_NP.aff",
+      "sha256": "ab53d76a82da5229d484ce0d4c892f6c1ffba5fddeb7bac73685cbf590ae130d"
+    },
+    "readme": {
+      "filename": "README_ne_NP.txt",
+      "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/master/ne_NP/README_ne_NP.txt",
+      "sha256": "3d4a5a1f21be6c552e11bee42b149ac7b2c93879c50206a54f09f6b27c4a7e7f"
+    },
+    "license": {
+      "filename": "lgpl-2.1.txt",
+      "url": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt",
+      "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+    }
+  },
+  "extra_inputs": [],
+  "counts": {
+    "raw_dic_entries": 39923,
+    "rejected_dic_entries": 150,
+    "unique_valid_roots": 34409,
+    "affix_expanded_words": 15523,
+    "living_essentials_added": 68,
+    "extra_nepali_added": 0,
+    "extra_nepali_updated": 0,
+    "flagged_offensive_words": 0,
+    "total_words": 50000
+  },
+  "outputs": {
+    "akshar_ne_v1.tsv": {
+      "sha256": "e4b654fe08ffabeb0913d5430d8e0e51e19e3a698ed5a75fcbd80ddc39b7c385",
+      "bytes": 1331586,
+      "entries": 50000
+    },
+    "README_ne_NP.txt": {
+      "sha256": "3d4a5a1f21be6c552e11bee42b149ac7b2c93879c50206a54f09f6b27c4a7e7f",
+      "bytes": 801
+    },
+    "LICENSE_LGPL-2.1.txt": {
+      "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
+      "bytes": 26419
+    }
+  }
+}

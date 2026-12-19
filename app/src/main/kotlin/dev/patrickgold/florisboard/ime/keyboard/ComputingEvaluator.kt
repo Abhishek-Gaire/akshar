@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,20 +28,22 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.automirrored.outlined.Backspace
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.ContentPasteGo
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.KeyboardCapslock
 import androidx.compose.material.icons.filled.KeyboardHide
 import androidx.compose.material.icons.filled.KeyboardVoice
-import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.OpenWith
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.SentimentSatisfiedAlt
@@ -49,6 +52,7 @@ import androidx.compose.material.icons.filled.SpaceBar
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.patrickgold.florisboard.FlorisImeService
 import dev.patrickgold.florisboard.R
+import dev.patrickgold.florisboard.ime.core.AksharSubtypeDisplay
 import dev.patrickgold.florisboard.ime.core.DisplayLanguageNamesIn
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.editor.FlorisEditorInfo
@@ -142,11 +146,22 @@ fun ComputingEvaluator.computeLabel(data: KeyData): String? {
             KeyCode.PHONE_WAIT -> evaluator.context()?.getString(R.string.key__phone_wait)
             KeyCode.SPACE, KeyCode.CJK_SPACE -> {
                 when (evaluator.keyboard.mode) {
-                    KeyboardMode.CHARACTERS -> evaluator.subtype.primaryLocale.let { locale ->
-                        computeLanguageDisplayName(locale, evaluator.displayLanguageNamesIn())
+                    KeyboardMode.CHARACTERS -> {
+                        val fallback = computeLanguageDisplayName(
+                            evaluator.subtype.primaryLocale,
+                            evaluator.displayLanguageNamesIn(),
+                        )
+                        AksharSubtypeDisplay.spaceBarLabel(
+                            subtype = evaluator.subtype,
+                            displayLanguageNamesIn = evaluator.displayLanguageNamesIn(),
+                            fallbackLocaleDisplayName = fallback,
+                        )
                     }
                     else -> null
                 }
+            }
+            KeyCode.LANGUAGE_SWITCH -> {
+                AksharSubtypeDisplay.flagBadge(evaluator.subtype)
             }
             KeyCode.IME_UI_MODE_TEXT,
             KeyCode.VIEW_CHARACTERS -> {
@@ -262,8 +277,18 @@ fun ComputingEvaluator.computeImageVector(data: KeyData): ImageVector? {
         KeyCode.IME_UI_MODE_CLIPBOARD -> {
             Icons.AutoMirrored.Outlined.Assignment
         }
+        KeyCode.IME_UI_MODE_HANDWRITING -> {
+            Icons.Default.Draw
+        }
+        KeyCode.IME_UI_MODE_TEXT_EDITING -> {
+            Icons.Default.OpenWith
+        }
+        KeyCode.IME_UI_MODE_NEPALI_UTILITIES -> {
+            Icons.Default.CalendarMonth
+        }
         KeyCode.LANGUAGE_SWITCH -> {
-            Icons.Default.Language
+            // Rendered via flag/mode badge label (🇳🇵 / 🇺🇸→🇳🇵 / 🇳🇵अ / 🇺🇸) instead of monochrome globe icon
+            null
         }
         KeyCode.SETTINGS -> {
             Icons.Default.Settings

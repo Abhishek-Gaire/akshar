@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2022-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,6 +24,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import android.net.Uri
+import android.os.PersistableBundle
 import android.provider.BaseColumns
 import android.provider.MediaStore.Images.Media
 import android.provider.OpenableColumns
@@ -106,6 +108,16 @@ data class ClipboardItem @OptIn(ExperimentalSerializationApi::class) constructor
         private val MEDIA_PROJECTION = arrayOf(OpenableColumns.DISPLAY_NAME)
 
         const val FLORIS_CLIP_LABEL = "florisboard/clipboard_item"
+        internal const val EXTRA_IS_SENSITIVE_COMPAT = "android.content.extra.IS_SENSITIVE"
+
+        fun isClipDataSensitive(data: ClipData): Boolean {
+            val extras = data.description?.extras ?: return false
+            return if (AndroidVersion.ATLEAST_API33_T) {
+                extras.getBoolean(EXTRA_IS_SENSITIVE, false)
+            } else {
+                extras.getBoolean(EXTRA_IS_SENSITIVE_COMPAT, false)
+            }
+        }
 
         fun text(text: String): ClipboardItem {
             return ClipboardItem(
@@ -132,11 +144,7 @@ data class ClipboardItem @OptIn(ExperimentalSerializationApi::class) constructor
                 else -> ItemType.TEXT
             }
 
-            val isSensitive = if (AndroidVersion.ATLEAST_API33_T) {
-                data.description?.extras?.getBoolean(EXTRA_IS_SENSITIVE) ?: false
-            } else {
-                false
-            }
+            val isSensitive = isClipDataSensitive(data)
 
             val isRemoteDevice = if (AndroidVersion.ATLEAST_API34_U) {
                 data.description?.extras?.getBoolean(EXTRA_IS_REMOTE_DEVICE) ?: false
@@ -145,7 +153,7 @@ data class ClipboardItem @OptIn(ExperimentalSerializationApi::class) constructor
             }
 
             val uri = if (type == ItemType.IMAGE || type == ItemType.VIDEO) {
-                if (dataItem.uri.authority == ClipboardMediaProvider.AUTHORITY || !cloneUri) {
+                if (dataItem.uri.authority == ClipboardMediaProvider.AUTHORITY || !cloneUri || isSensitive) {
                     dataItem.uri
                 } else {
                     var displayName = when (type) {
@@ -210,7 +218,7 @@ data class ClipboardItem @OptIn(ExperimentalSerializationApi::class) constructor
      * Creates a new ClipData which has the same contents as this.
      */
     fun toClipData(context: Context): ClipData {
-        return when (type) {
+        val clipData = when (type) {
             ItemType.TEXT -> {
                 ClipData.newPlainText(FLORIS_CLIP_LABEL, text)
             }
@@ -218,6 +226,16 @@ data class ClipboardItem @OptIn(ExperimentalSerializationApi::class) constructor
                 ClipData.newUri(context.contentResolver, FLORIS_CLIP_LABEL, uri)
             }
         }
+        if (isSensitive) {
+            clipData.description.extras = PersistableBundle().apply {
+                if (AndroidVersion.ATLEAST_API33_T) {
+                    putBoolean(EXTRA_IS_SENSITIVE, true)
+                } else {
+                    putBoolean(EXTRA_IS_SENSITIVE_COMPAT, true)
+                }
+            }
+        }
+        return clipData
     }
 
     /**

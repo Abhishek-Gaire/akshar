@@ -32,8 +32,23 @@ import kotlin.math.sqrt
  *    with [PhoneticSyllableLattice] spellings for unseen words.
  * 4. **Context** – bigrams with `previousNepaliWord` boost likely continuations (`मेरो` -> `नाम`).
  * 5. **Verbatim fallback** – the Latin token is always offered (when `maxCandidates >= 2`).
+ *
+ * Phase 2 additions (all optional, Phase 1 behaviour is unchanged with the defaults):
+ * - an [EnglishWordEngine] (constructor or per call) recognises real English words beyond the
+ *   built-in code-switch list. Such a word is ranked first only when the token has no explicit or
+ *   exact Nepali reading (so `ram` still gives `राम`), and is otherwise offered right after the
+ *   best Devanagari candidate;
+ * - a [UserLexiconOverlay] adds shortcut expansions (offered first, never auto-committed), boosts
+ *   personal words, removes blocked words and stops auto-committing a conversion the user has
+ *   rejected before;
+ * - possibly offensive lexicon entries are never offered unsolicited (completions, phonetic
+ *   neighbours) unless `allowPossiblyOffensive` is `true`; when the user typed the exact reading
+ *   it is still offered, but never auto-committed.
  */
-class RomanizedNepaliTransliterator(private val lexicon: NepaliCoreLexicon = NepaliCoreLexicon.default()) {
+class RomanizedNepaliTransliterator(
+    private val lexicon: NepaliCoreLexicon = NepaliCoreLexicon.default(),
+    private val englishEngine: EnglishWordEngine? = null,
+) {
 
     fun isBypassedToken(token: String): Boolean {
         val t = token.trim()
@@ -53,11 +68,20 @@ class RomanizedNepaliTransliterator(private val lexicon: NepaliCoreLexicon = Nep
         romanizedWord: String,
         previousNepaliWord: String? = null,
         maxCandidates: Int = 5,
+        overlay: UserLexiconOverlay? = null,
+        allowPossiblyOffensive: Boolean = false,
+        englishEngine: EnglishWordEngine? = this.englishEngine,
     ): List<TransliterationCandidate> {
         val token = romanizedWord.trim()
         if (token.isEmpty() || maxCandidates <= 0) return emptyList()
+        val expansion = if (maxCandidates >= 2) overlay?.expansionFor(token) else null
         if (isBypassedToken(token)) {
-            return listOf(TransliterationCandidate(token, 1.0, isAutoCommit = false, isVerbatim = true))
+            val verbatim = TransliterationCandidate(token, 1.0, isAutoCommit = false, isVerbatim = true)
+            return if (expansion != null) {
+                listOf(TransliterationCandidate(expansion, 1.0, isAutoCommit = false), verbatim)
+            } else {
+                listOf(verbatim)
+            }
         }
         val lower = token.lowercase()
         val previous = previousNepaliWord?.trim()?.takeIf { it.isNotEmpty() }
@@ -71,14 +95,31 @@ class RomanizedNepaliTransliterator(private val lexicon: NepaliCoreLexicon = Nep
 
         // Lexicon: explicit aliases, romanization and phonetic keys.
         var hasExplicitNepaliAlias = false
+        var hasExactNepaliReading = false
+        val typedExactly = HashSet<String>()
         for (m in lexicon.lookupRomanized(lower)) {
             var s = 4.0 * m.quality * m.quality + 1.2 * frequencyNorm(m.entry.frequency)
             if (m.explicitAlias) {
                 s += 1.5
                 hasExplicitNepaliAlias = true
             }
-            if (m.autoExact) s += 0.8
+            if (m.autoExact) {
+                s += 0.8
+                hasExactNepaliReading = true
+            }
+            if (m.explicitAlias || m.autoExact) typedExactly.add(m.entry.word)
             offer(m.entry.word, s)
+        }
+
+        // Personal Nepali words of the user (phonetic match on their romanization).
+        if (overlay != null) {
+            for ((p, q) in overlay.personalWordsMatchingRoman(lower)) {
+                offer(p.word, 4.0 * q * q + 1.2 * frequencyNorm(p.frequency))
+                if (q >= 1.0) {
+                    hasExactNepaliReading = true
+                    typedExactly.add(p.word)
+                }
+            }
         }
 
         // Phonetic syllable lattice for unseen words (and as extra evidence for known ones).
@@ -106,13 +147,41 @@ class RomanizedNepaliTransliterator(private val lexicon: NepaliCoreLexicon = Nep
             }
         }
 
+        // User overlay (blocked/personal words) and offensive-word filtering.
+        val noAutoCommit = HashSet<String>()
+        for (w in scores.keys.toList()) {
+            if (overlay != null && overlay.isBlocked(w)) {
+                scores.remove(w)
+                continue
+            }
+            if (!allowPossiblyOffensive && lexicon.isPossiblyOffensive(w)) {
+                if (w in typedExactly) noAutoCommit.add(w) else scores.remove(w)
+                continue
+            }
+            if (overlay != null) {
+                if (overlay.isPersonalWord(w)) scores[w] = scores.getValue(w) + PERSONAL_BOOST
+                if (overlay.isCorrectionSuppressed(lower, w)) noAutoCommit.add(w)
+            }
+        }
+
         val ranked = scores.entries
             .sortedWith(compareByDescending<Map.Entry<String, Double>> { it.value }.thenBy { it.key })
             .map { it.key to it.value }
 
-        val isEnglish = lower in EnglishCodeSwitchWords.words
-        val englishFirst = isEnglish && !hasExplicitNepaliAlias
-        val devanagariSlots = if (maxCandidates == 1) 1 else maxCandidates - 1
+        val curatedEnglish = lower in EnglishCodeSwitchWords.words
+        val personalEnglish = overlay?.personalWord(token)?.let { !DevanagariUnicodeComposer.containsDevanagari(it.word) } == true
+        val engineEnglish = !curatedEnglish && !personalEnglish && englishEngine != null &&
+            lower.length >= MIN_ENGINE_ENGLISH_LENGTH &&
+            (englishEngine.isKnownEnglishWord(token) || englishEngine.isKnownEnglishWord(lower.replaceFirstChar { it.uppercaseChar() })) &&
+            (allowPossiblyOffensive || !englishEngine.isPossiblyOffensive(token))
+        val isEnglish = curatedEnglish || personalEnglish || engineEnglish
+        val englishFirst = when {
+            curatedEnglish || personalEnglish -> !hasExplicitNepaliAlias
+            engineEnglish -> !hasExplicitNepaliAlias && !hasExactNepaliReading
+            else -> false
+        }
+        val bodyMax = if (expansion != null) maxCandidates - 1 else maxCandidates
+        val devanagariSlots = if (bodyMax == 1) 1 else bodyMax - 1
         val top = ranked.take(devanagariSlots)
         val topScore = top.firstOrNull()?.second ?: 0.0
 
@@ -129,18 +198,21 @@ class RomanizedNepaliTransliterator(private val lexicon: NepaliCoreLexicon = Nep
                 ordered.add(Triple(token, VERBATIM_SCORE, true))
             }
         }
-        val finalList = ordered.take(maxCandidates)
+        val finalList = ordered.take(bodyMax)
         val confidences = softmax(finalList.map { it.second })
         var autoCommitAssigned = englishFirst
-        return finalList.mapIndexed { i, (text, _, verbatim) ->
-            val autoCommit = !autoCommitAssigned && !verbatim && i == 0
+        val body = finalList.mapIndexed { i, (text, _, verbatim) ->
+            val autoCommit = !autoCommitAssigned && !verbatim && i == 0 && text !in noAutoCommit
             if (autoCommit) autoCommitAssigned = true
             TransliterationCandidate(text, confidences[i], isAutoCommit = autoCommit, isVerbatim = verbatim)
         }
+        return if (expansion != null) listOf(TransliterationCandidate(expansion, 1.0, isAutoCommit = false)) + body else body
     }
 
     private companion object {
         const val VERBATIM_SCORE = 0.5
+        const val PERSONAL_BOOST = 1.0
+        const val MIN_ENGINE_ENGLISH_LENGTH = 3
         val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
         val DOMAIN = Regex("^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+(/\\S*)?$")
         val CAMEL_CASE = Regex("[a-z][A-Z]")

@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,12 +23,20 @@ import org.florisboard.lib.android.copyRecursively
 import org.florisboard.lib.android.write
 import org.florisboard.lib.kotlin.io.FsDir
 import org.florisboard.lib.kotlin.io.FsFile
+import java.io.ByteArrayOutputStream
 import java.io.FileOutputStream
+import java.io.IOException
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 object ZipUtils {
+    const val MAX_ENTRIES = 4_096
+    const val MAX_ENTRY_BYTES = 50L * 1024 * 1024
+    const val MAX_TOTAL_UNCOMPRESSED_BYTES = 100L * 1024 * 1024
+    const val MAX_READ_FILE_BYTES = 10L * 1024 * 1024
+    private const val COPY_BUFFER_SIZE = 8 * 1024
+
     fun readFileFromArchive(context: Context, zipRef: FlorisRef, relPath: String) = runCatching<String> {
         when {
             zipRef.isAssets -> {
@@ -36,16 +45,46 @@ object ZipUtils {
             zipRef.isCache || zipRef.isInternal -> {
                 val flexHandle = FsFile(zipRef.absolutePath(context))
                 check(flexHandle.isFile) { "Given ref $zipRef is not a file!" }
-                var fileContents: String? = null
-                ZipFile(flexHandle).use { flexFile ->
-                    flexFile.getEntry(relPath)?.let { flexEntry ->
-                        fileContents = flexFile.getInputStream(flexEntry).bufferedReader().use { it.readText() }
-                    }
-                }
-                fileContents ?: error("Failed to load requested file $relPath")
+                readFileFromArchive(flexHandle, relPath, MAX_READ_FILE_BYTES)
             }
             else -> error("Unsupported source!")
         }
+    }
+
+    internal fun readFileFromArchive(
+        srcFile: FsFile,
+        relPath: String,
+        maxReadFileBytes: Long = MAX_READ_FILE_BYTES,
+    ): String {
+        check(srcFile.isFile) { "Given file $srcFile is not a file!" }
+        ZipFile(srcFile).use { flexFile ->
+            val flexEntry = flexFile.getEntry(relPath)
+                ?: error("Failed to load requested file $relPath")
+            return flexFile.readEntryTextBounded(flexEntry, maxReadFileBytes)
+        }
+    }
+
+    private fun ZipFile.readEntryTextBounded(
+        entry: ZipEntry,
+        maxBytes: Long,
+    ): String {
+        val output = ByteArrayOutputStream()
+        val buffer = ByteArray(COPY_BUFFER_SIZE)
+        var totalRead = 0L
+        this.getInputStream(entry).use { inStream ->
+            while (true) {
+                val read = inStream.read(buffer)
+                if (read == -1) break
+                totalRead += read
+                if (totalRead > maxBytes) {
+                    throw SecurityException(
+                        "Zip entry '${entry.name}' exceeds maximum readable size ($maxBytes bytes)."
+                    )
+                }
+                output.write(buffer, 0, read)
+            }
+        }
+        return output.toString(Charsets.UTF_8.name())
     }
 
     fun zip(context: Context, srcRef: FlorisRef, dstRef: FlorisRef) =
@@ -135,41 +174,139 @@ object ZipUtils {
      * @throws java.io.IOException If an I/O error has occurred.
      */
     fun unzip(srcFile: FsFile, dstDir: FsDir) {
+        unzipWithLimits(
+            srcFile = srcFile,
+            dstDir = dstDir,
+            maxEntries = MAX_ENTRIES,
+            maxEntryBytes = MAX_ENTRY_BYTES,
+            maxTotalUncompressedBytes = MAX_TOTAL_UNCOMPRESSED_BYTES,
+        )
+    }
+
+    internal fun unzipWithLimits(
+        srcFile: FsFile,
+        dstDir: FsDir,
+        maxEntries: Int = MAX_ENTRIES,
+        maxEntryBytes: Long = MAX_ENTRY_BYTES,
+        maxTotalUncompressedBytes: Long = MAX_TOTAL_UNCOMPRESSED_BYTES,
+    ) {
         require(srcFile.exists() && srcFile.isFile) { "Given src file `$srcFile` is not valid or a directory." }
         dstDir.mkdirs()
+        val canonicalDstDir = dstDir.canonicalPath
+        val canonicalDstDirPrefix = if (canonicalDstDir.endsWith(FsFile.separator)) {
+            canonicalDstDir
+        } else {
+            canonicalDstDir + FsFile.separator
+        }
+        var entryCount = 0
+        var totalUncompressedBytes = 0L
+
         ZipFile(srcFile).use { flexFile ->
             val flexEntries = flexFile.entries()
             while (flexEntries.hasMoreElements()) {
                 val flexEntry = flexEntries.nextElement()
-                if (flexEntry.name.length > 255) {
+                entryCount++
+                if (entryCount > maxEntries) {
+                    throw SecurityException(
+                        "Zip archive exceeds maximum entry count ($maxEntries)."
+                    )
+                }
+
+                val entryName = flexEntry.name
+                if (entryName.indexOf('\u0000') >= 0) {
+                    throw SecurityException("Zip-Slip path traversal detected: null byte in entry name.")
+                }
+
+                val flexEntryFile = FsFile(dstDir, entryName)
+                val canonicalEntry = flexEntryFile.canonicalPath
+                if (flexEntry.isDirectory && canonicalEntry == canonicalDstDir) {
                     continue
                 }
-                val flexEntryFile = FsFile(dstDir, flexEntry.name)
-                val canonicalDestinationDirPath = dstDir.canonicalPath
-                val canonicalDestinationFilePath = flexEntryFile.canonicalPath
-                if (canonicalDestinationFilePath.length > 1023) {
-                    continue
+                if (!canonicalEntry.startsWith(canonicalDstDirPrefix)) {
+                    throw SecurityException("Zip-Slip path traversal detected: $entryName")
                 }
-                if (!canonicalDestinationFilePath.startsWith(canonicalDestinationDirPath + FsFile.separator)) {
-                    continue
+
+                val targetFile = FsFile(canonicalEntry)
+                val parentDir = targetFile.parentFile
+                    ?: throw SecurityException("Zip-Slip path traversal detected: $entryName")
+                val canonicalParent = parentDir.canonicalPath
+                if (canonicalParent != canonicalDstDir && !canonicalParent.startsWith(canonicalDstDirPrefix)) {
+                    throw SecurityException("Zip-Slip path traversal detected: $entryName")
                 }
+
                 if (flexEntry.isDirectory) {
-                    flexEntryFile.mkdir()
+                    if (!targetFile.exists() && !targetFile.mkdirs() && !targetFile.isDirectory) {
+                        throw IOException("Failed to create directory: $targetFile")
+                    }
+                    if (!targetFile.canonicalPath.startsWith(canonicalDstDirPrefix)) {
+                        throw SecurityException("Zip-Slip path traversal detected: $entryName")
+                    }
                 } else {
-                    flexFile.copy(flexEntry, flexEntryFile)
+                    if (!parentDir.exists() && !parentDir.mkdirs() && !parentDir.isDirectory) {
+                        throw IOException("Failed to create parent directory: $parentDir")
+                    }
+                    val verifiedParent = parentDir.canonicalPath
+                    if (verifiedParent != canonicalDstDir && !verifiedParent.startsWith(canonicalDstDirPrefix)) {
+                        throw SecurityException("Zip-Slip path traversal detected: $entryName")
+                    }
+                    val verifiedEntry = targetFile.canonicalPath
+                    if (!verifiedEntry.startsWith(canonicalDstDirPrefix)) {
+                        throw SecurityException("Zip-Slip path traversal detected: $entryName")
+                    }
+
+                    val bytesWritten = flexFile.copyBounded(
+                        srcEntry = flexEntry,
+                        dstFile = targetFile,
+                        maxEntryBytes = maxEntryBytes,
+                        totalBytesWrittenSoFar = totalUncompressedBytes,
+                        maxTotalUncompressedBytes = maxTotalUncompressedBytes,
+                    )
+                    totalUncompressedBytes += bytesWritten
                 }
             }
         }
     }
 
-    private fun ZipFile.copy(srcEntry: ZipEntry, dstFile: FsFile) {
-        dstFile.outputStream().use { outStream ->
-            if (srcEntry.size > 100000000) {
-                return
-            }
+    private fun ZipFile.copyBounded(
+        srcEntry: ZipEntry,
+        dstFile: FsFile,
+        maxEntryBytes: Long,
+        totalBytesWrittenSoFar: Long,
+        maxTotalUncompressedBytes: Long,
+    ): Long {
+        val remainingArchiveBytes = maxTotalUncompressedBytes - totalBytesWrittenSoFar
+        var entryBytesWritten = 0L
+        var limitExceededMessage: String? = null
+        val buffer = ByteArray(COPY_BUFFER_SIZE)
+        try {
             this.getInputStream(srcEntry).use { inStream ->
-                inStream.copyTo(outStream)
+                dstFile.outputStream().use { outStream ->
+                    while (true) {
+                        val read = inStream.read(buffer)
+                        if (read == -1) break
+                        entryBytesWritten += read
+                        if (entryBytesWritten > maxEntryBytes) {
+                            limitExceededMessage =
+                                "Zip entry '${srcEntry.name}' exceeds maximum uncompressed size ($maxEntryBytes bytes)."
+                            break
+                        }
+                        if (entryBytesWritten > remainingArchiveBytes) {
+                            limitExceededMessage =
+                                "Zip archive exceeds maximum total uncompressed size ($maxTotalUncompressedBytes bytes)."
+                            break
+                        }
+                        outStream.write(buffer, 0, read)
+                    }
+                }
             }
+        } catch (t: Throwable) {
+            dstFile.delete()
+            throw t
         }
+        if (limitExceededMessage != null) {
+            dstFile.delete()
+            throw SecurityException(limitExceededMessage)
+        }
+        return entryBytesWritten
     }
 }

@@ -79,6 +79,12 @@
     <string name="quick_action__ime_ui_mode_clipboard__tooltip">Open clipboard history</string>
     <string name="quick_action__ime_ui_mode_media" comment="Please mind the limited available space for the quick action strings">Emoji</string>
     <string name="quick_action__ime_ui_mode_media__tooltip">Open emoji panel</string>
+    <string name="quick_action__ime_ui_mode_handwriting" comment="Please mind the limited available space for the quick action strings">Handwriting</string>
+    <string name="quick_action__ime_ui_mode_handwriting__tooltip">Open Nepali handwriting pad</string>
+    <string name="quick_action__ime_ui_mode_text_editing" comment="Please mind the limited available space for the quick action strings">Text edit</string>
+    <string name="quick_action__ime_ui_mode_text_editing__tooltip">Open text editing and cursor controls</string>
+    <string name="quick_action__ime_ui_mode_nepali_utilities" comment="Please mind the limited available space for the quick action strings">Nepali tools</string>
+    <string name="quick_action__ime_ui_mode_nepali_utilities__tooltip">Open Bikram Sambat date, Preeti converter, and Nepali snippets</string>
     <string name="quick_action__language_switch" comment="Please mind the limited available space for the quick action strings">Switch language</string>
     <string name="quick_action__language_switch__tooltip">Perform language switch</string>
     <string name="quick_action__settings" comment="Please mind the limited available space for the quick action strings">Settings</string>
@@ -489,6 +495,10 @@
     <string name="pref__suggestion__api30_inline_suggestions_enabled__summary" comment="Preference summary">Show inline suggestions provided by autofill services</string>
     <string name="pref__suggestion__incognito_mode__label" comment="Label of Incognito mode preference in Typing">Incognito mode</string>
     <string name="pref__correction__title" comment="Preference group title">Corrections</string>
+    <string name="pref__correction__auto_correct__label" comment="Preference title">Conservative auto-correction</string>
+    <string name="pref__correction__auto_correct__summary" comment="Preference summary">Fix high-confidence typos on Space (press Backspace immediately to undo). Traditional Bakaman remains suggestion-only.</string>
+    <string name="autocorrect__toast_after_enabled">Conservative auto-correction enabled</string>
+    <string name="autocorrect__toast_after_disabled">Conservative auto-correction disabled</string>
     <string name="pref__correction__auto_capitalization__label" comment="Preference title">Auto-capitalization</string>
     <string name="pref__correction__auto_capitalization__summary" comment="Preference summary">Capitalize words based on the current input context</string>
     <string name="pref__correction__auto_space_punctuation__label" comment="Preference title">Auto-space after punctuation</string>

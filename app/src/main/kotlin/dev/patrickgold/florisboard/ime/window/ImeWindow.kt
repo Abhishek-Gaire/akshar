@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2025-2026 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -60,12 +61,16 @@ import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.devtools.DevtoolsOverlay
 import dev.patrickgold.florisboard.ime.ImeUiMode
 import dev.patrickgold.florisboard.ime.clipboard.ClipboardInputLayout
+import dev.patrickgold.florisboard.ime.handwriting.HandwritingInputPanel
 import dev.patrickgold.florisboard.ime.input.LocalInputFeedbackController
 import dev.patrickgold.florisboard.ime.keyboard.ProvideKeyboardRowBaseHeight
 import dev.patrickgold.florisboard.ime.media.MediaInputLayout
 import dev.patrickgold.florisboard.ime.sheet.BottomSheetWindow
 import dev.patrickgold.florisboard.ime.text.TextInputLayout
+import dev.patrickgold.florisboard.ime.text.editing.TextEditingPanel
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
+import dev.patrickgold.florisboard.ime.utilities.NepaliUtilitiesPanel
+import dev.patrickgold.florisboard.ime.voice.VoiceInputPanel
 import dev.patrickgold.florisboard.keyboardManager
 import kotlinx.coroutines.delay
 import org.florisboard.lib.compose.ProvideActualLayoutDirection
@@ -227,6 +232,10 @@ private fun ImeInnerWindow() {
                 ImeUiMode.TEXT -> TextInputLayout()
                 ImeUiMode.MEDIA -> ProvideActualLayoutDirection { MediaInputLayout() }
                 ImeUiMode.CLIPBOARD -> ProvideActualLayoutDirection { ClipboardInputLayout() }
+                ImeUiMode.VOICE -> ProvideActualLayoutDirection { VoiceInputPanel() }
+                ImeUiMode.HANDWRITING -> ProvideActualLayoutDirection { HandwritingInputPanel() }
+                ImeUiMode.TEXT_EDITING -> ProvideActualLayoutDirection { TextEditingPanel() }
+                ImeUiMode.NEPALI_UTILITIES -> ProvideActualLayoutDirection { NepaliUtilitiesPanel() }
             }
             ImeSystemUiFloating()
         }

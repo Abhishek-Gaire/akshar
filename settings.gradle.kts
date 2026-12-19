@@ -43,12 +43,14 @@ dependencyResolutionManagement {
 }
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-include(":app")
-//include(":benchmark")
 include(":core:nepali-linguistics")
-include(":lib:android")
-include(":lib:color")
-include(":lib:compose")
-include(":lib:kotlin")
-include(":lib:native")
-include(":lib:snygg")
+if (providers.gradleProperty("akshar.kmpOnly").orNull != "true") {
+    include(":app")
+    //include(":benchmark")
+    include(":lib:android")
+    include(":lib:color")
+    include(":lib:compose")
+    include(":lib:kotlin")
+    include(":lib:native")
+    include(":lib:snygg")
+}

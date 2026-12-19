@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,6 +20,7 @@ package dev.patrickgold.florisboard.app
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -42,6 +44,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import dev.patrickgold.florisboard.BuildConfig
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.apptheme.FlorisAppTheme
 import dev.patrickgold.florisboard.app.ext.ExtensionImportScreenType
@@ -55,6 +58,7 @@ import dev.patrickgold.florisboard.lib.compose.rememberPreviewFieldController
 import dev.patrickgold.florisboard.lib.util.AppVersionUtils
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import dev.patrickgold.jetpref.datastore.ui.ProvideDefaultDialogPrefStrings
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import org.florisboard.lib.android.AndroidVersion
 import org.florisboard.lib.android.hideAppIcon
@@ -150,15 +154,37 @@ class FlorisAppActivity : ComponentActivity() {
         }
     }
 
+    private fun isBlockedReleaseDevtoolsDeepLink(uri: Uri?): Boolean {
+        if (BuildConfig.DEBUG || uri == null) return false
+        if (!uri.scheme.equals("ui", ignoreCase = true)) return false
+        if (!uri.host.equals("akshar", ignoreCase = true)) return false
+        val normalizedPath = uri.path?.trimStart('/')?.lowercase(Locale.ROOT) ?: return false
+        return normalizedPath == "devtools" ||
+            normalizedPath.startsWith("devtools/") ||
+            normalizedPath == "export-debug-log" ||
+            normalizedPath.startsWith("export-debug-log/")
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
 
-        if (intent.action == Intent.ACTION_VIEW && intent.categories?.contains(Intent.CATEGORY_BROWSABLE) == true) {
-            intentToBeHandled = intent
+        val data = intent.data
+        val isUiScheme = data?.scheme.equals("ui", ignoreCase = true)
+        if (intent.action == Intent.ACTION_VIEW && isUiScheme) {
+            val isBrowsable = intent.categories?.contains(Intent.CATEGORY_BROWSABLE) == true
+            intentToBeHandled = if (isBrowsable && !isBlockedReleaseDevtoolsDeepLink(data)) {
+                intent
+            } else {
+                null
+            }
             return
         }
-        if (intent.action == Intent.ACTION_VIEW && intent.data != null) {
+        if (intent.action == Intent.ACTION_VIEW && intent.categories?.contains(Intent.CATEGORY_BROWSABLE) == true) {
+            intentToBeHandled = if (isBlockedReleaseDevtoolsDeepLink(data)) null else intent
+            return
+        }
+        if (intent.action == Intent.ACTION_VIEW && data != null) {
             intentToBeHandled = intent
             return
         }
@@ -207,16 +233,22 @@ class FlorisAppActivity : ComponentActivity() {
         LaunchedEffect(intentToBeHandled) {
             val intent = intentToBeHandled
             if (intent != null) {
-                if (intent.action == Intent.ACTION_VIEW && intent.categories?.contains(Intent.CATEGORY_BROWSABLE) == true) {
-                    navController.handleDeepLink(intent)
+                val isBrowsable = intent.categories?.contains(Intent.CATEGORY_BROWSABLE) == true
+                val isUiScheme = intent.data?.scheme.equals("ui", ignoreCase = true)
+                if (intent.action == Intent.ACTION_VIEW && (isBrowsable || isUiScheme)) {
+                    if (isBrowsable && !isBlockedReleaseDevtoolsDeepLink(intent.data)) {
+                        navController.handleDeepLink(intent)
+                    }
                 } else {
                     val data = if (intent.action == Intent.ACTION_VIEW) {
-                        intent.data!!
+                        intent.data
                     } else {
-                        intent.clipData!!.getItemAt(0).uri
+                        intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
                     }
-                    val workspace = runCatching { cacheManager.readFromUriIntoCache(data) }.getOrNull()
-                    navController.navigate(Routes.Ext.Import(ExtensionImportScreenType.EXT_ANY, workspace?.uuid))
+                    if (data != null) {
+                        val workspace = runCatching { cacheManager.readFromUriIntoCache(data) }.getOrNull()
+                        navController.navigate(Routes.Ext.Import(ExtensionImportScreenType.EXT_ANY, workspace?.uuid))
+                    }
                 }
             }
             intentToBeHandled = null

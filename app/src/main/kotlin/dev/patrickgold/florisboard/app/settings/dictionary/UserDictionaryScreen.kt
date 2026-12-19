@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -150,6 +151,7 @@ fun UserDictionaryScreen(type: UserDictionaryType) = FlorisScreen {
             runCatching {
                 db.importCombinedList(context, uri)
             }.onSuccess {
+                dictionaryManager.notifyUserDictionaryChanged()
                 buildUi()
                 context.showLongToastSync(R.string.settings__udm__dictionary_import_success)
             }.onFailure { error ->
@@ -159,7 +161,7 @@ fun UserDictionaryScreen(type: UserDictionaryType) = FlorisScreen {
     )
 
     val exportDictionary = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument(),
+        contract = ActivityResultContracts.CreateDocument("text/plain"),
         onResult = { uri ->
             // If uri is null it indicates that the selection activity was cancelled (mostly
             // by pressing the back button), so we don't display an error message here.
@@ -335,7 +337,7 @@ fun UserDictionaryScreen(type: UserDictionaryType) = FlorisScreen {
                         val entry = UserDictionaryEntry(
                             id = wordEntry.id,
                             word = word.trim(),
-                            freq = freq.toInt(10),
+                            freq = freq.trim().toInt(10),
                             shortcut = shortcut.trim().takeIf { it.isNotBlank() },
                             locale = locale.trim().takeIf { it.isNotBlank() }?.let {
                                 // Normalize tag
@@ -347,6 +349,7 @@ fun UserDictionaryScreen(type: UserDictionaryType) = FlorisScreen {
                         } else {
                             userDictionaryDao()?.update(entry)
                         }
+                        dictionaryManager.notifyUserDictionaryChanged()
                         userDictionaryEntryForDialog = null
                         buildUi()
                     }
@@ -362,6 +365,7 @@ fun UserDictionaryScreen(type: UserDictionaryType) = FlorisScreen {
                 },
                 onNeutral = {
                     userDictionaryDao()?.delete(wordEntry)
+                    dictionaryManager.notifyUserDictionaryChanged()
                     userDictionaryEntryForDialog = null
                     buildUi()
                 },

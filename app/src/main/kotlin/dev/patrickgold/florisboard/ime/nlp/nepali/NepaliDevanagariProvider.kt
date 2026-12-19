@@ -26,39 +26,41 @@ import dev.patrickgold.florisboard.ime.nlp.SpellingResult
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.SuggestionProvider
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
+import dev.patrickgold.florisboard.keyboardManager
 import org.akshar.linguistics.DevanagariScript
-import org.akshar.linguistics.NepaliCoreLexicon
-import org.akshar.linguistics.NepaliWordPredictor
+import org.akshar.linguistics.TransliterationCandidate
 
 /**
- * Conservative Devanagari word completion and next-word suggestion provider for
- * Traditional Nepali Bakaman (बकमान) and Direct Nepali Alphabet typing.
+ * Conservative Devanagari word completion, spelling-suggestion, and next-word prediction provider
+ * for Traditional Nepali Bakaman (बकमान) and Direct Nepali Alphabet typing.
  *
- * Never enables aggressive auto-commit (`isEligibleForAutoCommit = false` always),
- * preserving traditional typist accuracy and valid literary/proper nouns.
+ * Backed by the shared 50,000-word Nepali dictionary (LibreOffice/MPP LGPL-2.1) and the user's
+ * personal dictionary overlay. Always remains suggestion-only (`isEligibleForAutoCommit = false`)
+ * to preserve traditional typist accuracy, literary forms, and proper nouns.
  */
 class NepaliDevanagariProvider(
-    @Suppress("unused") private val context: Context,
+    private val context: Context,
 ) : SpellingProvider, SuggestionProvider {
     companion object {
         const val ProviderId = "org.akshar.nlp.providers.nepali.devanagari"
     }
 
+    private val keyboardManager by context.keyboardManager()
+
     override val providerId: String = ProviderId
     override val forcesSuggestionOn: Boolean get() = false
 
-    private val predictor by lazy { NepaliWordPredictor(NepaliCoreLexicon.default()) }
-
     override suspend fun create() {
-        // Lazy init on first preload or suggestion
+        AksharLinguisticsStore.ensureLoaded(context)
     }
 
     override suspend fun preload(subtype: Subtype) {
-        predictor
+        AksharLinguisticsStore.ensureLoaded(context)
+        AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
     }
 
     override suspend fun destroy() {
-        // Pure Kotlin in-memory structures require no manual teardown
+        // Shared process-wide structures require no per-provider teardown
     }
 
     override suspend fun spell(
@@ -70,7 +72,22 @@ class NepaliDevanagariProvider(
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
     ): SpellingResult {
-        return SpellingResult.validWord()
+        AksharLinguisticsStore.ensureLoaded(context)
+        val overlay = AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
+        if (AksharLinguisticsStore.nepaliAutocorrect.isValidWord(word, overlay)) {
+            return SpellingResult.validWord()
+        }
+        val corrections = AksharLinguisticsStore.nepaliAutocorrect.corrections(
+            typed = word,
+            maxCandidates = maxSuggestionCount.coerceIn(1, 5),
+            allowPossiblyOffensive = allowPossiblyOffensive,
+            overlay = overlay,
+        ).map { it.word }
+        return if (corrections.isNotEmpty()) {
+            SpellingResult.typo(corrections.toTypedArray())
+        } else {
+            SpellingResult.validWord()
+        }
     }
 
     override suspend fun suggest(
@@ -80,21 +97,52 @@ class NepaliDevanagariProvider(
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
     ): List<SuggestionCandidate> {
+        AksharLinguisticsStore.ensureLoaded(context)
         val limit = maxCandidateCount.coerceIn(1, 8)
         val composing = content.composingText
-        val results = if (composing.isNotBlank()) {
+        val overlay = AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
+        val results: List<TransliterationCandidate> = if (composing.isNotBlank()) {
             val prevWord = extractPreviousWord(content.textBeforeSelection, composing)
-            predictor.predictCompletions(
+            val completions = AksharLinguisticsStore.nepaliPredictor.predictCompletions(
                 devanagariPrefix = composing,
                 previousNepaliWord = prevWord,
                 maxCandidates = limit,
+                overlay = overlay,
+                allowPossiblyOffensive = allowPossiblyOffensive,
             )
+            // Offer conservative Devanagari spelling suggestions (e.g., बिकाश -> विकास) alongside
+            // completions when the typed word is not yet in the lexicon, without auto-committing.
+            val combined = LinkedHashMap<String, TransliterationCandidate>()
+            for (c in completions) {
+                combined[c.text] = c
+            }
+            if (!AksharLinguisticsStore.nepaliAutocorrect.isValidWord(composing, overlay) && composing.length >= 2) {
+                val autocorrectSuggestions = AksharLinguisticsStore.nepaliAutocorrect.suggest(
+                    typed = composing,
+                    previousWord = prevWord,
+                    maxCandidates = limit,
+                    conservativeAutocorrectOptIn = false,
+                    allowPossiblyOffensive = allowPossiblyOffensive,
+                    overlay = overlay,
+                )
+                for (c in autocorrectSuggestions) {
+                    if (c.text != composing && !combined.containsKey(c.text)) {
+                        combined[c.text] = c.copy(isAutoCommit = false)
+                    }
+                }
+            }
+            combined.values.take(limit)
         } else {
             val textBefore = content.textBeforeSelection
             if (textBefore.endsWith(' ')) {
                 val prevWord = extractPreviousWord(textBefore, "")
                 if (prevWord != null) {
-                    predictor.predictNextWords(prevWord, maxCandidates = limit)
+                    AksharLinguisticsStore.nepaliPredictor.predictNextWords(
+                        previousNepaliWord = prevWord,
+                        maxCandidates = limit,
+                        overlay = overlay,
+                        allowPossiblyOffensive = allowPossiblyOffensive,
+                    )
                 } else {
                     emptyList()
                 }
@@ -105,11 +153,11 @@ class NepaliDevanagariProvider(
         return results.map { candidate ->
             WordSuggestionCandidate(
                 text = candidate.text,
-                secondaryText = null,
+                secondaryText = if (composing.isNotBlank() && candidate.text != composing) composing else null,
                 confidence = candidate.confidence.coerceIn(0.0, 1.0),
                 // Conservative Bakaman/Devanagari default: suggest only, never force-replace
                 isEligibleForAutoCommit = false,
-                isEligibleForUserRemoval = false,
+                isEligibleForUserRemoval = !candidate.isVerbatim,
                 sourceProvider = this,
             )
         }
@@ -136,11 +184,26 @@ class NepaliDevanagariProvider(
         return if (start < end) EditorRange(start, end) else EditorRange.Unspecified
     }
 
-    override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {}
+    override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
+        // Explicit user additions go through Personal Dictionary; no silent background collection.
+    }
 
-    override suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {}
+    override suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {
+        val rawTyped = candidate.secondaryText?.toString().orEmpty()
+        val rejected = candidate.text.toString()
+        val isPrivate = keyboardManager.activeState.isIncognitoMode
+        if (rawTyped.isNotEmpty() && rejected.isNotEmpty()) {
+            AksharLinguisticsStore.recordRejection(
+                rawTyped = rawTyped,
+                rejectedText = rejected,
+                isPrivateSession = isPrivate,
+            )
+        }
+    }
 
-    override suspend fun removeSuggestion(subtype: Subtype, candidate: SuggestionCandidate): Boolean = false
+    override suspend fun removeSuggestion(subtype: Subtype, candidate: SuggestionCandidate): Boolean {
+        return AksharLinguisticsStore.blockSuggestion(candidate.text.toString())
+    }
 
     override suspend fun getListOfWords(subtype: Subtype): List<String> = emptyList()
 

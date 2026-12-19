@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2022-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,6 +18,7 @@
 package dev.patrickgold.florisboard.ime.nlp.latin
 
 import android.content.Context
+import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.appContext
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.editor.EditorContent
@@ -24,7 +26,9 @@ import dev.patrickgold.florisboard.ime.nlp.SpellingProvider
 import dev.patrickgold.florisboard.ime.nlp.SpellingResult
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.SuggestionProvider
-import dev.patrickgold.florisboard.lib.devtools.flogDebug
+import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
+import dev.patrickgold.florisboard.ime.nlp.nepali.AksharLinguisticsStore
+import dev.patrickgold.florisboard.keyboardManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.MapSerializer
@@ -33,14 +37,22 @@ import kotlinx.serialization.json.Json
 import org.florisboard.lib.android.readText
 import org.florisboard.lib.kotlin.guardedByLock
 
-class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProvider {
+/**
+ * Offline English (Latin) spelling, word completion, next-word prediction, and conservative
+ * autocorrection provider backed by SCOWL-derived dictionaries (`akshar_en_v1.tsv` + `data.json`)
+ * via `:core:nepali-linguistics` [org.akshar.linguistics.EnglishWordEngine] and personal dictionary
+ * overlay.
+ */
+class LatinLanguageProvider(private val context: Context) : SpellingProvider, SuggestionProvider {
     companion object {
         // Default user ID used for all subtypes, unless otherwise specified.
         // See `ime/core/Subtype.kt` Line 210 and 211 for the default usage
         const val ProviderId = "org.florisboard.nlp.providers.latin"
     }
 
+    private val prefs by FlorisPreferenceStore
     private val appContext by context.appContext()
+    private val keyboardManager by context.keyboardManager()
 
     private val wordData = guardedByLock { mutableMapOf<String, Int>() }
     private val wordDataSerializer = MapSerializer(String.serializer(), Int.serializer())
@@ -48,32 +60,19 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
     override val providerId = ProviderId
 
     override suspend fun create() {
-        // Here we initialize our provider, set up all things which are not language dependent.
+        AksharLinguisticsStore.ensureLoaded(context)
     }
 
     override suspend fun preload(subtype: Subtype) = withContext(Dispatchers.IO) {
-        // Here we have the chance to preload dictionaries and prepare a neural network for a specific language.
-        // Is kept in sync with the active keyboard subtype of the user, however a new preload does not necessary mean
-        // the previous language is not needed anymore (e.g. if the user constantly switches between two subtypes)
-
-        // To read a file from the APK assets the following methods can be used:
-        // appContext.assets.open()
-        // appContext.assets.reader()
-        // appContext.assets.bufferedReader()
-        // appContext.assets.readText()
-        // To copy an APK file/dir to the file system cache (appContext.cacheDir), the following methods are available:
-        // appContext.assets.copy()
-        // appContext.assets.copyRecursively()
-
-        // The subtype we get here contains a lot of data, however we are only interested in subtype.primaryLocale and
-        // subtype.secondaryLocales.
-
+        AksharLinguisticsStore.ensureLoaded(context)
+        AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
         wordData.withLock { wordData ->
             if (wordData.isEmpty()) {
-                // Here we use readText() because the test dictionary is a json dictionary
-                val rawData = appContext.assets.readText("ime/dict/data.json")
-                val jsonData = Json.decodeFromString(wordDataSerializer, rawData)
-                wordData.putAll(jsonData)
+                runCatching {
+                    val rawData = appContext.assets.readText("ime/dict/data.json")
+                    val jsonData = Json.decodeFromString(wordDataSerializer, rawData)
+                    wordData.putAll(jsonData)
+                }
             }
         }
     }
@@ -87,14 +86,26 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
     ): SpellingResult {
-        return when (word.lowercase()) {
-            // Use typo for typing errors
-            "typo" -> SpellingResult.typo(arrayOf("typo1", "typo2", "typo3"))
-            // Use grammar error if the algorithm can detect this. On Android 11 and lower grammar errors are visually
-            // marked as typos due to a lack of support
-            "gerror" -> SpellingResult.grammarError(arrayOf("grammar1", "grammar2", "grammar3"))
-            // Use valid word for valid input
-            else -> SpellingResult.validWord()
+        AksharLinguisticsStore.ensureLoaded(context)
+        val overlay = AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
+        val engine = AksharLinguisticsStore.englishEngine
+        if (word.isBlank() || engine.isKnownEnglishWord(word) || overlay.isPersonalWord(word)) {
+            return SpellingResult.validWord()
+        }
+        val suggestions = engine.suggest(
+            composing = word,
+            previousWord = precedingWords.lastOrNull(),
+            maxCandidates = maxSuggestionCount.coerceIn(1, 5) + 1,
+            allowPossiblyOffensive = allowPossiblyOffensive,
+            autocorrectEnabled = false,
+            overlay = overlay,
+        ).filter { !it.isVerbatim && !it.text.equals(word, ignoreCase = true) }
+            .map { it.text }
+            .take(maxSuggestionCount.coerceIn(1, 5))
+        return if (suggestions.isNotEmpty()) {
+            SpellingResult.typo(suggestions.toTypedArray())
+        } else {
+            SpellingResult.validWord()
         }
     }
 
@@ -105,35 +116,56 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
     ): List<SuggestionCandidate> {
-        return emptyList()
-        /*val word = content.composingText.ifBlank { "next" }
-        val suggestions = buildList {
-            for (n in 0 until maxCandidateCount) {
-                add(WordSuggestionCandidate(
-                    text = "$word$n",
-                    secondaryText = if (n % 2 == 1) "secondary" else null,
-                    confidence = 0.5,
-                    isEligibleForAutoCommit = false,//n == 0 && word.startsWith("auto"),
-                    // We set ourselves as the source provider so we can get notify events for our candidate
-                    sourceProvider = this@LatinLanguageProvider,
-                ))
-            }
+        AksharLinguisticsStore.ensureLoaded(context)
+        val limit = maxCandidateCount.coerceIn(1, 8)
+        val raw = content.composingText
+        val overlay = AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
+        val prevWord = if (raw.isNotBlank()) {
+            extractPreviousWord(content.textBeforeSelection, raw)
+        } else if (content.textBeforeSelection.endsWith(' ')) {
+            extractPreviousWord(content.textBeforeSelection, "")
+        } else {
+            return emptyList()
         }
-        return suggestions*/
+        val candidates = AksharLinguisticsStore.englishEngine.suggest(
+            composing = raw,
+            previousWord = prevWord,
+            maxCandidates = limit,
+            allowPossiblyOffensive = allowPossiblyOffensive,
+            autocorrectEnabled = prefs.correction.autoCorrect.get(),
+            overlay = overlay,
+        )
+        return candidates.map { candidate ->
+            WordSuggestionCandidate(
+                text = candidate.text,
+                secondaryText = if (raw.isNotBlank() && !candidate.isVerbatim && candidate.text != raw) raw else null,
+                confidence = candidate.confidence.coerceIn(0.0, 1.0),
+                isEligibleForAutoCommit = candidate.isAutoCommit,
+                isEligibleForUserRemoval = !candidate.isVerbatim,
+                sourceProvider = this,
+            )
+        }
     }
 
     override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
-        // We can use flogDebug, flogInfo, flogWarning and flogError for debug logging, which is a wrapper for Logcat
-        flogDebug { candidate.toString() }
+        // Explicit user additions go through Personal Dictionary; no silent background collection.
     }
 
     override suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {
-        flogDebug { candidate.toString() }
+        val rawTyped = candidate.secondaryText?.toString().orEmpty()
+        val rejected = candidate.text.toString()
+        val isPrivate = keyboardManager.activeState.isIncognitoMode
+        if (rawTyped.isNotEmpty() && rejected.isNotEmpty()) {
+            AksharLinguisticsStore.recordRejection(
+                rawTyped = rawTyped,
+                rejectedText = rejected,
+                isPrivateSession = isPrivate,
+            )
+        }
     }
 
     override suspend fun removeSuggestion(subtype: Subtype, candidate: SuggestionCandidate): Boolean {
-        flogDebug { candidate.toString() }
-        return false
+        return AksharLinguisticsStore.blockSuggestion(candidate.text.toString())
     }
 
     override suspend fun getListOfWords(subtype: Subtype): List<String> {
@@ -145,7 +177,14 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
     }
 
     override suspend fun destroy() {
-        // Here we have the chance to de-allocate memory and finish our work. However this might never be called if
-        // the app process is killed (which will most likely always be the case).
+        // Shared process-wide structures require no per-provider teardown
+    }
+
+    private fun extractPreviousWord(textBeforeSelection: String, currentComposing: String): String? {
+        val prefix = textBeforeSelection.removeSuffix(currentComposing).trimEnd()
+        if (prefix.isEmpty()) return null
+        val lastBreak = prefix.lastIndexOfAny(charArrayOf(' ', '\n', '\t', '.', ',', '?', '!', '।'))
+        val token = if (lastBreak >= 0) prefix.substring(lastBreak + 1) else prefix
+        return token.takeIf { it.isNotBlank() }
     }
 }
