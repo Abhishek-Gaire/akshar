@@ -192,21 +192,21 @@ fun ClipboardScreen() = FlorisScreen {
                 enabledIf = { prefs.clipboard.useInternalClipboard isEqualTo true },
             )
         }
-    }
 
-    if (showClearHistoryConfirm) {
-        JetPrefAlertDialog(
-            title = stringRes(R.string.akshar__clipboard__clear_history__label),
-            confirmLabel = stringRes(R.string.action__yes),
-            dismissLabel = stringRes(R.string.action__no),
-            onConfirm = {
-                clipboardManager.clearHistory()
-                context.showShortToastSync(R.string.akshar__clipboard__clear_history__toast)
-                showClearHistoryConfirm = false
-            },
-            onDismiss = { showClearHistoryConfirm = false },
-        ) {
-            Text(text = stringRes(R.string.akshar__clipboard__clear_history__confirm))
+        if (showClearHistoryConfirm) {
+            JetPrefAlertDialog(
+                title = stringRes(R.string.akshar__clipboard__clear_history__label),
+                confirmLabel = stringRes(R.string.action__yes),
+                dismissLabel = stringRes(R.string.action__no),
+                onConfirm = {
+                    clipboardManager.clearHistory()
+                    context.showShortToastSync(R.string.akshar__clipboard__clear_history__toast)
+                    showClearHistoryConfirm = false
+                },
+                onDismiss = { showClearHistoryConfirm = false },
+            ) {
+                Text(text = stringRes(R.string.akshar__clipboard__clear_history__confirm))
+            }
         }
     }
 }

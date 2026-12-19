@@ -103,23 +103,23 @@ fun SmartbarScreen() = FlorisScreen {
                 onClick = { showResetActionsDialog = true },
             )
         }
-    }
 
-    if (showResetActionsDialog) {
-        JetPrefAlertDialog(
-            title = stringRes(R.string.devtools__reset_quick_actions_to_default__label),
-            confirmLabel = stringRes(R.string.action__yes),
-            dismissLabel = stringRes(R.string.action__no),
-            onConfirm = {
-                scope.launch {
-                    prefs.smartbar.actionArrangement.set(QuickActionArrangement.Default)
-                    context.showShortToast(R.string.devtools__reset_quick_actions_to_default__toast_success)
-                }
-                showResetActionsDialog = false
-            },
-            onDismiss = { showResetActionsDialog = false },
-        ) {
-            Text(text = stringRes(R.string.akshar__smartbar__reset_actions__confirm))
+        if (showResetActionsDialog) {
+            JetPrefAlertDialog(
+                title = stringRes(R.string.devtools__reset_quick_actions_to_default__label),
+                confirmLabel = stringRes(R.string.action__yes),
+                dismissLabel = stringRes(R.string.action__no),
+                onConfirm = {
+                    scope.launch {
+                        prefs.smartbar.actionArrangement.set(QuickActionArrangement.Default)
+                        context.showShortToast(R.string.devtools__reset_quick_actions_to_default__toast_success)
+                    }
+                    showResetActionsDialog = false
+                },
+                onDismiss = { showResetActionsDialog = false },
+            ) {
+                Text(text = stringRes(R.string.akshar__smartbar__reset_actions__confirm))
+            }
         }
     }
 }
