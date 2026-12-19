@@ -43,7 +43,7 @@ internal object LexiconCoreWords {
 तपाईंलाई 700 tapailai tapainlai
 तपाईंको 800 tapaiko tapainko
 तपाईंहरू 500 tapaiharu tapainharu
-हजुर 800 hajur
+हजुर 800 hajur hjur
 हजुरको 400 hajurko
 हजुरलाई 350 hajurlai
 ऊ 700 u uu
@@ -107,6 +107,8 @@ internal object LexiconCoreWords {
 हरेक 500 harek
 # Quantity and degree
 धेरै 850 dherai
+कम 550
+बढी 550 badhi
 थोरै 600 thorai
 अलि 600 ali
 अलिकति 450 alikati
@@ -223,6 +225,8 @@ internal object LexiconCoreWords {
 छु 850 chhu chu xu
 छौ 600 chhau chau xau
 छौं 650 chhaun chaun
+छिन् 450 chhin chin xin
+छे 350 chhe che xe
 छैन 900 chhaina chaina xaina
 छैनन् 550 chhainan chainan
 छैनौं 300 chhainau
@@ -264,9 +268,9 @@ internal object LexiconCoreWords {
 
     const val CONVERSATION_AND_PEOPLE: String = """
 # Greetings and courtesy
-नमस्ते 960 namaste namastey namste namastay
+नमस्ते 960 namaste namastey namste namastay nmste
 नमस्कार 850 namaskar namaskaar
-धन्यवाद 900 dhanyabad dhanyawad dhanyabaad dhanyavad
+धन्यवाद 900 dhanyabad dhanyawad dhanyabaad dhanyavad dhanyavaad dhnybd
 माफ 550 maaf maf
 माफी 500 maafi mafi
 कृपया 650 kripaya kripya
@@ -276,12 +280,14 @@ internal object LexiconCoreWords {
 शुभकामना 650 shubhakamana subhakamana shubhakamna
 हार्दिक 350 hardik
 बधाई 600 badhai
-सन्चै 600 sanchai
+सञ्चै 620 sanchai sanxai
+सन्चै 550
 सञ्चो 400
 आराम 500 aaram aram
 ठीक 750 thik theek
 ठिक 500
-हस् 600 has
+ठिकै 550 thikai thikhai
+हस् 600 has hus huss
 हवस् 300 hawas
 अँ 400 aan
 ल 650 la
@@ -294,6 +300,8 @@ internal object LexiconCoreWords {
 फेरि 650 pheri feri
 जय 400 jaya
 शुभ 400 shubha subha
+प्रभात 350 prabhat
+रात्रि 350 ratri
 मङ्गलमय 300 mangalamaya mangalmaya
 खुसी 650 khusi khushi
 दुःख 500 dukha dukkha
@@ -382,7 +390,7 @@ internal object LexiconCoreWords {
 किन 800 kina
 कहिले 650 kahile
 कहिलेकाहीं 450 kahilekahi kahilekahin
-कस्तो 800 kasto
+कस्तो 800 kasto ksto
 कुन 750 kun
 कसको 450 kasko
 कसलाई 450 kaslai

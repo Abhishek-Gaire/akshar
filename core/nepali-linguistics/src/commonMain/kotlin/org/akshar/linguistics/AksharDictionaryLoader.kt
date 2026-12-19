@@ -176,7 +176,7 @@ object AksharDictionaryLoader {
                 else -> NepaliCoreLexicon.Entry(word, maxOf(old.frequency, freq), old.aliases, old.flags or r.flags)
             }
         }
-        return NepaliCoreLexicon(merged.values.toList(), base.bigrams())
+        return NepaliCoreLexicon(merged.values.toList(), base.bigrams(), base.trigrams())
     }
 
     /** Convenience: [parseTsv] + [mergeIntoNepaliLexicon] onto [base] (the starter lexicon by default). */

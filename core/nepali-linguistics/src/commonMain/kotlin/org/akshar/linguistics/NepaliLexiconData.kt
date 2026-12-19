@@ -52,4 +52,7 @@ internal object NepaliLexiconData {
 
     val bigramChunks: List<String>
         get() = listOf(LexiconBigrams.BIGRAMS)
+
+    val trigramChunks: List<String>
+        get() = listOf(LexiconTrigrams.TRIGRAMS)
 }

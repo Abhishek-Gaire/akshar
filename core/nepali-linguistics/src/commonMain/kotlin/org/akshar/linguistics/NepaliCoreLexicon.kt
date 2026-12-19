@@ -40,8 +40,13 @@ import kotlin.math.ln
  * Text format, one record per line (`#` starts a comment line, `~` stands for ZWJ U+200D):
  * - entries: `word frequency [alias ...]`, e.g. `नमस्ते 960 namaste namastey`
  * - bigrams: `previous next weight`, e.g. `मेरो नाम 100`
+ * - trigrams: `prevPrev previous next weight`, e.g. `म घर जान्छु 95`
  */
-class NepaliCoreLexicon internal constructor(rawEntries: List<Entry>, rawBigrams: List<Bigram>) {
+class NepaliCoreLexicon internal constructor(
+    rawEntries: List<Entry>,
+    rawBigrams: List<Bigram>,
+    rawTrigrams: List<Trigram> = emptyList(),
+) {
 
     /**
      * A lexicon word. [flags] is a bit set of [AksharDictionaryLoader] flags, e.g.
@@ -53,6 +58,8 @@ class NepaliCoreLexicon internal constructor(rawEntries: List<Entry>, rawBigrams
     }
 
     data class Bigram(val previous: String, val next: String, val weight: Int)
+
+    data class Trigram(val prevPrev: String, val previous: String, val next: String, val weight: Int)
 
     internal class RomanMatch(
         val entry: Entry,
@@ -74,6 +81,7 @@ class NepaliCoreLexicon internal constructor(rawEntries: List<Entry>, rawBigrams
 
     private val byWord: Map<String, Entry>
     private val bigramsByPrevious: Map<String, Map<String, Int>>
+    private val trigramsByContext: Map<Pair<String, String>, Map<String, Int>>
 
     /** Unique words in lexicographic (UTF-16) order, used for binary-search prefix lookups. */
     private val sortedWords: Array<String>
@@ -106,6 +114,13 @@ class NepaliCoreLexicon internal constructor(rawEntries: List<Entry>, rawBigrams
             m[b.next] = maxOf(m[b.next] ?: 0, b.weight)
         }
         bigramsByPrevious = bigrams
+
+        val trigrams = HashMap<Pair<String, String>, MutableMap<String, Int>>()
+        for (t in rawTrigrams) {
+            val m = trigrams.getOrPut(t.prevPrev to t.previous) { LinkedHashMap() }
+            m[t.next] = maxOf(m[t.next] ?: 0, t.weight)
+        }
+        trigramsByContext = trigrams
     }
 
     /** Romanized phonetic indexes, built on first use (Bakaman/Devanagari-only users never pay for them). */
@@ -120,7 +135,11 @@ class NepaliCoreLexicon internal constructor(rawEntries: List<Entry>, rawBigrams
         for (e in entries) {
             val r = NepaliPhonetics.romanize(e.word)
             roman[e.word] = r
-            val entryKeys = (listOf(r) + e.aliases).map { NepaliPhonetics.looseKey(it) }.filter { it.isNotEmpty() }.distinct()
+            val hasKsha = e.word.contains("\u0915\u094D\u0937")
+            val entryKeys = (listOf(NepaliPhonetics.looseKey(r)) +
+                e.aliases.map { NepaliPhonetics.looseKey(it, xAsKsh = hasKsha) })
+                .filter { it.isNotEmpty() }
+                .distinct()
             keys[e.word] = entryKeys
             for (k in entryKeys) {
                 loose.getOrPut(k) { ArrayList() }.add(e)
@@ -144,6 +163,8 @@ class NepaliCoreLexicon internal constructor(rawEntries: List<Entry>, rawBigrams
     val size: Int get() = entries.size
 
     val bigramCount: Int get() = bigramsByPrevious.values.sumOf { it.size }
+
+    val trigramCount: Int get() = trigramsByContext.values.sumOf { it.size }
 
     operator fun contains(word: String): Boolean = byWord.containsKey(word)
 
@@ -174,11 +195,41 @@ class NepaliCoreLexicon internal constructor(rawEntries: List<Entry>, rawBigrams
 
     fun bigramWeight(previous: String, next: String): Int = bigramsByPrevious[previous]?.get(next) ?: 0
 
+    fun trigramWeight(prevPrev: String, previous: String, next: String): Int =
+        trigramsByContext[prevPrev to previous]?.get(next) ?: 0
+
     /** Words known to follow [previous], strongest first. */
     fun nextWords(previous: String): List<Pair<String, Int>> {
         val m = bigramsByPrevious[previous] ?: return emptyList()
         return m.entries
             .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenByDescending { frequencyOf(it.key) })
+            .map { it.key to it.value }
+    }
+
+    /**
+     * Words known to follow `[prevPrev, previous]`, combining trigram and bigram evidence
+     * (falling back cleanly to [nextWords] when [prevPrev] is absent or unseen).
+     */
+    fun nextWordsForContext(prevPrev: String?, previous: String): List<Pair<String, Int>> {
+        val trigramMap = if (!prevPrev.isNullOrEmpty()) trigramsByContext[prevPrev to previous] else null
+        if (trigramMap == null) return nextWords(previous)
+        val bigramMap = bigramsByPrevious[previous]
+        val combined = LinkedHashMap<String, Int>()
+        for ((w, tw) in trigramMap) {
+            val bw = bigramMap?.get(w) ?: 0
+            combined[w] = 100 + tw * 2 + bw
+        }
+        if (bigramMap != null) {
+            for ((w, bw) in bigramMap) {
+                if (w !in combined) combined[w] = bw
+            }
+        }
+        return combined.entries
+            .sortedWith(
+                compareByDescending<Map.Entry<String, Int>> { it.value }
+                    .thenByDescending { frequencyOf(it.key) }
+                    .thenBy { it.key },
+            )
             .map { it.key to it.value }
     }
 
@@ -189,22 +240,35 @@ class NepaliCoreLexicon internal constructor(rawEntries: List<Entry>, rawBigrams
         return result
     }
 
+    /** All trigrams of this lexicon (used when merging external dictionaries). */
+    internal fun trigrams(): List<Trigram> {
+        val result = ArrayList<Trigram>(trigramCount)
+        for ((ctx, m) in trigramsByContext) {
+            for ((next, w) in m) result.add(Trigram(ctx.first, ctx.second, next, w))
+        }
+        return result
+    }
+
     /** Phonetic lookup of a lowercase Latin token against romanizations and aliases. */
     internal fun lookupRomanized(input: String): List<RomanMatch> {
         val lower = input.lowercase()
-        val key = NepaliPhonetics.looseKey(lower)
-        if (key.isEmpty()) return emptyList()
+        val queryKeys = NepaliPhonetics.looseKeys(lower)
+        if (queryKeys.isEmpty()) return emptyList()
         val index = romanIndex
         val candidates = LinkedHashSet<Entry>()
-        index.looseIndex[key]?.let { candidates.addAll(it) }
-        index.skeletonIndex[NepaliPhonetics.skeleton(key)]?.let { candidates.addAll(it) }
+        for (qk in queryKeys) {
+            index.looseIndex[qk]?.let { candidates.addAll(it) }
+            index.skeletonIndex[NepaliPhonetics.skeleton(qk)]?.let { candidates.addAll(it) }
+        }
 
         val result = ArrayList<RomanMatch>()
         for (e in candidates) {
             var quality = 0.0
             for (k in index.looseKeysByWord[e.word].orEmpty()) {
-                val q = NepaliPhonetics.similarity(key, k)
-                if (q > quality) quality = q
+                for (qk in queryKeys) {
+                    val q = NepaliPhonetics.similarity(qk, k)
+                    if (q > quality) quality = q
+                }
             }
             if (quality < MIN_MATCH_QUALITY) continue
             val r = index.romanization[e.word].orEmpty()
@@ -242,6 +306,7 @@ class NepaliCoreLexicon internal constructor(rawEntries: List<Entry>, rawBigrams
             fromText(
                 NepaliLexiconData.entryChunks.joinToString("\n"),
                 NepaliLexiconData.bigramChunks.joinToString("\n"),
+                NepaliLexiconData.trigramChunks.joinToString("\n"),
             )
         }
 
@@ -252,7 +317,11 @@ class NepaliCoreLexicon internal constructor(rawEntries: List<Entry>, rawBigrams
         fun default(): NepaliCoreLexicon = DEFAULT
 
         /** Builds a lexicon from text in the format described on [NepaliCoreLexicon]. */
-        fun fromText(entriesText: String, bigramsText: String = ""): NepaliCoreLexicon {
+        fun fromText(
+            entriesText: String,
+            bigramsText: String = "",
+            trigramsText: String = "",
+        ): NepaliCoreLexicon {
             val entries = ArrayList<Entry>()
             for (line in entriesText.lineSequence()) {
                 val t = line.trim()
@@ -273,7 +342,16 @@ class NepaliCoreLexicon internal constructor(rawEntries: List<Entry>, rawBigrams
                 val weight = parts.getOrNull(2)?.toIntOrNull()?.coerceIn(1, 100) ?: 50
                 bigrams.add(Bigram(canonicalWord(parts[0]), canonicalWord(parts[1]), weight))
             }
-            return NepaliCoreLexicon(entries, bigrams)
+            val trigrams = ArrayList<Trigram>()
+            for (line in trigramsText.lineSequence()) {
+                val t = line.trim()
+                if (t.isEmpty() || t.startsWith("#")) continue
+                val parts = t.split(WHITESPACE)
+                if (parts.size < 3) continue
+                val weight = parts.getOrNull(3)?.toIntOrNull()?.coerceIn(1, 100) ?: 50
+                trigrams.add(Trigram(canonicalWord(parts[0]), canonicalWord(parts[1]), canonicalWord(parts[2]), weight))
+            }
+            return NepaliCoreLexicon(entries, bigrams, trigrams)
         }
 
         internal fun canonicalWord(raw: String): String =

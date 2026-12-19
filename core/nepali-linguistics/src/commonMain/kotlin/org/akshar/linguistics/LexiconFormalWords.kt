@@ -57,6 +57,19 @@ internal object LexiconFormalWords {
 स्वतन्त्रता 500 swatantrata swatantrataa swotantrata
 समानता 350 samanata
 सुरक्षा 450 suraksha
+रक्षा 400 raksha
+क्षमा 450 kshama
+क्षण 350 kshan
+क्षमता 400 kshamata kshamta
+क्षति 350 kshati
+क्षय 250 kshaya
+क्षत्री 250 kshatri
+क्षितिज 250 kshitij
+पक्ष 400 paksha
+अपेक्षा 350 apeksha
+प्रतीक्षा 350 pratiksha
+समीक्षा 300 samiksha
+दक्षिण 400 dakshin
 समाज 500 samaj
 समाचार 550 samachar
 सूचना 500 suchana

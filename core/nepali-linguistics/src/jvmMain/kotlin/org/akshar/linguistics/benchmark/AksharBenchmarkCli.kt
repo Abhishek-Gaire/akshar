@@ -162,9 +162,14 @@ object AksharBenchmarkCli {
                         if (DevanagariUnicodeComposer.containsDevanagari(expected)) expected else null
                     }
                     for (i in 0 until devWords.size - 1) {
+                        val prevPrev = if (i >= 1) devWords[i - 1] else null
                         val prev = devWords[i]
                         val target = devWords[i + 1]
-                        val preds = predictor.predictNextWords(prev, maxCandidates = 3).map { it.text }
+                        val preds = predictor.predictNextWords(
+                            previousNepaliWord = prev,
+                            maxCandidates = 3,
+                            previousPreviousNepaliWord = prevPrev,
+                        ).map { it.text }
                         nextWordTotal++
                         if (preds.firstOrNull() == target) nextWordTop1++
                         if (target in preds.take(3)) nextWordTop3++
@@ -270,6 +275,7 @@ object AksharBenchmarkCli {
 
         val committedTokens = ArrayList<String>(rawTokens.size)
         val perTokenAlts = ArrayList<List<String>>(rawTokens.size)
+        var prevPrevNepali: String? = null
         var prevNepali: String? = null
 
         for (rawToken in rawTokens) {
@@ -281,6 +287,7 @@ object AksharBenchmarkCli {
             if (core.isEmpty()) {
                 committedTokens.add(rawToken)
                 perTokenAlts.add(listOf(rawToken))
+                prevPrevNepali = null
                 prevNepali = null
                 continue
             }
@@ -289,6 +296,7 @@ object AksharBenchmarkCli {
                 romanizedWord = core,
                 previousNepaliWord = prevNepali,
                 maxCandidates = 5,
+                previousPreviousNepaliWord = prevPrevNepali,
             )
             val wrapped = if (cands.isEmpty()) {
                 listOf(rawToken)
@@ -298,7 +306,13 @@ object AksharBenchmarkCli {
             val topText = cands.firstOrNull()?.text ?: core
             committedTokens.add(wrapped.first())
             perTokenAlts.add(wrapped)
-            prevNepali = if (DevanagariUnicodeComposer.containsDevanagari(topText)) topText else null
+            if (DevanagariUnicodeComposer.containsDevanagari(topText)) {
+                prevPrevNepali = prevNepali
+                prevNepali = topText
+            } else {
+                prevPrevNepali = null
+                prevNepali = null
+            }
         }
 
         val results = LinkedHashSet<String>()

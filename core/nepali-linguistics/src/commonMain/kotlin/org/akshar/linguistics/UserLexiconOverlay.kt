@@ -48,18 +48,25 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
     /** A rejected auto-correction: the user typed [rawTyped] and undid [rejectedText] [count] times. */
     data class Rejection(val rawTyped: String, val rejectedText: String, val count: Int)
 
+    /** A locally learned word transition: [nextWord] followed [previousWord] [count] times. */
+    data class UserBigram(val previousWord: String, val nextWord: String, val count: Int)
+
     /** Immutable state of an overlay. All maps are keyed by [lookupKey]. */
     class Snapshot internal constructor(
         internal val words: Map<String, PersonalWord>,
         internal val shortcuts: Map<String, Shortcut>,
         internal val blocked: Map<String, String>,
         internal val rejections: Map<String, Rejection>,
+        internal val bigrams: Map<String, UserBigram> = emptyMap(),
     ) {
         val personalWords: List<PersonalWord> get() = words.values.toList()
         val shortcutList: List<Shortcut> get() = shortcuts.values.toList()
         val blockedWords: Set<String> get() = blocked.values.toSet()
         val rejectionList: List<Rejection> get() = rejections.values.toList()
-        val isEmpty: Boolean get() = words.isEmpty() && shortcuts.isEmpty() && blocked.isEmpty() && rejections.isEmpty()
+        val userBigramList: List<UserBigram> get() = bigrams.values.toList()
+        val isEmpty: Boolean
+            get() = words.isEmpty() && shortcuts.isEmpty() && blocked.isEmpty() &&
+                rejections.isEmpty() && bigrams.isEmpty()
 
         /** Personal words sorted by lookup key, for prefix queries (built once per snapshot). */
         internal val sortedWordKeys: Array<String> by lazy { words.keys.toTypedArray().also { it.sort() } }
@@ -71,15 +78,29 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
             }.filter { it.second.isNotEmpty() }
         }
 
+        /** Learned user bigrams grouped by normalized previous-word key, built lazily per snapshot. */
+        internal val bigramsByPrevious: Map<String, List<UserBigram>> by lazy {
+            if (bigrams.isEmpty()) {
+                emptyMap()
+            } else {
+                val grouped = HashMap<String, MutableList<UserBigram>>()
+                for (b in bigrams.values) {
+                    grouped.getOrPut(lookupKey(b.previousWord)) { ArrayList() }.add(b)
+                }
+                grouped
+            }
+        }
+
         internal fun copy(
             words: Map<String, PersonalWord> = this.words,
             shortcuts: Map<String, Shortcut> = this.shortcuts,
             blocked: Map<String, String> = this.blocked,
             rejections: Map<String, Rejection> = this.rejections,
-        ) = Snapshot(words, shortcuts, blocked, rejections)
+            bigrams: Map<String, UserBigram> = this.bigrams,
+        ) = Snapshot(words, shortcuts, blocked, rejections, bigrams)
 
         companion object {
-            val EMPTY: Snapshot = Snapshot(emptyMap(), emptyMap(), emptyMap(), emptyMap())
+            val EMPTY: Snapshot = Snapshot(emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptyMap())
         }
     }
 
@@ -139,11 +160,15 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
 
     /** Personal Devanagari words whose romanization phonetically matches the Latin [token]. */
     internal fun personalWordsMatchingRoman(token: String): List<Pair<PersonalWord, Double>> {
-        val key = NepaliPhonetics.looseKey(token.lowercase())
-        if (key.isEmpty()) return emptyList()
+        val queryKeys = NepaliPhonetics.looseKeys(token.lowercase())
+        if (queryKeys.isEmpty()) return emptyList()
         val result = ArrayList<Pair<PersonalWord, Double>>()
         for ((w, k) in snapshot.romanKeys) {
-            val q = NepaliPhonetics.similarity(key, k)
+            var q = 0.0
+            for (qk in queryKeys) {
+                val sim = NepaliPhonetics.similarity(qk, k)
+                if (sim > q) q = sim
+            }
             if (q >= NepaliCoreLexicon.MIN_MATCH_QUALITY) result.add(w to q)
         }
         return result
@@ -219,6 +244,66 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
         update { s -> if (s.rejections.isEmpty()) s else s.copy(rejections = emptyMap()) }
     }
 
+    // ---------------------------------------------------------------- local user bigram learning
+
+    /**
+     * Records a locally committed `(previousWord, nextWord)` transition for contextual ranking and
+     * next-word prediction.
+     *
+     * Strictly a no-op when [isPrivateSession] is `true`. Entries are bounded by LRU eviction to at
+     * most [MAX_USER_BIGRAMS] (512) entries to keep memory usage tiny across Android and iOS.
+     */
+    fun recordCommittedBigram(
+        previousWord: String,
+        nextWord: String,
+        isPrivateSession: Boolean = false,
+    ) {
+        if (isPrivateSession) return
+        val prev = canonical(previousWord)
+        val next = canonical(nextWord)
+        if (prev.isEmpty() || next.isEmpty()) return
+        val key = bigramKey(prev, next)
+        update { s ->
+            val old = s.bigrams[key]
+            val nextCount = ((old?.count ?: 0) + 1).coerceAtMost(MAX_USER_BIGRAM_COUNT)
+            val updated = LinkedHashMap<String, UserBigram>(minOf(s.bigrams.size + 1, MAX_USER_BIGRAMS + 1))
+            for ((k, v) in s.bigrams) {
+                if (k != key) updated[k] = v
+            }
+            updated[key] = UserBigram(prev, next, nextCount)
+            while (updated.size > MAX_USER_BIGRAMS) {
+                val oldestKey = updated.keys.first()
+                updated.remove(oldestKey)
+            }
+            s.copy(bigrams = updated)
+        }
+    }
+
+    /** Weight on the 1..100 scale for a user-learned transition, or `0` if unseen or blocked. */
+    fun userBigramWeight(previousWord: String, nextWord: String): Int {
+        val prev = canonical(previousWord)
+        val next = canonical(nextWord)
+        if (prev.isEmpty() || next.isEmpty()) return 0
+        val s = snapshot
+        if (s.blocked.containsKey(lookupKey(next))) return 0
+        val entry = s.bigrams[bigramKey(prev, next)] ?: return 0
+        return countToBigramWeight(entry.count)
+    }
+
+    /** User-learned words following [previousWord], strongest first (up to [limit]). */
+    fun userNextWords(previousWord: String, limit: Int = 5): List<Pair<String, Int>> {
+        if (limit <= 0) return emptyList()
+        val prevKey = lookupKey(previousWord)
+        if (prevKey.isEmpty()) return emptyList()
+        val s = snapshot
+        val entries = s.bigramsByPrevious[prevKey] ?: return emptyList()
+        return entries
+            .filter { !s.blocked.containsKey(lookupKey(it.nextWord)) }
+            .map { it.nextWord to countToBigramWeight(it.count) }
+            .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first })
+            .take(limit)
+    }
+
     /** Removes all personal data. */
     fun clear() {
         update { Snapshot.EMPTY }
@@ -252,6 +337,10 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
             sb.append(KIND_REJECTION).append('\t').append(escape(r.rawTyped)).append('\t').append(escape(r.rejectedText))
                 .append('\t').append(r.count).append('\n')
         }
+        for (b in s.bigrams.values.sortedWith(compareBy({ it.previousWord }, { it.nextWord }))) {
+            sb.append(KIND_BIGRAM).append('\t').append(escape(b.previousWord)).append('\t').append(escape(b.nextWord))
+                .append('\t').append(b.count).append('\n')
+        }
         return sb.toString()
     }
 
@@ -267,6 +356,7 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
         val shortcuts = LinkedHashMap<String, Shortcut>()
         val blocked = LinkedHashMap<String, String>()
         val rejections = LinkedHashMap<String, Rejection>()
+        val bigrams = LinkedHashMap<String, UserBigram>()
         var imported = 0
         for (rawLine in tsv.lineSequence()) {
             val line = rawLine.removePrefix("\uFEFF").trimEnd('\r')
@@ -298,6 +388,13 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
                     if (raw.isEmpty() || rej.isEmpty()) continue
                     rejections[rejectionKey(raw, rej)] = Rejection(raw, rej, count)
                 }
+                KIND_BIGRAM -> {
+                    val prev = canonical(cols.getOrNull(1).orEmpty())
+                    val next = canonical(cols.getOrNull(2).orEmpty())
+                    val count = cols.getOrNull(3)?.toIntOrNull()?.coerceIn(1, MAX_USER_BIGRAM_COUNT) ?: 1
+                    if (prev.isEmpty() || next.isEmpty()) continue
+                    bigrams[bigramKey(prev, next)] = UserBigram(prev, next, count)
+                }
                 else -> {
                     val row = AksharDictionaryLoader.parseTsv(line).firstOrNull() ?: continue
                     words[lookupKey(row.word)] = PersonalWord(
@@ -314,9 +411,15 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
             val baseShortcuts = if (replace) emptyMap() else s.shortcuts
             val baseBlocked = if (replace) emptyMap() else s.blocked
             val baseRejections = if (replace) emptyMap() else s.rejections
+            val baseBigrams = if (replace) emptyMap() else s.bigrams
             val mergedWords = LinkedHashMap(baseWords + words)
             for (k in blocked.keys) mergedWords.remove(k)
-            Snapshot(mergedWords, baseShortcuts + shortcuts, baseBlocked + blocked, baseRejections + rejections)
+            val mergedBigrams = LinkedHashMap<String, UserBigram>(baseBigrams + bigrams)
+            while (mergedBigrams.size > MAX_USER_BIGRAMS) {
+                val oldestKey = mergedBigrams.keys.first()
+                mergedBigrams.remove(oldestKey)
+            }
+            Snapshot(mergedWords, baseShortcuts + shortcuts, baseBlocked + blocked, baseRejections + rejections, mergedBigrams)
         }
         return imported
     }
@@ -327,12 +430,18 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
         /** Number of rejections after which an auto-correction is no longer auto-applied. */
         const val REJECTION_SUPPRESS_THRESHOLD: Int = 1
 
+        /** Maximum number of locally learned user bigrams kept in memory (LRU eviction). */
+        const val MAX_USER_BIGRAMS: Int = 512
+
         const val TSV_HEADER: String = "# akshar-user-lexicon v1"
+
+        private const val MAX_USER_BIGRAM_COUNT: Int = 10_000
 
         private const val KIND_WORD = "word"
         private const val KIND_SHORTCUT = "shortcut"
         private const val KIND_BLOCKED = "blocked"
         private const val KIND_REJECTION = "rejection"
+        private const val KIND_BIGRAM = "bigram"
 
         /** Canonical display form: trimmed, Devanagari normalized. */
         internal fun canonical(word: String): String =
@@ -342,6 +451,17 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
         internal fun lookupKey(word: String): String = canonical(word).lowercase()
 
         private fun rejectionKey(raw: String, rejected: String): String = lookupKey(raw) + "\u0000" + lookupKey(rejected)
+
+        private fun bigramKey(previous: String, next: String): String = lookupKey(previous) + "\u0000" + lookupKey(next)
+
+        private fun countToBigramWeight(count: Int): Int = when {
+            count <= 0 -> 0
+            count == 1 -> 30
+            count == 2 -> 50
+            count == 3 -> 65
+            count == 4 -> 75
+            else -> minOf(100, 75 + (count - 4) * 5)
+        }
 
         private fun defaultLocaleFor(word: String): String =
             if (DevanagariUnicodeComposer.containsDevanagari(word)) "ne" else "en"

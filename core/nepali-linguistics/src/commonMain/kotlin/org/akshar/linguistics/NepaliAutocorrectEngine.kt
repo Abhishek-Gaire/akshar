@@ -61,13 +61,30 @@ class NepaliAutocorrectEngine(private val lexicon: NepaliCoreLexicon = NepaliCor
     fun editCost(typed: String, candidate: String, maxCost: Double = Double.MAX_VALUE): Double {
         val a = DevanagariUnicodeComposer.normalizeDevanagari(typed.trim())
         val b = DevanagariUnicodeComposer.normalizeDevanagari(candidate.trim())
-        return rawCost(a, b, maxCost)
+        var best = rawCost(a, b, maxCost)
+        if (best > CONJUNCT_CONFUSION_COST && CONJUNCT_CONFUSION_COST <= maxCost) {
+            for (variant in conjunctVariants(a)) {
+                if (variant == b) {
+                    if (CONJUNCT_CONFUSION_COST < best) best = CONJUNCT_CONFUSION_COST
+                    continue
+                }
+                val budget = minOf(maxCost, best) - CONJUNCT_CONFUSION_COST
+                if (budget <= 0.0) continue
+                val d = rawCost(variant, b, budget)
+                if (d != WeightedEditDistance.EXCEEDED) {
+                    val total = CONJUNCT_CONFUSION_COST + d
+                    if (total < best) best = total
+                }
+            }
+        }
+        return best
     }
 
-    /** `true` when [word] is in the lexicon or is a personal word of [overlay]. */
+    /** `true` when [word] is in the lexicon, a personal word of [overlay], or a valid inflected form. */
     fun isValidWord(word: String, overlay: UserLexiconOverlay? = null): Boolean {
         val w = DevanagariUnicodeComposer.normalizeDevanagari(word.trim())
-        return w in lexicon || overlay?.isPersonalWord(w) == true
+        return w in lexicon || overlay?.isPersonalWord(w) == true ||
+            NepaliMorphologyEngine.isValidInflectedDevanagari(w, lexicon, overlay)
     }
 
     /**
@@ -86,8 +103,14 @@ class NepaliAutocorrectEngine(private val lexicon: NepaliCoreLexicon = NepaliCor
 
         class Hit(val word: String, val cost: Double, val freq: Int, val personal: Boolean)
         val hits = HashMap<String, Hit>()
-        // Every length difference costs at least one insertion/deletion.
-        val maxLengthDelta = maxCost.toInt()
+        fun recordHit(candidate: String, cost: Double, freq: Int, personal: Boolean) {
+            val old = hits[candidate]
+            if (old == null || cost < old.cost || (cost == old.cost && personal && !old.personal)) {
+                hits[candidate] = Hit(candidate, cost, maxOf(freq, old?.freq ?: 0), personal || old?.personal == true)
+            }
+        }
+        // Account for cheaper virama/nasal insertions and deletions while keeping scan tight.
+        val maxLengthDelta = (maxCost / VIRAMA_EDIT_COST).toInt().coerceAtMost(2)
         for (len in (word.length - maxLengthDelta)..(word.length + maxLengthDelta)) {
             for (e in wordsByLength[len].orEmpty()) {
                 if (e.word == word) continue
@@ -96,8 +119,35 @@ class NepaliAutocorrectEngine(private val lexicon: NepaliCoreLexicon = NepaliCor
                 val d = rawCost(word, e.word, maxCost)
                 if (d == WeightedEditDistance.EXCEEDED) continue
                 val personal = overlay?.isPersonalWord(e.word) == true
-                val old = hits[e.word]
-                if (old == null || d < old.cost) hits[e.word] = Hit(e.word, d, e.frequency, personal)
+                recordHit(e.word, d, e.frequency, personal)
+            }
+        }
+        // Lightweight single-step Nepali visual/phonetic conjunct variants (ध<->द्य, ग्य<->ज्ञ, छ<->क्ष, etc.).
+        val variantBudget = maxCost - CONJUNCT_CONFUSION_COST
+        for (variant in conjunctVariants(word)) {
+            if (variant != word && overlay?.isBlocked(variant) != true) {
+                val exactEntry = lexicon.entry(variant)
+                if (exactEntry != null && (allowPossiblyOffensive || !exactEntry.isPossiblyOffensive)) {
+                    recordHit(variant, CONJUNCT_CONFUSION_COST, exactEntry.frequency, overlay?.isPersonalWord(variant) == true)
+                }
+                val exactPersonal = overlay?.personalWord(variant)
+                if (exactPersonal != null && DevanagariUnicodeComposer.containsDevanagari(exactPersonal.word)) {
+                    recordHit(exactPersonal.word, CONJUNCT_CONFUSION_COST, exactPersonal.frequency, true)
+                }
+            }
+            if (variantBudget > 0.0) {
+                val vDelta = (variantBudget / VIRAMA_EDIT_COST).toInt().coerceAtMost(1)
+                for (len in (variant.length - vDelta)..(variant.length + vDelta)) {
+                    for (e in wordsByLength[len].orEmpty()) {
+                        if (e.word == word || e.word == variant) continue
+                        if (!allowPossiblyOffensive && e.isPossiblyOffensive) continue
+                        if (overlay != null && overlay.isBlocked(e.word)) continue
+                        val d = rawCost(variant, e.word, variantBudget)
+                        if (d == WeightedEditDistance.EXCEEDED) continue
+                        val personal = overlay?.isPersonalWord(e.word) == true
+                        recordHit(e.word, CONJUNCT_CONFUSION_COST + d, e.frequency, personal)
+                    }
+                }
             }
         }
         overlay?.snapshot?.personalWords?.forEach { p ->
@@ -105,8 +155,7 @@ class NepaliAutocorrectEngine(private val lexicon: NepaliCoreLexicon = NepaliCor
             if (overlay.isBlocked(p.word)) return@forEach
             val d = rawCost(word, p.word, maxCost)
             if (d == WeightedEditDistance.EXCEEDED) return@forEach
-            val old = hits[p.word]
-            if (old == null || d <= old.cost) hits[p.word] = Hit(p.word, d, maxOf(p.frequency, old?.freq ?: 0), true)
+            recordHit(p.word, d, p.frequency, true)
         }
         if (hits.isEmpty()) return emptyList()
 
@@ -138,11 +187,14 @@ class NepaliAutocorrectEngine(private val lexicon: NepaliCoreLexicon = NepaliCor
         allowPossiblyOffensive: Boolean = false,
         overlay: UserLexiconOverlay? = null,
         isLikelyProperNoun: Boolean = false,
+        previousPreviousWord: String? = null,
     ): List<TransliterationCandidate> {
         if (maxCandidates <= 0) return emptyList()
         val word = DevanagariUnicodeComposer.normalizeDevanagari(typed.trim())
         if (word.isEmpty()) return emptyList()
         val previous = previousWord?.trim()?.takeIf { it.isNotEmpty() }?.let { DevanagariUnicodeComposer.normalizeDevanagari(it) }
+        val prevPrev = previousPreviousWord?.trim()?.takeIf { it.isNotEmpty() }
+            ?.let { DevanagariUnicodeComposer.normalizeDevanagari(it) }
 
         val head = ArrayList<TransliterationCandidate>()
         overlay?.expansionFor(word)?.let { head.add(TransliterationCandidate(it, 1.0, isAutoCommit = false)) }
@@ -154,10 +206,20 @@ class NepaliAutocorrectEngine(private val lexicon: NepaliCoreLexicon = NepaliCor
         val valid = isValidWord(word, overlay)
         val corrections = if (valid) emptyList() else corrections(word, CORRECTION_POOL, allowPossiblyOffensive, overlay)
 
-        fun bigramBoost(w: String): Double {
+        fun contextBoost(w: String): Double {
             if (previous == null) return 0.0
+            var boost = 0.0
             val bw = lexicon.bigramWeight(previous, w)
-            return if (bw > 0) 1.0 + bw / 100.0 else 0.0
+            if (bw > 0) boost += 1.0 + bw / 100.0
+            if (prevPrev != null) {
+                val tw = lexicon.trigramWeight(prevPrev, previous, w)
+                if (tw > 0) boost += 1.5 + tw / 100.0
+            }
+            if (overlay != null) {
+                val ubw = overlay.userBigramWeight(previous, w)
+                if (ubw > 0) boost += 0.9 + ubw / 100.0
+            }
+            return boost
         }
 
         val scores = LinkedHashMap<String, Double>()
@@ -167,7 +229,7 @@ class NepaliAutocorrectEngine(private val lexicon: NepaliCoreLexicon = NepaliCor
             if (old == null || s > old) scores[w] = s
         }
         for (c in corrections) {
-            var s = 3.0 - 2.0 * c.cost + frequencyNorm(c.frequency) + bigramBoost(c.word)
+            var s = 3.0 - 2.0 * c.cost + frequencyNorm(c.frequency) + contextBoost(c.word)
             if (c.isPersonal) s += PERSONAL_BOOST
             if (overlay != null && overlay.isCorrectionSuppressed(word, c.word)) s -= 1.0
             offer(c.word, s)
@@ -176,11 +238,11 @@ class NepaliAutocorrectEngine(private val lexicon: NepaliCoreLexicon = NepaliCor
             if (!allowPossiblyOffensive && e.isPossiblyOffensive) continue
             if (overlay != null && overlay.isBlocked(e.word)) continue
             val personal = overlay?.isPersonalWord(e.word) == true
-            offer(e.word, 1.0 + 1.5 * frequencyNorm(e.frequency) + bigramBoost(e.word) + if (personal) PERSONAL_BOOST else 0.0)
+            offer(e.word, 1.0 + 1.5 * frequencyNorm(e.frequency) + contextBoost(e.word) + if (personal) PERSONAL_BOOST else 0.0)
         }
         overlay?.personalWordsWithPrefix(word, limit = PREFIX_POOL)?.forEach { p ->
             if (DevanagariUnicodeComposer.containsDevanagari(p.word)) {
-                offer(p.word, 1.0 + 1.5 * frequencyNorm(p.frequency) + bigramBoost(p.word) + PERSONAL_BOOST)
+                offer(p.word, 1.0 + 1.5 * frequencyNorm(p.frequency) + contextBoost(p.word) + PERSONAL_BOOST)
             }
         }
 
@@ -226,14 +288,17 @@ class NepaliAutocorrectEngine(private val lexicon: NepaliCoreLexicon = NepaliCor
     private fun rawCost(a: String, b: String, maxCost: Double): Double = WeightedEditDistance.distance(
         a, b, maxCost,
         substitution = { x, y -> substitutionCost(x, y) },
-        insertion = { _, _ -> GENERAL_EDIT_COST },
-        deletion = { _, _ -> GENERAL_EDIT_COST },
+        insertion = { c, _ -> insertDeleteCost(c) },
+        deletion = { c, _ -> insertDeleteCost(c) },
         transposition = GENERAL_EDIT_COST,
     )
 
     companion object {
         const val PHONETIC_CONFUSION_COST: Double = 0.35
+        const val VIRAMA_EDIT_COST: Double = 0.45
+        const val CONJUNCT_CONFUSION_COST: Double = 0.45
         const val ADJACENT_KEY_COST: Double = 0.5
+        const val NASAL_EDIT_COST: Double = 0.55
         const val GENERAL_EDIT_COST: Double = 1.0
         const val DEFAULT_AUTO_COMMIT_THRESHOLD: Double = 0.85
 
@@ -253,6 +318,8 @@ class NepaliAutocorrectEngine(private val lexicon: NepaliCoreLexicon = NepaliCor
             "\u0938\u0936\u0937", // स श ष
             "\u093F\u0940", // ि ी
             "\u0941\u0942", // ु ू
+            "\u0907\u0908", // इ ई
+            "\u0909\u090A", // उ ऊ
             "\u0923\u0928", // ण न
             "\u0924\u091F", // त ट
             "\u0925\u0920", // थ ठ
@@ -260,6 +327,52 @@ class NepaliAutocorrectEngine(private val lexicon: NepaliCoreLexicon = NepaliCor
             "\u0927\u0922", // ध ढ
             "\u0902\u0901", // ं ँ
         )
+
+        /** Common Nepali visual and phonetic conjunct substitutions. */
+        private val CONJUNCT_REWRITES: List<Pair<String, String>> = listOf(
+            "\u0927\u094D\u092F" to "\u0926\u094D\u092F", // ध्य -> द्य
+            "\u0927" to "\u0926\u094D\u092F", // ध -> द्य
+            "\u0926\u094D\u092F" to "\u0927", // द्य -> ध
+            "\u0926" to "\u0926\u094D\u0935", // द -> द्व
+            "\u0926\u094D\u0935" to "\u0926", // द्व -> द
+            "\u0926" to "\u0926\u094D\u0926", // द -> द्द
+            "\u0926\u094D\u0926" to "\u0926", // द्द -> द
+            "\u0924" to "\u0924\u094D\u0924", // त -> त्त
+            "\u0924\u094D\u0924" to "\u0924", // त्त -> त
+            "\u0915" to "\u0915\u094D\u0915", // क -> क्क
+            "\u0915\u094D\u0915" to "\u0915", // क्क -> क
+            "\u091B" to "\u0915\u094D\u0937", // छ -> क्ष
+            "\u0915\u094D\u0937" to "\u091B", // क्ष -> छ
+            "\u0917\u094D\u092F" to "\u091C\u094D\u091E", // ग्य -> ज्ञ
+            "\u091C\u094D\u091E" to "\u0917\u094D\u092F", // ज्ञ -> ग्य
+        )
+
+        private fun insertDeleteCost(c: Char): Double = when (c) {
+            DevanagariScript.VIRAMA -> VIRAMA_EDIT_COST
+            DevanagariScript.ANUSVARA, DevanagariScript.CANDRABINDU -> NASAL_EDIT_COST
+            else -> GENERAL_EDIT_COST
+        }
+
+        private fun conjunctVariants(word: String): List<String> {
+            val out = LinkedHashSet<String>()
+            for ((from, to) in CONJUNCT_REWRITES) {
+                var idx = word.indexOf(from)
+                while (idx >= 0) {
+                    // Avoid expanding a single consonant that is already part of the target conjunct.
+                    val alreadyExpanded = from.length == 1 && to.length > 1 && word.startsWith(to, idx)
+                    val isDhyaMatch = from == "\u0927" && word.startsWith("\u0927\u094D\u092F", idx)
+                    val isKshaMatch = from == "\u0915" && word.startsWith("\u0915\u094D\u0937", idx)
+                    if (!alreadyExpanded && !isDhyaMatch && !isKshaMatch) {
+                        val candidate = DevanagariUnicodeComposer.normalizeDevanagari(
+                            word.substring(0, idx) + to + word.substring(idx + from.length),
+                        )
+                        if (candidate != word) out.add(candidate)
+                    }
+                    idx = word.indexOf(from, idx + 1)
+                }
+            }
+            return out.toList()
+        }
 
         private val CONFUSABLE: Set<Long> = buildSet {
             for (g in CONFUSION_GROUPS) for (x in g) for (y in g) if (x != y) add(pair(x, y))

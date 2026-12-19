@@ -37,14 +37,17 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
         maxCandidates: Int = 5,
         overlay: UserLexiconOverlay? = null,
         allowPossiblyOffensive: Boolean = false,
+        previousPreviousNepaliWord: String? = null,
     ): List<TransliterationCandidate> {
         if (maxCandidates <= 0) return emptyList()
         val prefix = DevanagariUnicodeComposer.normalizeDevanagari(devanagariPrefix.trim())
         val previous = previousNepaliWord?.trim()?.takeIf { it.isNotEmpty() }
             ?.let { DevanagariUnicodeComposer.normalizeDevanagari(it) }
+        val prevPrev = previousPreviousNepaliWord?.trim()?.takeIf { it.isNotEmpty() }
+            ?.let { DevanagariUnicodeComposer.normalizeDevanagari(it) }
         if (prefix.isEmpty()) {
             return if (previous != null) {
-                predictNextWords(previous, maxCandidates, overlay, allowPossiblyOffensive)
+                predictNextWords(previous, maxCandidates, overlay, allowPossiblyOffensive, prevPrev)
             } else {
                 emptyList()
             }
@@ -54,12 +57,19 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
             return if (expansion != null) listOf(TransliterationCandidate(expansion, 1.0, isAutoCommit = false)) else emptyList()
         }
 
-        // Only the most frequent matches, bigram successors and personal words can rank in the top
+        // Only the most frequent matches, context successors and personal words can rank in the top
         // [maxCandidates], so the candidate pool stays small even for a 50,000-word lexicon.
         val pool = LinkedHashMap<String, Int>()
         for (e in lexicon.wordsWithPrefix(prefix, maxCandidates + POOL_MARGIN)) pool[e.word] = e.frequency
         if (previous != null) {
-            for ((w, _) in lexicon.nextWords(previous)) if (w.startsWith(prefix)) pool[w] = lexicon.frequencyOf(w)
+            for ((w, _) in lexicon.nextWordsForContext(prevPrev, previous)) {
+                if (w.startsWith(prefix)) pool[w] = maxOf(pool[w] ?: 0, lexicon.frequencyOf(w))
+            }
+            overlay?.userNextWords(previous, POOL_MARGIN)?.forEach { (w, _) ->
+                if (w.startsWith(prefix) && DevanagariUnicodeComposer.containsDevanagari(w)) {
+                    pool[w] = maxOf(pool[w] ?: 0, lexicon.frequencyOf(w))
+                }
+            }
         }
         overlay?.personalWordsWithPrefix(prefix)?.forEach { p ->
             if (DevanagariUnicodeComposer.containsDevanagari(p.word)) pool[p.word] = maxOf(pool[p.word] ?: 0, p.frequency)
@@ -73,6 +83,14 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
             if (previous != null) {
                 val bw = lexicon.bigramWeight(previous, w)
                 if (bw > 0) s += 1.5 + bw / 100.0
+                if (prevPrev != null) {
+                    val tw = lexicon.trigramWeight(prevPrev, previous, w)
+                    if (tw > 0) s += 2.0 + 1.2 * tw / 100.0
+                }
+                if (overlay != null) {
+                    val ubw = overlay.userBigramWeight(previous, w)
+                    if (ubw > 0) s += 1.2 + ubw / 100.0
+                }
             }
             if (overlay != null && overlay.isPersonalWord(w)) s += PERSONAL_BOOST
             w to s
@@ -84,19 +102,39 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
         return if (expansion != null) listOf(TransliterationCandidate(expansion, 1.0, isAutoCommit = false)) + body else body
     }
 
-    /** Words that typically follow [previousNepaliWord], strongest first. */
+    /** Words that typically follow [previousNepaliWord] (and optional [previousPreviousNepaliWord]), strongest first. */
     fun predictNextWords(
         previousNepaliWord: String,
         maxCandidates: Int = 5,
         overlay: UserLexiconOverlay? = null,
         allowPossiblyOffensive: Boolean = false,
+        previousPreviousNepaliWord: String? = null,
     ): List<TransliterationCandidate> {
         if (maxCandidates <= 0) return emptyList()
         val previous = DevanagariUnicodeComposer.normalizeDevanagari(previousNepaliWord.trim())
         if (previous.isEmpty()) return emptyList()
-        val next = lexicon.nextWords(previous).filter { (w, _) ->
-            (allowPossiblyOffensive || !lexicon.isPossiblyOffensive(w)) && overlay?.isBlocked(w) != true
-        }.take(maxCandidates)
+        val prevPrev = previousPreviousNepaliWord?.trim()?.takeIf { it.isNotEmpty() }
+            ?.let { DevanagariUnicodeComposer.normalizeDevanagari(it) }
+
+        val combined = LinkedHashMap<String, Int>()
+        for ((w, weight) in lexicon.nextWordsForContext(prevPrev, previous)) {
+            combined[w] = weight
+        }
+        overlay?.userNextWords(previous, maxCandidates * 2)?.forEach { (w, ubw) ->
+            combined[w] = (combined[w] ?: 0) + ubw
+        }
+
+        val next = combined.entries
+            .filter { (w, _) ->
+                (allowPossiblyOffensive || !lexicon.isPossiblyOffensive(w)) && overlay?.isBlocked(w) != true
+            }
+            .sortedWith(
+                compareByDescending<Map.Entry<String, Int>> { it.value }
+                    .thenByDescending { lexicon.frequencyOf(it.key) }
+                    .thenBy { it.key },
+            )
+            .take(maxCandidates)
+            .map { it.key to it.value }
         val total = next.sumOf { it.second }.toDouble()
         return next.map { (w, weight) ->
             TransliterationCandidate(w, if (total > 0) weight / total else 0.0, isAutoCommit = false)

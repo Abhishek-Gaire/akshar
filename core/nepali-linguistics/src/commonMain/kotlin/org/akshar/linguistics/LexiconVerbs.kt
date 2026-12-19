@@ -88,8 +88,11 @@ internal object LexiconVerbs {
 जाने 550 jane
 जानेछु 300 janechhu
 जानुहोस् 450 januhos
+जानुहुन्छ 400 januhunchha januhuncha
 जानुभयो 400 janubhayo
+गएर 450 gaera gayera
 जाऊ 300 jau
+जाऊँ 350 jaun
 जाऔं 300 jaaun
 जानुपर्छ 400 januparchha
 # आउनु (come)
@@ -106,6 +109,7 @@ internal object LexiconVerbs {
 आइन् 300 aain
 आएको 600 aaeko aayeko
 आएका 400 aaeka
+आएर 400 aaera aayera
 आउने 550 aaune aune
 आउनुहोस् 500 aaunuhos aunuhos
 आउनुभयो 400 aaunubhayo
@@ -124,10 +128,13 @@ internal object LexiconVerbs {
 खायो 450 khayo
 खाए 350 khaye
 खाएको 450 khaeko khayeko
+खाएर 400 khaera khayera
 खाने 500 khane
 खानुहोस् 450 khanuhos
+खानुहुन्छ 350 khanuhunchha khanuhuncha
 खानुभयो 400 khanubhayo
 खाऊ 250 khau
+खाऊँ 300 khaun
 # बस्नु (sit, stay)
 बस्नु 350 basnu
 बस्न 400 basna
@@ -242,6 +249,7 @@ internal object LexiconVerbs {
 बुझ्दिनँ 250 bujhdina
 बुझाउन 250 bujhauna
 # चाहनु (want), सक्नु (can), पाउनु (get)
+चाहनु 350 chahanu
 चाहन्छु 500 chahanchhu chahanchu
 चाहन्छ 400 chahanchha
 चाहनुहुन्छ 350 chahanuhunchha
@@ -272,10 +280,12 @@ internal object LexiconVerbs {
 पाएको 400 paeko
 पाउने 350 paune
 # पर्नु (have to, fall), लाग्नु (feel, seem)
+पर्नु 350 parnu
 पर्छ 700 parchha parcha
 पर्दैन 500 pardaina
 पर्~यो 500 paryo
 पर्ने 450 parne
+लाग्नु 350 lagnu
 लाग्छ 550 lagchha lagcha
 लाग्यो 500 lagyo
 लागेको 400 lageko
@@ -358,7 +368,10 @@ internal object LexiconVerbs {
 माग्न 250 magna
 माग्छु 200 magchhu
 मागेको 250 mageko
+पिउनु 300 piunu
 पिउन 250 piuna
+पिउने 450 piune
+पिउनुहोस् 350 piunuhos
 पिउँछु 250 piuchhu
 पियो 200 piyo
 पिएको 200 pieko
@@ -391,6 +404,7 @@ internal object LexiconVerbs {
 सोच्छु 250 sochchhu sochchu
 सोचेको 300 socheko
 सोच 300 soch
+मिल्नु 300 milnu
 मिल्छ 350 milchha
 मिलेको 300 mileko
 मिलाउनु 250 milaunu
@@ -409,6 +423,7 @@ internal object LexiconVerbs {
 देखाउनु 250 dekhaunu
 देखायो 250 dekhayo
 देखाउनुहोस् 250 dekhaunuhos
+देख्नु 350 dekhnu
 देख्छु 250 dekhchhu
 देख्यो 250 dekhyo
 देखेको 300 dekheko

@@ -71,6 +71,7 @@ class RomanizedNepaliTransliterator(
         overlay: UserLexiconOverlay? = null,
         allowPossiblyOffensive: Boolean = false,
         englishEngine: EnglishWordEngine? = this.englishEngine,
+        previousPreviousNepaliWord: String? = null,
     ): List<TransliterationCandidate> {
         val token = romanizedWord.trim()
         if (token.isEmpty() || maxCandidates <= 0) return emptyList()
@@ -85,6 +86,8 @@ class RomanizedNepaliTransliterator(
         }
         val lower = token.lowercase()
         val previous = previousNepaliWord?.trim()?.takeIf { it.isNotEmpty() }
+            ?.let { DevanagariUnicodeComposer.normalizeDevanagari(it) }
+        val prevPrev = previousPreviousNepaliWord?.trim()?.takeIf { it.isNotEmpty() }
             ?.let { DevanagariUnicodeComposer.normalizeDevanagari(it) }
 
         val scores = HashMap<String, Double>()
@@ -122,6 +125,11 @@ class RomanizedNepaliTransliterator(
             }
         }
 
+        // Morphological stem + vibhakti/verb-inflection decomposition (below exact lexicon matches).
+        for ((inflected, q) in NepaliMorphologyEngine.decomposeRomanizedInflection(lower, lexicon, overlay)) {
+            offer(inflected, 3.2 + 1.5 * q)
+        }
+
         // Phonetic syllable lattice for unseen words (and as extra evidence for known ones).
         val generated = PhoneticSyllableLattice.generate(lower, 8)
         if (generated.isNotEmpty()) {
@@ -134,16 +142,27 @@ class RomanizedNepaliTransliterator(
         }
 
         // Prefix completions of longer known words (low weight, fills remaining slots).
-        val key = NepaliPhonetics.looseKey(lower)
-        if (key.length >= 3) {
-            for (e in lexicon.romanPrefixCompletions(key, 6)) offer(e.word, 1.0 + 0.8 * frequencyNorm(e.frequency))
+        for (key in NepaliPhonetics.looseKeys(lower)) {
+            if (key.length >= 3) {
+                for (e in lexicon.romanPrefixCompletions(key, 6)) offer(e.word, 1.0 + 0.8 * frequencyNorm(e.frequency))
+            }
         }
 
-        // Contextual bigram boost.
+        // Contextual bigram, trigram and local user bigram boost.
         if (previous != null) {
             for (w in scores.keys.toList()) {
+                var boost = 0.0
                 val bw = lexicon.bigramWeight(previous, w)
-                if (bw > 0) scores[w] = scores.getValue(w) + 1.2 + 0.6 * bw / 100.0
+                if (bw > 0) boost += 1.2 + 0.6 * bw / 100.0
+                if (prevPrev != null) {
+                    val tw = lexicon.trigramWeight(prevPrev, previous, w)
+                    if (tw > 0) boost += 1.5 + 0.8 * tw / 100.0
+                }
+                if (overlay != null) {
+                    val ubw = overlay.userBigramWeight(previous, w)
+                    if (ubw > 0) boost += 0.9 + 0.7 * ubw / 100.0
+                }
+                if (boost > 0.0) scores[w] = scores.getValue(w) + boost
             }
         }
 

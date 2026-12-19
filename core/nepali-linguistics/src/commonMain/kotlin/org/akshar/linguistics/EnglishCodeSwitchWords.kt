@@ -17,25 +17,27 @@
 package org.akshar.linguistics
 
 /**
- * Common English words used in Nepali–English code-switching. They are kept verbatim by
+ * Common English words used in Nepali-English code-switching. They are kept verbatim by
  * [RomanizedNepaliTransliterator]. Short words that are also frequent Romanized Nepali
- * (`ma`, `ho`, `the`, `are`, `so`, `to`, `man`, ...) are deliberately excluded.
+ * (`ma`, `na`, `ta`, `la`, `ni`, `ho`, `ko`, `le`, `ra`, `xa`, `cha`, `ram`, `man`, `din`, `kam`,
+ * `pani`, `ghar`, `bato`, `sathi`, ...) are deliberately excluded.
  */
 internal object EnglishCodeSwitchWords {
     val words: Set<String> = """
-        office meeting email mail gmail document documents website web update updates upgrade phone mobile
-        message messages sms school college university campus computer laptop internet wifi app apps
-        link video videos photo photos file files ok okay thanks thank thankyou sorry please hello hi
-        hey bye goodbye yes no good nice bro sir madam check send call time date project code server
-        online offline facebook google youtube instagram tiktok twitter whatsapp viber messenger zoom
-        password login logout account email username profile settings setting download upload share
-        post comment like likes group chat status story reel busy free cool super great awesome best
-        happy sad ready done wait late fast slow news model version admin user support review task
-        deadline budget invoice payment order delivery market shop price offer sale ticket class exam
-        result report team boss manager job work company party birthday weekend plan idea problem
-        system data software hardware network database backup screen keyboard mouse printer charger
-        battery camera selfie hotel restaurant menu coffee juice cake pizza burger tv radio movie
-        music song bank atm card cash online offline dear friend friends welcome morning night
-        congratulations congrats anyway actually basically seriously really maybe sure fine
+        office meeting email mail gmail document documents website web update updates upgrade install
+        phone mobile message messages sms school college university campus computer laptop internet wifi
+        app apps link video videos photo photos file files number ok okay thanks thank thankyou sorry
+        please hello hi hey bye goodbye yes no good nice bro sir madam check send call time date project
+        code bug test server online offline facebook google youtube instagram tiktok twitter whatsapp
+        viber messenger zoom password login logout account username profile settings setting download
+        upload share post comment like likes group chat status story reel busy free cool super great
+        awesome best happy sad ready done wait late fast slow news model version admin user support
+        review task deadline budget invoice payment bill rent salary client order delivery market shop
+        price offer sale ticket class exam result report team boss manager job work company party
+        birthday weekend plan idea problem system data software hardware network database backup screen
+        keyboard mouse printer charger charge battery camera selfie hotel restaurant menu coffee juice
+        cake pizza burger doctor hospital bus tv radio movie music song bank atm card cash dear friend
+        friends welcome morning night congratulations congrats anyway actually basically seriously really
+        maybe sure fine ai ui id mb gb km pm am
     """.trimIndent().split(Regex("\\s+")).filter { it.isNotEmpty() }.toSet()
 }

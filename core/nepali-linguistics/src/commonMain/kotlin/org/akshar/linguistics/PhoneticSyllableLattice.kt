@@ -145,13 +145,20 @@ internal object PhoneticSyllableLattice {
     // ---------------------------------------------------------------------------------------------
     // Tokenization
 
+    private val NASAL_VOWEL_PATTERNS = listOf("aaun", "aun", "aen", "ain")
+
     private val VOWEL_PATTERNS = listOf(
-        "aai", "aau", "aa", "ai", "au", "ee", "ii", "oo", "uu", "ei", "ou", "a", "i", "u", "e", "o",
+        "aai", "aau", "aa", "ai", "au", "ae", "ao", "ee", "ii", "oo", "uu", "ei", "ou",
+        "ia", "iu", "ui", "eo", "oe", "a", "i", "u", "e", "o",
     )
 
     private val CONSONANT_PATTERNS = listOf(
-        "ksh", "chh", "shr", "kh", "gh", "ch", "jh", "th", "dh", "ph", "bh", "sh", "gy", "jn",
+        "ksh", "chh", "shr", "kx", "kh", "gh", "ch", "jh", "th", "dh", "ph", "bh", "sh", "gy", "jn",
         "k", "g", "c", "j", "t", "d", "n", "p", "f", "b", "m", "y", "r", "l", "v", "w", "s", "h", "x", "q", "z",
+    )
+
+    private val SANSKRIT_X_INITIAL_STEMS = listOf(
+        "xetra", "xama", "xamta", "xaya", "xatri", "xetri", "xiti", "xati",
     )
 
     private fun isVowelStart(s: String, i: Int): Boolean = i < s.length && s[i] in "aeiou"
@@ -161,6 +168,15 @@ internal object PhoneticSyllableLattice {
         val units = ArrayList<LatticeUnit>()
         var i = 0
         while (i < s.length) {
+            val nasalVowel = NASAL_VOWEL_PATTERNS.firstOrNull { pat ->
+                s.startsWith(pat, i) && !isVowelStart(s, i + pat.length)
+            }
+            if (nasalVowel != null) {
+                val isFinal = i + nasalVowel.length == s.length
+                units.add(nasalVowelUnit(nasalVowel, isFinal))
+                i += nasalVowel.length
+                continue
+            }
             val vowel = VOWEL_PATTERNS.firstOrNull { s.startsWith(it, i) }
             if (vowel != null) {
                 val isFinal = i + vowel.length == s.length
@@ -179,13 +195,38 @@ internal object PhoneticSyllableLattice {
                 continue
             }
             val prevIsVowel = units.lastOrNull() is Vow
-            units.add(consonantUnit(pattern, s, end, prevIsVowel))
+            units.add(consonantUnit(pattern, s, i, end, prevIsVowel))
             i = end
         }
         return units
     }
 
-    private fun consonantUnit(p: String, s: String, end: Int, prevIsVowel: Boolean): Cons {
+    private fun isSanskritXContext(s: String, start: Int, end: Int, isKx: Boolean): Boolean {
+        val prefix = s.substring(0, start)
+        val tail = s.substring(end)
+        if (isKx) {
+            if ((prefix == "si" || prefix == "pa") &&
+                (tail == "u" || tail == "au" || tail == "in" || tail == "an" || tail == "aun")
+            ) {
+                return false
+            }
+            return prefix == "a" || prefix == "pa" || prefix == "mo" || prefix == "su" ||
+                prefix == "di" || prefix == "bi" || prefix == "bhi" || prefix == "si" ||
+                prefix == "shi" || prefix == "la" || prefix == "ka" || prefix == "da" ||
+                prefix.endsWith("ri") || prefix.endsWith("ra") || prefix.endsWith("pe") ||
+                prefix.endsWith("mi") || prefix.endsWith("ti") || prefix.endsWith("ya")
+        }
+        if (start == 0) {
+            if (SANSKRIT_X_INITIAL_STEMS.any { s.startsWith(it) }) return true
+            return s.startsWith("xan") && s.length > 3
+        }
+        return prefix.endsWith("la") || prefix.endsWith("ra") || prefix.endsWith("si") ||
+            prefix.endsWith("shi") || prefix.endsWith("pari") || prefix.endsWith("prati") ||
+            prefix.endsWith("sami") || prefix == "da" || prefix == "di" || prefix == "su" ||
+            prefix == "ri" || prefix == "bi" || prefix == "bhi"
+    }
+
+    private fun consonantUnit(p: String, s: String, start: Int, end: Int, prevIsVowel: Boolean): Cons {
         val nextIsConsonant = end < s.length && !isVowelStart(s, end)
         val atEnd = end >= s.length
         val nextTwo = if (end < s.length) s.substring(end, minOf(end + 3, s.length)) else ""
@@ -193,6 +234,11 @@ internal object PhoneticSyllableLattice {
             "ksh" -> opts("\u0915\u094D\u0937" to 1.0)
             "chh" -> opts("\u091B" to 1.0)
             "shr" -> opts("\u0936\u094D\u0930" to 1.0, "\u0938\u094D\u0930" to 0.3)
+            "kx" -> if (isSanskritXContext(s, start, end, isKx = true)) {
+                opts("\u0915\u094D\u0937" to 0.95, "\u0915\u094D\u091B" to 0.35)
+            } else {
+                opts("\u0915\u094D\u091B" to 0.95, "\u0915\u094D\u0937" to 0.35)
+            }
             "kh" -> opts("\u0916" to 1.0)
             "gh" -> opts("\u0918" to 1.0)
             "ch" -> opts("\u091A" to 0.85, "\u091B" to 0.6)
@@ -225,7 +271,11 @@ internal object PhoneticSyllableLattice {
             "v", "w" -> opts("\u0935" to 1.0)
             "s" -> opts("\u0938" to 0.9, "\u0936" to 0.4, "\u0937" to 0.25)
             "h" -> opts("\u0939" to 1.0)
-            "x" -> opts("\u0915\u094D\u0937" to 0.7, "\u091B" to 0.5, "\u0915\u094D\u0938" to 0.3)
+            "x" -> if (isSanskritXContext(s, start, end, isKx = false)) {
+                opts("\u0915\u094D\u0937" to 0.95, "\u091B" to 0.35, "\u0915\u094D\u0938" to 0.2)
+            } else {
+                opts("\u091B" to 0.95, "\u0915\u094D\u0937" to 0.35, "\u0915\u094D\u0938" to 0.15)
+            }
             "q" -> opts("\u0915" to 1.0)
             "z" -> opts("\u091C" to 1.0)
             else -> emptyList()
@@ -238,6 +288,38 @@ internal object PhoneticSyllableLattice {
         return Cons(p, options, nasalMods)
     }
 
+    private fun nasalVowelUnit(v: String, isFinal: Boolean): Vow = when (v) {
+        "aaun" -> Vow(
+            v,
+            opts("\u093E\u0909\u0901" to 0.9, "\u093E\u090A\u0901" to 0.8, "\u093E\u0914\u0902" to 0.55),
+            opts("\u0906\u0909\u0901" to 0.9, "\u0906\u090A\u0901" to 0.8),
+        )
+        "aun" -> if (isFinal) {
+            Vow(
+                v,
+                opts("\u093E\u0909\u0901" to 0.85, "\u094C\u0902" to 0.85, "\u093E\u090A\u0901" to 0.75, "\u094C\u0928" to 0.35),
+                opts("\u0914\u0902" to 0.85, "\u0909\u0901" to 0.75, "\u0906\u0909\u0901" to 0.7, "\u0914\u0928" to 0.35),
+            )
+        } else {
+            Vow(
+                v,
+                opts("\u093E\u0909\u0901" to 0.85, "\u094C\u0902" to 0.8, "\u094C\u0928" to 0.35),
+                opts("\u0906\u0909\u0901" to 0.85, "\u0914\u0902" to 0.75, "\u0909\u0901" to 0.65),
+            )
+        }
+        "aen" -> Vow(
+            v,
+            opts("\u090F\u0901" to 0.85, "\u093E\u090F\u0901" to 0.8, "\u090F\u0928" to 0.4),
+            opts("\u0906\u090F\u0901" to 0.85, "\u090F\u0901" to 0.7, "\u0906\u090F\u0928" to 0.4),
+        )
+        "ain" -> Vow(
+            v,
+            opts("\u0948\u0902" to 0.85, "\u0907\u0901" to 0.5, "\u0948\u0928" to 0.45),
+            opts("\u0910\u0902" to 0.85, "\u0905\u0907\u0901" to 0.65, "\u0910\u0928" to 0.45),
+        )
+        else -> Vow(v, opts("" to 1.0), opts("" to 1.0))
+    }
+
     private fun vowelUnit(v: String, isFinal: Boolean): Vow = when (v) {
         "a" -> if (isFinal) {
             Vow(v, opts("" to 0.65, "\u093E" to 0.6), opts("\u0905" to 0.8, "\u0906" to 0.5))
@@ -248,7 +330,46 @@ internal object PhoneticSyllableLattice {
         "ai" -> Vow(v, opts("\u0948" to 0.75, "\u093E\u0908" to 0.55, "\u093E\u0907" to 0.35), opts("\u0910" to 0.75, "\u0906\u0908" to 0.5))
         "aai" -> Vow(v, opts("\u093E\u0908" to 0.8, "\u093E\u0907" to 0.5), opts("\u0906\u0908" to 0.8, "\u0906\u0907" to 0.5))
         "au" -> Vow(v, opts("\u094C" to 0.75, "\u093E\u0909" to 0.55), opts("\u0914" to 0.75, "\u0906\u0909" to 0.5))
-        "aau" -> Vow(v, opts("\u093E\u0909" to 0.9, "\u094C" to 0.3), opts("\u0906\u0909" to 0.9))
+        "aau" -> Vow(
+            v,
+            opts("\u093E\u0909" to 0.85, "\u093E\u0909\u0901" to 0.7, "\u094C" to 0.3),
+            opts("\u0906\u0909" to 0.85, "\u0906\u0909\u0901" to 0.75),
+        )
+        "ae" -> if (isFinal) {
+            Vow(
+                v,
+                opts("\u090F" to 0.75, "\u093E\u090F" to 0.65, "\u090F\u0901" to 0.55, "\u093E\u090F\u0901" to 0.5, "\u0948" to 0.4),
+                opts("\u0906\u090F" to 0.75, "\u090F" to 0.7, "\u0906\u090F\u0901" to 0.55, "\u0910" to 0.45),
+            )
+        } else {
+            Vow(
+                v,
+                opts("\u090F" to 0.75, "\u093E\u090F" to 0.65, "\u0948" to 0.45),
+                opts("\u0906\u090F" to 0.75, "\u090F" to 0.7, "\u0910" to 0.45),
+            )
+        }
+        "ao" -> Vow(
+            v,
+            opts("\u093E\u0913" to 0.75, "\u094B" to 0.65, "\u0913" to 0.45),
+            opts("\u0906\u0913" to 0.75, "\u0913" to 0.7),
+        )
+        "ia" -> Vow(
+            v,
+            opts("\u093F\u092F\u093E" to 0.75, "\u093F\u0906" to 0.4),
+            opts("\u0907\u092F\u093E" to 0.75, "\u0907\u0906" to 0.4),
+        )
+        "iu" -> Vow(
+            v,
+            opts("\u093F\u0909" to 0.85, "\u093F\u0909\u0901" to 0.5),
+            opts("\u0907\u0909" to 0.85),
+        )
+        "ui" -> Vow(
+            v,
+            opts("\u0941\u0908" to 0.75, "\u0941\u0907" to 0.7),
+            opts("\u0909\u0907" to 0.75, "\u0909\u0908" to 0.65),
+        )
+        "eo" -> Vow(v, opts("\u0947\u0913" to 0.8), opts("\u090F\u0913" to 0.8))
+        "oe" -> Vow(v, opts("\u094B\u090F" to 0.8), opts("\u0913\u090F" to 0.8))
         "i" -> if (isFinal) {
             Vow(v, opts("\u0940" to 0.75, "\u093F" to 0.7), opts("\u0907" to 0.8, "\u0908" to 0.6))
         } else {

@@ -82,14 +82,36 @@ internal object NepaliPhonetics {
         return sb.toString()
     }
 
-    fun looseKey(latin: String): String {
+    fun looseKey(latin: String): String = foldLooseKey(latin, LOOSE_RULES_CHAT)
+
+    internal fun looseKey(latin: String, xAsKsh: Boolean): String =
+        foldLooseKey(latin, if (xAsKsh) LOOSE_RULES_SANSKRIT else LOOSE_RULES_CHAT)
+
+    /**
+     * Generates all candidate loose keys for [latin]. When [latin] contains `'x'`, emits both the
+     * Nepali chat mapping (`x -> chh/c`, e.g. `hunxa` -> `हुन्छ`) and the Sanskrit mapping
+     * (`x -> ksh/ks`, e.g. `xetra` -> `क्षेत्र`, `parikxa` -> `परीक्षा`).
+     */
+    fun looseKeys(latin: String): List<String> {
+        val chat = foldLooseKey(latin, LOOSE_RULES_CHAT)
+        if (!latin.any { it == 'x' || it == 'X' }) {
+            return if (chat.isEmpty()) emptyList() else listOf(chat)
+        }
+        val sanskrit = foldLooseKey(latin, LOOSE_RULES_SANSKRIT)
+        val out = ArrayList<String>(2)
+        if (chat.isNotEmpty()) out.add(chat)
+        if (sanskrit.isNotEmpty() && sanskrit != chat) out.add(sanskrit)
+        return out
+    }
+
+    private fun foldLooseKey(latin: String, rules: List<Pair<String, String>>): String {
         val sb = StringBuilder(latin.length)
         for (ch in latin) {
             val c = ch.lowercaseChar()
             if (c in 'a'..'z') sb.append(c)
         }
         var s = sb.toString()
-        for ((from, to) in LOOSE_RULES) {
+        for ((from, to) in rules) {
             if (s.contains(from)) s = s.replace(from, to)
         }
         val out = StringBuilder(s.length)
@@ -134,12 +156,8 @@ internal object NepaliPhonetics {
         return prev[b.length]
     }
 
-    /** Ordered folding rules; longer patterns first. */
-    private val LOOSE_RULES: List<Pair<String, String>> = listOf(
-        "chh" to "c",
-        "ch" to "c",
-        "ksh" to "ks",
-        "x" to "ks",
+    /** Shared folding rules after handling `'x'`; longer patterns first. */
+    private val COMMON_LOOSE_RULES: List<Pair<String, String>> = listOf(
         "sh" to "s",
         "ph" to "p",
         "f" to "p",
@@ -159,6 +177,22 @@ internal object NepaliPhonetics {
         "oo" to "u",
         "ou" to "au",
     )
+
+    /** Ordered folding rules with Nepali chat `x -> chh (c)` mapping. */
+    private val LOOSE_RULES_CHAT: List<Pair<String, String>> = listOf(
+        "chh" to "c",
+        "ch" to "c",
+        "ksh" to "ks",
+        "x" to "c",
+    ) + COMMON_LOOSE_RULES
+
+    /** Ordered folding rules with Sanskrit `x -> ksh (ks)` mapping. */
+    private val LOOSE_RULES_SANSKRIT: List<Pair<String, String>> = listOf(
+        "chh" to "c",
+        "ch" to "c",
+        "ksh" to "ks",
+        "x" to "ks",
+    ) + COMMON_LOOSE_RULES
 
     private fun consonantRoman(c: Char): String = when (c) {
         '\u0915' -> "k"
