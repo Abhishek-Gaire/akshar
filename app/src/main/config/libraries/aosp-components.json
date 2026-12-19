@@ -1,0 +1,15 @@
+{
+  "uniqueId": "aosp-components",
+  "name": "Android Open Source Project (AOSP) Drawables & Utilities",
+  "description": "Certain vector drawables (ic_accessibility_one_handed.xml, inline_autofill_chip_bg.xml), keyboard action icons (KeyboardForwardDelete.kt), and MIME comparison utilities (ClipboardManager.kt) inherited via FlorisBoard from the Android Open Source Project (Copyright 2020-2025 The Android Open Source Project).",
+  "developers": [
+    {
+      "name": "The Android Open Source Project",
+      "organisationUrl": "https://source.android.com"
+    }
+  ],
+  "website": "https://source.android.com",
+  "licenses": [
+    "Apache-2.0"
+  ]
+}

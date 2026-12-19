@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -43,9 +44,8 @@ fun ProjectLicenseScreen() = FlorisScreen {
     val context = LocalContext.current
 
     content {
-        // Forcing LTR because the Apache 2.0 License shipped and displayed
-        // is hard to read if rendered in RTL. Also it is in English so forcing
-        // LTR here makes most sense.
+        // Forcing LTR because the Apache 2.0 License and NOTICE shipped and displayed
+        // are in English and hard to read if rendered in RTL.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             SelectionContainer(
                 modifier = Modifier
@@ -53,13 +53,19 @@ fun ProjectLicenseScreen() = FlorisScreen {
                     .florisVerticalScroll()
                     .florisHorizontalScroll(),
             ) {
-                val licenseText = FlorisRef.assets("license/project_license.txt").loadTextAsset(
-                    context
-                ).getOrElse {
-                    stringRes(R.string.about__project_license__error_license_text_failed, "error_message" to (it.message ?: ""))
-                }
+                val noticeText = FlorisRef.assets(AksharLicensePresentation.NOTICE_ASSET)
+                    .loadTextAsset(context)
+                    .getOrNull()
+                val licenseText = FlorisRef.assets(AksharLicensePresentation.PROJECT_LICENSE_ASSET)
+                    .loadTextAsset(context)
+                    .getOrElse {
+                        stringRes(
+                            R.string.about__project_license__error_license_text_failed,
+                            "error_message" to (it.message ?: ""),
+                        )
+                    }
                 Text(
-                    text = licenseText,
+                    text = AksharLicensePresentation.combineNoticeAndLicense(noticeText, licenseText),
                     fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp,
                     softWrap = false,

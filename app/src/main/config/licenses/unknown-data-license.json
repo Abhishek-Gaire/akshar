@@ -1,0 +1,6 @@
+{
+  "hash": "unknown-data-license",
+  "name": "Unknown Data License (Owner-Authorized Headword-Only Exception)",
+  "url": "https://github.com/bikashpadhikari/nepali-brihat-sabdakosh-json",
+  "content": "UNKNOWN DATA LICENSE - DOCUMENTED PROVENANCE DISCLOSURE\n\nThis component does NOT claim an open-source SPDX license for the underlying dictionary data.\n\nSource repository: https://github.com/bikashpadhikari/nepali-brihat-sabdakosh-json\nRepository license scope: The repository's MIT license applies to its code only; its README states the dictionary data license is unknown.\nUnderlying work: Nepal Academy's Nepali Brihat Sabdakosh, extracted from a third-party Android application.\n\nScope included in Akshar:\n- Strictly normalized, deduplicated headword strings (the `word` field only) compiled into app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.akd.\n- Zero definitions, meanings, examples, grammatical annotations, or etymology are included.\n- Word frequencies and bigrams are independently derived from University of Leipzig nep_news_2020_100K (CC-BY-4.0).\n\nRedistribution permission obtained: No.\nIntegration basis: Explicit project-owner decision (2026-12-19), documented separately from verified licensing facts in app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json and THIRD_PARTY_NOTICES.md.\n"
+}

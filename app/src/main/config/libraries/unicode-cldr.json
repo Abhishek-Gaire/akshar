@@ -1,6 +1,8 @@
 {
   "uniqueId": "unicode-cldr-v48",
-  "name": "Unicode CLDR v48 Emoji Data",
+  "name": "Unicode CLDR v48 Emoji Data & Nepali Annotations",
+  "artifactVersion": "48",
+  "description": "Bundled multi-language emoji picker data (app/src/main/assets/ime/media/emoji/*.txt) and Nepali CLDR v48 emoji annotations (app/src/main/assets/ime/emoji/akshar_emoji_ne.tsv, augmented with Akshar Apache-2.0 Romanized aliases), Copyright (C) 1991-2026 Unicode, Inc., distributed under Unicode License v3 (Unicode-3.0).",
   "developers": [
     {
       "name": "Unicode, Inc.",

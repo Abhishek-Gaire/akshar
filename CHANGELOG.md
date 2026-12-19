@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Reproducible CycloneDX 1.5 SBOMs & Licensing/Provenance Compliance Audit (Issue #35)
+- **Deterministic CycloneDX 1.5 SBOM Pipeline (`tools/sbom/`, `app/build.gradle.kts`, `.github/workflows/{android,release}.yml`):**
+  - Added configuration-cache-safe AGP 9 / Gradle 9 `:app:exportSbomGraph<Variant>` tasks exporting exact resolved runtime Maven dependencies, SHA-256 digests, internal modules, and dependency edges separately for `offline` and `full` variants.
+  - Added pure-stdlib `tools/sbom/generate_sbom.py` producing byte-for-byte reproducible CycloneDX 1.5 JSON SBOMs for **Strict Offline Android**, **Full Android**, **Rust Cargo (`Cargo.lock`)**, and **Website npm (`package-lock.json`)**, wired into both `android.yml` CI and `release.yml` (attached alongside APKs and covered by `SHA256SUMS.txt`).
+  - Added `docs/ASSET_PROVENANCE.json` accounting for 100% of `app/src/main/assets/` (confirming zero bundled fonts, zero bundled stickers, zero `han.sqlite3`) and `tools/sbom/validate_compliance.py` + `tools/sbom/test_sbom.py` validating CycloneDX 1.5 schemas, Offline/Full manifest guarantees, AboutLibraries configs, notice sync, and shipped APK packaging.
+- **In-App Licensing & Notice Completeness (`app/`):**
+  - Removed stale unused `app/src/main/config/{libraries,licenses}/icu4c.json`; added explicit in-app AboutLibraries acknowledgements for FlorisBoard (`florisboard-upstream`), AOSP (`aosp-components`), full Android-linked Rust Cargo crates (`rust-jni-rs`), CLDR v48 emoji + Nepali annotations (`unicode-cldr-v48`), and accurate `unknown-data-license` provenance disclosure for the owner-authorized headword-only vocabulary (`nepali-extended-headwords`).
+  - Bundled verbatim Apache-2.0 `NOTICE` at `app/src/main/assets/license/notice.txt` and surfaced it in **Settings -> About -> Project license** (`ProjectLicenseScreen` / `AksharLicensePresentation`), verified by `AksharLicensingComplianceTest`.
+
 ### Expanded 136,940-Word Offline Nepali Headword Lexicon & Leipzig Corpus Calibration
 - **Expanded `akshar_ne_v1.akd` (`136,940` words, `8,324` MWE/bigram heads; `4,255.1 KB` raw / `1,995.3 KB` gzip-9):**
   - Merged the 50,000-word Madan Puraskar Pustakalaya (`LGPL-2.1-only`) base with normalized headword-only Nepali vocabulary (`word` field strictly; zero definitions, meanings, examples, grammar, or etymology) extracted from `bikashpadhikari/nepali-brihat-sabdakosh-json` (underlying work: Nepal Academy's *Nepali Brihat Sabdakosh* from a third-party Android app; MIT covers code only, dictionary data license unknown; integrated by explicit project-owner decision on `2026-12-19`, recorded separately in `app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json`).

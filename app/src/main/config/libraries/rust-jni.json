@@ -1,14 +1,17 @@
 {
   "uniqueId": "rust-jni-rs",
-  "name": "jni-rs (Rust JNI Bindings)",
+  "name": "Rust JNI Native Bridge (jni-rs & Cargo.lock Crates)",
+  "artifactVersion": "0.21.1",
+  "description": "Rust crates compiled into libfl_native.so (lib/native/src/main/rust/Cargo.lock): jni 0.21.1, jni-sys 0.3.0, bytes 1.11.1, cesu8 1.1.0, cfg-if 1.0.4, combine 4.6.7, log 0.4.29, memchr 2.8.0, proc-macro2 1.0.106, quote 1.0.44, same-file 1.0.6, syn 2.0.114, thiserror 1.0.69, thiserror-impl 1.0.69, unicode-ident 1.0.23, and walkdir 2.5.0 (permissive MIT, Apache-2.0, and Unlicense licenses). Full machine-readable crate list is published in Akshar's CycloneDX SBOM.",
   "developers": [
     {
-      "name": "jni-rs Contributors",
+      "name": "jni-rs & Rust Crate Contributors",
       "organisationUrl": "https://github.com/jni-rs/jni-rs"
     }
   ],
   "website": "https://github.com/jni-rs/jni-rs",
   "licenses": [
-    "Apache-2.0"
+    "Apache-2.0",
+    "MIT"
   ]
 }

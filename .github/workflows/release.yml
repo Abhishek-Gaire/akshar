@@ -185,7 +185,59 @@ jobs:
           } > release-assets/SIGNING_CERT_SHA256.txt
           cat release-assets/SIGNING_CERT_SHA256.txt
 
-      - name: Stage Direct Installable APK Assets & Checksums
+      - name: Generate & Validate Reproducible CycloneDX 1.5 SBOMs (Offline, Full, Rust, Website)
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          VARIANT="${{ steps.signing.outputs.variant }}"
+          if [ "$VARIANT" = "release" ]; then
+            OFF_TASK=":app:exportSbomGraphOfflineRelease"
+            FULL_TASK=":app:exportSbomGraphFullRelease"
+            OFF_GRAPH="app/build/reports/sbom/gradle-deps-offlineRelease.json"
+            FULL_GRAPH="app/build/reports/sbom/gradle-deps-fullRelease.json"
+            OFF_MANIFEST=$(find app/build/intermediates/merged_manifests/offlineRelease -name AndroidManifest.xml | head -n 1)
+            FULL_MANIFEST=$(find app/build/intermediates/merged_manifests/fullRelease -name AndroidManifest.xml | head -n 1)
+            OFF_APK="app/build/outputs/apk/offline/release/app-offline-release.apk"
+            FULL_APK="app/build/outputs/apk/full/release/app-full-release.apk"
+          else
+            OFF_TASK=":app:exportSbomGraphOfflineDebug"
+            FULL_TASK=":app:exportSbomGraphFullDebug"
+            OFF_GRAPH="app/build/reports/sbom/gradle-deps-offlineDebug.json"
+            FULL_GRAPH="app/build/reports/sbom/gradle-deps-fullDebug.json"
+            OFF_MANIFEST=$(find app/build/intermediates/merged_manifests/offlineDebug -name AndroidManifest.xml | head -n 1)
+            FULL_MANIFEST=$(find app/build/intermediates/merged_manifests/fullDebug -name AndroidManifest.xml | head -n 1)
+            OFF_APK="app/build/outputs/apk/offline/debug/app-offline-debug.apk"
+            FULL_APK="app/build/outputs/apk/full/debug/app-full-debug.apk"
+          fi
+          ./gradlew "$OFF_TASK" "$FULL_TASK" --stacktrace
+          test -n "$OFF_MANIFEST"
+          test -n "$FULL_MANIFEST"
+          mkdir -p release-assets
+          rm -rf /tmp/akshar-release-sbom-repro
+          for OUT_DIR in release-assets /tmp/akshar-release-sbom-repro; do
+            python3 -B tools/sbom/generate_sbom.py all \
+              --build-type "$VARIANT" \
+              --tag "$TAG" \
+              --offline-gradle-graph "$OFF_GRAPH" \
+              --full-gradle-graph "$FULL_GRAPH" \
+              --offline-manifest "$OFF_MANIFEST" \
+              --full-manifest "$FULL_MANIFEST" \
+              --offline-apk "$OFF_APK" \
+              --full-apk "$FULL_APK" \
+              --output-dir "$OUT_DIR"
+          done
+          diff -u release-assets/SBOM_SHA256SUMS.txt /tmp/akshar-release-sbom-repro/SBOM_SHA256SUMS.txt
+          rm -rf /tmp/akshar-release-sbom-repro release-assets/SBOM_SHA256SUMS.txt
+          python3 -B tools/sbom/validate_compliance.py \
+            --offline-sbom "release-assets/akshar-${TAG}-offline-${VARIANT}.cdx.json" \
+            --full-sbom "release-assets/akshar-${TAG}-full-${VARIANT}.cdx.json" \
+            --rust-sbom "release-assets/akshar-${TAG}-rust.cdx.json" \
+            --website-sbom "release-assets/akshar-${TAG}-website.cdx.json" \
+            --offline-apk "$OFF_APK" \
+            --full-apk "$FULL_APK" \
+            --require-gradle-graph
+
+      - name: Stage Direct Installable APK, SBOM Assets & Checksums
         run: |
           TAG="${{ steps.meta.outputs.tag }}"
           VARIANT="${{ steps.signing.outputs.variant }}"
@@ -197,11 +249,11 @@ jobs:
             cp app/build/outputs/apk/offline/debug/app-offline-debug.apk "release-assets/akshar-${TAG}-offline-debug.apk"
             cp app/build/outputs/apk/full/debug/app-full-debug.apk "release-assets/akshar-${TAG}-full-debug.apk"
           fi
-          (cd release-assets && sha256sum *.apk > SHA256SUMS.txt)
+          (cd release-assets && sha256sum *.apk *.cdx.json > SHA256SUMS.txt)
           ls -lh release-assets/
           cat release-assets/SHA256SUMS.txt
 
-      - name: Publish GitHub Release with Direct APK Attachments
+      - name: Publish GitHub Release with Direct APK & SBOM Attachments
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -221,6 +273,10 @@ jobs:
           ASSETS=(
             "release-assets/akshar-${TAG}-offline-${VARIANT}.apk"
             "release-assets/akshar-${TAG}-full-${VARIANT}.apk"
+            "release-assets/akshar-${TAG}-offline-${VARIANT}.cdx.json"
+            "release-assets/akshar-${TAG}-full-${VARIANT}.cdx.json"
+            "release-assets/akshar-${TAG}-rust.cdx.json"
+            "release-assets/akshar-${TAG}-website.cdx.json"
             "release-assets/SHA256SUMS.txt"
           )
           if [ -f "release-assets/SIGNING_CERT_SHA256.txt" ]; then

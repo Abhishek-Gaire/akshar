@@ -7,9 +7,11 @@
 ---
 
 > [!NOTE]
-> **Remediation Status Update (Phase 1–2 Completed):** Both inherited upstream provenance defects audited below have now been **resolved**:
-> 1. `han.sqlite3` (7.43 MB, conflicting GPL/Apache provenance) and `HanShapeBasedLanguageProvider` were **removed** in Phase 1 (guarded in CI).
-> 2. Unattributed `app/src/main/assets/ime/dict/data.json` was **replaced** in Phase 2 by a reproducibly generated, license-audited SCOWL `en_US` wordlist (`tools/dict-pipeline/build_dictionaries.py`), alongside the verified separable LibreOffice/MPP `ne_NP` (`LGPL-2.1`) 50,000-word Nepali lexicon, both with `PROVENANCE.json`, bundled notices, and AboutLibraries entries. See [docs/CORPUS_GOVERNANCE.md](./CORPUS_GOVERNANCE.md) and [sdk/LICENSING.md](../sdk/LICENSING.md).
+> **Compliance & Remediation Status Update (Issue #35 Completed):**
+> 1. `han.sqlite3` (7.43 MB, conflicting GPL/Apache provenance) and `HanShapeBasedLanguageProvider` were **removed** in Phase 1 (enforced by CI & `tools/sbom/validate_compliance.py`).
+> 2. Unattributed `app/src/main/assets/ime/dict/data.json` was **replaced** in Phase 2 by a reproducibly generated, license-audited SCOWL `en_US` wordlist (`tools/dict-pipeline/build_dictionaries.py`).
+> 3. Stale `app/src/main/config/{libraries,licenses}/icu4c.json` entries were **removed**; in-app acknowledgements now cover FlorisBoard, AOSP, Google/Pictogrammers Material Icons, CLDR v48 emoji + Nepali annotations, MPP `LGPL-2.1`, Leipzig `CC-BY-4.0`, SCOWL `en_US`, Rust `Cargo.lock` crates, and transparent unknown-data-license provenance for the owner-authorized headword-only vocabulary, plus bundled Apache-2.0 `NOTICE` (`app/src/main/assets/license/notice.txt`) surfaced in `ProjectLicenseScreen`.
+> 4. Deterministic **CycloneDX 1.5 JSON SBOMs** (`tools/sbom/generate_sbom.py`, verified by `tools/sbom/validate_compliance.py` and `docs/ASSET_PROVENANCE.json`) are generated separately for Strict Offline APK, Full APK, Rust Cargo, and Website npm in both `android.yml` CI and `release.yml`. See [docs/DATA_SOURCES.md](./DATA_SOURCES.md), [docs/CORPUS_GOVERNANCE.md](./CORPUS_GOVERNANCE.md), and [sdk/LICENSING.md](../sdk/LICENSING.md).
 
 ## Epistemic Status Legend
 
@@ -197,9 +199,8 @@ To preserve strict open-source purity for privacy-conscious users and F-Droid wh
 
 ---
 
-## 8. Immediate Licensing Compliance Checklist
+## 8. Licensing Compliance Checklist
 
 - [x] **Phase 0**: Fix `"url:"` typo in `app/src/main/config/licenses/icu4c.json`; add root `NOTICE` and `THIRD_PARTY_NOTICES.md`; add CLDR v48 Unicode-3.0 entry (`unicode-cldr.json` / `unicode-3.0.json`) and interim `rust-jni.json` to `app/src/main/config/`.
-- [ ] **Phase 1**: Delete `app/src/main/assets/ime/languagepack/org.florisboard.hanshapebasedbasicpack/` (`han.sqlite3`, 7.43 MB); decide whether to drop `:lib:native` stub or wire `cargo-deny` + full transitive Rust attribution; verify ICU4C non-usage and delete stale `icu4c.json` files.
-- [ ] **Phase 2**: Replace `app/src/main/assets/ime/dict/data.json` (49,981 unattributed English words) with a verified openly licensed wordlist + provenance manifest.
-- [ ] **Phase 2/CI**: Enable CycloneDX SBOM generation on release tags and automated license allowlist checks on pull requests.
+- [x] **Phase 1-2**: Delete `han.sqlite3` (7.43 MB) and `HanShapeBasedLanguageProvider`; replace unattributed `app/src/main/assets/ime/dict/data.json` with audited SCOWL `en_US` + `PROVENANCE.json`; verify zero ICU4C native linkage and remove stale `icu4c.json` files.
+- [x] **Issue #35 (SBOM & Full Audit)**: Add canonical `docs/ASSET_PROVENANCE.json`, bundle `NOTICE` in `app/src/main/assets/license/notice.txt` for `ProjectLicenseScreen`, expand in-app AboutLibraries configs (FlorisBoard, AOSP, Rust Cargo crates, CLDR Nepali annotations, Leipzig `CC-BY-4.0`, transparent unknown-data-license disclosure for owner-authorized headwords), wire deterministic CycloneDX 1.5 SBOMs (Offline APK, Full APK, Rust Cargo, Website npm) + APK compliance validation into `android.yml` and `release.yml`.

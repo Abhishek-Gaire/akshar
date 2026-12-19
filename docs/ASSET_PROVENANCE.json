@@ -1,0 +1,217 @@
+{
+  "schema_version": "1.0.0",
+  "project": "Akshar (अक्षर)",
+  "project_license_spdx": "Apache-2.0",
+  "audit_date_utc": "2026-12-19",
+  "description": "Canonical machine-readable provenance inventory covering 100% of bundled Android assets under app/src/main/assets/, required in-app AboutLibraries entries, fonts/stickers status, and forbidden asset checks.",
+  "required_aboutlibraries_ids": [
+    "florisboard-upstream",
+    "aosp-components",
+    "google-material-icons",
+    "pictogrammers-material-icons",
+    "unicode-cldr-v48",
+    "nepali-hunspell-mpp",
+    "leipzig-nepali-corpora",
+    "nepali-extended-headwords",
+    "scowl-en-us",
+    "rust-jni-rs"
+  ],
+  "forbidden_aboutlibraries_ids": [
+    "icu4c"
+  ],
+  "forbidden_asset_globs": [
+    "**/han.sqlite3",
+    "**/org.florisboard.hanshapebasedbasicpack/**",
+    "**/*.ttf",
+    "**/*.otf",
+    "**/*.woff",
+    "**/*.woff2",
+    "**/sabdakosh.json",
+    "**/*.jks",
+    "**/*.keystore"
+  ],
+  "fonts_audit": {
+    "bundled_in_apk": false,
+    "status": "none-bundled",
+    "notes": "Akshar relies on Android system Devanagari/Latin fonts at runtime. Zero font binaries (.ttf/.otf) are packaged inside app/src/main/assets/ or app/src/main/res/font/. fastlane/staging/fonts/Roboto-Light.ttf (SIL OFL 1.1) is screenshot-staging only and excluded from APK builds."
+  },
+  "stickers_audit": {
+    "bundled_in_apk": false,
+    "status": "none-bundled",
+    "notes": "Original openly licensed Nepali cultural sticker packs are planned on ROADMAP.md; zero sticker image packs are currently shipped in Offline or Full APKs."
+  },
+  "bundled_asset_groups": [
+    {
+      "id": "akshar-project-license-and-notice",
+      "name": "Akshar Project License & Apache-2.0 NOTICE",
+      "asset_globs": [
+        "license/project_license.txt",
+        "license/notice.txt"
+      ],
+      "license_spdx": "Apache-2.0",
+      "license_status": "verified-open",
+      "copyright": "Copyright 2020-2026 The FlorisBoard Contributors; Copyright 2026 The Akshar Contributors",
+      "source_url": "https://github.com/Rajsitaula/akshar",
+      "editions": ["offline", "full"],
+      "aboutlibraries_id": "florisboard-upstream",
+      "sync_checks": {
+        "license/project_license.txt": "LICENSE",
+        "license/notice.txt": "NOTICE"
+      }
+    },
+    {
+      "id": "florisboard-ime-extensions",
+      "name": "FlorisBoard & Akshar Keyboard Layouts, Composers, Currency Sets, Themes & Emoticons",
+      "asset_globs": [
+        "ime/keyboard/**",
+        "ime/languagepack/org.florisboard.languagepack/**",
+        "ime/media/emoticon/**",
+        "ime/theme/**"
+      ],
+      "license_spdx": "Apache-2.0",
+      "license_status": "verified-open",
+      "copyright": "Copyright 2020-2026 The FlorisBoard Contributors; Modified 2026 by The Akshar Contributors",
+      "source_url": "https://github.com/florisboard/florisboard",
+      "editions": ["offline", "full"],
+      "aboutlibraries_id": "florisboard-upstream"
+    },
+    {
+      "id": "unicode-cldr-emoji-data",
+      "name": "Unicode CLDR v48 Multi-Language Emoji Data",
+      "asset_globs": [
+        "ime/media/emoji/*.txt"
+      ],
+      "license_spdx": "Unicode-3.0",
+      "license_status": "verified-open",
+      "copyright": "Copyright (C) 1991-2026 Unicode, Inc.",
+      "source_url": "https://github.com/unicode-org/cldr",
+      "editions": ["offline", "full"],
+      "aboutlibraries_id": "unicode-cldr-v48"
+    },
+    {
+      "id": "unicode-cldr-nepali-emoji-annotations",
+      "name": "Unicode CLDR v48 Nepali Emoji Search Annotations (akshar_emoji_ne.tsv)",
+      "asset_globs": [
+        "ime/emoji/akshar_emoji_ne.tsv",
+        "ime/emoji/PROVENANCE.json"
+      ],
+      "license_spdx": "Unicode-3.0",
+      "license_status": "verified-open",
+      "copyright": "Copyright (C) 1991-2026 Unicode, Inc.; Romanized aliases Copyright 2026 The Akshar Contributors (Apache-2.0)",
+      "source_url": "https://github.com/unicode-org/cldr/blob/release-48/common/annotations/ne.xml",
+      "provenance_file": "app/src/main/assets/ime/emoji/PROVENANCE.json",
+      "editions": ["offline", "full"],
+      "aboutlibraries_id": "unicode-cldr-v48"
+    },
+    {
+      "id": "nepali-hunspell-mpp-base",
+      "name": "Nepali Hunspell Base Dictionary (Madan Puraskar Pustakalaya ne_NP, 50,000 words)",
+      "asset_globs": [
+        "ime/dict/ne_NP/akshar_ne_v1.tsv",
+        "ime/dict/ne_NP/LICENSE_LGPL-2.1.txt",
+        "ime/dict/ne_NP/README_ne_NP.txt",
+        "ime/dict/ne_NP/PROVENANCE.json"
+      ],
+      "license_spdx": "LGPL-2.1-only",
+      "license_status": "verified-open-separable",
+      "copyright": "Madan Puraskar Pustakalaya (MPP), Patan Dhoka, Lalitpur, Nepal",
+      "source_url": "https://github.com/LibreOffice/dictionaries/tree/master/ne_NP",
+      "provenance_file": "app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json",
+      "editions": ["offline", "full"],
+      "aboutlibraries_id": "nepali-hunspell-mpp"
+    },
+    {
+      "id": "nepali-compiled-akd1-lexicon",
+      "name": "Compiled Akshar Nepali Binary Lexicon (akshar_ne_v1.akd, 136,940 words)",
+      "asset_globs": [
+        "ime/dict/ne_NP/akshar_ne_v1.akd"
+      ],
+      "license_spdx": null,
+      "license_name": "Composite: LGPL-2.1-only (MPP base) + CC-BY-4.0 (Leipzig frequencies/bigrams) + Unknown Data License (owner-authorized headword-only extraction)",
+      "license_status": "composite-with-owner-override",
+      "copyright": "Madan Puraskar Pustakalaya (LGPL-2.1); University of Leipzig (CC-BY-4.0); Nepal Academy / bikashpadhikari headwords (unknown data license, owner override 2026-12-19)",
+      "source_url": "https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json",
+      "provenance_file": "app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json",
+      "editions": ["offline", "full"],
+      "aboutlibraries_id": "nepali-extended-headwords",
+      "component_datasets": [
+        {
+          "id": "nepali-hunspell-mpp-component",
+          "name": "Madan Puraskar Pustakalaya Nepali Hunspell Base (50,000 words)",
+          "license_spdx": "LGPL-2.1-only",
+          "license_status": "verified-open-separable",
+          "source_url": "https://github.com/LibreOffice/dictionaries/tree/master/ne_NP",
+          "aboutlibraries_id": "nepali-hunspell-mpp"
+        },
+        {
+          "id": "leipzig-nep-news-2020-100k",
+          "name": "University of Leipzig Nepali News 2020 100K (20,493 word frequencies + 12,000 bigrams)",
+          "license_spdx": "CC-BY-4.0",
+          "license_status": "verified-open",
+          "source_url": "https://downloads.wortschatz-leipzig.de/corpora/nep_news_2020_100K.tar.gz",
+          "aboutlibraries_id": "leipzig-nepali-corpora"
+        },
+        {
+          "id": "nepali-extended-headwords",
+          "name": "Extended Nepali Headword Vocabulary (sabdakosh.json word field only; zero definitions)",
+          "license_spdx": null,
+          "license_name": "Unknown Data License (repo MIT covers code only; no written permission obtained; owner override 2026-12-19)",
+          "license_status": "unknown-owner-override",
+          "source_url": "https://github.com/bikashpadhikari/nepali-brihat-sabdakosh-json",
+          "underlying_work": "Nepal Academy Nepali Brihat Sabdakosh (extracted from a third-party Android app)",
+          "fields_extracted": ["word"],
+          "definitions_included": false,
+          "redistribution_permission_obtained": false,
+          "owner_override_date": "2026-12-19",
+          "aboutlibraries_id": "nepali-extended-headwords"
+        }
+      ]
+    },
+    {
+      "id": "scowl-en-us-dictionary",
+      "name": "SCOWL English Wordlist (en_US, Size 60, 58,000 words)",
+      "asset_globs": [
+        "ime/dict/en_US/akshar_en_v1.tsv",
+        "ime/dict/en_US/README_en_US.txt",
+        "ime/dict/en_US/PROVENANCE.json",
+        "ime/dict/data.json"
+      ],
+      "license_spdx": "MIT",
+      "license_status": "verified-open",
+      "copyright": "Copyright 2000-2018 Kevin Atkinson (SCOWL), Alan Beale (12Dicts/ENABLE), Geoff Kuenning (Ispell BSD)",
+      "source_url": "https://github.com/LibreOffice/dictionaries/tree/master/en",
+      "provenance_file": "app/src/main/assets/ime/dict/en_US/PROVENANCE.json",
+      "editions": ["offline", "full"],
+      "aboutlibraries_id": "scowl-en-us"
+    }
+  ],
+  "non_asset_bundled_attributions": [
+    {
+      "id": "aosp-components",
+      "name": "Android Open Source Project (AOSP) Drawables & Utilities",
+      "license_spdx": "Apache-2.0",
+      "copyright": "Copyright (C) 2020-2025 The Android Open Source Project",
+      "source_url": "https://source.android.com",
+      "editions": ["offline", "full"],
+      "aboutlibraries_id": "aosp-components"
+    },
+    {
+      "id": "google-material-icons",
+      "name": "Google Material Icons",
+      "license_spdx": "Apache-2.0",
+      "copyright": "Google Inc.",
+      "source_url": "https://github.com/google/material-design-icons",
+      "editions": ["offline", "full"],
+      "aboutlibraries_id": "google-material-icons"
+    },
+    {
+      "id": "pictogrammers-material-icons",
+      "name": "Pictogrammers Material Design Icons",
+      "license_spdx": "Apache-2.0",
+      "copyright": "Pictogrammers Icon Group (Christopher Schreiner, nilsfast)",
+      "source_url": "https://github.com/Templarian/MaterialDesign",
+      "editions": ["offline", "full"],
+      "aboutlibraries_id": "pictogrammers-material-icons"
+    }
+  ]
+}

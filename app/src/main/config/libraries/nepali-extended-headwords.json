@@ -1,0 +1,15 @@
+{
+  "uniqueId": "nepali-extended-headwords",
+  "name": "Extended Nepali Headword Vocabulary (sabdakosh.json headword-only extraction)",
+  "description": "Normalized, deduplicated headword-only Nepali vocabulary (word field strictly; zero definitions, meanings, examples, grammar annotations, or etymology) extracted from bikashpadhikari/nepali-brihat-sabdakosh-json (underlying work: Nepal Academy's Nepali Brihat Sabdakosh extracted from a third-party Android app) and compiled into akshar_ne_v1.akd. Repository MIT covers code only; underlying dictionary data license is UNKNOWN and no written redistribution permission has been obtained. Integrated by explicit project-owner decision (2026-12-19) recorded separately in PROVENANCE.json.",
+  "developers": [
+    {
+      "name": "Nepal Academy (Nepali Brihat Sabdakosh) / bikashpadhikari (JSON extraction)",
+      "organisationUrl": "https://github.com/bikashpadhikari/nepali-brihat-sabdakosh-json"
+    }
+  ],
+  "website": "https://github.com/bikashpadhikari/nepali-brihat-sabdakosh-json",
+  "licenses": [
+    "unknown-data-license"
+  ]
+}
