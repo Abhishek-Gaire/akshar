@@ -1,0 +1,81 @@
+name: Akshar Project Sync
+
+on:
+  issues:
+    types:
+      - opened
+      - edited
+      - labeled
+      - unlabeled
+      - closed
+      - reopened
+      - milestoned
+      - demilestoned
+  pull_request:
+    types:
+      - opened
+      - edited
+      - ready_for_review
+      - closed
+      - reopened
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Preview Project v2 synchronization without modifying GitHub'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: akshar-project-sync-${{ github.event.issue.number || github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: false
+
+permissions:
+  issues: write
+  pull-requests: read
+  contents: read
+
+jobs:
+  sync:
+    name: Synchronize Issue/PR Triage & Project v2 Fields
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.actor != 'github-actions[bot]' && github.event.sender.type != 'Bot')
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run full Project v2 sync on manual dispatch
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ARGS=(
+            --mode setup-project
+            --config scripts/project/config.json
+            --allow-missing-token
+            --summary-file "$GITHUB_STEP_SUMMARY"
+          )
+          if [ "$DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          python3 -B scripts/project/sync_project_v2.py "${ARGS[@]}"
+
+      - name: Process issue or pull request lifecycle event
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 -B scripts/project/sync_project_v2.py \
+            --mode event \
+            --config scripts/project/config.json \
+            --event-name "${{ github.event_name }}" \
+            --event-path "${{ github.event_path }}" \
+            --allow-missing-token \
+            --summary-file "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,67 @@
+name: Akshar Project Bootstrap
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Preview repository and Project v2 changes without modifying GitHub'
+        required: false
+        default: false
+        type: boolean
+  push:
+    branches:
+      - main
+    paths:
+      - 'scripts/project/config.json'
+      - 'scripts/project/bootstrap_repo.py'
+
+concurrency:
+  group: akshar-project-bootstrap
+  cancel-in-progress: false
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  bootstrap:
+    name: Bootstrap Labels, Milestones, Issues & Project v2
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Validate declarative project config and run automation unit tests
+        run: |
+          python3 -m json.tool scripts/project/config.json > /dev/null
+          python3 -B -m unittest -v scripts/project/test_project_automation.py
+
+      - name: Bootstrap repository labels, milestones, epics and sub-issues
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ARGS=(--config scripts/project/config.json --summary-file "$GITHUB_STEP_SUMMARY")
+          if [ "$DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          python3 -B scripts/project/bootstrap_repo.py "${ARGS[@]}"
+
+      - name: Configure and synchronize GitHub Project v2 (when PROJECT_TOKEN is set)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ARGS=(
+            --mode setup-project
+            --config scripts/project/config.json
+            --allow-missing-token
+            --summary-file "$GITHUB_STEP_SUMMARY"
+          )
+          if [ "$DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          python3 -B scripts/project/sync_project_v2.py "${ARGS[@]}"

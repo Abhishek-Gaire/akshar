@@ -1,0 +1,41 @@
+name: Akshar Project Reconcile
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    inputs:
+      stale_blocked_days:
+        description: 'Number of days before an unupdated blocked issue is flagged as stale'
+        required: false
+        default: '14'
+        type: string
+
+concurrency:
+  group: akshar-project-reconcile
+  cancel-in-progress: false
+
+permissions:
+  issues: read
+  contents: read
+
+jobs:
+  reconcile:
+    name: Daily Non-Destructive Project & Repository Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run non-destructive reconciliation checks
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          STALE_DAYS: ${{ inputs.stale_blocked_days || '14' }}
+        run: |
+          python3 -B scripts/project/reconcile_project.py \
+            --config scripts/project/config.json \
+            --stale-blocked-days "$STALE_DAYS" \
+            --json-out reconcile-report.json \
+            --summary-file "$GITHUB_STEP_SUMMARY"
