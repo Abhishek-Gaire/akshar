@@ -32,18 +32,19 @@ Before any stable public release, Akshar must satisfy all seven release gates:
 - [x] Author public `README.md`, `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, `AUTHORS.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `PRIVACY.md`, `GOVERNANCE.md`, `CHANGELOG.md`, and `ROADMAP.md`.
 - [x] Complete technical foundation docs: `ARCHITECTURE.md`, `UPSTREAM.md`, `LICENSING.md`, `DATA_SOURCES.md`, `NEPALI_LAYOUTS.md`, `specs/layouts/bakaman_mpp_traditional.json`, `LANGUAGE_ENGINE.md`, `IOS.md`, `THREAT_MODEL.md`, `TESTING.md`, `EXTERNAL_SERVICES.md`, `COMPATIBILITY.md`, `UI_UX_DESIGN.md`, `BACKLOG.md`, and ADRs `0001`–`0004`.
 - [x] Configure GitHub Actions CI (`.github/workflows/android.yml`), issue/PR templates, labels, Issues, and Discussions on public repository `https://github.com/Rajsitaula/akshar`.
-- [ ] Verify green CI build (`assembleDebug` + `testDebugUnitTest`) on GitHub Actions upon initial push.
+- [x] Verify green CI build (`assembleDebug` + `testDebugUnitTest`) on GitHub Actions upon initial push.
 
-### Days 2–7 — Functional Android Alpha (Phase 1)
-- [ ] Remove inherited `han.sqlite3` (7.43 MB license-conflicting Chinese pack) and audit merged manifest.
-- [ ] Implement `:core:nepali-linguistics` Kotlin Multiplatform module scaffolding ([ADR-0002](docs/adr/0002-shared-cross-platform-linguistic-core.md)).
-- [ ] Implement **Traditional Nepali Bakaman (बकमान)** layout (4-row touch + optional Preeti-half-consonant shift toggle + long-press popups + hardware key map) + exhaustive unit tests.
-- [ ] Implement **Devanagari Unicode Composition Engine** (code-point-step matra/virama backspace vs atomic emoji deletion, pre-base `ि` option, reph/rakar, ZWJ/ZWNJ, NFC normalization, 19-word validation suite).
-- [ ] Implement initial **Romanized Nepali** layout + rule-based phonetic transliteration engine.
-- [ ] Implement **Direct Nepali Alphabet** beginner layout.
-- [ ] Verify **English QWERTY**, fast **language switching** (globe key, long-press spacebar, spacebar swipe), and dedicated **Nepali (`०–९`) / English (`0–9`) number pad**.
-- [ ] Add initial **Nepali-inspired Akshar Snygg themes** (Himalayan Indigo, Crimson Rhododendron, Warm Parchment) and initial Nepali UI strings (`values-ne`).
-- [ ] Publish installable **Android Alpha APK** via GitHub Releases for physical-device testing.
+### Days 2–7 — Functional Android Alpha (Phase 1) — 🔄 Core Implemented (Pending Device QA)
+- [x] Remove inherited `han.sqlite3` (7.43 MB license-conflicting Chinese pack) and audit merged manifest.
+- [x] Configure single-codebase `offline` and `full` Gradle product flavors (`org.akshar.keyboard` / `.debug`).
+- [x] Implement `:core:nepali-linguistics` Kotlin Multiplatform module (`commonMain` + `commonTest`, JVM + iOS targets; [ADR-0002](docs/adr/0002-shared-cross-platform-linguistic-core.md)).
+- [x] Implement **Traditional Nepali Bakaman (बकमान)** layout (4-row touch + Preeti half-consonant shift variant + long-press popups + 47-key hardware mapper) + automated unit tests.
+- [x] Implement **Devanagari Unicode Composition Engine** (code-point-step matra/virama backspace preserving atomic emoji deletion, optional Preeti `ि` reorder, reph/rakar, ZWJ/ZWNJ, NFC normalization, 19-word validation suite).
+- [x] Implement **Romanized Nepali** layout + hybrid phonetic/lexicon transliteration engine (`NepaliRomanizedProvider`, mixed Nepali–English & URL/email bypass).
+- [x] Implement **Direct Nepali Alphabet** beginner layout (`nepali_alphabet`).
+- [x] Wire **English QWERTY**, first-launch default subtypes with globe/spacebar **language switching**, and dedicated **Nepali (`०–९`) / English (`0–9`) number pad & symbols**.
+- [x] Add 4 **Nepali-inspired Akshar Snygg themes** (Parchment Day, Himalayan Night, Rhododendron Day, AMOLED Night) and full **Nepali UI localization** (`values-ne/strings.xml`).
+- [ ] Verify physical-device typing across Android apps and publish tagged Android Alpha GitHub Release.
 
 ### Week 2 — Nepali Language Intelligence (Phase 2 — Critical Quality Gate)
 - [ ] Build reproducible, license-audited **Nepali dictionary pipeline** (MPP `ne_NP` Hunspell LGPL-2.1 data module, Wikimedia Nepali, IndicCorp/Leipzig aggregate stats) + replace unverified upstream `dict/data.json` with verified open English wordlist.

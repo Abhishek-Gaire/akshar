@@ -14,13 +14,13 @@
   <img src="https://img.shields.io/badge/Platform-Android%208.0%2B%20%7C%20iOS%20(Planned)-3DDC84.svg" alt="Platform: Android 8.0+ | iOS (Planned)">
   <img src="https://img.shields.io/badge/Language-Kotlin-7F52FF.svg" alt="Language: Kotlin">
   <a href="https://github.com/Rajsitaula/akshar/actions/workflows/android.yml"><img src="https://github.com/Rajsitaula/akshar/actions/workflows/android.yml/badge.svg" alt="Akshar CI"></a>
-  <img src="https://img.shields.io/badge/Status-Phase%200%20%E2%80%94%20Active%20Development-orange.svg" alt="Status: Active Development">
+  <img src="https://img.shields.io/badge/Status-Phase%201%20%E2%80%94%20Android%20Alpha-orange.svg" alt="Status: Phase 1 — Android Alpha">
 </p>
 
 ---
 
 > [!NOTE]
-> **Project status:** Akshar is currently in **Phase 0 (Foundation)** — active early development. It is **not yet production-ready**. Feature statuses below accurately reflect what works in the current repository versus what is in development or planned.
+> **Project status:** Akshar is currently in **Phase 1 (Android Alpha)** — installable `offline` and `full` debug APKs are generated via CI with Traditional Bakaman, Romanized Nepali, Direct Nepali Alphabet, English QWERTY, Devanagari Unicode composition, Nepali numerals/symbols, Akshar Snygg themes, and full Nepali UI localization (`values-ne`). Physical-device validation and Week 2 language-intelligence expansion are in progress; it is **not yet production-ready**.
 
 ## Table of Contents
 
@@ -37,6 +37,7 @@
 - [Project Architecture](#project-architecture)
 - [Nepali Language Engine](#nepali-language-engine)
 - [Accelerated Development Roadmap](#accelerated-development-roadmap)
+- [AI-Assisted Development](#ai-assisted-development)
 - [Contributing & Open Invitation](#contributing--open-invitation)
 - [Reporting Bugs](#reporting-bugs)
 - [Security](#security)
@@ -143,15 +144,15 @@ Statuses reflect the **verified state of this repository today** (`Available` = 
 | --- | --- | --- | --- | --- |
 | **Native IME & Settings App** | Available *(upstream base)* | Planned | 100% Offline | Reused from FlorisBoard (`2a44855c`), rebranded for Akshar coexistence |
 | **English QWERTY** | Available *(upstream base)* | Planned | 100% Offline | Layouts, shift/caps, popups, symbols; predictions planned in Week 2 |
-| **Traditional Nepali Bakaman (बकमान)** | In development *(spec complete)* | Planned | 100% Offline | Full MPP/LTK spec in [docs/NEPALI_LAYOUTS.md](docs/NEPALI_LAYOUTS.md) & [JSON spec](specs/layouts/bakaman_mpp_traditional.json); Days 2–7 |
-| **Romanized Nepali Transliteration** | Planned *(arch complete)* | Planned | 100% Offline | Hybrid FST + dictionary + context ranking; Days 2–7 & Week 2 |
-| **Direct Nepali Alphabet Layout** | Planned | Planned | 100% Offline | Beginner-friendly स्वर/व्यञ्जन layout; Days 2–7 |
-| **Devanagari Unicode Composition** | Planned *(arch complete)* | Planned | 100% Offline | Akshara-aware cursor/deletion, pre-base `ि`, reph/rakar, ZWJ/ZWNJ; Days 2–7 |
-| **Nepali Dictionary & Predictions** | Planned | Planned | 100% Offline | Upstream FlorisBoard has no active NLP prediction; dedicated Akshar engine in Week 2 |
+| **Traditional Nepali Bakaman (बकमान)** | Available *(Alpha — needs device QA)* | Planned | 100% Offline | 4-row MPP/LTK layout + Preeti half-consonant shift variant + popups + unit-tested 47-key mapper |
+| **Romanized Nepali Transliteration** | Available *(Alpha — needs device QA)* | Planned | 100% Offline | Hybrid phonetic lattice + 1,580-word core Nepali lexicon + bigrams + mixed Nepali–English & URL/email guard |
+| **Direct Nepali Alphabet Layout** | Available *(Alpha — needs device QA)* | Planned | 100% Offline | Beginner-friendly Varnamala (`सरल नेपाली वर्णमाला`) layout with Danda & popups |
+| **Devanagari Unicode Composition** | Available *(Alpha — unit-tested)* | Planned | 100% Offline | Code-point-step Devanagari deletion (atomic emoji preserved), NFC, optional Preeti `ि` reorder, 19-word test suite |
+| **Nepali Dictionary & Predictions** | Available *(Core 1.5k Alpha)* / In development *(Full corpus Wk 2)* | Planned | 100% Offline | Prefix & bigram completion active (Bakaman suggestions-only default); full corpus pipeline in Week 2 |
 | **Conservative Autocorrection** | Planned | Planned | 100% Offline | Bakaman defaults to suggestions-only; Week 2 |
 | **Personal Dictionary & Text Expansion** | Experimental *(Room DB exists, unwired)* | Planned | 100% Offline | Upstream Room DB to be wired & hardened in Week 2 |
 | **Bilingual Nepali–English Typing** | Planned | Planned | 100% Offline | Mixed-script preservation + URL/email guard; Week 2 |
-| **Number Pad & Nepali Numerals (०–९)** | Available *(partial — devanagari numRow exists)* | Planned | 100% Offline | Dedicated Nepali/English numpad & digit toggle in Days 2–7 |
+| **Number Pad & Nepali Numerals (०–९)** | Available *(Alpha)* | Planned | 100% Offline | Dedicated Nepali numeric, numericAdvanced, numericRow (`devanagari`), and Nepali symbol layers (`।`, `॥`, `₨`) |
 | **Clipboard Manager** | Available *(upstream base)* | Platform-restricted | 100% Offline | Room DB, pins, sensitive masking; incognito capture hardening in Week 3 |
 | **Text Editing Panel & Smartbar** | Available *(upstream base)* | Planned | 100% Offline | Arrows, copy/cut/paste/undo/redo, customizable QuickActions; Devanagari refinement Week 3 |
 | **Gesture Typing & Spacebar Cursor** | Available *(cursor/delete)* / Planned *(swipe typing)* | Planned | 100% Offline | Spacebar cursor & backspace swipe work; glide typing disabled upstream, planned Week 3 |
@@ -163,10 +164,10 @@ Statuses reflect the **verified state of this repository today** (`Available` = 
 | **Translation Panel** | Planned | Platform-restricted | On-device opt-in or User API | IndicTrans2 (MIT) / OPUS-MT (CC-BY) / user API key abstraction; Week 4 |
 | **Stylish English Unicode Text** | Planned | Planned | 100% Offline | Latin-only Unicode transforms with accessibility warnings; Week 4 |
 | **Nepali Utilities (BS Date, Preeti Conv.)** | Planned | Planned | 100% Offline | Bikram Sambat 1970–2100 lookup & separate Preeti↔Unicode converter; Week 3 |
-| **Themes & Customization (Snygg v2)** | Available *(upstream base)* | Planned | 100% Offline | 12 built-in themes + Material You + editor; Nepali-inspired Akshar themes in Days 2–7 & Week 5 |
+| **Themes & Customization (Snygg v2)** | Available *(4 Akshar + 6 upstream themes)* | Planned | 100% Offline | Akshar Parchment Day, Himalayan Night, Rhododendron Day, AMOLED Night + Material You + editor |
 | **Floating, One-Handed & Tablet Modes** | Available *(upstream base)* | Planned | 100% Offline | `ImeWindowController` floating, drag-to-dock, resize, compact, tablet `ImeFormFactor` |
 | **Animated Stickers & Avatars** | Planned | Planned | On-device opt-in | Simple animated stickers first; optional Apache-2.0 MediaPipe in companion activity; Week 5 |
-| **Strict Offline Edition (No `INTERNET`)** | Available *(zero `INTERNET` permission today)* | Core works without Full Access | 100% Offline | Permanent build flavor commitment; see [ADR-0004](docs/adr/0004-distribution-variants-offline-vs-full.md) |
+| **Strict Offline Edition (No `INTERNET`)** | Available *(`offline` & `full` Gradle flavors)* | Core works without Full Access | 100% Offline | Single codebase with `offline` (CI-verified zero `INTERNET`) and `full` flavors ([ADR-0004](docs/adr/0004-distribution-variants-offline-vs-full.md)) |
 
 See [ROADMAP.md](ROADMAP.md) and [docs/BACKLOG.md](docs/BACKLOG.md) for the complete 29-feature matrix and detailed status breakdown.
 
@@ -248,17 +249,18 @@ cd akshar
 # 2. (Optional) Add upstream FlorisBoard remote for tracking upstream fixes
 git remote add upstream https://github.com/florisboard/florisboard.git
 
-# 3. Build the debug APK (uses working package ID org.akshar.keyboard.debug)
-./gradlew assembleDebug
+# 3. Build Strict Offline or Full debug APKs (applicationId: org.akshar.keyboard.debug)
+./gradlew assembleOfflineDebug assembleFullDebug
 
-# 4. Run JVM unit tests
-./gradlew testDebugUnitTest :lib:kotlin:test
+# 4. Run KMP Nepali linguistic tests & Android/Kotlin unit tests
+./gradlew :core:nepali-linguistics:jvmTest :lib:kotlin:test :app:testOfflineDebugUnitTest
 ```
 
-### Debug APK Output Path
+### Debug APK Output Paths
 
 ```text
-app/build/outputs/apk/debug/app-debug.apk
+app/build/outputs/apk/offline/debug/app-offline-debug.apk
+app/build/outputs/apk/full/debug/app-full-debug.apk
 ```
 
 ### Reproducible Container Build
@@ -287,7 +289,7 @@ Akshar retains FlorisBoard's modular native Android structure and introduces cle
 | `:lib:native` + `libnative/` | Upstream | CMake + Rust JNI bridge (currently a minimal stub; evaluated for removal or future native acceleration) |
 | `:lib:snygg` | Upstream | Data-driven Snygg v2 CSS-like JSON theme engine |
 | `specs/layouts/` | **Akshar original** | Machine-readable Nepali layout definitions (starting with MPP Traditional Bakaman) |
-| `:core:nepali-linguistics` *(planned Week 1–2)* | **Akshar original (KMP)** | Platform-independent Kotlin Multiplatform Devanagari Unicode composer, Romanized transliterator, dictionary/trie, prediction & conservative autocorrection shared with future native iOS |
+| `:core:nepali-linguistics` | **Akshar original (KMP)** | Platform-independent Kotlin Multiplatform Devanagari Unicode composer, deletion engine, Bakaman mapper, Romanized transliterator, core Nepali lexicon & word predictor (JVM/Android + iOS targets) |
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/adr/README.md](docs/adr/README.md) for architecture diagrams and Architecture Decision Records.
 
@@ -327,6 +329,20 @@ See [ROADMAP.md](ROADMAP.md) for the detailed milestone tracker, release gates, 
 
 ---
 
+## AI-Assisted Development
+
+**Built with AI. Maintained by humans. Open to everyone.**
+
+Akshar embraces responsible AI-assisted software development to accelerate innovation and make Nepali language technology more accessible. We welcome both human-written and AI-assisted contributions, with an emphasis on correctness, security, privacy, and maintainability.
+
+AI-assisted engineering in Akshar is a transparent development methodology—never a substitute for human accountability, code review, automated testing, security verification, or licensing compliance. Contributors remain responsible for everything they submit and must never expose secrets or private user data to AI services.
+
+We respect [FlorisBoard's independent upstream AI policy](https://github.com/florisboard/florisboard/blob/main/AI_POLICY.md) (preserved in Git history at our upstream baseline commit `2a44855c`), do not submit AI-generated changes upstream in violation of its rules, and gratefully acknowledge FlorisBoard's contributors for providing the foundation upon which Akshar is built.
+
+Read Akshar's full policy in [AI_POLICY.md](AI_POLICY.md).
+
+---
+
 ## Contributing & Open Invitation
 
 **Akshar is an open invitation to everyone who cares about Nepali in the digital age.** You do not need to be an Android engineer to make a massive impact:
@@ -341,6 +357,7 @@ See [ROADMAP.md](ROADMAP.md) for the detailed milestone tracker, release gates, 
 Start here:
 
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) for workflow, coding standards, linguistic contribution rules, and PR checklists.
+- Review [AI_POLICY.md](AI_POLICY.md) for Akshar's responsible AI-assisted development policy.
 - Review [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations.
 - Join [GitHub Discussions](https://github.com/Rajsitaula/akshar/discussions) to introduce yourself, propose ideas, or coordinate on one of our [16 parallel workstreams](docs/BACKLOG.md).
 
@@ -395,6 +412,14 @@ Please consult:
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — Audited third-party dependencies, native crates, and bundled assets
 - [docs/LICENSING.md](docs/LICENSING.md) — Licensing compliance framework, audit status, and SBOM policy
 - [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) — Linguistic dataset, dictionary, font, and model provenance
+
+---
+
+### Contributors
+
+Akshar preserves FlorisBoard's original Git history to respect upstream authorship and maintain transparent development practices. As a result, GitHub's contributor count includes historical FlorisBoard contributors alongside Akshar's own contributors.
+
+We gratefully acknowledge their foundational work and welcome new contributors to the Akshar community. See [AUTHORS.md](AUTHORS.md) for project credits.
 
 ---
 

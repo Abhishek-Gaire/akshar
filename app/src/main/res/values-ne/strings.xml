@@ -1,0 +1,1148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="app_name">अक्षर</string>
+
+    <string name="key__phone_pause">रोक्नुहोस्</string>
+    <string name="key__phone_wait">पर्खनुहोस्</string>
+    <string name="key_popup__threedots_alt">तीन-थोप्ला चिह्न। यो देखिएको खण्डमा, लामो समय थिच्दा थप अक्षरहरू प्रयोग गर्न सकिन्छ भन्ने जनाउँछ।</string>
+
+    <!-- One-handed strings -->
+    <string name="one_handed__close_btn_content_description">एक-हाते मोड बन्द गर्नुहोस्।</string>
+    <string name="one_handed__move_start_btn_content_description">किबोर्डलाई बायाँ सार्नुहोस्।</string>
+    <string name="one_handed__move_end_btn_content_description">किबोर्डलाई दायाँ सार्नुहोस्।</string>
+
+    <!-- Media strings -->
+    <string name="settings__media__title">इमोजीहरू</string>
+    <string name="media__tab__emojis">इमोजीहरू</string>
+    <string name="media__tab__emoticons">इमोटिकनहरू</string>
+    <string name="media__tab__kaomoji">काओमोजी</string>
+    <string name="prefs__media__emoji_preferred_skin_tone">मनपर्ने इमोजी छालाको रङ</string>
+    <string name="prefs__media__emoji_preferred_hair_style">मनपर्ने इमोजी कपालको शैली</string>
+    <string name="prefs__media__emoji_history__title">इमोजी इतिहास</string>
+    <string name="prefs__media__emoji_history_enabled">इमोजी इतिहास सक्षम पार्नुहोस्</string>
+    <string name="prefs__media__emoji_history_enabled__summary">छिटो पहुँचका लागि हालसालै प्रयोग गरिएका इमोजीहरू सुरक्षित राख्नुहोस्</string>
+    <string name="prefs__media__emoji_history_pinned_update_strategy">अद्यावधिक रणनीति (पिन गरिएका)</string>
+    <string name="prefs__media__emoji_history_recent_update_strategy">अद्यावधिक रणनीति (हालैका)</string>
+    <string name="prefs__media__emoji_history_max_size">राखिने अधिकतम वस्तुहरू</string>
+    <string name="prefs__media__emoji_history_pinned_reset">पिन गरिएका इमोजीहरू रिसेट गर्नुहोस्</string>
+    <string name="prefs__media__emoji_history_reset">हालैका इमोजीहरू रिसेट गर्नुहोस्</string>
+    <string name="prefs__media__emoji_suggestion__title">इमोजी सुझावहरू</string>
+    <string name="prefs__media__emoji_suggestion_enabled">इमोजी सुझावहरू सक्षम पार्नुहोस्</string>
+    <string name="prefs__media__emoji_suggestion_enabled__summary">टाइप गर्दा इमोजी सुझावहरू प्रदान गर्नुहोस्</string>
+    <string name="prefs__media__emoji_suggestion_type">ट्रिगर प्रकार</string>
+    <string name="prefs__media__emoji_suggestion_update_history">इमोजी इतिहास अद्यावधिक गर्नुहोस्</string>
+    <string name="prefs__media__emoji_suggestion_update_history__summary">सुझाइएका इमोजीहरू स्वीकार गर्दा तिनलाई इमोजी इतिहासमा थप्छ</string>
+    <string name="prefs__media__emoji_suggestion_candidate_show_name">इमोजीको नाम देखाउनुहोस्</string>
+    <string name="prefs__media__emoji_suggestion_candidate_show_name__summary">इमोजी सुझावहरूमा इमोजीसँगै त्यसको नाम पनि देखाइन्छ</string>
+    <string name="prefs__media__emoji_suggestion_query_min_length">न्यूनतम शब्द लम्बाइ</string>
+    <string name="prefs__media__emoji_suggestion_candidate_max_count">अधिकतम सुझाव सङ्ख्या</string>
+
+    <!-- Emoji strings -->
+    <string name="emoji__category__smileys_emotion">मुस्कान र भावनाहरू</string>
+    <string name="emoji__category__people_body">मानिस र शरीर</string>
+    <string name="emoji__category__animals_nature">जनावर र प्रकृति</string>
+    <string name="emoji__category__food_drink">खाना र पेय पदार्थ</string>
+    <string name="emoji__category__travel_places">यात्रा र स्थानहरू</string>
+    <string name="emoji__category__activities">गतिविधिहरू</string>
+    <string name="emoji__category__objects">वस्तुहरू</string>
+    <string name="emoji__category__symbols">चिह्नहरू</string>
+    <string name="emoji__category__flags">झन्डाहरू</string>
+    <string name="emoji__history__empty_message">हालसालै प्रयोग गरिएका कुनै इमोजी भेटिएनन्। तपाईंले इमोजी टाइप गर्न थालेपछि ती स्वतः यहाँ देखिनेछन्।</string>
+    <string name="emoji__history__phone_locked_message">आफ्नो इमोजी इतिहास हेर्न कृपया पहिले उपकरण अनलक गर्नुहोस्।</string>
+    <string name="emoji__history__usage_tip">उपयोगी सुझाव: इमोजी इतिहासमा रहेका इमोजीहरूलाई पिन गर्न वा हटाउन लामो समय थिच्नुहोस्!</string>
+    <string name="emoji__history__removal_success_message">इमोजी इतिहासबाट {emoji} हटाइयो</string>
+    <string name="emoji__history__pinned">पिन गरिएका</string>
+    <string name="emoji__history__recent">हालैका</string>
+
+    <!-- Quick action strings -->
+    <string name="quick_action__arrow_up">माथि तीर</string>
+    <string name="quick_action__arrow_up__tooltip">कर्सर माथि सार्नुहोस्</string>
+    <string name="quick_action__arrow_down">तल तीर</string>
+    <string name="quick_action__arrow_down__tooltip">कर्सर तल सार्नुहोस्</string>
+    <string name="quick_action__arrow_left">बायाँ तीर</string>
+    <string name="quick_action__arrow_left__tooltip">कर्सर बायाँ सार्नुहोस्</string>
+    <string name="quick_action__arrow_right">दायाँ तीर</string>
+    <string name="quick_action__arrow_right__tooltip">कर्सर दायाँ सार्नुहोस्</string>
+    <string name="quick_action__ime_hide_ui">किबोर्ड लुकाउनुहोस्</string>
+    <string name="quick_action__ime_hide_ui__tooltip">किबोर्ड लुकाउनुहोस्</string>
+    <string name="quick_action__clipboard_clear_primary_clip">मुख्य क्लिप हटाउनुहोस्</string>
+    <string name="quick_action__clipboard_clear_primary_clip__tooltip">क्लिपबोर्डको मुख्य क्लिप सफा गर्नुहोस्</string>
+    <string name="quick_action__clipboard_copy">प्रतिलिपि</string>
+    <string name="quick_action__clipboard_copy__tooltip">क्लिपबोर्डमा प्रतिलिपि गर्नुहोस्</string>
+    <string name="quick_action__clipboard_cut">काट्नुहोस्</string>
+    <string name="quick_action__clipboard_cut__tooltip">क्लिपबोर्डमा काट्नुहोस्</string>
+    <string name="quick_action__clipboard_paste">टाँस्नुहोस्</string>
+    <string name="quick_action__clipboard_paste__tooltip">क्लिपबोर्डबाट टाँस्नुहोस्</string>
+    <string name="quick_action__clipboard_select_all">सबै छान्नुहोस्</string>
+    <string name="quick_action__clipboard_select_all__tooltip">सबै पाठ छान्नुहोस्</string>
+    <string name="quick_action__forward_delete">अगाडि मेटाउनुहोस्</string>
+    <string name="quick_action__ime_ui_mode_clipboard">क्लिपबोर्ड</string>
+    <string name="quick_action__ime_ui_mode_clipboard__tooltip">क्लिपबोर्ड इतिहास खोल्नुहोस्</string>
+    <string name="quick_action__ime_ui_mode_media">इमोजी</string>
+    <string name="quick_action__ime_ui_mode_media__tooltip">इमोजी प्यानल खोल्नुहोस्</string>
+    <string name="quick_action__language_switch">भाषा बदल्नुहोस्</string>
+    <string name="quick_action__language_switch__tooltip">भाषा परिवर्तन गर्नुहोस्</string>
+    <string name="quick_action__settings">सेटिङहरू</string>
+    <string name="quick_action__settings__tooltip">सेटिङहरू खोल्नुहोस्</string>
+    <string name="quick_action__undo">पूर्ववत</string>
+    <string name="quick_action__undo__tooltip">अन्तिम इनपुट पूर्ववत गर्नुहोस्</string>
+    <string name="quick_action__redo">पुनः गर्नुहोस्</string>
+    <string name="quick_action__redo__tooltip">अन्तिम इनपुट पुनः गर्नुहोस्</string>
+    <string name="quick_action__toggle_actions_overflow">थप कार्यहरू</string>
+    <string name="quick_action__toggle_actions_overflow__tooltip">अतिरिक्त कार्यहरू देखाउनुहोस् वा लुकाउनुहोस्</string>
+    <string name="quick_action__toggle_incognito_mode">गुप्त मोड</string>
+    <string name="quick_action__toggle_incognito_mode__tooltip">गुप्त मोड अन वा अफ गर्नुहोस्</string>
+    <string name="quick_action__toggle_autocorrect">स्वतः सुधार</string>
+    <string name="quick_action__toggle_autocorrect__tooltip">स्वतः सुधार अन वा अफ गर्नुहोस्</string>
+    <string name="quick_action__voice_input">आवाज इनपुट</string>
+    <string name="quick_action__voice_input__tooltip">आवाज इनपुट प्रदायक खोल्नुहोस्</string>
+    <string name="quick_action__floating_window_mode">फ्लोटिङ</string>
+    <string name="quick_action__floating_window_mode__tooltip">फ्लोटिङ किबोर्ड विन्डो मोड बदल्नुहोस्</string>
+    <string name="quick_action__one_handed_mode">एक-हाते</string>
+    <string name="quick_action__one_handed_mode__tooltip">एक-हाते मोड अन वा अफ गर्नुहोस्</string>
+    <string name="quick_action__resize_mode">आकार बदल्नुहोस्</string>
+    <string name="quick_action__resize_mode__tooltip">आकार परिवर्तन मोड अन वा अफ गर्नुहोस्</string>
+    <string name="quick_action__drag_marker">ड्र्याग चिह्नक</string>
+    <string name="quick_action__drag_marker__tooltip">हालको ड्र्याग चिह्नक स्थान</string>
+    <string name="quick_action__noop">कुनै होइन</string>
+    <string name="quick_action__noop__tooltip">कुनै कार्य होइन</string>
+    <string name="quick_actions_overflow__customize_actions_button">कार्यहरू क्रमबद्ध गर्नुहोस्</string>
+    <string name="quick_actions_editor__header">कार्यहरूको क्रम मिलाउनुहोस्</string>
+    <string name="quick_actions_editor__subheader_sticky_action">स्थिर कार्य ({n})</string>
+    <string name="quick_actions_editor__subheader_dynamic_actions">गतिशील कार्यहरू ({n})</string>
+    <string name="quick_actions_editor__subheader_hidden_actions">लुकाइएका कार्यहरू ({n})</string>
+    <string name="select_subtype_panel__header">उपप्रकार छान्नुहोस्</string>
+
+    <!-- Incognito mode strings -->
+    <string name="incognito_mode__toast_after_enabled">गुप्त मोड अब सक्षम छ\n\nयो मोड सक्रिय रहँदा {app_name} ले तपाईंको टाइपिङबाट शब्दहरू सिक्ने छैन</string>
+    <string name="incognito_mode__toast_after_disabled">गुप्त मोड अब पूर्वनिर्धारित रूपमा असक्षम छ</string>
+
+    <!-- Settings UI strings -->
+    <string name="settings__title">सेटिङहरू</string>
+    <string name="settings__preview_keyboard">आफ्नो सेटअप परीक्षण गर्नुहोस्</string>
+    <string name="settings__help">सहायता</string>
+    <string name="settings__default">पूर्वनिर्धारित</string>
+    <string name="settings__system_default">प्रणाली पूर्वनिर्धारित</string>
+
+    <string name="settings__home__title">{app_name} मा स्वागत छ</string>
+    <string name="settings__home__ime_not_enabled">प्रणालीमा अक्षर सक्षम पारिएको छैन, त्यसैले यो इनपुट चयनकर्तामा उपलब्ध हुनेछैन। यो समस्या समाधान गर्न यहाँ ट्याप गर्नुहोस्।</string>
+    <string name="settings__home__ime_not_selected">अक्षर पूर्वनिर्धारित किबोर्डको रूपमा छानिएको छैन। यो समस्या समाधान गर्न यहाँ ट्याप गर्नुहोस्।</string>
+
+    <string name="settings__localization__title">भाषाहरू र लेआउटहरू</string>
+    <string name="settings__localization__display_language_names_in__label">भाषाका नामहरू देखाउने भाषा</string>
+    <string name="settings__localization__display_keyboard_labels_in_subtype_language">उपप्रकारको भाषामा किबोर्ड लेबलहरू देखाउनुहोस्</string>
+    <string name="settings__localization__preeti_ikar_reorder__label">प्रिती-क्रम ह्रस्व इकार (ि) सहयोगी</string>
+    <string name="settings__localization__preeti_ikar_reorder__summary">परम्परागत प्रिती टाइपिस्टहरूका लागि व्यञ्जनभन्दा अगाडि टाइप गरिएको ि स्वतः मिलाउनुहोस् (जस्तै: ि + क → कि)</string>
+    <string name="settings__localization__group_subtypes__label">उपप्रकारहरू</string>
+    <string name="settings__localization__subtype_add_title">उपप्रकार थप्नुहोस्</string>
+    <string name="settings__localization__language_pack_title">स्थापित भाषा प्याकहरू व्यवस्थापन गर्नुहोस्</string>
+    <string name="settings__localization__language_pack_summary">प्रयोगात्मक: विशेष भाषाहरूको समर्थन थप्ने एक्सटेन्सनहरू व्यवस्थापन गर्नुहोस्</string>
+    <string name="settings__localization__subtype_edit_title">उपप्रकार सम्पादन गर्नुहोस्</string>
+    <string name="settings__localization__subtype_locale">प्राथमिक भाषा</string>
+    <string name="settings__localization__subtype_popup_mapping">पपअप म्यापिङ</string>
+    <string name="settings__localization__subtype_characters_layout">अक्षर लेआउट</string>
+    <string name="settings__localization__subtype_suggestion_provider">सुझाव इन्जिन</string>
+    <string name="settings__localization__subtype_symbols_layout">प्राथमिक चिह्न लेआउट</string>
+    <string name="settings__localization__subtype_symbols2_layout">द्वितीयक चिह्न लेआउट</string>
+    <string name="settings__localization__subtype_composer">कम्पोजर</string>
+    <string name="settings__localization__subtype_currency_set">मुद्रा समूह</string>
+    <string name="settings__localization__subtype_numeric_layout">अङ्क लेआउट</string>
+    <string name="settings__localization__subtype_numeric_advanced_layout">अङ्क (उन्नत) लेआउट</string>
+    <string name="settings__localization__subtype_numeric_row_layout">अङ्क पङ्क्ति लेआउट</string>
+    <string name="settings__localization__subtype_phone_layout">फोन प्राथमिक लेआउट</string>
+    <string name="settings__localization__subtype_phone2_layout">फोन द्वितीयक लेआउट</string>
+    <string name="settings__localization__subtype_select_locale">भाषा छान्नुहोस्</string>
+    <string name="settings__localization__subtype_search_locale_placeholder">भाषा खोज्नुहोस्</string>
+    <string name="settings__localization__subtype_search_locale_not_found">\"{search_term}\" सँग मिल्ने कुनै भाषा भेटिएन।</string>
+    <string name="settings__localization__subtype_select_placeholder">&#8210; छान्नुहोस् &#8210;</string>
+    <string name="settings__localization__subtype_summary">{characters_name} / {symbols_name} / {currency_set_name}</string>
+    <string name="settings__localization__suggested_subtype_presets">सुझाइएका उपप्रकार प्रिसेटहरू</string>
+    <string name="settings__localization__suggested_subtype_presets_none_found">कुनै सुझाइएको प्रिसेट उपलब्ध छैन। सबै उपप्रकार प्रिसेटहरू हेर्न तलको बटन प्रयोग गर्नुहोस्।</string>
+    <string name="settings__localization__subtype_presets">उपप्रकार प्रिसेटहरू</string>
+    <string name="settings__localization__subtype_presets_view_all">सबै देखाउनुहोस्</string>
+    <string name="settings__localization__subtype_no_subtypes_configured_warning">तपाईंले कुनै उपप्रकार कन्फिगर गर्नुभएको छैन जस्तो देखिन्छ। विकल्पको रूपमा English/QWERTY उपप्रकार प्रयोग गरिनेछ!</string>
+    <string name="settings__localization__subtype_error_already_exists">यो उपप्रकार पहिले नै अवस्थित छ!</string>
+    <string name="settings__localization__subtype_error_fields_no_value">कम्तीमा एउटा फिल्डमा मान छानिएको छैन। कृपया आवश्यक फिल्डहरूका लागि मान छान्नुहोस्।</string>
+    <string name="settings__localization__subtype_error_layout_not_installed">{layout_id} (स्थापित छैन)</string>
+    <string name="settings__localization__group_layouts__label">लेआउटहरू</string>
+    <string name="settings__localization__subtype_delete_confirmation_title">हटाउने पुष्टि</string>
+    <string name="settings__localization__subtype_delete_confirmation_warning">के तपाईं निश्चित रूपमा यो उपप्रकार हटाउन चाहनुहुन्छ?</string>
+
+    <string name="settings__theme__title">थिम</string>
+    <string name="pref__theme__mode__label">थिम मोड</string>
+    <string name="pref__theme__sunrise_time__label">सूर्योदय समय</string>
+    <string name="pref__theme__sunset_time__label">सूर्यास्त समय</string>
+    <string name="pref__theme__day">दिनको थिम</string>
+    <string name="pref__theme__night">रातको थिम</string>
+    <string name="pref__theme__theme_accent_color__label">मुख्य रङ (Material You थिमहरू)</string>
+    <string name="settings__theme_manager__title_manage">स्थापित थिमहरू व्यवस्थापन गर्नुहोस्</string>
+    <string name="pref__theme__source_assets">अक्षर एप एसेटहरू</string>
+    <string name="pref__theme__source_internal">आन्तरिक भण्डारण</string>
+    <string name="pref__theme__source_external">बाह्य प्रदायक</string>
+
+    <string name="settings__theme_manager__title_day">दिनको थिम छान्नुहोस्</string>
+    <string name="settings__theme_manager__title_night">रातको थिम छान्नुहोस्</string>
+
+    <string name="settings__theme_editor__fine_tune__title">सम्पादक सूक्ष्म सेटिङ</string>
+    <string name="settings__theme_editor__fine_tune__level">सम्पादन स्तर</string>
+    <string name="settings__theme_editor__fine_tune__color_representation">रङ ढाँचा</string>
+    <string name="settings__theme_editor__fine_tune__display_kbd_after_dialogs">संवादपछि किबोर्ड देखाउनुहोस्</string>
+    <string name="settings__theme_editor__add_rule">नियम थप्नुहोस्</string>
+    <string name="settings__theme_editor__edit_rule">नियम सम्पादन गर्नुहोस्</string>
+    <string name="settings__theme_editor__no_rules_defined">यस स्टाइलसिटमा कुनै नियम परिभाषित छैन। यो स्टाइलसिट अनुकूलन गर्न सुरुमा एउटा नियम थप्नुहोस्।</string>
+    <string name="settings__theme_editor__rule_already_exists">यो स्टाइलसिट नियम पहिले नै परिभाषित छ।</string>
+    <string name="settings__theme_editor__rule_name">तत्त्व / एनोटेसन</string>
+    <string name="settings__theme_editor__rule_codes">लक्षित कुञ्जी कोडहरू</string>
+    <string name="settings__theme_editor__rule_groups">समूहहरू</string>
+    <string name="settings__theme_editor__rule_modes">लक्षित मोडहरू (तहहरू)</string>
+    <string name="settings__theme_editor__rule_shift_states">लक्षित शिफ्ट अवस्थाहरू</string>
+    <string name="settings__theme_editor__rule_selectors">चयनकर्ताहरू</string>
+    <string name="settings__theme_editor__add_code">कुञ्जी कोड थप्नुहोस्</string>
+    <string name="settings__theme_editor__edit_code">कुञ्जी कोड सम्पादन गर्नुहोस्</string>
+    <string name="settings__theme_editor__no_codes_defined">सबै लक्षित तत्त्वहरूमा नियम लागू गर्नुहोस्।</string>
+    <string name="settings__theme_editor__no_enum_value_to_add_anymore">सबै सम्भावित मानहरू थपिसकिएका छन्।</string>
+    <string name="settings__theme_editor__code_already_exists">यो कुञ्जी कोड पहिले नै परिभाषित छ।</string>
+    <string name="settings__theme_editor__code_invalid">यो कुञ्जी कोड मान्य छैन। कृपया अक्षरका लागि {c_min} देखि {c_max} वा आन्तरिक विशेष कुञ्जीका लागि {i_min} देखि {i_max} बीचको कोड सुनिश्चित गर्नुहोस्।</string>
+    <string name="settings__theme_editor__code_help_text">वैकल्पिक रूपमा, सम्बन्धित कुञ्जी कोड पत्ता लगाउन निम्न लिङ्कहरूले मद्दत गर्नेछन्:</string>
+    <string name="settings__theme_editor__code_placeholder">कोड</string>
+    <string name="settings__theme_editor__code_recording_help_text">कुनै कुञ्जीको कोड पत्ता लगाउन कोड इनपुट फिल्डको छेउको बटन प्रयोग गर्नुहोस्। सक्रिय भएपछि यसले अर्को कुञ्जी थिचाइ रेकर्ड गरी कोड इनपुट फिल्डमा राख्नेछ।</string>
+    <string name="settings__theme_editor__code_recording_started">कुञ्जी कोड रेकर्डिङ सुरु भयो</string>
+    <string name="settings__theme_editor__code_recording_stopped">कुञ्जी कोड रेकर्डिङ रोकियो</string>
+    <string name="settings__theme_editor__code_recording_requires_default_ime_floris">कुञ्जी कोड रेकर्ड गर्न {app_name} पूर्वनिर्धारित किबोर्ड हुन आवश्यक छ</string>
+    <string name="settings__theme_editor__code_recording_placeholder">रेकर्ड हुँदैछ…</string>
+    <string name="settings__theme_editor__add_property">गुण थप्नुहोस्</string>
+    <string name="settings__theme_editor__edit_property">गुण सम्पादन गर्नुहोस्</string>
+    <string name="settings__theme_editor__property_already_exists">यो नामको गुण हालको नियममा पहिले नै अवस्थित छ।</string>
+    <string name="settings__theme_editor__property_name">गुणको नाम</string>
+    <string name="settings__theme_editor__property_value">गुणको मान</string>
+    <string name="settings__theme_editor__property_value_shape_apply_for_all_corners">सबै कुनाहरूमा लागू गर्नुहोस्</string>
+    <string name="settings__theme_editor__property_value_color_dialog_title">रङ पाठ सम्पादन गर्नुहोस्</string>
+    <string name="settings__theme_editor__file_selector_dialog_title">फाइल छान्नुहोस्</string>
+    <string name="settings__theme_editor__file_selector_no_files_text">यस एक्सटेन्सनमा अहिलेसम्म कुनै फाइल थपिएको छैन। फाइल आयात गर्न कृपया अघिल्लो स्क्रिनमा रहेको \"{action_title}\" कार्य प्रयोग गर्नुहोस्।</string>
+    <string name="settings__theme_editor__component_meta_is_night_theme">रातको थिम हो</string>
+    <string name="settings__theme_editor__component_meta_is_borderless">किनारारहित हो</string>
+    <string name="settings__theme_editor__component_meta_stylesheet_path">स्टाइलसिट पथ</string>
+    <string name="settings__theme_editor__component_meta_material_you__title">Material You</string>
+    <string name="settings__theme_editor__stylesheet_error_title">स्टाइलसिट त्रुटि</string>
+    <string name="settings__theme_editor__stylesheet_error_description">{app_name} ले स्टाइलसिटलाई सहज रूपमा लोड गरी छुटेका स्किमा वा नियम थप्ने र अमान्य नियम, गुण वा मान हटाउने प्रयास गर्न सक्छ। के तपाईं {app_name} ले यी परिवर्तनहरू लागू गरोस् भन्ने चाहनुहुन्छ?</string>
+    <string name="settings__theme_editor__component_meta_material_you__palette_style">प्यालेट शैली</string>
+    <string name="settings__theme_editor__component_meta_material_you__color_contrast">रङ कन्ट्रास्ट</string>
+    <string name="settings__theme_editor__component_meta_material_you__spec_version">स्पेक संस्करण</string>
+
+    <string name="snygg__rule_annotation__defines">चरहरू (Variables)</string>
+    <string name="snygg__rule_annotation__defines_description">आफ्नो स्टाइलसिटमा साझा रङ वा आकारहरू पुनः प्रयोग गर्न यस नियमभित्र चरहरू परिभाषित गर्नुहोस्।</string>
+    <string name="snygg__rule_annotation__font">फन्ट</string>
+    <string name="snygg__rule_annotation__font_name">फन्टको नाम</string>
+
+    <string name="snygg__rule_element__root">मूल (Root)</string>
+    <string name="snygg__rule_element__window">विन्डो</string>
+    <string name="snygg__rule_element__window_inner">भित्री विन्डो</string>
+
+    <string name="snygg__rule_element__window_move_handle">विन्डो सार्ने ह्यान्डल</string>
+    <string name="snygg__rule_element__window_resize_action">विन्डो आकार बदल्ने कार्य</string>
+    <string name="snygg__rule_element__window_resize_handle">विन्डो आकार बदल्ने ह्यान्डल</string>
+    <string name="snygg__rule_element__window_resize_overlay_fixed">स्थिर विन्डो आकार ओभरले</string>
+    <string name="snygg__rule_element__floating_dock_to_fixed_indicator">फ्लोटिङबाट स्थिर मोड सूचक</string>
+
+    <string name="snygg__rule_element__key">कुञ्जी</string>
+    <string name="snygg__rule_element__key_hint">कुञ्जी सङ्केत</string>
+    <string name="snygg__rule_element__key_popup_box">कुञ्जी पपअप बाकस</string>
+    <string name="snygg__rule_element__key_popup_element">कुञ्जी पपअप तत्त्व</string>
+    <string name="snygg__rule_element__key_popup_extended_indicator">कुञ्जी पपअप विस्तारित सूचक</string>
+
+    <string name="snygg__rule_element__clipboard_header">क्लिपबोर्ड शीर्षकपट्टी</string>
+    <string name="snygg__rule_element__clipboard_header_button">क्लिपबोर्ड शीर्षकपट्टी बटन</string>
+    <string name="snygg__rule_element__clipboard_header_text">क्लिपबोर्ड शीर्षकपट्टी पाठ</string>
+    <string name="snygg__rule_element__clipboard_subheader">क्लिपबोर्ड उपशीर्षक</string>
+    <string name="snygg__rule_element__clipboard_content">क्लिपबोर्ड सामग्री</string>
+    <string name="snygg__rule_element__clipboard_filter_row">क्लिपबोर्ड फिल्टर पङ्क्ति</string>
+    <string name="snygg__rule_element__clipboard_filter_chip">क्लिपबोर्ड फिल्टर चिप</string>
+    <string name="snygg__rule_element__clipboard_filter_chip_icon">क्लिपबोर्ड फिल्टर चिप आइकन</string>
+    <string name="snygg__rule_element__clipboard_filter_chip_text">क्लिपबोर्ड फिल्टर चिप पाठ</string>
+    <string name="snygg__rule_element__clipboard_grid">क्लिपबोर्ड ग्रिड</string>
+    <string name="snygg__rule_element__clipboard_item">क्लिपबोर्ड वस्तु</string>
+    <string name="snygg__rule_element__clipboard_item_description">क्लिपबोर्ड वस्तु विवरण</string>
+    <string name="snygg__rule_element__clipboard_item_popup">क्लिपबोर्ड वस्तु पपअप</string>
+    <string name="snygg__rule_element__clipboard_item_timestamp">क्लिपबोर्ड वस्तु समयचिह्न</string>
+    <string name="snygg__rule_element__clipboard_item_actions">क्लिपबोर्ड वस्तु कार्यहरू</string>
+    <string name="snygg__rule_element__clipboard_item_action">क्लिपबोर्ड वस्तु कार्य</string>
+    <string name="snygg__rule_element__clipboard_item_action_icon">क्लिपबोर्ड वस्तु कार्य आइकन</string>
+    <string name="snygg__rule_element__clipboard_item_action_text">क्लिपबोर्ड वस्तु कार्य पाठ</string>
+    <string name="snygg__rule_element__clipboard_clear_all_dialog">क्लिपबोर्ड सबै हटाउने संवाद</string>
+    <string name="snygg__rule_element__clipboard_clear_all_dialog_message">क्लिपबोर्ड सबै हटाउने संवाद सन्देश</string>
+    <string name="snygg__rule_element__clipboard_clear_all_dialog_buttons">क्लिपबोर्ड सबै हटाउने संवाद बटनहरू</string>
+    <string name="snygg__rule_element__clipboard_clear_all_dialog_button">क्लिपबोर्ड सबै हटाउने संवाद बटन</string>
+    <string name="snygg__rule_element__clipboard_history_disabled_title">क्लिपबोर्ड इतिहास असक्षम शीर्षक</string>
+    <string name="snygg__rule_element__clipboard_history_disabled_message">क्लिपबोर्ड इतिहास असक्षम सन्देश</string>
+    <string name="snygg__rule_element__clipboard_history_disabled_button">क्लिपबोर्ड इतिहास असक्षम बटन</string>
+    <string name="snygg__rule_element__clipboard_history_locked_title">क्लिपबोर्ड इतिहास लक शीर्षक</string>
+    <string name="snygg__rule_element__clipboard_history_locked_message">क्लिपबोर्ड इतिहास लक सन्देश</string>
+
+    <string name="snygg__rule_element__extracted_landscape_input_layout">तेर्सो इनपुट लेआउट</string>
+    <string name="snygg__rule_element__extracted_landscape_input_field">तेर्सो इनपुट फिल्ड</string>
+    <string name="snygg__rule_element__extracted_landscape_input_action">तेर्सो इनपुट कार्य</string>
+
+    <string name="snygg__rule_element__glide_trail">ग्लाइड रेखा</string>
+
+    <string name="snygg__rule_element__incognito_mode_indicator">गुप्त मोड सूचक</string>
+
+    <string name="snygg__rule_element__inline_autofill_chip">इनलाइन अटोफिल चिप</string>
+
+    <string name="snygg__rule_element__media">मिडिया</string>
+
+    <string name="snygg__rule_element__media_emoji_subheader">मिडिया इमोजी उपशीर्षक</string>
+    <string name="snygg__rule_element__media_emoji_key">मिडिया इमोजी कुञ्जी</string>
+    <string name="snygg__rule_element__media_emoji_key_popup_box">मिडिया इमोजी कुञ्जी पपअप बाकस</string>
+    <string name="snygg__rule_element__media_emoji_key_popup_element">मिडिया इमोजी कुञ्जी पपअप तत्त्व</string>
+    <string name="snygg__rule_element__media_emoji_key_popup_extended_indicator">मिडिया इमोजी पपअप विस्तारित सूचक</string>
+    <string name="snygg__rule_element__media_emoji_tab">मिडिया इमोजी ट्याब</string>
+
+    <string name="snygg__rule_element__media_bottom_row">मिडिया तल्लो पङ्क्ति</string>
+    <string name="snygg__rule_element__media_bottom_row_button">मिडिया तल्लो पङ्क्ति बटन</string>
+
+    <string name="snygg__rule_element__one_handed_panel">एक-हाते प्यानल</string>
+    <string name="snygg__rule_element__one_handed_panel_button">एक-हाते प्यानल बटन</string>
+
+    <string name="snygg__rule_element__smartbar">स्मार्टबार</string>
+    <string name="snygg__rule_element__smartbar_shared_actions_row">स्मार्टबार साझा कार्य पङ्क्ति</string>
+    <string name="snygg__rule_element__smartbar_shared_actions_toggle">स्मार्टबार साझा कार्य टगल</string>
+    <string name="snygg__rule_element__smartbar_extended_actions_row">स्मार्टबार विस्तारित कार्य पङ्क्ति</string>
+    <string name="snygg__rule_element__smartbar_extended_actions_toggle">स्मार्टबार विस्तारित कार्य टगल</string>
+    <string name="snygg__rule_element__smartbar_action_key">स्मार्टबार कार्य कुञ्जी</string>
+
+    <string name="snygg__rule_element__smartbar_action_tile">स्मार्टबार कार्य टाइल</string>
+    <string name="snygg__rule_element__smartbar_action_tile_icon">स्मार्टबार कार्य टाइल आइकन</string>
+    <string name="snygg__rule_element__smartbar_action_tile_text">स्मार्टबार कार्य टाइल पाठ</string>
+    <string name="snygg__rule_element__smartbar_actions_overflow">स्मार्टबार अतिरिक्त कार्यहरू</string>
+    <string name="snygg__rule_element__smartbar_actions_overflow_customize_button">स्मार्टबार कार्य अनुकूलन बटन</string>
+
+    <string name="snygg__rule_element__smartbar_actions_editor">स्मार्टबार कार्य सम्पादक</string>
+    <string name="snygg__rule_element__smartbar_actions_editor_header">स्मार्टबार कार्य सम्पादक शीर्षकपट्टी</string>
+    <string name="snygg__rule_element__smartbar_actions_editor_header_button">स्मार्टबार कार्य सम्पादक शीर्षकपट्टी बटन</string>
+    <string name="snygg__rule_element__smartbar_actions_editor_subheader">स्मार्टबार कार्य सम्पादक उपशीर्षक</string>
+    <string name="snygg__rule_element__smartbar_actions_editor_tile_grid">स्मार्टबार कार्य सम्पादक टाइल ग्रिड</string>
+    <string name="snygg__rule_element__smartbar_actions_editor_tile">स्मार्टबार कार्य सम्पादक टाइल</string>
+
+    <string name="snygg__rule_element__smartbar_candidates_row">स्मार्टबार सुझाव पङ्क्ति</string>
+    <string name="snygg__rule_element__smartbar_candidate_word">स्मार्टबार सुझाव शब्द</string>
+    <string name="snygg__rule_element__smartbar_candidate_word_text">स्मार्टबार सुझाव शब्द पाठ</string>
+    <string name="snygg__rule_element__smartbar_candidate_word_secondary_text">स्मार्टबार सुझाव शब्द द्वितीयक पाठ</string>
+    <string name="snygg__rule_element__smartbar_candidate_clip">स्मार्टबार सुझाव क्लिप</string>
+    <string name="snygg__rule_element__smartbar_candidate_clip_icon">स्मार्टबार सुझाव क्लिप आइकन</string>
+    <string name="snygg__rule_element__smartbar_candidate_clip_text">स्मार्टबार सुझाव क्लिप पाठ</string>
+    <string name="snygg__rule_element__smartbar_candidate_spacer">स्मार्टबार सुझाव विभाजक</string>
+
+    <string name="snygg__rule_element__subtype_panel">उपप्रकार प्यानल</string>
+    <string name="snygg__rule_element__subtype_panel_header">उपप्रकार प्यानल शीर्षकपट्टी</string>
+    <string name="snygg__rule_element__subtype_panel_list">उपप्रकार प्यानल सूची</string>
+    <string name="snygg__rule_element__subtype_panel_list_item">उपप्रकार प्यानल सूची वस्तु</string>
+    <string name="snygg__rule_element__subtype_panel_list_item_icon_leading">उपप्रकार प्यानल सूची आइकन (अगाडि)</string>
+    <string name="snygg__rule_element__subtype_panel_list_item_text">उपप्रकार प्यानल सूची वस्तु पाठ</string>
+
+    <string name="snygg__rule_selector__pressed">थिचिएको</string>
+    <string name="snygg__rule_selector__focus">केन्द्रित</string>
+    <string name="snygg__rule_selector__hover">होभर</string>
+    <string name="snygg__rule_selector__disabled">असक्षम</string>
+
+    <string name="snygg__property_name__background">पृष्ठभूमि</string>
+    <string name="snygg__property_name__foreground">अग्रभूमि</string>
+    <string name="snygg__property_name__background_image">पृष्ठभूमि छवि</string>
+    <string name="snygg__property_name__content_scale">सामग्री स्केल</string>
+    <string name="snygg__property_name__border_color">किनाराको रङ</string>
+    <string name="snygg__property_name__border_style">किनाराको शैली</string>
+    <string name="snygg__property_name__border_width">किनाराको चौडाइ</string>
+    <string name="snygg__property_name__font_family">फन्ट परिवार</string>
+    <string name="snygg__property_name__font_size">फन्ट आकार</string>
+    <string name="snygg__property_name__font_style">फन्ट शैली</string>
+    <string name="snygg__property_name__font_weight">फन्ट मोटाइ</string>
+    <string name="snygg__property_name__letter_spacing">अक्षर अन्तराल</string>
+    <string name="snygg__property_name__line_height">पङ्क्ति उचाइ</string>
+    <string name="snygg__property_name__margin">मार्जिन</string>
+    <string name="snygg__property_name__padding">प्याडिङ</string>
+    <string name="snygg__property_name__shadow_color">छायाँको रङ</string>
+    <string name="snygg__property_name__shadow_elevation">छायाँ उचाइ</string>
+    <string name="snygg__property_name__shape">आकार</string>
+    <string name="snygg__property_name__clip">क्लिप</string>
+    <string name="snygg__property_name__src">स्रोत</string>
+    <string name="snygg__property_name__text_align">पाठ संरेखण</string>
+    <string name="snygg__property_name__text_decoration_line">पाठ सजावट रेखा</string>
+    <string name="snygg__property_name__text_max_lines">अधिकतम पाठ पङ्क्ति</string>
+    <string name="snygg__property_name__text_overflow">पाठ ओभरफ्लो</string>
+    <string name="snygg__property_name__var_primary">प्राथमिक रङ</string>
+    <string name="snygg__property_name__var_primary_variant">प्राथमिक रङ (विकल्प)</string>
+    <string name="snygg__property_name__var_secondary">द्वितीयक रङ</string>
+    <string name="snygg__property_name__var_secondary_variant">द्वितीयक रङ (विकल्प)</string>
+    <string name="snygg__property_name__var_background">साझा पृष्ठभूमि</string>
+    <string name="snygg__property_name__var_surface">साझा सतह</string>
+    <string name="snygg__property_name__var_surface_variant">साझा सतह (विकल्प)</string>
+    <string name="snygg__property_name__var_on_primary">प्राथमिकमाथिको अग्रभूमि</string>
+    <string name="snygg__property_name__var_on_secondary">द्वितीयकमाथिको अग्रभूमि</string>
+    <string name="snygg__property_name__var_on_background">पृष्ठभूमिमाथिको अग्रभूमि</string>
+    <string name="snygg__property_name__var_on_surface">सतहमाथिको अग्रभूमि</string>
+    <string name="snygg__property_name__var_on_surface_variant">सतहमाथिको अग्रभूमि (विकल्प)</string>
+    <string name="snygg__property_name__var_shape">साझा आकार</string>
+    <string name="snygg__property_name__var_shape_variant">साझा आकार (विकल्प)</string>
+
+    <string name="snygg__property_value__explicit_inherit">अभिभावकबाट लिने (Inherit)</string>
+    <string name="snygg__property_value__defined_var">चर सन्दर्भ</string>
+    <string name="snygg__property_value__yes">हो</string>
+    <string name="snygg__property_value__no">होइन</string>
+    <string name="snygg__property_value__solid_color">ठोस रङ</string>
+    <string name="snygg__property_value__material_you_light_color">Material You रङ (उज्यालो)</string>
+    <string name="snygg__property_value__material_you_dark_color">Material You रङ (अँध्यारो)</string>
+    <string name="snygg__property_value__font_family_generic">फन्ट परिवार (सामान्य)</string>
+    <string name="snygg__property_value__font_family_custom">फन्ट परिवार (कस्टम)</string>
+    <string name="snygg__property_value__font_style">फन्ट शैली</string>
+    <string name="snygg__property_value__font_weight">फन्ट मोटाइ</string>
+    <string name="snygg__property_value__padding">प्याडिङ वा मार्जिन</string>
+    <string name="snygg__property_value__rectangle_shape">आयताकार आकार</string>
+    <string name="snygg__property_value__circle_shape">वृत्ताकार आकार</string>
+    <string name="snygg__property_value__cut_corner_shape_dp">काटिएको कुना आकार (dp)</string>
+    <string name="snygg__property_value__cut_corner_shape_percent">काटिएको कुना आकार (%)</string>
+    <string name="snygg__property_value__rounded_corner_shape_dp">गोलाकार कुना आकार (dp)</string>
+    <string name="snygg__property_value__rounded_corner_shape_percent">गोलाकार कुना आकार (%)</string>
+    <string name="snygg__property_value__dp_size">आकार (dp)</string>
+    <string name="snygg__property_value__sp_size">आकार (sp)</string>
+    <string name="snygg__property_value__percentage_size">आकार (%)</string>
+    <string name="snygg__property_value__content_scale">सामग्री स्केल</string>
+    <string name="snygg__property_value__text_align">पाठ संरेखण</string>
+    <string name="snygg__property_value__text_decoration_line">पाठ सजावट रेखा</string>
+    <string name="snygg__property_value__text_max_lines">अधिकतम पाठ पङ्क्ति</string>
+    <string name="snygg__property_value__text_overflow">पाठ ओभरफ्लो</string>
+    <string name="snygg__property_value__uri">URI सन्दर्भ</string>
+
+    <string name="settings__input_feedback__title">ध्वनि र कम्पन</string>
+    <string name="pref__input_feedback__group_audio__label">ध्वनि प्रतिक्रिया</string>
+    <string name="pref__input_feedback__audio_enabled__label">ध्वनि प्रतिक्रिया सक्षम पार्नुहोस्</string>
+    <string name="pref__input_feedback__audio_enabled__summary_disabled">प्रणाली सेटिङ जस्तोसुकै भए पनि इनपुट कार्यमा कहिल्यै ध्वनि नबजाउनुहोस्</string>
+    <string name="pref__input_feedback__audio_volume__label">इनपुट कार्यका लागि ध्वनि मात्रा</string>
+    <string name="pref__input_feedback__audio_feat_key_press__label">कुञ्जी थिचाइ ध्वनि</string>
+    <string name="pref__input_feedback__audio_feat_key_long_press__label">कुञ्जी लामो थिचाइ ध्वनि</string>
+    <string name="pref__input_feedback__audio_feat_key_repeated_action__label">कुञ्जी दोहोरिने कार्य ध्वनि</string>
+    <string name="pref__input_feedback__audio_feat_gesture_swipe__label">इशारा स्वाइप ध्वनि</string>
+    <string name="pref__input_feedback__audio_feat_gesture_moving_swipe__label">निरन्तर स्वाइप ध्वनि</string>
+    <string name="pref__input_feedback__group_haptic__label">कम्पन प्रतिक्रिया</string>
+    <string name="pref__input_feedback__haptic_enabled__label">कम्पन प्रतिक्रिया सक्षम पार्नुहोस्</string>
+    <string name="pref__input_feedback__haptic_enabled__summary_disabled">प्रणाली सेटिङ जस्तोसुकै भए पनि इनपुट कार्यमा कहिल्यै कम्पन नगर्नुहोस्</string>
+    <string name="pref__input_feedback__haptic_vibration_mode__label">कम्पन मोड</string>
+    <string name="pref__input_feedback__haptic_vibration_duration__label">कम्पन अवधि</string>
+    <string name="pref__input_feedback__haptic_vibration_strength__label">कम्पन तीव्रता</string>
+    <string name="pref__input_feedback__haptic_vibration_strength__summary_no_vibrator">यो सुविधाका लागि हार्डवेयर भाइब्रेटर आवश्यक छ, जुन यस उपकरणमा उपलब्ध देखिँदैन</string>
+    <string name="pref__input_feedback__haptic_vibration_strength__summary_no_amplitude_ctrl">यो सुविधाका लागि हार्डवेयर तीव्रता नियन्त्रण समर्थन आवश्यक छ, जुन तपाईंको उपकरणमा उपलब्ध छैन</string>
+    <string name="pref__input_feedback__haptic_feat_key_press__label">कुञ्जी थिचाइ कम्पन</string>
+    <string name="pref__input_feedback__haptic_feat_key_long_press__label">कुञ्जी लामो थिचाइ कम्पन</string>
+    <string name="pref__input_feedback__haptic_feat_key_repeated_action__label">कुञ्जी दोहोरिने कार्य कम्पन</string>
+    <string name="pref__input_feedback__haptic_feat_gesture_swipe__label">इशारा स्वाइप कम्पन</string>
+    <string name="pref__input_feedback__haptic_feat_gesture_moving_swipe__label">निरन्तर स्वाइप कम्पन</string>
+    <string name="pref__input_feedback__any_feat_key_press__summary">जस्तै: कुञ्जी, बटन, इमोजी ट्याब</string>
+    <string name="pref__input_feedback__any_feat_key_long_press__summary">जस्तै: पपअप मेनु</string>
+    <string name="pref__input_feedback__any_feat_key_repeated_action__summary">जस्तै: मेटाउने कुञ्जी</string>
+    <string name="pref__input_feedback__any_feat_gesture_swipe__summary">लागू गरिएको छैन</string>
+    <string name="pref__input_feedback__any_feat_gesture_moving_swipe__summary">जस्तै: कर्सर नियन्त्रण स्वाइप</string>
+
+    <string name="settings__keyboard__title">किबोर्ड</string>
+    <string name="pref__keyboard__number_row__label">अङ्क पङ्क्ति</string>
+    <string name="pref__keyboard__number_row__summary">अक्षर लेआउटको माथि अङ्क पङ्क्ति देखाउनुहोस्</string>
+    <string name="pref__keyboard__hinted_number_row_mode__label">सङ्केतित अङ्क पङ्क्ति</string>
+    <string name="pref__keyboard__hinted_symbols_mode__label">सङ्केतित चिह्नहरू</string>
+    <string name="pref__keyboard__utility_key_enabled__label">उपयोगी कुञ्जी देखाउनुहोस्</string>
+    <string name="pref__keyboard__utility_key_enabled__summary">स्पेसबारको छेउमा अनुकूलन गर्न मिल्ने उपयोगी कुञ्जी देखाउँछ</string>
+    <string name="pref__keyboard__utility_key_action__label">उपयोगी कुञ्जी कार्य</string>
+    <string name="pref__keyboard__space_bar_mode__label">स्पेसबार लेबल</string>
+    <string name="pref__keyboard__capitalization_behavior__label">ठूलो अक्षर व्यवहार</string>
+    <string name="pref__keyboard__font_size_multiplier__label">फन्ट आकार गुणक</string>
+    <string name="pref__keyboard__group_layout__label">लेआउट</string>
+    <string name="pref__keyboard__landscape_input_ui_mode__label">तेर्सो पूर्ण-स्क्रिन इनपुट</string>
+    <string name="pref__keyboard__key_spacing__label">कुञ्जी दूरी अनुपात</string>
+    <string name="pref__keyboard__group_keypress__label">कुञ्जी थिचाइ</string>
+    <string name="pref__keyboard__popup_enabled__label">पपअप दृश्यता</string>
+    <string name="pref__keyboard__popup_enabled__summary">कुञ्जी थिच्दा पपअप देखाउनुहोस्</string>
+    <string name="pref__keyboard__merge_hint_popups_enabled__label">अतिरिक्त अक्षरमा चिह्न पपअप समावेश गर्नुहोस्</string>
+    <string name="pref__keyboard__merge_hint_popups_enabled__summary">पूर्वनिर्धारित लेआउटका अतिरिक्त अक्षर पपअपमा चिह्नहरू थप्छ</string>
+    <string name="pref__keyboard__long_press_delay__label">लामो थिचाइ अवधि</string>
+    <string name="pref__keyboard__space_bar_switches_to_characters__label">स्पेसबारले अक्षर मोडमा फर्काउँछ</string>
+    <string name="pref__keyboard__space_bar_switches_to_characters__summary">चिह्न वा अङ्क मोडमा हुँदा स्पेस थिच्दा स्वतः अक्षर लेआउटमा फर्कन्छ</string>
+    <string name="pref__keyboard__incognito_indicator__label">गुप्त मोड सूचक</string>
+
+    <!-- Smartbar strings -->
+    <string name="settings__smartbar__title">स्मार्टबार</string>
+    <string name="pref__smartbar__enabled__label">स्मार्टबार सक्षम पार्नुहोस्</string>
+    <string name="pref__smartbar__enabled__summary">किबोर्डको माथिल्लो भागमा देखिनेछ</string>
+    <string name="pref__smartbar__layout__label">लेआउट</string>
+    <string name="pref__smartbar__group_layout_specific__label">लेआउट-विशेष विकल्पहरू</string>
+    <string name="pref__smartbar__flip_toggles__label">टगल बटनहरू उल्टाउनुहोस्</string>
+    <string name="pref__smartbar__flip_toggles__summary">कार्य पङ्क्तिका टगल बटनहरूको स्थान साट्नुहोस्</string>
+    <string name="pref__smartbar__shared_actions_auto_expand_collapse__label">स्वतः विस्तार/सङ्कुचन</string>
+    <string name="pref__smartbar__shared_actions_auto_expand_collapse__summary">हालको अवस्थाअनुसार साझा कार्य पङ्क्ति स्वतः खोल्छ वा बन्द गर्छ</string>
+    <string name="pref__smartbar__extended_actions_placement__label">कार्य पङ्क्ति स्थान</string>
+
+    <!-- Typing strings -->
+    <string name="settings__typing__title">टाइपिङ</string>
+    <string name="pref__suggestion__title">सुझावहरू</string>
+    <string name="pref__suggestion__enabled__label">सुझावहरू देखाउनुहोस्</string>
+    <string name="pref__suggestion__enabled__summary">तपाईंले टाइप गर्दा शब्द सुझावहरू प्रदान गर्छ</string>
+    <string name="pref__suggestion__display_mode__label">सुझाव प्रदर्शन मोड</string>
+    <string name="pref__suggestion__block_possibly_offensive__label">अश्लील वा आपत्तिजनक शब्दहरू रोक्नुहोस्</string>
+    <string name="pref__suggestion__block_possibly_offensive__summary">टाइप गर्दा सम्भावित आपत्तिजनक शब्दहरू सुझाइनबाट रोक्छ</string>
+    <string name="pref__suggestion__api30_inline_suggestions_enabled__label">प्रणाली अटोफिल सुझावहरू</string>
+    <string name="pref__suggestion__api30_inline_suggestions_enabled__summary">अटोफिल सेवाहरूद्वारा प्रदान गरिएका इनलाइन सुझावहरू देखाउनुहोस्</string>
+    <string name="pref__suggestion__incognito_mode__label">गुप्त मोड</string>
+    <string name="pref__correction__title">सुधारहरू</string>
+    <string name="pref__correction__auto_capitalization__label">स्वतः ठूलो अक्षर</string>
+    <string name="pref__correction__auto_capitalization__summary">हालको इनपुट सन्दर्भअनुसार अङ्ग्रेजी शब्दको पहिलो अक्षर ठूलो पार्नुहोस्</string>
+    <string name="pref__correction__auto_space_punctuation__label">विरामचिह्नपछि स्वतः स्पेस</string>
+    <string name="pref__correction__auto_space_punctuation__summary">विरामचिह्न टाइप गरेपछि स्वतः स्पेस थप्नुहोस्</string>
+    <string name="pref__correction__remember_caps_lock_state__label">क्याप्स लक अवस्था सम्झनुहोस्</string>
+    <string name="pref__correction__remember_caps_lock_state__summary">अर्को पाठ फिल्डमा जाँदा पनि क्याप्स लक सक्रिय नै रहनेछ</string>
+    <string name="pref__correction__double_space_period__label">दोहोरो-स्पेस पूर्णविराम</string>
+    <string name="pref__correction__double_space_period__summary">स्पेसबार दुईपटक ट्याप गर्दा पूर्णविराम र त्यसपछि स्पेस थपिन्छ</string>
+    <string name="pref__spelling__title">हिज्जे जाँच</string>
+    <string name="pref__spelling__active_spellchecker__summary_disabled">प्रणालीभर असक्षम पारिएको छ। गलत शब्दहरूमुनि रातो रेखा देखिने छैन। परिवर्तन गर्न ट्याप गर्नुहोस्।</string>
+    <string name="pref__spelling__active_spellchecker__summary_none">कुनै इनलाइन हिज्जे जाँच सेवा सेट गरिएको छैन। परिवर्तन गर्न ट्याप गर्नुहोस्।</string>
+    <string name="pref__spelling__language_mode__label">भाषाहरू</string>
+    <string name="pref__spelling__use_contacts__label">सम्पर्क सूचीका नामहरू प्रयोग गर्नुहोस्</string>
+    <string name="pref__spelling__use_contacts__summary">तपाईंको सम्पर्क सूचीमा रहेका नामहरू खोज्नुहोस्</string>
+    <string name="pref__spelling__use_udm_entries__label">प्रयोगकर्ता शब्दकोशका शब्दहरू प्रयोग गर्नुहोस्</string>
+    <string name="pref__spelling__use_udm_entries__summary">प्रयोगकर्ता शब्दकोशमा सुरक्षित गरिएका शब्दहरू खोज्नुहोस्</string>
+
+    <string name="settings__dictionary__title">प्रयोगकर्ता शब्दकोशहरू</string>
+    <string name="pref__dictionary__enable_system_user_dictionary__label">प्रणाली प्रयोगकर्ता शब्दकोश सक्षम पार्नुहोस्</string>
+    <string name="pref__dictionary__enable_system_user_dictionary__summary">प्रणाली प्रयोगकर्ता शब्दकोशमा सुरक्षित शब्दहरू सुझाउनुहोस्</string>
+    <string name="pref__dictionary__manage_system_user_dictionary__label">प्रणाली प्रयोगकर्ता शब्दकोश व्यवस्थापन गर्नुहोस्</string>
+    <string name="pref__dictionary__manage_system_user_dictionary__summary">प्रणाली प्रयोगकर्ता शब्दकोशमा शब्दहरू थप्नुहोस्, हेर्नुहोस् र हटाउनुहोस्</string>
+    <string name="pref__dictionary__enable_internal_user_dictionary__label">आन्तरिक प्रयोगकर्ता शब्दकोश सक्षम पार्नुहोस्</string>
+    <string name="pref__dictionary__enable_internal_user_dictionary__summary">आन्तरिक प्रयोगकर्ता शब्दकोशमा सुरक्षित शब्दहरू सुझाउनुहोस्</string>
+    <string name="pref__dictionary__manage_floris_user_dictionary__label">आन्तरिक प्रयोगकर्ता शब्दकोश व्यवस्थापन गर्नुहोस्</string>
+    <string name="pref__dictionary__manage_floris_user_dictionary__summary">आन्तरिक प्रयोगकर्ता शब्दकोशमा शब्दहरू थप्नुहोस्, हेर्नुहोस् र हटाउनुहोस्</string>
+    <string name="settings__udm__title_floris">आन्तरिक प्रयोगकर्ता शब्दकोश</string>
+    <string name="settings__udm__title_system">प्रणाली प्रयोगकर्ता शब्दकोश</string>
+    <string name="settings__udm__no_words_in_dictionary">यस प्रयोगकर्ता शब्दकोशमा कुनै शब्द छैन।</string>
+    <string name="settings__udm__word_summary_freq">आवृत्ति: {freq}</string>
+    <string name="settings__udm__word_summary_freq_shortcut">आवृत्ति: {freq} | सर्टकट: {shortcut}</string>
+    <string name="settings__udm__all_languages">सबै भाषाहरूका लागि</string>
+    <string name="settings__udm__open_system_manager_ui">प्रणाली व्यवस्थापक UI खोल्नुहोस्</string>
+    <string name="settings__udm__dictionary_import_success">प्रयोगकर्ता शब्दकोश सफलतापूर्वक आयात गरियो!</string>
+    <string name="settings__udm__dictionary_export_success">प्रयोगकर्ता शब्दकोश सफलतापूर्वक निर्यात गरियो!</string>
+    <string name="settings__udm__dialog__title_add">शब्द थप्नुहोस्</string>
+    <string name="settings__udm__dialog__title_edit">शब्द सम्पादन गर्नुहोस्</string>
+    <string name="settings__udm__dialog__word_label">शब्द</string>
+    <string name="settings__udm__dialog__word_error_empty">कृपया एउटा शब्द प्रविष्ट गर्नुहोस्</string>
+    <string name="settings__udm__dialog__word_error_invalid">कृपया {regex} सँग मिल्ने शब्द प्रविष्ट गर्नुहोस्</string>
+    <string name="settings__udm__dialog__freq_label">आवृत्ति ({f_min} र {f_max} बीच)</string>
+    <string name="settings__udm__dialog__freq_error_empty">कृपया आवृत्ति मान प्रविष्ट गर्नुहोस्</string>
+    <string name="settings__udm__dialog__freq_error_invalid">कृपया तोकिएको सीमाभित्रको मान्य सङ्ख्या प्रविष्ट गर्नुहोस्</string>
+    <string name="settings__udm__dialog__shortcut_label">सर्टकट (वैकल्पिक)</string>
+    <string name="settings__udm__dialog__shortcut_error_invalid">कृपया {regex} सँग मिल्ने सर्टकट प्रविष्ट गर्नुहोस्</string>
+    <string name="settings__udm__dialog__locale_label">भाषा कोड (वैकल्पिक)</string>
+    <string name="settings__udm__dialog__locale_error_invalid">यो भाषा कोड अपेक्षित ढाँचासँग मेल खाँदैन। कोड केवल भाषा (जस्तै ne), भाषा र देश (जस्तै ne_NP), वा भाषा, देश र लिपि (जस्तै en_US-script) हुनुपर्छ।</string>
+
+    <string name="settings__gestures__title">इशारा र ग्लाइड टाइपिङ</string>
+    <string name="pref__glide__title">ग्लाइड टाइपिङ</string>
+    <string name="pref__glide__enabled__label">ग्लाइड टाइपिङ सक्षम पार्नुहोस्</string>
+    <string name="pref__glide__enabled__summary">अक्षरहरूमाथि औँला स्वाइप गरेर शब्द टाइप गर्नुहोस्</string>
+    <string name="pref__glide__show_trail__label">ग्लाइड रेखा देखाउनुहोस्</string>
+    <string name="pref__glide__show_trail__summary">प्रत्येक शब्दपछि हराउनेछ</string>
+    <string name="pref__glide_trail_fade_duration">ग्लाइड रेखा हराउने समय</string>
+    <string name="pref__glide_preview_refresh_delay">पूर्वावलोकन ताजा गर्ने ढिलाइ</string>
+    <string name="pref__glide__show_preview">ग्लाइड टाइप गर्दा पूर्वावलोकन देखाउनुहोस्</string>
+    <string name="pref__glide__immediate_backspace_deletes_word__label">सधैँ पूरै शब्द मेटाउनुहोस्</string>
+    <string name="pref__glide__immediate_backspace_deletes_word__summary">ग्लाइड टाइपिङलगत्तै मेटाउने कुञ्जी थिच्दा पूरै शब्द मेटिन्छ</string>
+    <string name="pref__gestures__general_title">सामान्य इशाराहरू</string>
+    <string name="pref__gestures__space_bar_title">स्पेसबार इशाराहरू</string>
+    <string name="pref__gestures__other_title">अन्य इशाराहरू / इशारा सीमा</string>
+    <string name="pref__gestures__swipe_up__label">माथि स्वाइप</string>
+    <string name="pref__gestures__swipe_down__label">तल स्वाइप</string>
+    <string name="pref__gestures__swipe_left__label">बायाँ स्वाइप</string>
+    <string name="pref__gestures__swipe_right__label">दायाँ स्वाइप</string>
+    <string name="pref__gestures__space_bar_swipe_up__label">स्पेसबार माथि स्वाइप</string>
+    <string name="pref__gestures__space_bar_swipe_left__label">स्पेसबार बायाँ स्वाइप</string>
+    <string name="pref__gestures__space_bar_swipe_right__label">स्पेसबार दायाँ स्वाइप</string>
+    <string name="pref__gestures__space_bar_long_press__label">स्पेसबार लामो थिचाइ</string>
+    <string name="pref__gestures__delete_key_swipe_left__label">मेटाउने कुञ्जी बायाँ स्वाइप</string>
+    <string name="pref__gestures__delete_key_long_press__label">मेटाउने कुञ्जी लामो थिचाइ</string>
+    <string name="pref__gestures__swipe_velocity_threshold__label">स्वाइप गति सीमा</string>
+    <string name="pref__gestures__swipe_distance_threshold__label">स्वाइप दूरी सीमा</string>
+
+    <string name="settings__other__title">अन्य</string>
+    <string name="pref__other__settings_theme__label">सेटिङ थिम</string>
+    <string name="pref__other__settings_theme__auto_amoled">प्रणाली पूर्वनिर्धारित (AMOLED)</string>
+    <string name="pref__other__settings_theme__light">उज्यालो</string>
+    <string name="pref__other__settings_theme__dark">अँध्यारो</string>
+    <string name="pref__other__settings_theme__amoled_dark">AMOLED अँध्यारो</string>
+    <string name="pref__other__settings_accent_color__label">सेटिङ मुख्य रङ</string>
+    <string name="pref__other__settings_language__label">सेटिङ भाषा</string>
+    <string name="pref__other__show_app_icon__label">लन्चरमा एप आइकन देखाउनुहोस्</string>
+    <string name="pref__other__show_app_icon__summary_atleast_q">प्रणाली प्रतिबन्धका कारण Android 10+ मा सधैँ सक्षम रहन्छ</string>
+
+    <!-- About UI strings -->
+    <string name="about__title">बारेमा</string>
+    <string name="about__app_icon_content_description">अक्षरको एप आइकन</string>
+    <string name="about__tagline">तपाईंको भाषा। तपाईंको किबोर्ड। तपाईंको गोपनीयता।</string>
+    <string name="about__upstream__title">आधारभूत परियोजना (FlorisBoard)</string>
+    <string name="about__upstream__summary">अक्षर FlorisBoard (Apache 2.0) मा आधारित एक स्वतन्त्र परियोजना हो, र यो FlorisBoard सँग आबद्ध वा त्यसद्वारा अनुमोदित छैन।</string>
+    <string name="about__view_licenses">खुला स्रोत इजाजतपत्रहरू</string>
+    <string name="about__view_privacy_policy">गोपनीयता नीति</string>
+    <string name="about__view_source_code">स्रोत कोड</string>
+
+    <string name="about__license__title">खुला स्रोत इजाजतपत्रहरू</string>
+
+    <string name="about__version__title">संस्करण</string>
+    <string name="about__version_copied__title">संस्करण क्लिपबोर्डमा प्रतिलिपि गरियो</string>
+    <string name="about__version_copied__error">केही गल्ती भयो: {error_message}</string>
+    <string name="about__changelog__title">परिवर्तन सूची</string>
+    <string name="about__changelog__summary">नयाँ के छ</string>
+    <string name="about__repository__title">रिपोजिटरी (GitHub)</string>
+    <string name="about__repository__summary">स्रोत कोड, छलफल, समस्या र जानकारी</string>
+    <string name="about__privacy_policy__title">गोपनीयता नीति</string>
+    <string name="about__privacy_policy__summary">यस परियोजनाको गोपनीयता नीति</string>
+    <string name="about__project_license__title">परियोजना इजाजतपत्र</string>
+    <string name="about__project_license__summary">अक्षर {license_name} अन्तर्गत इजाजतपत्र प्राप्त छ</string>
+    <string name="about__project_license__error_license_text_failed">त्रुटि: इजाजतपत्र पाठ लोड गर्न असफल भयो।\n-&gt; कारण: {error_message}</string>
+    <string name="about__project_license__error_reason_asset_manager_null">एसेट व्यवस्थापक सन्दर्भ शून्य (null) छ</string>
+    <string name="about__third_party_licenses__title">तेस्रो-पक्ष इजाजतपत्रहरू</string>
+    <string name="about__third_party_licenses__summary">यस एपमा समावेश तेस्रो-पक्ष पुस्तकालयहरूको इजाजतपत्र</string>
+
+    <!-- Setup UI strings -->
+    <string name="setup__title">स्वागत छ!</string>
+    <string name="setup__intro_message">{app_name} प्रयोग गर्नुभएकोमा धन्यवाद! यो द्रुत सेटअपले तपाईंको उपकरणमा {app_name} प्रयोग गर्न आवश्यक चरणहरूमा मार्गदर्शन गर्नेछ।</string>
+    <string name="setup__footer__privacy_policy">गोपनीयता नीति</string>
+    <string name="setup__footer__repository">रिपोजिटरी</string>
+
+    <string name="setup__enable_ime__title">{app_name} सक्षम पार्नुहोस्</string>
+    <string name="setup__enable_ime__description">Android मा कुनै पनि कस्टम किबोर्ड प्रयोग गर्नुअघि त्यसलाई छुट्टै सक्षम पार्न आवश्यक हुन्छ। प्रणालीको <i>भाषा र इनपुट</i> सेटिङ खोल्नुहोस् र त्यहाँ \"{app_name}\" सक्षम पार्नुहोस्।</string>
+    <string name="setup__enable_ime__open_settings_btn">प्रणाली सेटिङ खोल्नुहोस्</string>
+
+    <string name="setup__select_ime__title">{app_name} छान्नुहोस्</string>
+    <string name="setup__select_ime__description">{app_name} अब तपाईंको प्रणालीमा सक्षम छ। यसलाई सक्रिय रूपमा प्रयोग गर्न इनपुट चयनकर्ता संवादमा {app_name} छान्नुहोस्!</string>
+    <string name="setup__select_ime__switch_keyboard_btn">किबोर्ड बदल्नुहोस्</string>
+
+    <string name="setup__grant_notification_permission__title">क्र्यास प्रतिवेदन सूचना अनुमति दिनुहोस्</string>
+    <string name="setup__grant_notification_permission__description">Android 13+ देखि एपहरूले सूचना पठाउन अनुमति माग्नुपर्छ। अक्षरमा यो केवल क्र्यास भएको अवस्थामा त्रुटि प्रतिवेदन स्क्रिन खोल्न मात्र प्रयोग हुन्छ। यो अनुमति प्रणाली सेटिङबाट जुनसुकै बेला परिवर्तन गर्न सकिन्छ।</string>
+    <string name="setup__grant_notification_permission__btn">अनुमति दिनुहोस्</string>
+
+    <string name="setup__finish_up__title">सेटअप पूरा गर्नुहोस्</string>
+    <string name="setup__finish_up__description_p1">{app_name} अब प्रणालीमा सक्षम भइसकेको छ र तपाईंको चाहनाअनुसार अनुकूलन गर्न तयार छ।</string>
+    <string name="setup__finish_up__description_p2">यदि तपाईंले कुनै समस्या, त्रुटि वा क्र्यास भेट्नुभयो वा सुझाव दिन चाहनुहुन्छ भने, बारेमा (About) स्क्रिनबाट परियोजना रिपोजिटरी हेर्नुहोस्!</string>
+    <string name="setup__finish_up__finish_btn">अनुकूलन सुरु गर्नुहोस्</string>
+
+    <!-- Physical keyboard -->
+    <string name="physical_keyboard__title">भौतिक किबोर्ड</string>
+    <string name="physical_keyboard__system_settings__title">प्रणाली भौतिक किबोर्ड सेटिङहरू</string>
+    <string name="physical_keyboard__system_settings__summary">लेआउट, किबोर्ड सर्टकट र परिमार्जक कुञ्जीहरू</string>
+    <string name="physical_keyboard__system_settings__summary_not_attached">भौतिक किबोर्ड जडान हुँदा मात्र उपलब्ध हुन्छ</string>
+    <string name="physical_keyboard__show_on_screen_keyboard__title">अन-स्क्रिन किबोर्ड देखाउनुहोस्</string>
+    <string name="physical_keyboard__show_on_screen_keyboard__summary">भौतिक किबोर्ड प्रयोग गर्दा पनि अन-स्क्रिन किबोर्ड देखाउनुहोस्</string>
+
+    <!-- Back up & Restore -->
+    <string name="backup_and_restore__title">ब्याकअप र पुनर्स्थापना</string>
+    <string name="backup_and_restore__back_up__title">डेटा ब्याकअप गर्नुहोस्</string>
+    <string name="backup_and_restore__back_up__summary">प्राथमिकता र अनुकूलनहरूको ब्याकअप अभिलेख सिर्जना गर्नुहोस्</string>
+    <string name="backup_and_restore__back_up__destination">ब्याकअप गन्तव्य छान्नुहोस्</string>
+    <string name="backup_and_restore__back_up__destination_file_sys">स्थानीय फाइल प्रणाली</string>
+    <string name="backup_and_restore__back_up__destination_share_intent">सेयर मेनुमार्फत तेस्रो-पक्ष एप</string>
+    <string name="backup_and_restore__back_up__files">ब्याकअप गर्ने सामग्री छान्नुहोस्</string>
+    <string name="backup_and_restore__back_up__files_jetpref_datastore">प्राथमिकताहरू</string>
+    <string name="backup_and_restore__back_up__files_ime_keyboard">किबोर्ड एक्सटेन्सनहरू</string>
+    <string name="backup_and_restore__back_up__files_ime_spelling">हिज्जे एक्सटेन्सनहरू / शब्दकोशहरू</string>
+    <string name="backup_and_restore__back_up__files_ime_theme">थिम एक्सटेन्सनहरू</string>
+    <string name="backup_and_restore__back_up__files_clipboard_history">क्लिपबोर्ड इतिहास</string>
+    <string name="backup_and_restore__back_up__files_clipboard_history__clipboard_text_items">पाठ वस्तुहरू</string>
+    <string name="backup_and_restore__back_up__files_clipboard_history__clipboard_image_items">छविहरू</string>
+    <string name="backup_and_restore__back_up__files_clipboard_history__clipboard_video_items">भिडियोहरू</string>
+    <string name="backup_and_restore__back_up__success">ब्याकअप अभिलेख सफलतापूर्वक निर्यात गरियो!</string>
+    <string name="backup_and_restore__back_up__failure">ब्याकअप अभिलेख निर्यात गर्न असफल भयो: {error_message}</string>
+    <string name="backup_and_restore__restore__title">डेटा पुनर्स्थापना गर्नुहोस्</string>
+    <string name="backup_and_restore__restore__summary">ब्याकअप अभिलेखबाट प्राथमिकता र अनुकूलनहरू पुनर्स्थापना गर्नुहोस्</string>
+    <string name="backup_and_restore__restore__files">पुनर्स्थापना गर्ने सामग्री छान्नुहोस्</string>
+    <string name="backup_and_restore__restore__metadata">छानिएको ब्याकअप अभिलेख</string>
+    <string name="backup_and_restore__restore__metadata_warn_different_version">यो ब्याकअप अभिलेख हालको भन्दा फरक संस्करणमा सिर्जना गरिएको हो, जुन सामान्यतया समर्थित हुन्छ। तर सुविधाको भिन्नताका कारण साना समस्या आउन वा केही प्राथमिकता सही रूपमा स्थानान्तरण नहुन सक्छन्।</string>
+    <string name="backup_and_restore__restore__metadata_warn_different_vendor">यो ब्याकअप अभिलेख तेस्रो-पक्ष एपमा सिर्जना गरिएको हो, जुन सामान्यतया समर्थित छैन। डेटा हराउन सक्छ, आफ्नै जोखिममा पुनर्स्थापना गर्नुहोस्!</string>
+    <string name="backup_and_restore__restore__metadata_error_invalid_metadata">यस ब्याकअप अभिलेखमा अमान्य मेटाडेटा छ। यो बिग्रिएको वा गलत रूपमा परिमार्जन गरिएको हुन सक्छ। यस अभिलेखबाट पुनर्स्थापना सम्भव छैन, कृपया अर्को छान्नुहोस्।</string>
+    <string name="backup_and_restore__restore__metadata_error_nothing_to_restore">यस ब्याकअप अभिलेखमा पुनर्स्थापना गर्न मिल्ने कुनै फाइल छैन, कृपया अर्को छान्नुहोस्।</string>
+    <string name="backup_and_restore__restore__mode">पुनर्स्थापना मोड</string>
+    <string name="backup_and_restore__restore__mode_merge">हालको डेटासँग गाभ्नुहोस्</string>
+    <string name="backup_and_restore__restore__mode_erase_and_overwrite">हालको डेटा मेटाएर प्रतिस्थापन गर्नुहोस्</string>
+    <string name="backup_and_restore__restore__success">डेटा सफलतापूर्वक पुनर्स्थापना गरियो!</string>
+    <string name="backup_and_restore__restore__failure">डेटा पुनर्स्थापना गर्न असफल भयो: {error_message}</string>
+
+    <!-- Crash Dialog strings -->
+    <string name="crash_dialog__title">अक्षर त्रुटि प्रतिवेदन</string>
+    <string name="crash_dialog__description">असुविधाका लागि क्षमाप्रार्थी छौँ, तर अप्रत्याशित त्रुटिका कारण अक्षर क्र्यास भयो।</string>
+    <string name="crash_dialog__report_instructions">यदि तपाईं यो त्रुटि रिपोर्ट गर्न चाहनुहुन्छ भने, पहिले GitHub को समस्या ट्र्याकरमा यो क्र्यास पहिले नै रिपोर्ट भइसकेको छ कि छैन जाँच गर्नुहोस्।\nयदि छैन भने, उत्पन्न क्र्यास लग प्रतिलिपि गर्नुहोस् र नयाँ समस्या खोल्नुहोस्। \"%s\" टेम्प्लेट प्रयोग गरी विवरण, समस्या दोहोऱ्याउने चरणहरू भर्नुहोस् र अन्त्यमा क्र्यास लग टाँस्नुहोस् (पहिले कुनै संवेदनशील पाठ हटाउनुहोस्)। यसले अक्षरलाई सबैका लागि अझ राम्रो र स्थिर बनाउन मद्दत गर्छ। धन्यवाद!</string>
+    <string name="crash_dialog__copy_to_clipboard">प्रणाली क्लिपबोर्डमा प्रतिलिपि गर्नुहोस्</string>
+    <string name="crash_dialog__copy_to_clipboard_success">प्रणाली क्लिपबोर्डमा प्रतिलिपि गरियो</string>
+    <string name="crash_dialog__copy_to_clipboard_failure">प्रणाली क्लिपबोर्डमा प्रतिलिपि गर्न सकिएन: क्लिपबोर्ड व्यवस्थापक उपलब्ध छैन</string>
+    <string name="crash_dialog__open_issue_tracker">समस्या ट्र्याकर खोल्नुहोस् (github.com)</string>
+    <string name="crash_dialog__close">बन्द गर्नुहोस्</string>
+    <string name="crash_notification_channel__title">अक्षर त्रुटि प्रतिवेदनहरू</string>
+    <string name="crash_once_notification__title">अक्षर काम गर्न रोकियो…</string>
+    <string name="crash_once_notification__body">त्रुटि विवरण हेर्न ट्याप गर्नुहोस्</string>
+    <string name="crash_multiple_notification__title">अक्षर पटक-पटक रोकिइरहेको देखिन्छ…</string>
+    <string name="crash_multiple_notification__body">निरन्तर क्र्यास रोक्न अघिल्लो किबोर्डमा फर्कँदै। त्रुटि विवरण हेर्न ट्याप गर्नुहोस्</string>
+
+    <!-- Clipboard strings -->
+    <string name="clipboard__header_title">क्लिपबोर्ड</string>
+    <string name="clipboard__disabled__title">क्लिपबोर्ड इतिहास हाल असक्षम छ</string>
+    <string name="clipboard__disabled__message">{app_name} को क्लिपबोर्ड इतिहासले तपाईंले प्रतिलिपि गरेका पाठ र छविहरू छिटो भण्डारण र पहुँच गर्न मद्दत गर्छ; साथै वस्तुहरू पिन गर्ने, स्वतः सफाइ सेट गर्ने र अधिकतम सीमा तोक्ने सुविधा दिन्छ।</string>
+    <string name="clipboard__disabled__enable_button">क्लिपबोर्ड इतिहास सक्षम पार्नुहोस्</string>
+    <string name="clipboard__empty__title">तपाईंको क्लिपबोर्ड खाली छ</string>
+    <string name="clipboard__empty__message">तपाईंले पाठ वा छविहरू प्रतिलिपि गरेपछि ती यहाँ देखिनेछन्।</string>
+    <string name="clipboard__locked__title">तपाईंको क्लिपबोर्ड लक छ</string>
+    <string name="clipboard__locked__message">आफ्नो क्लिपबोर्ड इतिहास हेर्न कृपया पहिले उपकरण अनलक गर्नुहोस्।</string>
+    <string name="clipboard__group_pinned">पिन गरिएका</string>
+    <string name="clipboard__group_recent">हालैका</string>
+    <string name="clipboard__group_other">अन्य</string>
+    <string name="clipboard__item_description_email">इमेल</string>
+    <string name="clipboard__item_description_url">URL</string>
+    <string name="clipboard__item_description_phone">फोन</string>
+    <string name="clip__clear_history">इतिहास सफा गर्नुहोस्</string>
+    <string name="clip__unpin_item">पिन हटाउनुहोस्</string>
+    <string name="clip__pin_item">वस्तु पिन गर्नुहोस्</string>
+    <string name="clip__delete_item">हटाउनुहोस्</string>
+    <string name="clip__paste_item">टाँस्नुहोस्</string>
+    <string name="clip__back_to_text_input">पाठ इनपुटमा फर्कनुहोस्</string>
+    <string name="clip__cant_paste">यो एपले यस सामग्रीलाई टाँस्न अनुमति दिँदैन।</string>
+    <string name="clipboard__cleared_primary_clip">मुख्य क्लिप सफा गरियो</string>
+    <string name="clipboard__cleared_history">इतिहास सफा गरियो</string>
+    <string name="clipboard__cleared_full_history">सम्पूर्ण इतिहास सफा गरियो</string>
+    <string name="clipboard__confirm_clear_unfiltered_history__message">के तपाईं निश्चित रूपमा आफ्नो सम्पूर्ण क्लिपबोर्ड इतिहास सफा गर्न चाहनुहुन्छ? पिन गरिएका बाहेक सबै वस्तुहरू हट्नेछन्।</string>
+    <string name="clipboard__confirm_clear_filtered_history__message">के तपाईं निश्चित रूपमा आफ्नो क्लिपबोर्ड इतिहास सफा गर्न चाहनुहुन्छ? पिन गरिएका बाहेक हाल फिल्टर गरिएका सबै वस्तुहरू हट्नेछन्।</string>
+    <string name="settings__clipboard__title">क्लिपबोर्ड</string>
+    <string name="pref__clipboard__use_internal_clipboard__label">आन्तरिक क्लिपबोर्ड प्रयोग गर्नुहोस्</string>
+    <string name="pref__clipboard__use_internal_clipboard__summary">प्रणाली क्लिपबोर्डको सट्टा आन्तरिक क्लिपबोर्ड प्रयोग गर्नुहोस्</string>
+    <string name="pref__clipboard__sync_from_system_clipboard__label">प्रणाली क्लिपबोर्डबाट सिङ्क गर्नुहोस्</string>
+    <string name="pref__clipboard__sync_to_system_clipboard__label">प्रणाली क्लिपबोर्डमा सिङ्क गर्नुहोस्</string>
+    <string name="pref__clipboard__group_clipboard_suggestion__label">क्लिपबोर्ड सुझावहरू</string>
+    <string name="pref__clipboard__suggestion_enabled__label">क्लिपबोर्ड सामग्री सुझावहरू</string>
+    <string name="pref__clipboard__suggestion_enabled__summary">पहिले प्रतिलिपि गरिएको क्लिपबोर्ड सामग्री सुझाउनुहोस्</string>
+    <string name="pref__clipboard__num_history_grid_columns__label">ग्रिड स्तम्भहरूको सङ्ख्या</string>
+    <string name="pref__clipboard__suggestion_timeout__label">क्लिपबोर्ड सुझाव समयसीमा</string>
+    <string name="pref__clipboard__suggestion_timeout__summary">पछिल्लो {v} सेकेन्डभित्र प्रतिलिपि गरिएका वस्तुहरू</string>
+    <string name="pref__clipboard__group_clipboard_history__label">क्लिपबोर्ड इतिहास</string>
+    <string name="pref__clipboard__enable_clipboard_history__label">क्लिपबोर्ड इतिहास सक्षम पार्नुहोस्</string>
+    <string name="pref__clipboard__enable_clipboard_history__summary">छिटो पहुँचका लागि क्लिपबोर्ड वस्तुहरू सुरक्षित राख्नुहोस्</string>
+    <string name="pref__clipboard__clean_up_old__label">पुराना वस्तुहरू सफा गर्नुहोस्</string>
+    <string name="pref__clipboard__clean_up_after__label">पुराना वस्तुहरू यति समयपछि सफा गर्नुहोस्</string>
+    <string name="pref__clipboard__auto_clean_sensitive__label">संवेदनशील वस्तुहरू स्वतः सफा गर्नुहोस्</string>
+    <string name="pref__clipboard__auto_clean_sensitive_after__label">संवेदनशील वस्तुहरू यति समयपछि स्वतः सफा गर्नुहोस्</string>
+    <string name="pref__clipboard__limit_history_size__label">इतिहास आकार सीमित गर्नुहोस्</string>
+    <string name="pref__clipboard__max_history_size__label">अधिकतम इतिहास आकार</string>
+    <string name="pref__clipboard__history_hide_on_paste__label">टाँसेपछि इतिहास लुकाउनुहोस्</string>
+    <string name="pref__clipboard__history_hide_on_next_text_field__label">अर्को पाठ फिल्डमा इतिहास लुकाउनुहोस्</string>
+    <string name="pref__clipboard__clear_primary_clip_affects_history_if_unpinned__label">मुख्य क्लिप हटाउँदा इतिहासमा असर पर्छ</string>
+    <string name="pref__clipboard__clear_primary_clip_affects_history_if_unpinned__summary">पिन नगरिएको खण्डमा मुख्य क्लिप हटाउँदा इतिहासबाट पनि हट्छ</string>
+    <string name="send_to_clipboard__unknown_error">अज्ञात त्रुटि भयो। कृपया पुनः प्रयास गर्नुहोस्!</string>
+    <string name="send_to_clipboard__type_not_supported_error">यो मिडिया प्रकार समर्थित छैन।</string>
+    <string name="send_to_clipboard__description__copied_image_to_clipboard">तलको छवि क्लिपबोर्डमा प्रतिलिपि गरियो।</string>
+
+    <!-- Devtools strings -->
+    <string name="devtools__title">विकासकर्ता उपकरण</string>
+    <string name="devtools__enabled__label">विकासकर्ता उपकरण सक्षम पार्नुहोस्</string>
+    <string name="devtools__enabled__summary">डिबगिङ र समस्या निवारणका लागि विशेष रूपमा बनाइएका उपकरणहरू</string>
+    <string name="devtools__show_primary_clip__label">मुख्य क्लिप देखाउनुहोस्</string>
+    <string name="devtools__show_primary_clip__summary">क्लिपबोर्डको हालको मुख्य क्लिप ओभरलेमा देखाउँछ</string>
+    <string name="devtools__show_input_state_overlay__label">इनपुट अवस्था ओभरले देखाउनुहोस्</string>
+    <string name="devtools__show_input_state_overlay__summary">डिबगिङका लागि हालको इनपुट अवस्था ओभरलेमा देखाउँछ</string>
+    <string name="devtools__show_spelling_overlay__label">हिज्जे ओभरले देखाउनुहोस्</string>
+    <string name="devtools__show_spelling_overlay__summary">डिबगिङका लागि हालको हिज्जे नतिजा ओभरलेमा देखाउँछ</string>
+    <string name="devtools__show_inline_autofill_overlay__label">इनलाइन अटोफिल ओभरले देखाउनुहोस्</string>
+    <string name="devtools__show_inline_autofill_overlay__summary">डिबगिङका लागि हालको इनलाइन अटोफिल नतिजा ओभरलेमा देखाउँछ</string>
+    <string name="devtools__show_key_touch_boundaries__label">कुञ्जी स्पर्श सीमा देखाउनुहोस्</string>
+    <string name="devtools__show_key_touch_boundaries__summary">कुञ्जी स्पर्श सीमाहरूलाई रातो रेखाले देखाउनुहोस्</string>
+    <string name="devtools__show_drag_and_drop_helpers__label">ड्र्याग र ड्रप सहयोगी देखाउनुहोस्</string>
+    <string name="devtools__show_drag_and_drop_helpers__summary">डिबगिङका लागि ड्र्याग र ड्रप स्क्रिनमा अदृश्य सहयोगीहरू देखाउनुहोस्</string>
+    <string name="devtools__clear_udm_internal_database__label">आन्तरिक प्रयोगकर्ता शब्दकोश डाटाबेस सफा गर्नुहोस्</string>
+    <string name="devtools__clear_udm_internal_database__summary">शब्दकोश डाटाबेस तालिकाबाट सबै शब्दहरू हटाउँछ</string>
+    <string name="devtools__reset_quick_actions_to_default__label">स्मार्टबार द्रुत कार्यहरू रिसेट गर्नुहोस्</string>
+    <string name="devtools__reset_quick_actions_to_default__summary">स्मार्टबार द्रुत कार्यहरूलाई पूर्वनिर्धारित क्रममा रिसेट गर्नुहोस्</string>
+    <string name="devtools__reset_quick_actions_to_default__toast_success">स्मार्टबार द्रुत कार्यहरू सफलतापूर्वक पूर्वनिर्धारितमा रिसेट गरियो</string>
+    <string name="devtools__reset_flag__label">\"{flag_name}\" फ्ल्याग रिसेट गर्नुहोस्</string>
+    <string name="devtools__reset_flag_is_ime_set_up__summary">सेटअप स्क्रिन पुनः देखाउने डिबग कार्य</string>
+    <string name="devtools__test_crash_report__label">क्र्यास प्रतिवेदन स्क्रिन परीक्षण गर्नुहोस्</string>
+    <string name="devtools__test_crash_report__summary">परीक्षणका लागि जानाजानी क्र्यास उत्पन्न गर्ने डिबग कार्य</string>
+    <string name="devtools__group_ime_window_tools__title">IME विन्डो उपकरणहरू</string>
+    <string name="devtools__show_window_resize_handle_boundaries__label">विन्डो आकार ह्यान्डल सीमा देखाउनुहोस्</string>
+    <string name="devtools__show_window_resize_handle_boundaries__summary">डिबगिङका लागि विन्डो आकार ह्यान्डल सीमा देखाउनुहोस्</string>
+    <string name="devtools__reset_window_config__label">विन्डो कन्फिगरेसन रिसेट गर्नुहोस्</string>
+    <string name="devtools__reset_window_config__summary">विन्डो कन्फिगरेसन (स्थिर/फ्लोटिङ मोड, प्याडिङ, अफसेट) पूर्वनिर्धारितमा रिसेट गर्छ</string>
+    <string name="devtools__reset_window_config__toast_success">विन्डो कन्फिगरेसन सफलतापूर्वक पूर्वनिर्धारितमा रिसेट गरियो</string>
+    <string name="devtools__reset_window_config__toast_failure">विन्डो कन्फिगरेसन रिसेट गर्न असफल भयो: {message}</string>
+    <string name="devtools__group_android__title">Android प्रणाली उपकरणहरू</string>
+    <string name="devtools__android_settings_global__title">ग्लोबल Android सेटिङहरू</string>
+    <string name="devtools__android_settings_secure__title">सुरक्षित Android सेटिङहरू</string>
+    <string name="devtools__android_settings_system__title">प्रणाली Android सेटिङहरू</string>
+    <string name="devtools__android_locales__title">प्रणाली लोकेलहरू</string>
+    <string name="devtools__debuglog__title">डिबग लग</string>
+    <string name="devtools__debuglog__copied_to_clipboard">डिबग लग क्लिपबोर्डमा प्रतिलिपि गरियो</string>
+    <string name="devtools__debuglog__copy_log">लग प्रतिलिपि गर्नुहोस्</string>
+    <string name="devtools__debuglog__copy_for_github">लग प्रतिलिपि गर्नुहोस् (GitHub ढाँचा)</string>
+    <string name="devtools__debuglog__loading">लोड हुँदैछ…</string>
+
+    <!-- Extension strings -->
+    <string name="ext__home__title">एड-अन र एक्सटेन्सनहरू</string>
+    <string name="ext__list__ext_theme">थिम एक्सटेन्सनहरू</string>
+    <string name="ext__list__ext_keyboard">किबोर्ड एक्सटेन्सनहरू</string>
+    <string name="ext__list__ext_languagepack">भाषा प्याक एक्सटेन्सनहरू</string>
+    <string name="ext__meta__authors">लेखकहरू</string>
+    <string name="ext__meta__components">समावेश घटकहरू</string>
+    <string name="ext__meta__components_theme">समावेश थिमहरू</string>
+    <string name="ext__meta__components_language_pack">समावेश भाषा प्याकहरू</string>
+    <string name="ext__meta__components_none_found">यस एक्सटेन्सन अभिलेखमा कुनै समावेश घटक छैन।</string>
+    <string name="ext__meta__description">विवरण</string>
+    <string name="ext__meta__homepage">गृहपृष्ठ</string>
+    <string name="ext__meta__id">ID</string>
+    <string name="ext__meta__issue_tracker">समस्या ट्र्याकर</string>
+    <string name="ext__meta__keywords">मुख्य शब्दहरू</string>
+    <string name="ext__meta__label">लेबल</string>
+    <string name="ext__meta__license">इजाजतपत्र</string>
+    <string name="ext__meta__maintainers">मर्मतकर्ताहरू</string>
+    <string name="ext__meta__maintainers_by">द्वारा: {maintainers}</string>
+    <string name="ext__meta__title">शीर्षक</string>
+    <string name="ext__meta__version">संस्करण</string>
+    <string name="ext__error__not_found_title">एक्सटेन्सन भेटिएन</string>
+    <string name="ext__error__not_found_description">ID \"{id}\" भएको कुनै एक्सटेन्सन भेटिएन।</string>
+    <string name="ext__editor__title_create_any">एक्सटेन्सन सिर्जना गर्नुहोस्</string>
+    <string name="ext__editor__title_create_keyboard">किबोर्ड एक्सटेन्सन सिर्जना गर्नुहोस्</string>
+    <string name="ext__editor__title_create_theme">थिम एक्सटेन्सन सिर्जना गर्नुहोस्</string>
+    <string name="ext__editor__title_edit_any">एक्सटेन्सन सम्पादन गर्नुहोस्</string>
+    <string name="ext__editor__title_edit_keyboard">किबोर्ड एक्सटेन्सन सम्पादन गर्नुहोस्</string>
+    <string name="ext__editor__title_edit_theme">थिम एक्सटेन्सन सम्पादन गर्नुहोस्</string>
+    <string name="ext__editor__metadata__title">मेटाडेटा व्यवस्थापन गर्नुहोस्</string>
+    <string name="ext__editor__metadata__title_invalid">अमान्य मेटाडेटा</string>
+    <string name="ext__editor__metadata__message_invalid">यस एक्सटेन्सनको मेटाडेटा मान्य छैन, विवरणका लागि कृपया मेटाडेटा सम्पादक जाँच गर्नुहोस्!</string>
+    <string name="ext__editor__dependencies__title">निर्भरताहरू व्यवस्थापन गर्नुहोस्</string>
+    <string name="ext__editor__files__title">अभिलेख फाइलहरू व्यवस्थापन गर्नुहोस्</string>
+    <string name="ext__editor__files__type_fonts">फन्टहरू</string>
+    <string name="ext__editor__files__type_images">छविहरू</string>
+    <string name="ext__editor__create_component__title">घटक सिर्जना गर्नुहोस्</string>
+    <string name="ext__editor__create_component__title_theme">थिम सिर्जना गर्नुहोस्</string>
+    <string name="ext__editor__create_component__from_empty">खालीबाट</string>
+    <string name="ext__editor__create_component__from_existing">विद्यमानबाट</string>
+    <string name="ext__editor__create_component__from_empty_warning">यदि तपाईं {app_name} मा नयाँ हुनुहुन्छ वा विस्तृत विवरणसँग अपरिचित हुनुहुन्छ भने खाली घटक सिर्जना र कन्फिगर गर्न कठिन हुन सक्छ। त्यस्तो अवस्थामा विद्यमान घटक प्रतिलिपि गरी आफ्नो रुचिअनुसार परिमार्जन गर्न विचार गर्नुहोस्।</string>
+    <string name="ext__editor__edit_component__title">घटक सम्पादन गर्नुहोस्</string>
+    <string name="ext__editor__edit_component__title_theme">थिम घटक सम्पादन गर्नुहोस्</string>
+    <string name="ext__export__success">एक्सटेन्सन सफलतापूर्वक निर्यात गरियो!</string>
+    <string name="ext__export__failure">एक्सटेन्सन निर्यात गर्न असफल भयो: {error_message}</string>
+    <string name="ext__import__success">एक्सटेन्सन सफलतापूर्वक आयात गरियो!</string>
+    <string name="ext__import__failure">एक्सटेन्सन आयात गर्न असफल भयो: {error_message}</string>
+    <string name="ext__import__ext_any">एक्सटेन्सन आयात गर्नुहोस्</string>
+    <string name="ext__import__ext_keyboard">किबोर्ड एक्सटेन्सन आयात गर्नुहोस्</string>
+    <string name="ext__import__ext_theme">थिम एक्सटेन्सन आयात गर्नुहोस्</string>
+    <string name="ext__import__ext_languagepack">भाषा प्याक एक्सटेन्सन आयात गर्नुहोस्</string>
+    <string name="ext__import__file_skip">फाइल आयात गर्न सकिँदैन। कारण:</string>
+    <string name="ext__import__file_skip_unsupported">असमर्थित वा नचिनिने फाइल प्रकार।</string>
+    <string name="ext__import__file_skip_ext_core">एपको मूल एसेटसँगै प्रदान गरिएका पूर्वनिर्धारित एक्सटेन्सन प्याकेजहरू प्रतिस्थापन वा अद्यावधिक गर्न सकिँदैन। नयाँ संस्करण प्रयोग गर्न एप आफैँ अद्यावधिक गर्नुहोस्।</string>
+    <string name="ext__import__file_skip_ext_corrupted">फाइल एक्सटेन्सन अभिलेख जस्तो देखिन्छ तर अभिलेख डेटा पढ्न असफल भयो। अभिलेख बिग्रिएको हुन सक्छ वा यो एक्सटेन्सन फाइल नै होइन।</string>
+    <string name="ext__import__file_skip_ext_incorrect_type">सिरियल प्रकार \"{expected_serial_type}\" को एक्सटेन्सन अभिलेख अपेक्षित थियो तर \"{actual_serial_type}\" भेटियो।</string>
+    <string name="ext__import__file_skip_ext_not_supported">मिडिया फाइल (छवि, अडियो, फन्ट आदि) अपेक्षित थियो तर एक्सटेन्सन अभिलेख भेटियो।</string>
+    <string name="ext__import__file_skip_media_not_supported">एक्सटेन्सन अभिलेख अपेक्षित थियो तर मिडिया फाइल (छवि, अडियो, फन्ट आदि) भेटियो।</string>
+    <string name="ext__import__error_unexpected_exception">आयात गर्दा अप्रत्याशित त्रुटि भयो। निम्न विवरण उपलब्ध गराइएको छ:</string>
+    <string name="ext__validation__enter_package_name">कृपया प्याकेज नाम प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__error_package_name">प्याकेज नाम ढाँचा {id_regex} सँग मेल खाँदैन</string>
+    <string name="ext__validation__enter_version">कृपया संस्करण प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__enter_title">कृपया शीर्षक प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__enter_maintainer">कृपया कम्तीमा एक मान्य मर्मतकर्ता प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__enter_license">कृपया इजाजतपत्र पहिचानकर्ता प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__enter_component_id">कृपया घटक ID प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__error_component_id">कृपया {component_id_regex} सँग मिल्ने घटक ID प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__enter_component_label">कृपया घटक लेबल प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__hint_component_label_to_long">तपाईंको घटक लेबल धेरै लामो छ, जसले UI मा काटिने समस्या ल्याउन सक्छ</string>
+    <string name="ext__validation__error_author">कृपया कम्तीमा एक मान्य लेखक प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__error_stylesheet_path_blank">स्टाइलसिट पथ खाली हुनुहुँदैन</string>
+    <string name="ext__validation__error_stylesheet_path">कृपया {stylesheet_path_regex} सँग मिल्ने मान्य स्टाइलसिट पथ प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__enter_property">कृपया चरको नाम प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__error_property">कृपया {variable_name_regex} सँग मिल्ने मान्य चरको नाम प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__enter_color">कृपया रङ पाठ प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__error_color">कृपया मान्य रङ पाठ प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__enter_dp_size">कृपया dp आकार प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__enter_valid_number">कृपया मान्य सङ्ख्या प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__enter_positive_number">कृपया धनात्मक सङ्ख्या (&gt;=0) प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__enter_percent_size">कृपया प्रतिशत आकार प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__enter_number_between_0_100">कृपया 0 र 100 बीचको धनात्मक सङ्ख्या प्रविष्ट गर्नुहोस्</string>
+    <string name="ext__validation__hint_value_above_50_percent">50% भन्दा माथिको कुनै पनि मानले 50% जस्तै काम गर्नेछ, प्रतिशत आकार घटाउन विचार गर्नुहोस्</string>
+    <string name="ext__update_box__internet_permission_hint">यस एपमा इन्टरनेट अनुमति नभएकोले स्थापित एक्सटेन्सनहरूको अद्यावधिक म्यानुअल रूपमा जाँच गर्नुपर्छ।</string>
+    <string name="ext__update_box__search_for_updates">अद्यावधिकहरू खोज्नुहोस्</string>
+    <string name="ext__addon_management_box__managing_placeholder">{extensions} व्यवस्थापन गरिँदै</string>
+    <string name="ext__addon_management_box__addon_manager_info">एक्सटेन्सन आयात, निर्यात, सिर्जना, अनुकूलन र हटाउने सम्बन्धी सबै कार्यहरू केन्द्रीकृत एड-अन व्यवस्थापकमार्फत गर्न सकिन्छ।</string>
+    <string name="ext__addon_management_box__go_to_page">{ext_home_title} मा जानुहोस्</string>
+    <string name="ext__home__info">तपाईं आफ्नो उपकरण भण्डारणबाट स्थानीय .flex एक्सटेन्सन फाइलहरू आयात गर्न सक्नुहुन्छ। बाह्य FlorisBoard एड-अन स्टोरका मिल्दो थिमहरू पनि आयात गर्न सकिन्छ।</string>
+    <string name="ext__home__visit_store">एड-अन स्टोर हेर्नुहोस्</string>
+    <string name="ext__home__manage_extensions">स्थापित एक्सटेन्सनहरू व्यवस्थापन गर्नुहोस्</string>
+    <string name="ext__list__view_details">विवरण हेर्नुहोस्</string>
+    <string name="ext__check_updates__title">अद्यावधिक जाँच गर्नुहोस्</string>
+
+    <!-- Action strings -->
+    <string name="action__add">थप्नुहोस्</string>
+    <string name="action__apply">लागू गर्नुहोस्</string>
+    <string name="action__back_up">ब्याकअप गर्नुहोस्</string>
+    <string name="action__cancel">रद्द गर्नुहोस्</string>
+    <string name="action__create">सिर्जना गर्नुहोस्</string>
+    <string name="action__default">पूर्वनिर्धारित</string>
+    <string name="action__delete">हटाउनुहोस्</string>
+    <string name="action__delete_confirm_title">हटाउने पुष्टि गर्नुहोस्</string>
+    <string name="action__delete_confirm_message">के तपाईं निश्चित रूपमा \"{name}\" हटाउन चाहनुहुन्छ? एकपटक हटाएपछि यो कार्य फिर्ता गर्न सकिँदैन।</string>
+    <string name="action__reset">रिसेट गर्नुहोस्</string>
+    <string name="action__reset_confirm_title">रिसेट पुष्टि गर्नुहोस्</string>
+    <string name="action__reset_confirm_message">के तपाईं निश्चित रूपमा \"{name}\" रिसेट गर्न चाहनुहुन्छ? एकपटक रिसेट गरेपछि यो कार्य फिर्ता गर्न सकिँदैन।</string>
+    <string name="action__discard">त्याग्नुहोस्</string>
+    <string name="action__discard_confirm_title">सुरक्षित नगरिएका परिवर्तनहरू</string>
+    <string name="action__discard_confirm_message">के तपाईं निश्चित रूपमा सुरक्षित नगरिएका परिवर्तनहरू त्याग्न चाहनुहुन्छ? यो कार्य फिर्ता गर्न सकिँदैन।</string>
+    <string name="action__edit">सम्पादन गर्नुहोस्</string>
+    <string name="action__export">निर्यात गर्नुहोस्</string>
+    <string name="action__export_file">फाइल निर्यात गर्नुहोस्</string>
+    <string name="action__export_files">फाइलहरू निर्यात गर्नुहोस्</string>
+    <string name="action__import">आयात गर्नुहोस्</string>
+    <string name="action__import_file">फाइल आयात गर्नुहोस्</string>
+    <string name="action__import_files">फाइलहरू आयात गर्नुहोस्</string>
+    <string name="action__no">होइन</string>
+    <string name="action__ok">ठीक छ</string>
+    <string name="action__done">सम्पन्न</string>
+    <string name="action__restore">पुनर्स्थापना गर्नुहोस्</string>
+    <string name="action__save">सुरक्षित गर्नुहोस्</string>
+    <string name="action__select">छान्नुहोस्</string>
+    <string name="action__select_dir">फोल्डर छान्नुहोस्</string>
+    <string name="action__select_dirs">फोल्डरहरू छान्नुहोस्</string>
+    <string name="action__select_file">फाइल छान्नुहोस्</string>
+    <string name="action__select_files">फाइलहरू छान्नुहोस्</string>
+    <string name="action__yes">हो</string>
+
+    <!-- Error strings (generic) -->
+    <string name="error__title">त्रुटि</string>
+    <string name="error__details">विवरण</string>
+    <string name="error__invalid">अमान्य</string>
+    <string name="error__snackbar_message">केही गल्ती भयो</string>
+    <string name="error__snackbar_message_template">केही गल्ती भयो: {error_message}</string>
+
+    <!-- General strings -->
+    <string name="general__example_given">जस्तै: {example}</string>
+    <string name="general__no_browser_app_found_for_url">URL {url} खोल्न कुनै ब्राउजर एप भेटिएन</string>
+    <string name="general__select_dropdown_value_placeholder">&#45; छान्नुहोस् &#45;</string>
+    <string name="general__unlimited">असीमित</string>
+    <string name="general__file_name">फाइलको नाम</string>
+    <string name="general__properties">गुणहरू</string>
+    <string name="general__auto">स्वतः</string>
+
+    <!-- Screen orientation strings -->
+    <string name="screen_orientation__portrait">ठाडो</string>
+    <string name="screen_orientation__landscape">तेर्सो</string>
+    <string name="screen_orientation__vertical">ठाडो</string>
+    <string name="screen_orientation__horizontal">तेर्सो</string>
+
+    <!-- State strings -->
+    <string name="state__disabled">असक्षम</string>
+    <string name="state__enabled">सक्षम</string>
+    <string name="state__no_dir_selected">कुनै फोल्डर छानिएको छैन</string>
+    <string name="state__no_dirs_selected">कुनै फोल्डरहरू छानिएका छैनन्</string>
+    <string name="state__no_file_selected">कुनै फाइल छानिएको छैन</string>
+    <string name="state__no_files_selected">कुनै फाइलहरू छानिएका छैनन्</string>
+
+    <!-- Enum label and description strings -->
+    <string name="enum__candidates_display_mode__classic">क्लासिक (३ स्तम्भ)</string>
+    <string name="enum__candidates_display_mode__dynamic">गतिशील चौडाइ</string>
+    <string name="enum__candidates_display_mode__dynamic_scrollable">गतिशील चौडाइ र स्क्रोल योग्य</string>
+
+    <string name="enum__capitalization_behavior__capslock_by_double_tap">शिफ्ट दुईपटक ट्याप गरेर क्याप्स लक सक्षम पार्नुहोस्</string>
+    <string name="enum__capitalization_behavior__capslock_by_cycle">शिफ्ट कुञ्जी थिच्दा प्रत्येक पटक अर्को ठूलो अक्षर चरणमा जानुहोस्</string>
+
+    <string name="enum__clipboard_sync_behavior__no_events">कुनै घटना होइन</string>
+    <string name="enum__clipboard_sync_behavior__no_events__description">यस दिशामा कुनै घटना सिङ्क हुँदैन। यस मोडमा पाठ सामग्री समावेश हुँदैन।</string>
+    <string name="enum__clipboard_sync_behavior__only_clear_events">केवल सफा घटनाहरू</string>
+    <string name="enum__clipboard_sync_behavior__only_clear_events__description">क्लिप डेटा सफा गर्ने घटना मात्र यस दिशामा सिङ्क हुन्छन्। यस मोडमा पाठ सामग्री समावेश हुँदैन।</string>
+    <string name="enum__clipboard_sync_behavior__only_set_events">केवल सेट घटनाहरू</string>
+    <string name="enum__clipboard_sync_behavior__only_set_events__description">क्लिप डेटा सेट गर्ने घटना मात्र यस दिशामा सिङ्क हुन्छन्। यस मोडमा पाठ सामग्री समावेश हुन्छ।</string>
+    <string name="enum__clipboard_sync_behavior__all_events">सबै घटनाहरू</string>
+    <string name="enum__clipboard_sync_behavior__all_events__description">क्लिप डेटा सेट र सफा गर्ने दुवै घटना यस दिशामा सिङ्क हुन्छन्। यस मोडमा पाठ सामग्री समावेश हुन्छ।</string>
+
+    <string name="enum__color_representation__hex">हेक्साडेसिमल (HEX)</string>
+    <string name="enum__color_representation__rgb">रातो हरियो नीलो (RGB)</string>
+    <string name="enum__color_representation__hsv">रङ सघनता उज्यालो (HSV)</string>
+
+    <string name="enum__display_kbd_after_dialogs__always">सधैँ देखाउनुहोस्</string>
+    <string name="enum__display_kbd_after_dialogs__always__description">कुनै पनि सम्पादक संवाद बन्द गरेपछि सधैँ किबोर्ड देखाउनुहोस्</string>
+    <string name="enum__display_kbd_after_dialogs__never">कहिल्यै नदेखाउनुहोस्</string>
+    <string name="enum__display_kbd_after_dialogs__never__description">कुनै पनि सम्पादक संवाद बन्द गरेपछि कहिल्यै किबोर्ड नदेखाउनुहोस्</string>
+    <string name="enum__display_kbd_after_dialogs__remember">अन्तिम अवस्था सम्झनुहोस्</string>
+    <string name="enum__display_kbd_after_dialogs__remember__description">सम्पादक संवाद बन्द गरेपछि पहिले देखिएको भए मात्र किबोर्ड देखाउनुहोस्</string>
+
+    <string name="enum__display_language_names_in__system_locale">प्रणाली भाषा</string>
+    <string name="enum__display_language_names_in__system_locale__description">एप र किबोर्ड UI मा भाषाका नामहरू पूरै उपकरणका लागि सेट गरिएको भाषामा देखाइन्छन्</string>
+    <string name="enum__display_language_names_in__native_locale">आफ्नै मूल भाषा</string>
+    <string name="enum__display_language_names_in__native_locale__description">एप र किबोर्ड UI मा भाषाका नामहरू सम्बन्धित भाषाकै मूल रूपमा देखाइन्छन्</string>
+
+    <string name="enum__emoji_history_update_strategy__auto_sort_prepend">स्वतः क्रमबद्ध (सुरुमा थप्ने)</string>
+    <string name="enum__emoji_history_update_strategy__auto_sort_prepend__description">इमोजी प्रयोग गर्दा स्वतः क्रम मिलाउँछ। नयाँ इमोजीहरू सुरुमा थपिन्छन्।</string>
+    <string name="enum__emoji_history_update_strategy__auto_sort_append">स्वतः क्रमबद्ध (अन्त्यमा थप्ने)</string>
+    <string name="enum__emoji_history_update_strategy__auto_sort_append__description">इमोजी प्रयोग गर्दा स्वतः क्रम मिलाउँछ। नयाँ इमोजीहरू अन्त्यमा थपिन्छन्।</string>
+    <string name="enum__emoji_history_update_strategy__manual_sort_prepend">म्यानुअल क्रम (सुरुमा थप्ने)</string>
+    <string name="enum__emoji_history_update_strategy__manual_sort_prepend__description">इमोजी प्रयोग गर्दा स्वतः क्रम बदल्दैन। नयाँ इमोजीहरू सुरुमा थपिन्छन्।</string>
+    <string name="enum__emoji_history_update_strategy__manual_sort_append">म्यानुअल क्रम (अन्त्यमा थप्ने)</string>
+    <string name="enum__emoji_history_update_strategy__manual_sort_append__description">इमोजी प्रयोग गर्दा स्वतः क्रम बदल्दैन। नयाँ इमोजीहरू अन्त्यमा थपिन्छन्।</string>
+
+    <string name="enum__emoji_skin_tone__default">{emoji} पूर्वनिर्धारित छालाको रङ</string>
+    <string name="enum__emoji_skin_tone__light_skin_tone">{emoji} हल्का छालाको रङ</string>
+    <string name="enum__emoji_skin_tone__medium_light_skin_tone">{emoji} मध्यम हल्का छालाको रङ</string>
+    <string name="enum__emoji_skin_tone__medium_skin_tone">{emoji} मध्यम छालाको रङ</string>
+    <string name="enum__emoji_skin_tone__medium_dark_skin_tone">{emoji} मध्यम गाढा छालाको रङ</string>
+    <string name="enum__emoji_skin_tone__dark_skin_tone">{emoji} गाढा छालाको रङ</string>
+
+    <string name="enum__emoji_hair_style__default">{emoji} पूर्वनिर्धारित कपाल</string>
+    <string name="enum__emoji_hair_style__red_hair">{emoji} रातो कपाल</string>
+    <string name="enum__emoji_hair_style__curly_hair">{emoji} घुँगुरिएको कपाल</string>
+    <string name="enum__emoji_hair_style__white_hair">{emoji} सेतो कपाल</string>
+    <string name="enum__emoji_hair_style__bald">{emoji} तालुखुइले</string>
+
+    <string name="enum__emoji_suggestion_type__leading_colon">सुरुवाती कोलोन</string>
+    <string name="enum__emoji_suggestion_type__leading_colon__description">:emoji_name ढाँचा प्रयोग गरी इमोजी सुझाउनुहोस्</string>
+    <string name="enum__emoji_suggestion_type__inline_text">इनलाइन पाठ</string>
+    <string name="enum__emoji_suggestion_type__inline_text__description">शब्दको रूपमा इमोजीको नाम टाइप गरेर नै इमोजी सुझाउनुहोस्</string>
+
+    <string name="enum__extended_actions_placement__above_candidates">सुझावपङ्क्तिभन्दा माथि</string>
+    <string name="enum__extended_actions_placement__above_candidates__description">विस्तारित कार्य पङ्क्तिलाई एप UI र सुझाव पङ्क्तिको बीचमा राख्छ</string>
+    <string name="enum__extended_actions_placement__below_candidates">सुझावपङ्क्तिभन्दा तल</string>
+    <string name="enum__extended_actions_placement__below_candidates__description">विस्तारित कार्य पङ्क्तिलाई सुझाव पङ्क्ति र पाठ किबोर्डको बीचमा राख्छ</string>
+    <string name="enum__extended_actions_placement__overlay_app_ui">एप UI माथि ओभरले</string>
+    <string name="enum__extended_actions_placement__overlay_app_ui__description">किबोर्डको उचाइ नबढाई विस्तारित कार्य पङ्क्तिलाई एप UI माथि ओभरलेको रूपमा राख्छ। ध्यान दिनुहोस् कि यसले एपको इनपुट फिल्ड आंशिक रूपमा ढाक्न सक्छ</string>
+
+    <string name="enum__haptic_vibration_mode__use_vibrator_directly">भाइब्रेटर सिधै प्रयोग गर्नुहोस्</string>
+    <string name="enum__haptic_vibration_mode__use_vibrator_directly__description">{app_name} ले पूर्वनिर्धारित हार्डवेयर भाइब्रेटरसँग सिधै काम गर्छ। यसले कम्पनको अवधि र तीव्रतामा बढी नियन्त्रण दिन्छ, तर ह्याप्टिक प्रतिक्रिया इन्टरफेसजत्तिको सहज नहुन सक्छ</string>
+    <string name="enum__haptic_vibration_mode__use_haptic_feedback_interface">ह्याप्टिक प्रतिक्रिया इन्टरफेस प्रयोग गर्नुहोस्</string>
+    <string name="enum__haptic_vibration_mode__use_haptic_feedback_interface__description">{app_name} ले कुञ्जी थिचाइमा पूर्वनिर्धारित कम्पन चलाउन ह्याप्टिक प्रतिक्रिया इन्टरफेस प्रयोग गर्छ। यो केही उपकरणमा अत्यन्तै राम्रोसँग काम गर्छ, तर अरूमा कमजोर वा काम नगर्न सक्छ</string>
+
+    <string name="enum__key_hint_mode__accent_priority">अतिरिक्त अक्षरलाई प्राथमिकता</string>
+    <string name="enum__key_hint_mode__accent_priority__description">लामो समय थिच्दा छानिने पहिलो अक्षर सधैँ प्राथमिक अतिरिक्त अक्षर हुन्छ, वा त्यो नभए सङ्केत चिह्न हुन्छ</string>
+    <string name="enum__key_hint_mode__hint_priority">सङ्केतलाई प्राथमिकता</string>
+    <string name="enum__key_hint_mode__hint_priority__description">लामो समय थिच्दा छानिने पहिलो अक्षर सधैँ सङ्केत चिह्न हुन्छ, वा त्यो नभए प्राथमिक अतिरिक्त अक्षर हुन्छ</string>
+    <string name="enum__key_hint_mode__smart_priority">स्मार्ट प्राथमिकता</string>
+    <string name="enum__key_hint_mode__smart_priority__description">हालको भाषा र लेआउटअनुसार लामो समय थिच्दा प्राथमिक अतिरिक्त अक्षर वा सङ्केत चिह्नमध्ये कुन छान्ने भन्ने स्वतः निर्णय हुन्छ</string>
+
+    <string name="enum__incognito_display_mode__replace_shared_actions_toggle">साझा कार्य टगल आइकनको सट्टा गुप्त मोड सूचक देखाउनुहोस्</string>
+    <string name="enum__incognito_display_mode__display_behind_keyboard">किबोर्डको पछाडि गुप्त मोड सूचक देखाउनुहोस्</string>
+
+    <string name="enum__incognito_mode__force_off">सधैँ बन्द</string>
+    <string name="enum__incognito_mode__force_off__description">लक्षित एपको विकल्प जस्तोसुकै भए पनि गुप्त मोड सधैँ असक्षम रहनेछ। यो विकल्प छान्दा स्मार्टबारमा गुप्त मोड द्रुत कार्य उपलब्ध हुनेछैन।</string>
+    <string name="enum__incognito_mode__force_on">सधैँ खुला</string>
+    <string name="enum__incognito_mode__force_on__description">लक्षित एपको विकल्प जस्तोसुकै भए पनि गुप्त मोड सधैँ सक्षम रहनेछ। यो विकल्प छान्दा स्मार्टबारमा गुप्त मोड द्रुत कार्य उपलब्ध हुनेछैन।</string>
+    <string name="enum__incognito_mode__dynamic_on_off">गतिशील रूपमा अन/अफ</string>
+    <string name="enum__incognito_mode__dynamic_on_off__description">सिफारिस गरिएको विकल्प। गुप्त मोड लक्षित एपको विकल्पअनुसार वा स्मार्टबारको द्रुत कार्यबाट म्यानुअल रूपमा अन वा अफ हुनेछ।</string>
+
+    <string name="enum__input_feedback_activation_mode__audio_respect_system_settings">प्रणाली सेटिङअनुसार इनपुट कार्यमा गतिशील रूपमा ध्वनि बजाउनुहोस्</string>
+    <string name="enum__input_feedback_activation_mode__audio_ignore_system_settings">प्रणाली सेटिङको वास्ता नगरी इनपुट कार्यमा सधैँ ध्वनि बजाउनुहोस्</string>
+    <string name="enum__input_feedback_activation_mode__haptic_respect_system_settings">प्रणाली सेटिङअनुसार इनपुट कार्यमा गतिशील रूपमा कम्पन गर्नुहोस्</string>
+    <string name="enum__input_feedback_activation_mode__haptic_ignore_system_settings">प्रणाली सेटिङको वास्ता नगरी इनपुट कार्यमा सधैँ कम्पन गर्नुहोस्</string>
+
+    <string name="enum__input_shift_state__unshifted">सामान्य (Unshifted)</string>
+    <string name="enum__input_shift_state__shifted_manual">शिफ्ट (म्यानुअल)</string>
+    <string name="enum__input_shift_state__shifted_automatic">शिफ्ट (स्वचालित)</string>
+    <string name="enum__input_shift_state__caps_lock">क्याप्स लक</string>
+
+    <string name="enum__ime_window_mode__fixed">स्थिर</string>
+    <string name="enum__ime_window_mode__floating">फ्लोटिङ</string>
+
+    <string name="enum__keyboard_mode__characters">अक्षरहरू</string>
+    <string name="enum__keyboard_mode__symbols">चिह्नहरू</string>
+    <string name="enum__keyboard_mode__symbols2">चिह्नहरू २</string>
+    <string name="enum__keyboard_mode__numeric">अङ्क</string>
+    <string name="enum__keyboard_mode__numeric_advanced">अङ्क (उन्नत)</string>
+    <string name="enum__keyboard_mode__phone">फोन</string>
+    <string name="enum__keyboard_mode__phone2">फोन २</string>
+
+    <string name="enum__landscape_input_ui_mode__never_show">कहिल्यै नदेखाउनुहोस्</string>
+    <string name="enum__landscape_input_ui_mode__always_show">सधैँ देखाउनुहोस्</string>
+    <string name="enum__landscape_input_ui_mode__dynamically_show">आवश्यकताअनुसार देखाउनुहोस्</string>
+
+    <string name="enum__shape_corner__top_start">माथि सुरु</string>
+    <string name="enum__shape_corner__top_end">माथि अन्त्य</string>
+    <string name="enum__shape_corner__bottom_end">तल अन्त्य</string>
+    <string name="enum__shape_corner__bottom_start">तल सुरु</string>
+
+    <string name="enum__smartbar_layout__suggestions_only">सुझावहरू मात्र</string>
+    <string name="enum__smartbar_layout__suggestions_only__description">कुनै कार्य पङ्क्ति, टगल वा स्थिर कार्य बिना केवल सुझाव पङ्क्ति मात्र देखाउँछ</string>
+    <string name="enum__smartbar_layout__actions_only">कार्यहरू मात्र</string>
+    <string name="enum__smartbar_layout__actions_only__description">सुझाव पङ्क्ति वा छुट्टै स्थिर कार्य बिना केवल कार्य पङ्क्ति मात्र देखाउँछ</string>
+    <string name="enum__smartbar_layout__suggestions_action_shared">सुझाव र कार्यहरू साझा</string>
+    <string name="enum__smartbar_layout__suggestions_action_shared__description">स्थिर कार्यसहित टगल गर्न मिल्ने साझा सुझाव र कार्य पङ्क्ति</string>
+    <string name="enum__smartbar_layout__suggestions_actions_extended">सुझाव र कार्यहरू विस्तारित</string>
+    <string name="enum__smartbar_layout__suggestions_actions_extended__description">स्थिर कार्यसहित स्थायी सुझाव पङ्क्ति र अतिरिक्त टगल योग्य कार्य पङ्क्ति</string>
+
+    <string name="enum__snygg_level__basic">आधारभूत</string>
+    <string name="enum__snygg_level__basic__description">केवल रङ गुणहरू देखाइन्छन्, गुण र नियमहरू अनुवादित रूपमा देखिन्छन्।</string>
+    <string name="enum__snygg_level__advanced">उन्नत</string>
+    <string name="enum__snygg_level__advanced__description">सबै गुणहरू देखाइन्छन्, गुण र नियमहरू अनुवादित रूपमा देखिन्छन्।</string>
+    <string name="enum__snygg_level__developer">विकासकर्ता</string>
+    <string name="enum__snygg_level__developer__description">सबै गुणहरू देखाइन्छन्, गुण र नियमहरू स्टाइलसिट फाइलमा लेखिएझैँ हुबहु देखाइन्छन्।</string>
+
+    <string name="enum__space_bar_mode__nothing">लेबल नदेखाउने</string>
+    <string name="enum__space_bar_mode__current_language">हालको भाषा</string>
+    <string name="enum__space_bar_mode__space_bar_key">␣</string>
+
+    <string name="enum__spelling_language_mode__use_system_languages">प्रणाली भाषाहरू प्रयोग गर्नुहोस्</string>
+    <string name="enum__spelling_language_mode__use_keyboard_subtypes">किबोर्ड उपप्रकारहरू प्रयोग गर्नुहोस्</string>
+
+    <string name="enum__swipe_action__no_action">कुनै कार्य होइन</string>
+    <string name="enum__swipe_action__cycle_to_previous_keyboard_mode">अघिल्लो किबोर्ड मोडमा जानुहोस्</string>
+    <string name="enum__swipe_action__cycle_to_next_keyboard_mode">अर्को किबोर्ड मोडमा जानुहोस्</string>
+    <string name="enum__swipe_action__delete_character">कर्सरअगाडिको अक्षर मेटाउनुहोस्</string>
+    <string name="enum__swipe_action__delete_characters_precisely">अक्षरहरू सटीक रूपमा मेटाउनुहोस्</string>
+    <string name="enum__swipe_action__delete_word">कर्सरअगाडिको शब्द मेटाउनुहोस्</string>
+    <string name="enum__swipe_action__delete_words_precisely">शब्दहरू सटीक रूपमा मेटाउनुहोस्</string>
+    <string name="enum__swipe_action__hide_keyboard">किबोर्ड लुकाउनुहोस्</string>
+    <string name="enum__swipe_action__insert_space">स्पेस थप्नुहोस्</string>
+    <string name="enum__swipe_action__move_cursor_up">कर्सर माथि सार्नुहोस्</string>
+    <string name="enum__swipe_action__move_cursor_down">कर्सर तल सार्नुहोस्</string>
+    <string name="enum__swipe_action__move_cursor_left">कर्सर बायाँ सार्नुहोस्</string>
+    <string name="enum__swipe_action__move_cursor_right">कर्सर दायाँ सार्नुहोस्</string>
+    <string name="enum__swipe_action__move_cursor_start_of_line">कर्सर पङ्क्तिको सुरुमा सार्नुहोस्</string>
+    <string name="enum__swipe_action__move_cursor_end_of_line">कर्सर पङ्क्तिको अन्त्यमा सार्नुहोस्</string>
+    <string name="enum__swipe_action__move_cursor_start_of_page">कर्सर पृष्ठको सुरुमा सार्नुहोस्</string>
+    <string name="enum__swipe_action__move_cursor_end_of_page">कर्सर पृष्ठको अन्त्यमा सार्नुहोस्</string>
+    <string name="enum__swipe_action__switch_to_clipboard_context">क्लिपबोर्ड व्यवस्थापक/इतिहास खोल्नुहोस्</string>
+    <string name="enum__swipe_action__switch_to_media_context">इमोजी प्यानल खोल्नुहोस्</string>
+    <string name="enum__swipe_action__shift">शिफ्ट</string>
+    <string name="enum__swipe_action__redo">पुनः गर्नुहोस्</string>
+    <string name="enum__swipe_action__undo">पूर्ववत</string>
+    <string name="enum__swipe_action__select_characters_precisely">अक्षरहरू सटीक रूपमा छान्नुहोस्</string>
+    <string name="enum__swipe_action__select_words_precisely">शब्दहरू सटीक रूपमा छान्नुहोस्</string>
+    <string name="enum__swipe_action__show_input_method_picker">इनपुट विधि चयनकर्ता देखाउनुहोस्</string>
+    <string name="enum__swipe_action__switch_to_prev_keyboard">अघिल्लो किबोर्डमा जानुहोस्</string>
+    <string name="enum__swipe_action__switch_to_prev_subtype">अघिल्लो उपप्रकारमा जानुहोस्</string>
+    <string name="enum__swipe_action__switch_to_next_subtype">अर्को उपप्रकारमा जानुहोस्</string>
+    <string name="enum__swipe_action__toggle_smartbar_visibility">स्मार्टबार दृश्यता बदल्नुहोस्</string>
+    <string name="enum__swipe_action__toggle_compact_layout">सङ्कुचित लेआउट बदल्नुहोस्</string>
+
+    <string name="enum__theme_mode__always_day">सधैँ दिनको थिम</string>
+    <string name="enum__theme_mode__always_night">सधैँ रातको थिम</string>
+    <string name="enum__theme_mode__follow_system">प्रणालीअनुसार</string>
+    <string name="enum__theme_mode__follow_time">समयअनुसार</string>
+
+    <string name="enum__utility_key_action__switch_to_emojis">इमोजीमा जानुहोस्</string>
+    <string name="enum__utility_key_action__switch_language">भाषा बदल्नुहोस्</string>
+    <string name="enum__utility_key_action__switch_keyboard_app">किबोर्ड एप बदल्नुहोस्</string>
+    <string name="enum__utility_key_action__dynamic_switch_language_emojis">गतिशील: इमोजी / भाषा बदल्नुहोस्</string>
+
+    <!-- Unit strings (written words) -->
+    <plurals name="unit__hours__written">
+        <item quantity="one">{v} घण्टा</item>
+        <item quantity="other">{v} घण्टा</item>
+    </plurals>
+    <plurals name="unit__minutes__written">
+        <item quantity="one">{v} मिनेट</item>
+        <item quantity="other">{v} मिनेट</item>
+    </plurals>
+    <plurals name="unit__seconds__written">
+        <item quantity="one">{v} सेकेन्ड</item>
+        <item quantity="other">{v} सेकेन्ड</item>
+    </plurals>
+    <plurals name="unit__items__written">
+        <item quantity="one">{v} वस्तु</item>
+        <item quantity="other">{v} वस्तुहरू</item>
+    </plurals>
+    <plurals name="unit__characters__written">
+        <item quantity="one">{v} अक्षर</item>
+        <item quantity="other">{v} अक्षरहरू</item>
+    </plurals>
+    <plurals name="unit__candidates__written">
+        <item quantity="one">{v} सुझाव</item>
+        <item quantity="other">{v} सुझावहरू</item>
+    </plurals>
+
+</resources>

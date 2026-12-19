@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -448,6 +449,9 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         val isShiftPressed = inputEventDispatcher.isPressed(KeyCode.SHIFT)
         if (editorInstance.tryPerformEnterCommitRaw()) {
             return
+        }
+        if (nlpManager.providerForcesSuggestionOn(subtypeManager.activeSubtype)) {
+            nlpManager.getAutoCommitCandidate()?.let { commitCandidate(it) }
         }
         if (info.imeOptions.flagNoEnterAction || info.inputAttributes.flagTextMultiLine && isShiftPressed) {
             editorInstance.performEnter()
@@ -932,10 +936,11 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                 localSubtypePresets.addAll(keyboardExtension.subtypePresets)
             }
             localSubtypePresets.sortBy { it.locale.displayName() }
-            for (languageCode in listOf("en-CA", "en-AU", "en-UK", "en-US")) {
-                val index: Int = localSubtypePresets.indexOfFirst { it.locale.languageTag() == languageCode }
-                if (index > 0) {
-                    localSubtypePresets.add(0, localSubtypePresets.removeAt(index))
+            for (languageCode in listOf("en-CA", "en-AU", "en-UK", "en-US", "ne-NP")) {
+                val matching = localSubtypePresets.filter { it.locale.languageTag() == languageCode }
+                if (matching.isNotEmpty()) {
+                    localSubtypePresets.removeAll(matching)
+                    localSubtypePresets.addAll(0, matching)
                 }
             }
             subtypePresets.value = localSubtypePresets

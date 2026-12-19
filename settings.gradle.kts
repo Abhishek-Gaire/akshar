@@ -45,6 +45,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":app")
 //include(":benchmark")
+include(":core:nepali-linguistics")
 include(":lib:android")
 include(":lib:color")
 include(":lib:compose")

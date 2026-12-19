@@ -102,6 +102,18 @@ configure<ApplicationExtension> {
         compose = true
     }
 
+    flavorDimensions += "edition"
+    productFlavors {
+        create("offline") {
+            dimension = "edition"
+            buildConfigField("boolean", "IS_OFFLINE_EDITION", "true")
+        }
+        create("full") {
+            dimension = "edition"
+            buildConfigField("boolean", "IS_OFFLINE_EDITION", "false")
+        }
+    }
+
     buildTypes {
         named("debug") {
             applicationIdSuffix = ".debug"
@@ -213,6 +225,7 @@ dependencies {
     implementation(libs.patrickgold.jetpref.datastore.ui)
     implementation(libs.patrickgold.jetpref.material.ui)
 
+    implementation(projects.core.nepaliLinguistics)
     implementation(projects.lib.android)
     implementation(projects.lib.color)
     implementation(projects.lib.compose)

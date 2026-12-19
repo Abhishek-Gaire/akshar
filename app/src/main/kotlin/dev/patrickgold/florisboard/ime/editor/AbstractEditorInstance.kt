@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2022-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,6 +28,9 @@ import android.view.inputmethod.InputConnection
 import dev.patrickgold.florisboard.FlorisImeService
 import dev.patrickgold.florisboard.ime.nlp.BreakIteratorGroup
 import dev.patrickgold.florisboard.ime.text.composing.Composer
+import dev.patrickgold.florisboard.ime.text.composing.DevanagariUnicodeComposer
+import org.akshar.linguistics.DevanagariDeletionEngine
+import org.akshar.linguistics.DevanagariUnicodeComposer as CoreDevanagariComposer
 import dev.patrickgold.florisboard.keyboardManager
 import dev.patrickgold.florisboard.lib.ext.ExtensionComponentName
 import dev.patrickgold.florisboard.nlpManager
@@ -346,11 +350,13 @@ abstract class AbstractEditorInstance(context: Context) {
         val isSingleChar = runBlocking {
             breakIterators.measureUChars(char, 1, subtypeManager.activeSubtype.primaryLocale)
         } == char.length
-        if (!isSingleChar || selection.isNotValid || selection.isSelectionMode || activeInfo.isRawInputEditor) {
+        val composer = determineComposer(subtypeManager.activeSubtype.composer)
+        val allowMultiCharComposer = composer is DevanagariUnicodeComposer &&
+            CoreDevanagariComposer.containsDevanagari(char)
+        if ((!isSingleChar && !allowMultiCharComposer) || selection.isNotValid || selection.isSelectionMode || activeInfo.isRawInputEditor) {
             return commitTextInternal(char)
         }
         val ic = currentInputConnection() ?: return false
-        val composer = determineComposer(subtypeManager.activeSubtype.composer)
         val previous = content.textBeforeSelection.takeLast(composer.toRead.coerceAtLeast(if (deletePreviousSpace) 1 else 0))
         val (tempRm, tempText) = composer.getActions(previous, char)
         val rm = if (deletePreviousSpace && previous.isNotEmpty() && previous.last() == ' ') tempRm + 1 else tempRm
@@ -465,9 +471,16 @@ abstract class AbstractEditorInstance(context: Context) {
             when (scope) {
                 OperationScope.BEFORE_CURSOR -> {
                     val length = when (unit) {
-                        OperationUnit.CHARACTERS -> breakIterators.measureLastUChars(scopeText, n, locale)
+                        OperationUnit.CHARACTERS -> {
+                            if (n == 1) {
+                                DevanagariDeletionEngine.charsToDeleteBeforeCursor(scopeText)
+                                    ?: breakIterators.measureLastUChars(scopeText, n, locale)
+                            } else {
+                                breakIterators.measureLastUChars(scopeText, n, locale)
+                            }
+                        }
                         OperationUnit.WORDS -> breakIterators.measureLastUWords(scopeText, n, locale)
-                    }
+                    }.coerceIn(1, scopeText.length)
                     val selection = content.selection
                     val newSelection = selection.translatedBy(-length)
                     val newContent = content.generateCopy(

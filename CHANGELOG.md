@@ -8,6 +8,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Phase 1 — Functional Android Alpha (Akshar)
+
+#### Added
+- Created shared Kotlin Multiplatform linguistic core `:core:nepali-linguistics` (JVM 11 + iOS target definitions) with 50 automated unit tests covering:
+  - `DevanagariScript`, `DevanagariUnicodeComposer` (NFC canonicalization, optional Preeti visual-order pre-base `ि` reorder including conjuncts, accidental double-virama guard), and `DevanagariDeletionEngine` (code-point-step Devanagari deletion preserving atomic Emoji ZWJ/flag deletion, plus akshara cursor boundaries).
+  - `BakamanKeyMapper` covering all 47 MPP/LTK Traditional normal+shift mappings and 11 Preeti half-consonant shift overrides.
+  - `NepaliCoreLexicon` (~1,580 everyday/formal/literary/place-name Nepali words + 110 bigrams), `RomanizedNepaliTransliterator` (hybrid phonetic syllable lattice + lexicon + code-switching preservation + URL/email/handle bypass), and conservative `NepaliWordPredictor`.
+- Added Nepali keyboard layouts and assets:
+  - Traditional Nepali Bakaman (`nepali_bakaman`) and Preeti half-consonant variant (`nepali_bakaman_preeti`) with Danda modifier bar (`charactersMod/nepali_bakaman.json`) and `ne-bakaman` popups.
+  - Romanized Nepali (`nepali_romanized`) with `NepaliRomanizedProvider` (real-time transliteration candidates + auto-commit on space/punctuation/enter + verbatim Latin option).
+  - Direct Nepali Alphabet (`nepali_alphabet`) with Danda modifier bar and `ne-alphabet` popups.
+  - Dedicated Nepali numeral (`numeric/nepali.json`, `numericAdvanced/nepali.json`), symbol (`symbols/nepali.json`, `symbols2/nepali.json`), and Nepalese Rupee currency set (`nepalese_rupee`).
+- Pre-configured first-launch Akshar default subtypes (`AksharDefaultSubtypes`: Traditional Bakaman, Romanized Nepali, Direct Nepali Alphabet, English QWERTY) with one-tap globe switching and `ne-NP` preset pinning.
+- Fixed upstream Devanagari IME bugs: added `"ne"` to `FlorisLocale.supportsCapitalization = false`, decoupled `isComposingEnabled` from `prefs.suggestion.enabled` for forced-suggestion providers, allowed `DevanagariUnicodeComposer` for multi-codepoint conjunct keys, fixed phantom space after Devanagari combining marks, and added Settings toggle for Preeti-order `ि` reordering.
+- Configured single-codebase `edition` Gradle product flavors (`offline` with CI-verified zero `INTERNET` permission, and `full`) using proposed production `applicationId = org.akshar.keyboard` (retaining `.debug` suffix on debug builds).
+- Added 4 original Nepali-inspired Akshar Snygg v2 themes (`akshar_parchment_day`, `akshar_himalayan_night`, `akshar_crimson_day`, `akshar_amoled_night`) and complete Nepali companion app localization (`app/src/main/res/values-ne/strings.xml`, 1,015/1,015 translatable entries).
+- Created Akshar's independent `AI_POLICY.md` (*"Built with AI. Maintained by humans. Open to everyone."*) and updated `README.md`, `CONTRIBUTING.md`, `GOVERNANCE.md`, and `docs/UPSTREAM.md`.
+
+#### Removed
+- Removed inherited `app/src/main/assets/ime/languagepack/org.florisboard.hanshapebasedbasicpack/` (7.43 MB `han.sqlite3` with conflicting GPL/Apache provenance) and `HanShapeBasedLanguageProvider`.
+
 ### Phase 0 — Project Foundation (Akshar)
 
 #### Added

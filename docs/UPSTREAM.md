@@ -125,11 +125,16 @@ Akshar will formally re-evaluate migrating its Android layout layer to `k3lp` **
 - Preserve all upstream copyright notices in derived files; append Akshar notices when making substantive additions rather than replacing upstream headers.
 - Credit FlorisBoard (`https://florisboard.org`) transparently in the companion app's About screen and public documentation, clarifying that Akshar is an independent derivative project and is not endorsed by or affiliated with the FlorisBoard maintainers.
 
+### Independent AI Contribution Policy
+
+Akshar is an independent Apache-2.0-licensed derivative and maintains its own transparent **[Akshar AI Policy](../AI_POLICY.md)** (*"Built with AI. Maintained by humans. Open to everyone."*). Within Akshar (`https://github.com/Rajsitaula/akshar`), both human-written and responsibly reviewed AI-assisted contributions are welcome subject to human accountability, automated testing, security/privacy checks, and license verification. Akshar continues building on FlorisBoard's Apache-2.0 foundation without changing upstream base solely due to differing contributor policies.
+
 > [!CAUTION]
-> **CRITICAL UPSTREAM POLICY — STRICT HUMAN-ONLY CONTRIBUTIONS (`AI_POLICY.md`)**
+> **CRITICAL UPSTREAM BOUNDARY — FLORISBOARD'S INDEPENDENT HUMAN-ONLY `AI_POLICY.md`**
 >
-> Upstream FlorisBoard enforces a strict human-only [AI Policy](https://github.com/florisboard/florisboard/blob/main/AI_POLICY.md) prohibiting AI-generated code, commits, pull requests, documentation, code comments, and GitHub issues on `florisboard/florisboard`.
+> Upstream FlorisBoard enforces its own independent, strict human-only [AI Policy](https://github.com/florisboard/florisboard/blob/main/AI_POLICY.md) (preserved for transparency in this repository's Git history at commit `2a44855c` via `git show 2a44855c:AI_POLICY.md`) prohibiting AI-generated code, commits, pull requests, documentation, code comments, and GitHub issues on `florisboard/florisboard`.
 >
 > If an Akshar maintainer or contributor wishes to upstream a bug fix, layout improvement, or security patch back to `https://github.com/florisboard/florisboard`:
+> - **Never submit AI-generated code, commits, pull requests, or issue comments upstream to `florisboard/florisboard`.**
 > - Every line of code, every commit message, every PR description, and every issue comment submitted upstream **MUST be written purely by a human** with zero AI code or text generation.
 > - Follow all terms of upstream's [AI_POLICY.md](https://github.com/florisboard/florisboard/blob/main/AI_POLICY.md) and [CODE_OF_CONDUCT.md](https://github.com/florisboard/florisboard/blob/main/CODE_OF_CONDUCT.md) without exception.

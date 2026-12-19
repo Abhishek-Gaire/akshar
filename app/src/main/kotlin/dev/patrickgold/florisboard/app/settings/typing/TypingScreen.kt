@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -64,8 +65,8 @@ fun TypingScreen() = FlorisScreen {
         FlorisErrorCard(
             modifier = Modifier.padding(8.dp),
             text = """
-                Suggestions (except system autofill) and spell checking are not available in this release. All
-                preferences in the "Corrections" group are properly implemented though.
+                Offline Nepali word suggestions and Romanized Nepali transliteration are active in Akshar Alpha.
+                Full English predictions and spell checking are coming in the next language-intelligence milestone.
             """.trimIndent().replace('\n', ' '),
         )
 
@@ -119,8 +120,8 @@ fun TypingScreen() = FlorisScreen {
                             """.trimIndent().replace('\n', ' '),
                         )
                         FlorisHyperlinkText(
-                            text = "Feedback thread (GitHub)",
-                            url = "https://github.com/florisboard/florisboard/discussions/1935",
+                            text = "Feedback discussions (GitHub)",
+                            url = "https://github.com/Rajsitaula/akshar/discussions",
                         )
                     }
                 }

@@ -88,10 +88,12 @@ Akshar organizes development into 16 independent workstreams tracked in [docs/BA
 - Keep all normal typing features 100% functional in the **Strict Offline Edition** (zero `INTERNET` permission).
 
 ### AI-Assisted Contributions & Human Accountability
-- Akshar welcomes responsible, frontier AI-assisted engineering **with strict human review and accountability**:
-  - The submitting contributor is 100% responsible for verifying correctness, licensing compliance, privacy safety, and test coverage of every line submitted.
-  - All AI-assisted PRs must pass automated tests, static checks, and human review; unreviewed or low-effort submissions will be closed.
-- **Important Upstream Rule:** Upstream [FlorisBoard](https://github.com/florisboard/florisboard) enforces a strict human-only `AI_POLICY.md` prohibiting AI-generated code, commits, PRs, or issues. If you ever submit a bugfix upstream to `florisboard/florisboard`, it **must** be authored entirely by a human in compliance with upstream's rules. See [docs/UPSTREAM.md](docs/UPSTREAM.md).
+- **Built with AI. Maintained by humans. Open to everyone.** Akshar openly embraces responsible AI-assisted software development—both human-written and AI-assisted contributions are welcome under [AI_POLICY.md](AI_POLICY.md):
+  - Frontier AI models and autonomous coding agents may be used for implementation, testing, research, and documentation.
+  - The submitting contributor remains 100% accountable for correctness, review, automated tests, security/privacy checks, and licensing compliance.
+  - Contributors must **never** expose credentials, signing keys, or private user data to AI services.
+  - Unreviewed or low-effort submissions with broken builds, fabricated results, or placeholder functionality will be rejected.
+- **Respecting Upstream FlorisBoard's Independent Policy:** Upstream [FlorisBoard](https://github.com/florisboard/florisboard) enforces its own human-only [upstream AI Policy](https://github.com/florisboard/florisboard/blob/main/AI_POLICY.md) (preserved in Git history at `2a44855c`). AI-generated contributions must **never** be submitted upstream to `florisboard/florisboard` in violation of its policy; any contribution sent upstream must be authored purely by a human. See [AI_POLICY.md](AI_POLICY.md) and [docs/UPSTREAM.md](docs/UPSTREAM.md).
 
 ---
 

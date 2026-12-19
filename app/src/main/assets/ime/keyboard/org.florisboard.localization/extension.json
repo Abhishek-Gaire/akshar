@@ -65,6 +65,9 @@
     { "id": "lt", "authors": [ "patrickgold" ] },
     { "id": "lv", "authors": [ "patrickgold", "eandersons" ] },
     { "id": "nb", "authors": [ "patrickgold" ] },
+    { "id": "ne-alphabet", "authors": [ "Akshar Contributors" ] },
+    { "id": "ne-bakaman", "authors": [ "Akshar Contributors" ] },
+    { "id": "ne-romanized", "authors": [ "Akshar Contributors" ] },
     { "id": "nn", "authors": [ "patrickgold" ] },
     { "id": "pl", "authors": [ "Mikołaj Biel" ] },
     { "id": "pt", "authors": [ "patrickgold" ] },
@@ -83,6 +86,60 @@
     { "id": "vi-VN", "authors": [ "patrickgold", "Hayleia" ] }
   ],
   "subtypePresets": [
+    {
+      "languageTag": "ne-NP",
+      "composer": "org.florisboard.composers:devanagari-unicode",
+      "nlpProviders": {
+        "spelling": "org.akshar.nlp.providers.nepali.devanagari",
+        "suggestion": "org.akshar.nlp.providers.nepali.devanagari"
+      },
+      "currencySet": "org.florisboard.currencysets:nepalese_rupee",
+      "popupMapping": "org.florisboard.localization:ne-bakaman",
+      "preferred": {
+        "characters": "org.florisboard.layouts:nepali_bakaman",
+        "symbols": "org.florisboard.layouts:nepali",
+        "symbols2": "org.florisboard.layouts:nepali",
+        "numeric": "org.florisboard.layouts:nepali",
+        "numericAdvanced": "org.florisboard.layouts:nepali",
+        "numericRow": "org.florisboard.layouts:devanagari"
+      }
+    },
+    {
+      "languageTag": "ne-NP",
+      "composer": "org.florisboard.composers:appender",
+      "nlpProviders": {
+        "spelling": "org.akshar.nlp.providers.nepali.romanized",
+        "suggestion": "org.akshar.nlp.providers.nepali.romanized"
+      },
+      "currencySet": "org.florisboard.currencysets:nepalese_rupee",
+      "popupMapping": "org.florisboard.localization:ne-romanized",
+      "preferred": {
+        "characters": "org.florisboard.layouts:nepali_romanized",
+        "symbols": "org.florisboard.layouts:nepali",
+        "symbols2": "org.florisboard.layouts:nepali",
+        "numeric": "org.florisboard.layouts:nepali",
+        "numericAdvanced": "org.florisboard.layouts:nepali",
+        "numericRow": "org.florisboard.layouts:devanagari"
+      }
+    },
+    {
+      "languageTag": "ne-NP",
+      "composer": "org.florisboard.composers:devanagari-unicode",
+      "nlpProviders": {
+        "spelling": "org.akshar.nlp.providers.nepali.devanagari",
+        "suggestion": "org.akshar.nlp.providers.nepali.devanagari"
+      },
+      "currencySet": "org.florisboard.currencysets:nepalese_rupee",
+      "popupMapping": "org.florisboard.localization:ne-alphabet",
+      "preferred": {
+        "characters": "org.florisboard.layouts:nepali_alphabet",
+        "symbols": "org.florisboard.layouts:nepali",
+        "symbols2": "org.florisboard.layouts:nepali",
+        "numeric": "org.florisboard.layouts:nepali",
+        "numericAdvanced": "org.florisboard.layouts:nepali",
+        "numericRow": "org.florisboard.layouts:devanagari"
+      }
+    },
     {
       "languageTag": "en-US",
       "composer": "org.florisboard.composers:appender",
@@ -698,21 +755,6 @@
       "popupMapping": "org.florisboard.localization:ur-PK",
       "preferred": {
         "characters": "org.florisboard.layouts:urdu_phonetic"
-      }
-    },
-    {
-      "languageTag": "zh-CN-zhengma",
-      "composer": "org.florisboard.composers:appender",
-      "nlpProviders": {
-        "spelling": "org.florisboard.nlp.providers.han.shape",
-        "suggestion": "org.florisboard.nlp.providers.han.shape"
-      },
-      "currencySet": "org.florisboard.currencysets:yen",
-      "popupMapping": "org.florisboard.localization:cjk",
-      "preferred": {
-        "characters": "org.florisboard.layouts:qwerty",
-        "symbols": "org.florisboard.layouts:cjk",
-        "symbols2": "org.florisboard.layouts:cjk"
       }
     },
 	  {

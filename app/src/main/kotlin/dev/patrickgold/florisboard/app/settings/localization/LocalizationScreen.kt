@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -105,6 +106,11 @@ fun LocalizationScreen() = FlorisScreen {
         SwitchPreference(
             prefs.localization.displayKeyboardLabelsInSubtypeLanguage,
             title = stringRes(R.string.settings__localization__display_keyboard_labels_in_subtype_language),
+        )
+        SwitchPreference(
+            prefs.localization.preetiIkarReorder,
+            title = stringRes(R.string.settings__localization__preeti_ikar_reorder__label),
+            summary = stringRes(R.string.settings__localization__preeti_ikar_reorder__summary),
         )
         Preference(
             title = stringRes(R.string.settings__localization__language_pack_title),

@@ -10,6 +10,7 @@
   },
   "composers": [
     { "$": "appender" },
+    { "$": "devanagari-unicode" },
     { "$": "hangul-unicode" },
     { "$": "kana-unicode" },
     { "$": "with-rules",

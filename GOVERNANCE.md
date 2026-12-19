@@ -39,7 +39,7 @@ Akshar exists to provide a production-quality, modern, privacy-respecting Nepali
 - Linguistic accuracy holds veto power over public stable releases: serious Nepali typing or Bakaman layout defects block release.
 
 ### Contributors
-- Anyone submitting code, linguistic corrections, layouts, themes, stickers, translations, tests, benchmarks, security reviews, or documentation under [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- Anyone submitting code, linguistic corrections, layouts, themes, stickers, translations, tests, benchmarks, security reviews, or documentation under [CONTRIBUTING.md](CONTRIBUTING.md), [AI_POLICY.md](AI_POLICY.md), and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ---
 
@@ -64,9 +64,11 @@ No milestone is marked production-ready until its release gates are verified:
 
 ---
 
-## 5. Relationship with Upstream FlorisBoard
+## 5. Relationship with Upstream FlorisBoard & Independent Policies
 
-Akshar is an independent derivative of [FlorisBoard](https://github.com/florisboard/florisboard). Akshar does not speak for or claim endorsement from FlorisBoard. Generally useful, human-authored fixes may be contributed upstream in strict compliance with FlorisBoard's upstream contribution guidelines and [upstream AI Policy](docs/UPSTREAM.md#contributing-back-upstream).
+Akshar is an independent Apache-2.0 derivative of [FlorisBoard](https://github.com/florisboard/florisboard). Akshar does not speak for or claim endorsement from FlorisBoard, and maintains its own independent contribution governance—including Akshar's responsible [AI_POLICY.md](AI_POLICY.md), which openly welcomes both human-written and AI-assisted contributions subject to human review, testing, security checks, and licensing compliance.
+
+We continue building on FlorisBoard's foundation without changing upstream base due to differing contributor policies, preserve all FlorisBoard copyright notices and Git history, and strictly prohibit submitting AI-generated changes upstream to `florisboard/florisboard` in violation of FlorisBoard's independent [upstream AI Policy](https://github.com/florisboard/florisboard/blob/main/AI_POLICY.md). Generally useful, purely human-authored fixes may be contributed upstream in compliance with upstream guidelines ([docs/UPSTREAM.md](docs/UPSTREAM.md)).
 
 ---
 

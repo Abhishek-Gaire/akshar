@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,6 +29,8 @@ import androidx.core.os.UserManagerCompat
 import dev.patrickgold.florisboard.app.FlorisPreferenceModel
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.ime.clipboard.ClipboardManager
+import dev.patrickgold.florisboard.ime.core.AksharDefaultSubtypes
+import dev.patrickgold.florisboard.ime.core.SubtypeJsonConfig
 import dev.patrickgold.florisboard.ime.core.SubtypeManager
 import dev.patrickgold.florisboard.ime.dictionary.DictionaryManager
 import dev.patrickgold.florisboard.ime.editor.EditorInstance
@@ -120,6 +123,15 @@ class FlorisApplication : Application() {
                 datastoreName = FlorisPreferenceModel.NAME,
             )
             Log.i("PREFS", result.toString())
+            val prefs by FlorisPreferenceStore
+            if (!prefs.localization.hasSeededDefaultSubtypes.get()) {
+                val existing = prefs.localization.subtypes.get()
+                if (existing.isBlank() || existing == "[]") {
+                    prefs.localization.subtypes.set(SubtypeJsonConfig.encodeToString(AksharDefaultSubtypes.ALL))
+                    prefs.localization.activeSubtypeId.set(AksharDefaultSubtypes.TRADITIONAL_BAKAMAN.id)
+                }
+                prefs.localization.hasSeededDefaultSubtypes.set(true)
+            }
             preferenceStoreLoaded.value = true
         }
         extensionManager.value.init()

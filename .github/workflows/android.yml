@@ -17,33 +17,39 @@ jobs:
 
       - name: Verify required license and attribution files
         run: |
-          for f in LICENSE NOTICE THIRD_PARTY_NOTICES.md PRIVACY.md SECURITY.md CONTRIBUTING.md CODE_OF_CONDUCT.md GOVERNANCE.md ROADMAP.md README.md; do
+          for f in LICENSE NOTICE THIRD_PARTY_NOTICES.md AI_POLICY.md PRIVACY.md SECURITY.md CONTRIBUTING.md CODE_OF_CONDUCT.md GOVERNANCE.md ROADMAP.md README.md; do
             test -s "$f" || { echo "Missing required file: $f"; exit 1; }
           done
           grep -q "Apache License" LICENSE
           grep -q "FlorisBoard" NOTICE
           grep -q "FlorisBoard" README.md
 
-      - name: Verify source manifest has zero INTERNET permission
+      - name: Verify base manifest has zero INTERNET permission and han.sqlite3 is removed
         run: |
           if grep -q "android.permission.INTERNET" app/src/main/AndroidManifest.xml; then
             echo "ERROR: Unexpected INTERNET permission found in base AndroidManifest.xml"
             exit 1
           fi
+          if [ -e app/src/main/assets/ime/languagepack/org.florisboard.hanshapebasedbasicpack/han.sqlite3 ]; then
+            echo "ERROR: License-conflicting han.sqlite3 still present!"
+            exit 1
+          fi
 
-      - name: Validate JSON specifications and AboutLibraries configs
+      - name: Validate JSON specifications, layouts, themes, and AboutLibraries configs
         run: |
           python3 - <<'PY'
           import glob, json, sys
           files = (
               glob.glob("specs/**/*.json", recursive=True)
               + glob.glob("app/src/main/config/**/*.json", recursive=True)
+              + glob.glob("app/src/main/assets/ime/keyboard/**/*.json", recursive=True)
+              + glob.glob("app/src/main/assets/ime/theme/**/*.json", recursive=True)
           )
           assert files, "No JSON files found to validate"
           for path in sorted(files):
               with open(path, "r", encoding="utf-8") as fh:
                   json.load(fh)
-              print(f"OK: {path}")
+          print(f"OK: Validated {len(files)} JSON files.")
           PY
 
       - name: Validate relative Markdown links in root docs
@@ -51,8 +57,8 @@ jobs:
           python3 - <<'PY'
           import os, re, sys
           docs = [
-              "README.md", "ROADMAP.md", "CONTRIBUTING.md", "PRIVACY.md",
-              "SECURITY.md", "GOVERNANCE.md", "THIRD_PARTY_NOTICES.md",
+              "README.md", "ROADMAP.md", "CONTRIBUTING.md", "AI_POLICY.md",
+              "PRIVACY.md", "SECURITY.md", "GOVERNANCE.md", "THIRD_PARTY_NOTICES.md",
               "AUTHORS.md", "CHANGELOG.md",
           ]
           link_re = re.compile(r'\[[^\]]+\]\(([^)#\s]+)')
@@ -61,7 +67,7 @@ jobs:
               if not os.path.exists(doc):
                   continue
               with open(doc, "r", encoding="utf-8") as fh:
-                  content = fh.read()
+                  content = re.sub(r'```.*?```', '', fh.read(), flags=re.S)
               for target in link_re.findall(content):
                   if target.startswith(("http://", "https://", "mailto:")):
                       continue
@@ -76,7 +82,7 @@ jobs:
           PY
 
   android-build-and-test:
-    name: Android Debug Build & Unit Tests
+    name: Build Offline & Full APKs + KMP & Android Unit Tests
     runs-on: ubuntu-latest
 
     steps:
@@ -110,25 +116,34 @@ jobs:
           rustup default 1.93.0
           rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug
+      - name: Run Shared KMP Nepali Linguistics & Kotlin Unit Tests
+        run: ./gradlew :core:nepali-linguistics:jvmTest :lib:kotlin:test
 
-      - name: Run JVM Unit Tests
-        run: ./gradlew testDebugUnitTest :lib:kotlin:test
+      - name: Build Strict Offline & Full Debug APKs
+        run: ./gradlew assembleOfflineDebug assembleFullDebug
 
-      - name: Verify merged Debug AndroidManifest has zero INTERNET permission
+      - name: Run Android App Unit Tests
+        run: ./gradlew :app:testOfflineDebugUnitTest
+
+      - name: Verify Strict Offline merged AndroidManifest has zero INTERNET permission
         run: |
-          MERGED=$(find app/build/intermediates/merged_manifests/debug -name AndroidManifest.xml | head -n 1)
-          echo "Checking merged manifest: $MERGED"
+          MERGED=$(find app/build/intermediates/merged_manifests/offlineDebug -name AndroidManifest.xml | head -n 1)
+          echo "Checking merged Offline manifest: $MERGED"
           test -n "$MERGED"
           if grep -q "android.permission.INTERNET" "$MERGED"; then
-            echo "ERROR: Transitive INTERNET permission detected in merged debug manifest!"
+            echo "ERROR: Transitive INTERNET permission detected in Strict Offline debug manifest!"
             exit 1
           fi
-          echo "Verified: zero INTERNET permission in merged debug APK."
+          echo "Verified: zero INTERNET permission in merged Strict Offline debug APK."
 
-      - name: Upload Debug APK Artifact
+      - name: Upload Strict Offline Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: akshar-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: akshar-offline-debug-apk
+          path: app/build/outputs/apk/offline/debug/app-offline-debug.apk
+
+      - name: Upload Full Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: akshar-full-debug-apk
+          path: app/build/outputs/apk/full/debug/app-full-debug.apk
