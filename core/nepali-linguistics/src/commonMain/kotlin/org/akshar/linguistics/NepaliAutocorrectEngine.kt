@@ -144,6 +144,26 @@ class NepaliAutocorrectEngine(private val lexicon: NepaliCoreLexicon = NepaliCor
             }
         }
 
+        // Fast O(word.length) homorganic half-nasal recovery for omitted nasal conjuncts
+        // (e.g. `सपर्क` -> `सम्पर्क`, `आदोलन` -> `आन्दोलन`, `मदिर` -> `मन्दिर`).
+        for (nasalVariant in homorganicNasalVariants(word)) {
+            if (overlay?.isBlocked(nasalVariant) == true) continue
+            val exactEntry = lexicon.entry(nasalVariant)
+            if (exactEntry != null && (allowPossiblyOffensive || !exactEntry.isPossiblyOffensive)) {
+                recordHit(
+                    nasalVariant,
+                    CONJUNCT_CONFUSION_COST,
+                    exactEntry.frequency,
+                    overlay?.isPersonalWord(nasalVariant) == true,
+                    exactEntry.isExtendedVocabulary,
+                )
+            }
+            val exactPersonal = overlay?.personalWord(nasalVariant)
+            if (exactPersonal != null && DevanagariUnicodeComposer.containsDevanagari(exactPersonal.word)) {
+                recordHit(exactPersonal.word, CONJUNCT_CONFUSION_COST, exactPersonal.frequency, true, false)
+            }
+        }
+
         // Lightweight single-step Nepali visual/phonetic conjunct variants (ध<->द्य, ग्य<->ज्ञ, छ<->क्ष, etc.).
         val variantBudget = maxCost - CONJUNCT_CONFUSION_COST
         for (variant in conjunctVariants(word)) {
@@ -412,6 +432,38 @@ class NepaliAutocorrectEngine(private val lexicon: NepaliCoreLexicon = NepaliCor
             DevanagariScript.VIRAMA -> VIRAMA_EDIT_COST
             DevanagariScript.ANUSVARA, DevanagariScript.CANDRABINDU -> NASAL_EDIT_COST
             else -> GENERAL_EDIT_COST
+        }
+
+        /**
+         * Generates single-step homorganic half-nasal insertion variants before medial Devanagari
+         * stop consonants (labial `प/फ/ब/भ` -> `म्`, dental `त/थ/द/ध` -> `न्`, velar `क/ख/ग/घ` -> `ङ्`,
+         * palatal `च/छ/ज/झ` -> `ञ्`, retroflex `ट/ठ/ड/ढ` -> `ण्`) plus anusvara `ं`.
+         */
+        private fun homorganicNasalVariants(word: String): List<String> {
+            if (word.length < 3) return emptyList()
+            val out = LinkedHashSet<String>()
+            for (i in 1 until word.length) {
+                val prev = word[i - 1]
+                if (prev == DevanagariScript.VIRAMA ||
+                    prev == DevanagariScript.ANUSVARA ||
+                    prev == DevanagariScript.CANDRABINDU
+                ) {
+                    continue
+                }
+                val halfNasal = when (word[i]) {
+                    '\u092A', '\u092B', '\u092C', '\u092D' -> "\u092E\u094D" // प फ ब भ -> म्
+                    '\u0924', '\u0925', '\u0926', '\u0927' -> "\u0928\u094D" // त थ द ध -> न्
+                    '\u0915', '\u0916', '\u0917', '\u0918' -> "\u0919\u094D" // क ख ग घ -> ङ्
+                    '\u091A', '\u091B', '\u091C', '\u091D' -> "\u091E\u094D" // च छ ज झ -> ञ्
+                    '\u091F', '\u0920', '\u0921', '\u0922' -> "\u0923\u094D" // ट ठ ड ढ -> ण्
+                    else -> null
+                } ?: continue
+                val prefix = word.substring(0, i)
+                val suffix = word.substring(i)
+                out.add(DevanagariUnicodeComposer.normalizeDevanagari(prefix + halfNasal + suffix))
+                out.add(DevanagariUnicodeComposer.normalizeDevanagari(prefix + DevanagariScript.ANUSVARA + suffix))
+            }
+            return out.toList()
         }
 
         private fun conjunctVariants(word: String): List<String> {

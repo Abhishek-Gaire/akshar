@@ -70,7 +70,7 @@ internal object LexiconVerbs {
 गर्दा 500 garda
 # जानु (go)
 जानु 600 janu jaanu
-जान 650 jaana
+जान 650 jaana jana
 जान्छु 750 janchhu janchu janxu jaanchhu jaanchu
 जान्छ 650 janchha jancha
 जान्छन् 450 janchhan
@@ -310,6 +310,7 @@ internal object LexiconVerbs {
 पठाउँछु 300 pathauchhu
 पठायो 300 pathayo
 पठाएको 350 pathaeko
+पठाऊ 400 pathau pathaau
 पठाइदिनुहोस् 300 pathaidinuhos
 पठाइदिनु 250 pathaidinu
 """

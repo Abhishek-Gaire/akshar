@@ -49,6 +49,7 @@ import dev.patrickgold.florisboard.lib.util.launchUrl
 import dev.patrickgold.jetpref.datastore.ui.Preference
 import org.florisboard.lib.android.stringRes
 import org.florisboard.lib.compose.FlorisCanvasIcon
+import org.florisboard.lib.compose.FlorisInfoCard
 import org.florisboard.lib.compose.stringRes
 
 @Composable
@@ -87,6 +88,16 @@ fun AboutScreen() = FlorisScreen {
                 modifier = Modifier.padding(top = 6.dp),
             )
         }
+        FlorisInfoCard(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            text = stringRes(
+                if (BuildConfig.IS_OFFLINE_EDITION) {
+                    R.string.akshar__privacy__edition_offline
+                } else {
+                    R.string.akshar__privacy__edition_full
+                }
+            ),
+        )
         Preference(
             icon = Icons.Outlined.Info,
             title = stringRes(R.string.about__version__title),

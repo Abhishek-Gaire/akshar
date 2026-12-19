@@ -65,7 +65,7 @@ Install Akshar on Android 8.0+ side-by-side with Gboard, Hamro Keyboard, or Flor
 
 ## Supported Keyboard Layouts
 
-All Nepali layouts emit **standard Unicode Devanagari (NFC)** - never legacy font-encoded ASCII. Switch layouts with a single tap on the bottom-row **Flag key** (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵य`, `🇳🇵अ`, `🇺🇸`), long-press the Flag key for the Akshar picker, or **long-press Spacebar** to open the Android System Keyboard Picker.
+All Nepali layouts emit **standard Unicode Devanagari (NFC)** - never legacy font-encoded ASCII. Pick the exact layouts you want during **onboarding** (or anytime in **Settings -> Languages &amp; Layouts**). Switch layouts with a single tap on the **Flag button** on the Smartbar (to the right of the Voice Input mic), long-press the Flag button for the Akshar picker, or **long-press the wider Spacebar** to open the Android System Keyboard Picker.
 
 | Layout | Badge | Default? | Designed For |
 | :--- | :---: | :---: | :--- |

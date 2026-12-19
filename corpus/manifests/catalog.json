@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "catalog_name": "Akshar Corpus Catalog",
   "updated_at_utc": "2026-12-19T00:00:00Z",
-  "truth_policy_notice": "This catalog reports exact, verifiable counts only. No personal Nepali dictionary has been supplied by the project owner yet. Phase 1 starter lexicon entries are provisional/generated. Phase 2 ne_NP (MPP, LGPL-2.1) and en_US (SCOWL, Permissive) dictionaries are imported third-party datasets with provisional frequency weights.",
+  "truth_policy_notice": "This catalog reports exact, verifiable public inventory counts only. An owner-supplied Nepali headword dataset (sabdakosh.json) has been processed locally under gitignored local-datasets/ for evaluation and remains quarantined outside public Git and public APKs pending redistribution license confirmation. Phase 1 starter lexicon entries are provisional/generated, and bundled public ne_NP (MPP, LGPL-2.1) and en_US (SCOWL, Permissive) dictionaries carry provisional frequency weights.",
   "collection_targets_note": "Targets below are adjustable long-term community goals, NOT completed counts.",
   "schemas": [
     {

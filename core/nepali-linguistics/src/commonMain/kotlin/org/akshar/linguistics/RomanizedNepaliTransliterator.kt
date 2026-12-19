@@ -99,20 +99,30 @@ class RomanizedNepaliTransliterator(
         // Lexicon: explicit aliases, romanization and phonetic keys.
         var hasExplicitNepaliAlias = false
         var hasExactNepaliReading = false
+        var hasStrongNepaliLooseMatch = false
         val typedExactly = HashSet<String>()
         for (m in lexicon.lookupRomanized(lower)) {
+            val isDanglingBoundStem = isDanglingBoundVerbStem(m.entry.word, m.inCoreLexicon)
             var s = 4.0 * m.quality * m.quality + 1.2 * frequencyNorm(m.entry.frequency)
             if (m.entry.isExtendedVocabulary) s -= EXTENDED_VOCAB_PENALTY
             if (m.entry.isSecondaryVariant) s -= SECONDARY_VARIANT_PENALTY
+            if (isDanglingBoundStem) s -= BOUND_STEM_PENALTY
             if (m.explicitAlias) {
                 s += 1.5
                 hasExplicitNepaliAlias = true
             }
-            if (m.autoExact) {
+            if (m.autoExact && !isDanglingBoundStem) {
                 s += 0.8
                 hasExactNepaliReading = true
             }
-            if (m.explicitAlias || m.autoExact) typedExactly.add(m.entry.word)
+            if (!m.explicitAlias && lower.length >= 3) {
+                val fidelity = NepaliPhonetics.phoneticFidelity(lower, m.entry.word, m.romanization)
+                s += PHONETIC_FIDELITY_WEIGHT * (fidelity - PHONETIC_FIDELITY_PIVOT)
+            }
+            if (!isDanglingBoundStem && !m.entry.isExtendedVocabulary && m.quality >= 0.99 && m.entry.frequency >= 120) {
+                hasStrongNepaliLooseMatch = true
+            }
+            if (m.explicitAlias || (m.autoExact && !isDanglingBoundStem)) typedExactly.add(m.entry.word)
             offer(m.entry.word, s)
         }
 
@@ -129,7 +139,7 @@ class RomanizedNepaliTransliterator(
 
         // Morphological stem + vibhakti/verb-inflection decomposition (below exact lexicon matches).
         for ((inflected, q) in NepaliMorphologyEngine.decomposeRomanizedInflection(lower, lexicon, overlay)) {
-            offer(inflected, 3.2 + 1.5 * q)
+            offer(inflected, 3.4 + 1.5 * q)
         }
 
         // Phonetic syllable lattice for unseen words (with dictionary validation for known words).
@@ -186,6 +196,15 @@ class RomanizedNepaliTransliterator(
             }
         }
 
+        // Context-aware Nepali postposition disambiguation: standalone `ma` directly after a
+        // nominal head (Devanagari noun/place or Latin English noun like `college ma`, `github ma`,
+        // `chitwan ma`, `khaja ma`) strongly favours locative postposition `मा` over pronoun `म`.
+        if (lower == "ma" && shouldPreferPostpositionMa(previous)) {
+            val baseMa = scores["\u092E\u093E"] ?: 4.0
+            val basePronoun = scores["\u092E"] ?: 4.0
+            scores["\u092E\u093E"] = maxOf(baseMa, basePronoun) + POSTPOSITION_MA_BOOST
+        }
+
         // User overlay (blocked/personal/usage history) and offensive-word filtering.
         val noAutoCommit = HashSet<String>()
         for (w in scores.keys.toList()) {
@@ -218,7 +237,8 @@ class RomanizedNepaliTransliterator(
         val isEnglish = curatedEnglish || personalEnglish || engineEnglish
         val englishFirst = when {
             curatedEnglish || personalEnglish -> !hasExplicitNepaliAlias
-            engineEnglish -> !hasExplicitNepaliAlias && !hasExactNepaliReading
+            engineEnglish -> !hasExplicitNepaliAlias && !hasExactNepaliReading &&
+                !(lower.length <= 3 && hasStrongNepaliLooseMatch)
             else -> false
         }
         val bodyMax = if (expansion != null) maxCandidates - 1 else maxCandidates
@@ -257,10 +277,69 @@ class RomanizedNepaliTransliterator(
         const val EXTENDED_VOCAB_LATTICE_PENALTY = 0.45
         const val EXTENDED_VOCAB_PREFIX_PENALTY = 0.40
         const val SECONDARY_VARIANT_PENALTY = 0.25
+        const val BOUND_STEM_PENALTY = 1.4
+        const val PHONETIC_FIDELITY_WEIGHT = 2.0
+        const val PHONETIC_FIDELITY_PIVOT = 0.85
+        const val POSTPOSITION_MA_BOOST = 1.2
         const val MWE_CONTEXT_LIMIT = 16
         const val MIN_ENGINE_ENGLISH_LENGTH = 3
         val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
         val DOMAIN = Regex("^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+(/\\S*)?$")
         val CAMEL_CASE = Regex("[a-z][A-Z]")
+
+        /**
+         * Identifies bare bound verb roots ending in a trailing virama (`मर्`, `पर्`, `जम्`, `पट्`)
+         * originating from dictionary stem tables so they do not outrank standalone Nepali words.
+         */
+        private fun isDanglingBoundVerbStem(word: String, inCoreLexicon: Boolean): Boolean {
+            if (inCoreLexicon || word.length < 2 || word.length > 4) return false
+            if (word[word.length - 1] != DevanagariScript.VIRAMA) return false
+            val before = word[word.length - 2]
+            // Preserve genuine Sanskrit/Nepali virama-final closed classes ending in न्/स्/त्/द्.
+            return before != '\u0928' && before != '\u0938' && before != '\u0924' && before != '\u0926'
+        }
+
+        /** Words before `ma` that normally introduce a new clause where pronoun `म` ("I") belongs. */
+        private val CLAUSE_INTRODUCERS_BEFORE_PRONOUN_MA: Set<String> = setOf(
+            "आज", "भोलि", "हिजो", "पर्सि", "अस्ति", "अहिले", "अब", "पहिले", "पहिला", "सधैं", "सधैँ",
+            "अनि", "तर", "र", "वा", "कि", "यदि", "किनभने", "किनकि", "त्यसैले", "यसैले", "त्यसपछि",
+            "यसपछि", "नत्र", "जब", "तब", "सायद", "पक्कै", "पक्का", "खासमा", "वास्तवमा", "साँच्चै",
+            "हो", "होइन", "हैन", "छ", "छु", "छौ", "छौं", "छन्", "छैन", "थियो", "थिएँ", "भयो",
+            "नमस्ते", "नमस्कार", "हजुर", "धन्यवाद", "ल", "अँ", "खै", "अरे", "हस्", "सञ्चै", "सन्चै",
+            "ठीक", "ठिक", "ठिकै", "पनि", "त", "न", "नि", "नै", "के", "किन", "कहिले", "कस्तो",
+            "कसरी", "कति", "कहाँ", "कता", "मेरो", "तिम्रो", "हाम्रो", "तपाईंको", "को", "का", "की",
+            "ले", "लाई", "मा", "बाट", "सँग", "देखि", "सम्म", "तिर", "लागि", "पछि", "अघि", "भन्दा",
+            "दाइ", "दिदी", "भाइ", "बहिनी", "साथी", "आमा", "बाबा", "बुवा", "सर", "म्याडम",
+        )
+
+        private val LATIN_NON_NOMINAL_BEFORE_MA: Set<String> = setOf(
+            "and", "or", "but", "if", "so", "then", "now", "today", "tomorrow", "yes", "no",
+            "ok", "okay", "hi", "hello", "hey", "bye", "bro", "sir", "madam", "sorry", "thanks",
+            "please", "maybe", "sure", "actually", "basically", "anyway",
+        )
+
+        private fun shouldPreferPostpositionMa(previous: String?): Boolean {
+            if (previous.isNullOrEmpty()) return false
+            val last = previous[previous.length - 1]
+            if (last == '।' || last == '.' || last == '?' || last == '!' || last == ',' || last == ';') {
+                return false
+            }
+            if (DevanagariUnicodeComposer.containsDevanagari(previous)) {
+                if (previous in CLAUSE_INTRODUCERS_BEFORE_PRONOUN_MA) return false
+                // Do not attach postposition `मा` after verb endings (`गर्छु`, `गयो`, `गएँ`, `गर्दै`, `गरेर`, `पर्छ`, `हुन्छ`).
+                if (previous.endsWith("छु") || previous.endsWith("छौ") || previous.endsWith("छौं") ||
+                    previous.endsWith("छन्") || previous.endsWith("यो") || previous.endsWith("एँ") ||
+                    previous.endsWith("दै") || previous.endsWith("एर") || previous.endsWith("होस्") ||
+                    previous.endsWith("नु") || previous.endsWith("न") && previous.length <= 4
+                ) {
+                    return false
+                }
+                return previous.length >= 2
+            }
+            val lowerPrev = previous.lowercase()
+            return lowerPrev.length >= 2 &&
+                lowerPrev.all { it in 'a'..'z' } &&
+                lowerPrev !in LATIN_NON_NOMINAL_BEFORE_MA
+        }
     }
 }

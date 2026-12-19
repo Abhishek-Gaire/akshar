@@ -133,6 +133,96 @@ class AksharCandidatePresentationTest {
     }
 
     @Test
+    fun `duplicate, case-variant, or same-script prefix secondary text is never emitted or rendered`() {
+        val caseDuplicate = WordSuggestionCandidate(
+            text = "Hello",
+            secondaryText = "hello",
+            isEligibleForAutoCommit = true,
+            isEligibleForUserRemoval = true,
+        )
+        val trimmedCaseDuplicate = WordSuggestionCandidate(
+            text = "Nepal",
+            secondaryText = " nepal ",
+            isEligibleForAutoCommit = false,
+            isEligibleForUserRemoval = true,
+        )
+        val englishPrefixDuplicate = WordSuggestionCandidate(
+            text = "hello",
+            secondaryText = "hel",
+            isEligibleForAutoCommit = false,
+            isEligibleForUserRemoval = true,
+        )
+        val devanagariPrefixDuplicate = WordSuggestionCandidate(
+            text = "नेपाल",
+            secondaryText = "नेपा",
+            isEligibleForAutoCommit = false,
+            isEligibleForUserRemoval = true,
+        )
+        val cleanSingleLineEnglish = WordSuggestionCandidate(
+            text = "because",
+            secondaryText = null,
+            isEligibleForAutoCommit = true,
+            isEligibleForUserRemoval = true,
+            rawTypedText = "becuase",
+        )
+        val emojiWithName = EmojiSuggestionCandidate(
+            emoji = Emoji("🙏", "नमस्ते", listOf("namaste")),
+            showName = true,
+        )
+
+        for (mode in CandidatesDisplayMode.entries) {
+            assertFalse(
+                AksharCandidatePresentation.shouldShowSecondaryText(caseDuplicate, displayMode = mode),
+                "Case-only duplicate must never render secondary text in $mode",
+            )
+            assertFalse(
+                AksharCandidatePresentation.shouldShowSecondaryText(trimmedCaseDuplicate, displayMode = mode),
+                "Trimmed case-only duplicate must never render secondary text in $mode",
+            )
+            assertFalse(
+                AksharCandidatePresentation.shouldShowSecondaryText(englishPrefixDuplicate, displayMode = mode),
+                "Same-script English prefix must never stack below completion in $mode",
+            )
+            assertFalse(
+                AksharCandidatePresentation.shouldShowSecondaryText(devanagariPrefixDuplicate, displayMode = mode),
+                "Same-script Devanagari prefix must never stack below completion in $mode",
+            )
+            assertFalse(
+                AksharCandidatePresentation.shouldShowSecondaryText(cleanSingleLineEnglish, displayMode = mode),
+                "Single-line English suggestion must not render secondary text in $mode",
+            )
+        }
+
+        // rawTypedText remains intact for undo / rejection learning even when secondaryText is null
+        assertEquals("becuase", cleanSingleLineEnglish.rawTypedText)
+
+        // Provider-level helper suppresses duplicates and English code-switch matches while keeping cross-script hints
+        assertEquals(
+            "namaste",
+            AksharCandidatePresentation.romanizedSecondaryText("नमस्ते", "namaste", isVerbatim = false),
+        )
+        assertEquals(
+            null,
+            AksharCandidatePresentation.romanizedSecondaryText("namaste", "namaste", isVerbatim = true),
+        )
+        assertEquals(
+            null,
+            AksharCandidatePresentation.romanizedSecondaryText("Hello", "hello", isVerbatim = false),
+        )
+        assertEquals(
+            null,
+            AksharCandidatePresentation.romanizedSecondaryText("office", "office", isVerbatim = false),
+        )
+        assertEquals(
+            null,
+            AksharCandidatePresentation.romanizedSecondaryText("meeting", "meet", isVerbatim = false),
+        )
+
+        // Emoji name still renders as descriptive secondary text
+        assertTrue(AksharCandidatePresentation.shouldShowSecondaryText(emojiWithName))
+    }
+
+    @Test
     fun `formatUndoChipSummary formats concise undo text and abbreviates long tokens`() {
         assertEquals(
             "नमस्ते \u2192 namaste",

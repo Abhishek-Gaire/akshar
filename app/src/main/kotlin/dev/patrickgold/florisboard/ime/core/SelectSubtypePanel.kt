@@ -24,14 +24,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import dev.patrickgold.florisboard.FlorisImeService
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
 import dev.patrickgold.florisboard.keyboardManager
@@ -51,8 +54,9 @@ fun SelectSubtypePanel(modifier: Modifier = Modifier) {
 
     val listState = rememberLazyListState()
     val subtypes by subtypeManager.subtypesFlow.collectAsState()
+    val activeSubtype by subtypeManager.activeSubtypeFlow.collectAsState()
 
-    val currentlySelected = subtypeManager.activeSubtype.id
+    val currentlySelected = activeSubtype.id
 
     SnyggColumn(FlorisImeUi.SubtypePanel.elementName, modifier = modifier.safeDrawingPadding()) {
         SnyggRow(
@@ -89,6 +93,18 @@ fun SelectSubtypePanel(modifier: Modifier = Modifier) {
                             else -> Icons.Default.RadioButtonUnchecked
                         },
                         text = AksharSubtypeDisplay.pickerDisplayName(it),
+                    )
+                }
+                item(key = "akshar_manage_layouts") {
+                    HorizontalDivider()
+                    SnyggListItem(
+                        elementName = FlorisImeUi.SubtypePanelListItem.elementName,
+                        onClick = {
+                            keyboardManager.activeState.isSubtypeSelectionVisible = false
+                            FlorisImeService.launchSettings("settings/localization")
+                        },
+                        leadingImageVector = Icons.Default.Add,
+                        text = stringRes(R.string.akshar__subtype_panel__manage_layouts),
                     )
                 }
             }

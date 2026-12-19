@@ -27,7 +27,7 @@ This page documents every feature in **Akshar (अक्षर)** with an honest
 | **Direct Nepali Alphabet (`🇳🇵अ`)** | Available (Alpha) | Offline & Full | Beginner-friendly Devanagari वर्णमाला layout (`क-ह` unshifted; matras, independent vowels & conjuncts on Shift and popups). See **[Keyboard Layouts](Keyboard-Layouts)**. |
 | **English QWERTY (`🇺🇸`)** | Available (Alpha) | Offline & Full | Standard English typing powered by the 58,000-word SCOWL offline engine (`EnglishWordEngine`) with completions, bigrams, and conservative autocorrection. |
 | **Nepali Numerals & Symbols (`०-९`, `।`, `॥`, `रु.`)** | Available (Alpha) | Offline & Full | Dedicated Nepali symbols, numpad with ASCII popups, and Nepalese Rupee currency set. |
-| **Flag Language Switch & Spacebar Picker UX** | Available (Alpha) | Offline & Full | Bottom-row flag badges (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵य`, `🇳🇵अ`, `🇺🇸`): tap cycles Akshar modes, long-press opens Akshar Subtype Picker; long-press Spacebar opens Android System Keyboard Picker. |
+| **Smartbar Flag Switch, Onboarding Layout Picker & Wider Spacebar** | Available (Alpha) | Offline & Full | Interactive layout selection during onboarding + Flag switch (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵य`, `🇳🇵अ`, `🇺🇸`) anchored right of the Voice Input mic on the Smartbar, giving the bottom-row Spacebar ~39% more width (long-press Spacebar opens Android System Keyboard Picker). |
 | **Consistent Multi-Layout Height & Sizing Settings** | Available (Alpha) | Offline & Full | Normalized keyboard height across 3-row and 4-row layouts plus **Settings -> Keyboard -> Layout & Sizing** (portrait/landscape sliders, live preview, Reset to Default, synced with interactive Resize mode). |
 
 ---

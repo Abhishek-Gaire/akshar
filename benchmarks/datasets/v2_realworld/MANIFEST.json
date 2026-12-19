@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "benchmark_suite": "akshar-nepali-benchmark",
+  "dataset_version": "0.2.0-expanded",
+  "suite_label": "v2-realworld",
+  "license": "CC0-1.0",
+  "status": "provisional_curated_realworld_eval",
+  "human_verified": false,
+  "split": "eval_v2",
+  "disjoint_from": "..",
+  "target_full_benchmark_size": 5000,
+  "total_seed_items": 490,
+  "total_items": 490,
+  "description": "Expanded curated real-world Nepali evaluation suite (0.2.0-expanded / v2-realworld) kept strictly disjoint from the frozen 0.1.0-seed suite and from training/lexicon sources. Strictly provisional until independent native Nepali linguist verification.",
+  "ground_truth_policy": {
+    "source": "Curated Nepali linguistic ground truth (Unicode NFC), strictly disjoint from 0.1.0-seed and training lexicons",
+    "proprietary_ime_outputs_prohibited": true,
+    "notes": "Never derived from, scraped from, or validated against Google Gboard or any proprietary keyboard outputs."
+  },
+  "files": [
+    {
+      "name": "romanized_words",
+      "path": "romanized_words.jsonl",
+      "item_count": 270,
+      "sha256": "a5e8c34b76c98ef7c9894f1d60f0dc31624fb7dbb66cc3ae6929e49e2d3c7324",
+      "category_counts": {
+        "colloquial_conversational": 60,
+        "romanized_variation": 55,
+        "nepali_proper_nouns": 40,
+        "inflections_and_verbs": 45,
+        "ambiguous_phonetic": 25,
+        "english_preservation": 45
+      },
+      "description": "Expanded single-token Romanized Nepali transliteration covering colloquial conversation, alternative spellings, Nepali proper nouns, inflections/verbs, ambiguous phonetic pairs, and English code-switch preservation (strictly disjoint from 0.1.0-seed)."
+    },
+    {
+      "name": "romanized_sentences",
+      "path": "romanized_sentences.jsonl",
+      "item_count": 65,
+      "sha256": "6bc7d9256d911d99efbbe2743b3dd8d342b5b719614af8d17a6e0eeb4651a5ef",
+      "category_counts": {
+        "daily_chat": 15,
+        "work_and_code_switch": 16,
+        "travel_and_weather": 12,
+        "food_and_family": 12,
+        "formal_news_and_polite": 10
+      },
+      "description": "Expanded word-aligned Romanized Nepali and mixed Nepali-English sentences covering daily chat, workplace code-switching, travel/weather, food/family, and formal/polite usage (strictly disjoint from 0.1.0-seed)."
+    },
+    {
+      "name": "spelling_correction",
+      "path": "spelling_correction.jsonl",
+      "item_count": 110,
+      "sha256": "e6ceb7b9dfee96a2ed63a77f675696879df5bbcddf546a2f580f46b0297700d6",
+      "category_counts": {
+        "typo_correction": 60,
+        "valid_inflection": 15,
+        "valid_proper_noun": 15,
+        "valid_colloquial": 10,
+        "valid_compound": 10
+      },
+      "description": "Expanded Devanagari spelling correction evaluation: 60 genuine Nepali typing mistakes (vowel length/quality, sibilants, dental/retroflex, missing nasals, missing halanta/conjuncts) and 50 valid Nepali inflections, proper nouns, colloquialisms, and compounds marked must_not_autocorrect=true / is_valid_no_change=true for False Autocorrection Rate (FAR).",
+      "protected_must_not_autocorrect_count": 50
+    },
+    {
+      "name": "contextual_prediction",
+      "path": "contextual_prediction.jsonl",
+      "item_count": 45,
+      "sha256": "e0419da28557e2f0d67ad7815765ff3195f50a04b4b000b38b6afd7a725561b6",
+      "category_counts": {
+        "bigram_greetings_and_chat": 12,
+        "bigram_everyday_collocations": 13,
+        "trigram_conversational": 10,
+        "trigram_realworld_challenge": 10
+      },
+      "description": "Dedicated contextual next-word prediction evaluation covering Nepali conversational bigrams, everyday collocations, and 2-word trigram contexts for NepaliWordPredictor.predictNextWords()."
+    }
+  ]
+}

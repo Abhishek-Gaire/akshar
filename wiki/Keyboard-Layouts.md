@@ -54,9 +54,7 @@ Akshar treats Nepali typography as a first-class engineering discipline. Unlike 
 
 ## Switching Layouts: Flag Language Switch, Visual Previews & Spacebar UX
 
-- **Single tap** on the bottom-row Flag key (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵य`, `🇳🇵अ`, `🇺🇸`) cycles cleanly through your enabled Akshar layouts.
-- **Long-press** the Flag key to open the **Akshar Subtype Picker** and jump straight to any enabled layout.
-- **Long-press the Spacebar** to open the **Android System Keyboard Picker** (`SHOW_INPUT_METHOD_PICKER`) if you want to switch to another installed keyboard.
+- **Smartbar Flag Switch & Wider Spacebar:** Tap the Flag button (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵य`, `🇳🇵अ`, `🇺🇸`) on the right of the Smartbar (next to the Voice Input mic) to cycle layouts, long-press it for the Akshar Subtype Picker (with a direct **Manage / Add layouts** shortcut), or **long-press the wider Spacebar** to open the Android System Keyboard Picker.
 - To browse visual key previews and toggle layouts on or off (including `Nepali - Unicode Phonetic`), open **Settings → Languages & Layouts**. Switching between any enabled layouts keeps keyboard height completely consistent with zero vertical jump.
 
 ---

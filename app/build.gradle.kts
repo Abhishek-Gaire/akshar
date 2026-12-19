@@ -126,6 +126,28 @@ configure<ApplicationExtension> {
         }
     }
 
+    val releaseKeystorePath = providers.environmentVariable("AKSHAR_KEYSTORE_PATH").orNull?.takeIf { it.isNotBlank() }
+    val releaseKeystorePassword = providers.environmentVariable("AKSHAR_KEYSTORE_PASSWORD").orNull?.takeIf { it.isNotBlank() }
+    val releaseKeyAlias = providers.environmentVariable("AKSHAR_KEY_ALIAS").orNull?.takeIf { it.isNotBlank() }
+    val releaseKeyPassword = providers.environmentVariable("AKSHAR_KEY_PASSWORD").orNull?.takeIf { it.isNotBlank() }
+    val releaseKeystoreFile = releaseKeystorePath?.let { file(it) }
+    val hasAksharReleaseSigning = releaseKeystoreFile != null &&
+        releaseKeystoreFile.isFile &&
+        releaseKeystorePassword != null &&
+        releaseKeyAlias != null &&
+        releaseKeyPassword != null
+
+    signingConfigs {
+        if (hasAksharReleaseSigning) {
+            create("aksharRelease") {
+                storeFile = releaseKeystoreFile
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         named("debug") {
             applicationIdSuffix = ".debug"
@@ -146,6 +168,9 @@ configure<ApplicationExtension> {
 
         named("release") {
             versionNameSuffix = projectVersionNameSuffix
+            if (hasAksharReleaseSigning) {
+                signingConfig = signingConfigs.getByName("aksharRelease")
+            }
 
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             isMinifyEnabled = true

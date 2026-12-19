@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to build and publish (e.g. v0.1.0-alpha.1)'
+        description: 'Release tag to build and publish (e.g. v0.5.0-alpha.1)'
         required: true
         type: string
 
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build-and-publish-release:
-    name: Build & Publish Pre-Release APKs
+    name: Build & Publish APKs
     runs-on: ubuntu-latest
 
     steps:
@@ -37,6 +37,31 @@ jobs:
             echo "prerelease=true" >> "$GITHUB_OUTPUT"
           else
             echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Detect permanent release signing configuration
+        id: signing
+        env:
+          HAS_KEYSTORE: ${{ secrets.AKSHAR_KEYSTORE_BASE64 != '' }}
+          HAS_STORE_PASS: ${{ secrets.AKSHAR_KEYSTORE_PASSWORD != '' }}
+          HAS_KEY_ALIAS: ${{ secrets.AKSHAR_KEY_ALIAS != '' }}
+          HAS_KEY_PASS: ${{ secrets.AKSHAR_KEY_PASSWORD != '' }}
+        run: |
+          if [ "$HAS_KEYSTORE" = "true" ] && [ "$HAS_STORE_PASS" = "true" ] && [ "$HAS_KEY_ALIAS" = "true" ] && [ "$HAS_KEY_PASS" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "variant=release" >> "$GITHUB_OUTPUT"
+            echo "Permanent release signing secrets detected - building signed release APKs (org.akshar.keyboard)."
+          elif [ "$HAS_KEYSTORE" = "false" ] && [ "$HAS_STORE_PASS" = "false" ] && [ "$HAS_KEY_ALIAS" = "false" ] && [ "$HAS_KEY_PASS" = "false" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "variant=debug" >> "$GITHUB_OUTPUT"
+            echo "Permanent release signing secrets are not configured - falling back to debug APKs (org.akshar.keyboard.debug)."
+          else
+            echo "ERROR: Partial release signing secrets detected. Configure all 4 secrets (AKSHAR_KEYSTORE_BASE64, AKSHAR_KEYSTORE_PASSWORD, AKSHAR_KEY_ALIAS, AKSHAR_KEY_PASSWORD) or leave all 4 unset to fall back to debug builds."
+            echo "  AKSHAR_KEYSTORE_BASE64 set: $HAS_KEYSTORE"
+            echo "  AKSHAR_KEYSTORE_PASSWORD set: $HAS_STORE_PASS"
+            echo "  AKSHAR_KEY_ALIAS set: $HAS_KEY_ALIAS"
+            echo "  AKSHAR_KEY_PASSWORD set: $HAS_KEY_PASS"
+            exit 1
           fi
 
       - name: Set up JDK 17
@@ -70,29 +95,108 @@ jobs:
           ./gradlew :core:nepali-linguistics:jvmTest :lib:kotlin:test
           ./gradlew :app:testOfflineDebugUnitTest :app:testFullDebugUnitTest
 
-      - name: Build Installable Strict Offline & Full Debug APKs
+      - name: Decode permanent release keystore
+        id: keystore
+        if: steps.signing.outputs.enabled == 'true'
+        env:
+          AKSHAR_KEYSTORE_BASE64: ${{ secrets.AKSHAR_KEYSTORE_BASE64 }}
+        run: |
+          KEYSTORE_PATH="$RUNNER_TEMP/akshar-release.jks"
+          printf '%s' "$AKSHAR_KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          echo "path=${KEYSTORE_PATH}" >> "$GITHUB_OUTPUT"
+
+      - name: Build Signed Strict Offline & Full Release APKs
+        if: steps.signing.outputs.enabled == 'true'
+        env:
+          AKSHAR_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
+          AKSHAR_KEYSTORE_PASSWORD: ${{ secrets.AKSHAR_KEYSTORE_PASSWORD }}
+          AKSHAR_KEY_ALIAS: ${{ secrets.AKSHAR_KEY_ALIAS }}
+          AKSHAR_KEY_PASSWORD: ${{ secrets.AKSHAR_KEY_PASSWORD }}
+        run: ./gradlew assembleOfflineRelease assembleFullRelease
+
+      - name: Clean up temporary release keystore
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/akshar-release.jks" ]; then
+            shred -u "$RUNNER_TEMP/akshar-release.jks" 2>/dev/null || rm -f "$RUNNER_TEMP/akshar-release.jks"
+          fi
+
+      - name: Build Installable Strict Offline & Full Debug APKs (Fallback)
+        if: steps.signing.outputs.enabled != 'true'
         run: ./gradlew assembleOfflineDebug assembleFullDebug
 
-      - name: Verify Strict Offline APK manifest has zero INTERNET & zero RECORD_AUDIO permission
+      - name: Verify Strict Offline APK has zero INTERNET & zero RECORD_AUDIO permissions
         run: |
-          MERGED=$(find app/build/intermediates/merged_manifests/offlineDebug -name AndroidManifest.xml | head -n 1)
+          BUILD_TOOLS_DIR="$ANDROID_HOME/build-tools/36.0.0"
+          if [ "${{ steps.signing.outputs.enabled }}" = "true" ]; then
+            OFFLINE_APK="app/build/outputs/apk/offline/release/app-offline-release.apk"
+            MERGED=$(find app/build/intermediates/merged_manifests/offlineRelease -name AndroidManifest.xml | head -n 1)
+          else
+            OFFLINE_APK="app/build/outputs/apk/offline/debug/app-offline-debug.apk"
+            MERGED=$(find app/build/intermediates/merged_manifests/offlineDebug -name AndroidManifest.xml | head -n 1)
+          fi
+          test -f "$OFFLINE_APK"
           test -n "$MERGED"
-          if grep -q "android.permission.INTERNET" "$MERGED"; then
+          PERMS=$("$BUILD_TOOLS_DIR/aapt2" dump permissions "$OFFLINE_APK")
+          echo "$PERMS"
+          if echo "$PERMS" | grep -q "android.permission.INTERNET"; then
             echo "ERROR: Unexpected INTERNET permission in Strict Offline APK!"
             exit 1
           fi
-          if grep -q "android.permission.RECORD_AUDIO" "$MERGED"; then
+          if echo "$PERMS" | grep -q "android.permission.RECORD_AUDIO"; then
             echo "ERROR: Unexpected RECORD_AUDIO permission in Strict Offline APK!"
+            exit 1
+          fi
+          if grep -q "android.permission.INTERNET" "$MERGED"; then
+            echo "ERROR: Unexpected INTERNET permission in Strict Offline merged manifest!"
+            exit 1
+          fi
+          if grep -q "android.permission.RECORD_AUDIO" "$MERGED"; then
+            echo "ERROR: Unexpected RECORD_AUDIO permission in Strict Offline merged manifest!"
             exit 1
           fi
           echo "Verified: Strict Offline APK contains zero INTERNET and zero RECORD_AUDIO permissions."
 
+      - name: Verify release APK signatures & extract signing certificate SHA-256
+        if: steps.signing.outputs.enabled == 'true'
+        run: |
+          BUILD_TOOLS_DIR="$ANDROID_HOME/build-tools/36.0.0"
+          OFFLINE_APK="app/build/outputs/apk/offline/release/app-offline-release.apk"
+          FULL_APK="app/build/outputs/apk/full/release/app-full-release.apk"
+          test -f "$OFFLINE_APK"
+          test -f "$FULL_APK"
+          mkdir -p release-assets
+          echo "=== Verifying Offline Release APK Signature ==="
+          "$BUILD_TOOLS_DIR/apksigner" verify --verbose --print-certs "$OFFLINE_APK"
+          echo "=== Verifying Full Release APK Signature ==="
+          "$BUILD_TOOLS_DIR/apksigner" verify --verbose --print-certs "$FULL_APK"
+          OFFLINE_SHA256=$("$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$OFFLINE_APK" | awk '/certificate SHA-256 digest:/ {print $NF; exit}')
+          FULL_SHA256=$("$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$FULL_APK" | awk '/certificate SHA-256 digest:/ {print $NF; exit}')
+          test -n "$OFFLINE_SHA256"
+          test "$OFFLINE_SHA256" = "$FULL_SHA256"
+          COLON_SHA256=$(echo "$OFFLINE_SHA256" | tr '[:lower:]' '[:upper:]' | sed 's/../&:/g; s/:$//')
+          {
+            echo "Akshar Official Release Signing Certificate (SHA-256)"
+            echo "package_id: org.akshar.keyboard"
+            echo "sha256_hex: ${OFFLINE_SHA256}"
+            echo "sha256_colon: ${COLON_SHA256}"
+          } > release-assets/SIGNING_CERT_SHA256.txt
+          cat release-assets/SIGNING_CERT_SHA256.txt
+
       - name: Stage Direct Installable APK Assets & Checksums
         run: |
           TAG="${{ steps.meta.outputs.tag }}"
+          VARIANT="${{ steps.signing.outputs.variant }}"
           mkdir -p release-assets
-          cp app/build/outputs/apk/offline/debug/app-offline-debug.apk "release-assets/akshar-${TAG}-offline-debug.apk"
-          cp app/build/outputs/apk/full/debug/app-full-debug.apk "release-assets/akshar-${TAG}-full-debug.apk"
+          if [ "$VARIANT" = "release" ]; then
+            cp app/build/outputs/apk/offline/release/app-offline-release.apk "release-assets/akshar-${TAG}-offline-release.apk"
+            cp app/build/outputs/apk/full/release/app-full-release.apk "release-assets/akshar-${TAG}-full-release.apk"
+          else
+            cp app/build/outputs/apk/offline/debug/app-offline-debug.apk "release-assets/akshar-${TAG}-offline-debug.apk"
+            cp app/build/outputs/apk/full/debug/app-full-debug.apk "release-assets/akshar-${TAG}-full-debug.apk"
+          fi
           (cd release-assets && sha256sum *.apk > SHA256SUMS.txt)
           ls -lh release-assets/
           cat release-assets/SHA256SUMS.txt
@@ -102,6 +206,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ steps.meta.outputs.tag }}"
+          VARIANT="${{ steps.signing.outputs.variant }}"
           NOTES_FILE=".github/release-notes/${TAG}.md"
           FLAGS=()
           if [ "${{ steps.meta.outputs.prerelease }}" = "true" ]; then
@@ -113,21 +218,29 @@ jobs:
             NOTES_ARGS=(--generate-notes)
           fi
 
+          ASSETS=(
+            "release-assets/akshar-${TAG}-offline-${VARIANT}.apk"
+            "release-assets/akshar-${TAG}-full-${VARIANT}.apk"
+            "release-assets/SHA256SUMS.txt"
+          )
+          if [ -f "release-assets/SIGNING_CERT_SHA256.txt" ]; then
+            ASSETS+=("release-assets/SIGNING_CERT_SHA256.txt")
+          fi
+
+          if [ "${{ steps.meta.outputs.prerelease }}" = "true" ]; then
+            TITLE="Akshar ${TAG} - Android Pre-Release"
+          else
+            TITLE="Akshar ${TAG}"
+          fi
+
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" \
-              "release-assets/akshar-${TAG}-offline-debug.apk" \
-              "release-assets/akshar-${TAG}-full-debug.apk" \
-              "release-assets/SHA256SUMS.txt" \
-              --clobber
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
             if [ -f "$NOTES_FILE" ]; then
               gh release edit "$TAG" --notes-file "$NOTES_FILE"
             fi
           else
-            gh release create "$TAG" \
-              "release-assets/akshar-${TAG}-offline-debug.apk" \
-              "release-assets/akshar-${TAG}-full-debug.apk" \
-              "release-assets/SHA256SUMS.txt" \
-              --title "Akshar ${TAG} - Android Alpha Pre-Release" \
+            gh release create "$TAG" "${ASSETS[@]}" \
+              --title "$TITLE" \
               "${FLAGS[@]}" \
               "${NOTES_ARGS[@]}"
           fi

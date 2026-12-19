@@ -50,10 +50,10 @@ On first launch, Akshar enables four default subtypes (`AksharDefaultSubtypes.AL
 
 ## Step 3: Switch Modes with the Flag Language Switch
 
-Akshar replaces the generic monochrome globe icon with a **Flag Language Switch** key on the bottom row so you can always see which Nepali or English mode is active at a glance:
+Akshar places a clear **Flag Language Switch** button (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵य`, `🇳🇵अ`, `🇺🇸`) on the **Smartbar right next to the Voice Input mic** - freeing up the bottom row for a wider, easier-to-tap Spacebar:
 
-- **Single tap on the Flag key (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵य`, `🇳🇵अ`, `🇺🇸`):** Cycles to your next configured Akshar layout.
-- **Long-press the Flag key:** Opens the **Akshar Subtype Picker** listing each configured mode with its flag badge and full name:
+- **Single tap on the Flag button:** Cycles to your next configured Akshar layout.
+- **Long-press the Flag button:** Opens the **Akshar Subtype Picker** listing each configured mode with its flag badge, full name, and a **Manage / Add layouts** shortcut to toggle layouts anytime:
   - `🇳🇵 नेपाली - बकमान (Traditional Bakaman)`
   - `🇳🇵 नेपाली - प्रीति/बकमान (Preeti Half-Shift)` *(when enabled)*
   - `🇳🇵य नेपाली - युनिकोड ध्वन्यात्मक (Unicode Phonetic)` *(when enabled)*

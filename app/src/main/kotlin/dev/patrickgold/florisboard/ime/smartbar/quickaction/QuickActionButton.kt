@@ -27,28 +27,37 @@ import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.patrickgold.compose.tooltip.PlainTooltip
 import dev.patrickgold.florisboard.R
+import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.ime.core.AksharSubtypeDisplay
 import dev.patrickgold.florisboard.ime.input.LocalInputFeedbackController
 import dev.patrickgold.florisboard.ime.keyboard.ComputingEvaluator
 import dev.patrickgold.florisboard.ime.keyboard.computeImageVector
 import dev.patrickgold.florisboard.ime.keyboard.computeLabel
+import dev.patrickgold.florisboard.ime.smartbar.computeSmartbarFlagBadgeFontSizeSp
 import dev.patrickgold.florisboard.ime.text.key.KeyCode
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
+import dev.patrickgold.florisboard.keyboardManager
 import org.florisboard.lib.compose.stringRes
 import org.florisboard.lib.snygg.SnyggSelector
 import org.florisboard.lib.snygg.ui.SnyggBox
@@ -69,9 +78,12 @@ fun QuickActionButton(
     type: QuickActionBarType = QuickActionBarType.INTERACTIVE_BUTTON,
 ) {
     val context = LocalContext.current
+    val prefs by FlorisPreferenceStore
+    val keyboardManager by context.keyboardManager()
     val inputFeedbackController = LocalInputFeedbackController.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
+    val isLanguageSwitch = action.keyData().code == KeyCode.LANGUAGE_SWITCH
     val isEnabled = type == QuickActionBarType.EDITOR_TILE || evaluator.evaluateEnabled(action.keyData())
     val elementName = when (type) {
         QuickActionBarType.INTERACTIVE_BUTTON -> FlorisImeUi.SmartbarActionKey
@@ -105,7 +117,7 @@ fun QuickActionButton(
         tooltipText.ifBlank { action.computeDisplayName(evaluator) }
     }
 
-    PlainTooltip(tooltipText, enabled = type == QuickActionBarType.INTERACTIVE_BUTTON) {
+    PlainTooltip(tooltipText, enabled = type == QuickActionBarType.INTERACTIVE_BUTTON && !isLanguageSwitch) {
         SnyggBox(
             elementName = elementName,
             attributes = attributes,
@@ -127,14 +139,39 @@ fun QuickActionButton(
                             inputFeedbackController.keyPress(TextKeyData.UNSPECIFIED)
                             interactionSource.tryEmit(press)
                             action.onPointerDown(context)
-                            val up = waitForUpOrCancellation()
-                            if (up != null) {
-                                up.consume()
-                                interactionSource.tryEmit(PressInteraction.Release(press))
-                                action.onPointerUp(context)
+                            if (isLanguageSwitch) {
+                                val longPressDelay = prefs.keyboard.longPressDelay.get().toLong()
+                                val up = try {
+                                    withTimeout(longPressDelay) {
+                                        waitForUpOrCancellation()
+                                    }
+                                } catch (_: PointerEventTimeoutCancellationException) {
+                                    action.onPointerCancel(context)
+                                    inputFeedbackController.keyLongPress(TextKeyData.LANGUAGE_SWITCH)
+                                    keyboardManager.activeState.isActionsOverflowVisible = false
+                                    keyboardManager.activeState.isSubtypeSelectionVisible = true
+                                    interactionSource.tryEmit(PressInteraction.Release(press))
+                                    waitForUpOrCancellation()?.consume()
+                                    return@awaitEachGesture
+                                }
+                                if (up != null) {
+                                    up.consume()
+                                    interactionSource.tryEmit(PressInteraction.Release(press))
+                                    action.onPointerUp(context)
+                                } else {
+                                    interactionSource.tryEmit(PressInteraction.Cancel(press))
+                                    action.onPointerCancel(context)
+                                }
                             } else {
-                                interactionSource.tryEmit(PressInteraction.Cancel(press))
-                                action.onPointerCancel(context)
+                                val up = waitForUpOrCancellation()
+                                if (up != null) {
+                                    up.consume()
+                                    interactionSource.tryEmit(PressInteraction.Release(press))
+                                    action.onPointerUp(context)
+                                } else {
+                                    interactionSource.tryEmit(PressInteraction.Cancel(press))
+                                    action.onPointerCancel(context)
+                                }
                             }
                         }
                     }
@@ -157,12 +194,23 @@ fun QuickActionButton(
                                 SnyggIcon(imageVector = imageVector)
                             }
                         } else if (label != null) {
-                            SnyggText(
-                                elementName = "$elementName-text",
-                                attributes = attributes,
-                                selector = selector,
-                                text = label,
-                            )
+                            if (isLanguageSwitch) {
+                                Text(
+                                    modifier = Modifier.padding(horizontal = 2.dp),
+                                    text = label,
+                                    color = LocalContentColor.current,
+                                    fontSize = computeSmartbarFlagBadgeFontSizeSp(label).sp,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            } else {
+                                SnyggText(
+                                    elementName = "$elementName-text",
+                                    attributes = attributes,
+                                    selector = selector,
+                                    text = label,
+                                )
+                            }
                         }
                     }
 

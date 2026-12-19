@@ -18,7 +18,6 @@
 package dev.patrickgold.florisboard.ime.keyboard
 
 import android.content.Context
-import android.icu.lang.UCharacter
 import android.view.KeyEvent
 import android.widget.Toast
 import androidx.compose.runtime.getValue
@@ -44,6 +43,7 @@ import dev.patrickgold.florisboard.ime.input.CapitalizationBehavior
 import dev.patrickgold.florisboard.ime.input.InputEventDispatcher
 import dev.patrickgold.florisboard.ime.input.InputKeyEventReceiver
 import dev.patrickgold.florisboard.ime.input.InputShiftState
+import dev.patrickgold.florisboard.ime.nlp.AksharInputPolicy
 import dev.patrickgold.florisboard.ime.nlp.ClipboardSuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.PunctuationRule
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
@@ -81,8 +81,6 @@ import org.florisboard.lib.android.showShortToastSync
 import org.florisboard.lib.android.systemService
 import org.florisboard.lib.kotlin.collectIn
 import org.florisboard.lib.kotlin.collectLatestIn
-
-private val DoubleSpacePeriodMatcher = """([^.!?‽\s]\s)""".toRegex()
 
 class KeyboardManager(context: Context) : InputKeyEventReceiver {
     private val prefs by FlorisPreferenceStore
@@ -155,6 +153,8 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                 updateActiveEvaluators()
             }
             subtypeManager.activeSubtypeFlow.collectLatestIn(scope) {
+                editorInstance.clearLastCommittedCandidate()
+                nlpManager.clearSuggestions()
                 reevaluateInputShiftState()
                 updateActiveEvaluators()
                 editorInstance.refreshComposing()
@@ -225,6 +225,14 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     }
 
     fun resetSuggestions(content: EditorContent) {
+        if (AksharInputPolicy.isPasswordField(
+                keyVariation = activeState.keyVariation,
+                inputVariation = editorInstance.activeInfo.inputAttributes.variation,
+            )
+        ) {
+            nlpManager.clearSuggestions()
+            return
+        }
         if (!(activeState.isComposingEnabled || nlpManager.isSuggestionOn())) {
             nlpManager.clearSuggestions()
             return
@@ -420,6 +428,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     fun revertLastCommittedCandidate(): Boolean {
         val reverted = editorInstance.tryRevertLastCommittedCandidate() ?: return false
         nlpManager.markRawWordReverted(reverted.rawTypedText)
+        resetSuggestions(editorInstance.activeContent)
         reverted.candidate.sourceProvider?.let { sourceProvider ->
             scope.launch {
                 sourceProvider.notifySuggestionReverted(
@@ -473,7 +482,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             return
         }
         if (nlpManager.providerForcesSuggestionOn(subtypeManager.activeSubtype)) {
-            nlpManager.getAutoCommitCandidate()?.let { commitCandidate(it) }
+            nlpManager.getAutoCommitCandidate()?.let { commitCandidate(it, isAutoCommitted = true) }
         }
         if (info.imeOptions.flagNoEnterAction || info.inputAttributes.flagTextMultiLine && isShiftPressed) {
             editorInstance.performEnter()
@@ -499,7 +508,13 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     private fun handleLanguageSwitch() {
         when (prefs.keyboard.utilityKeyAction.get()) {
             UtilityKeyAction.SWITCH_KEYBOARD_APP -> FlorisImeService.switchToNextInputMethod()
-            else -> subtypeManager.switchToNextSubtype()
+            else -> {
+                if (subtypeManager.subtypes.size > 1) {
+                    subtypeManager.switchToNextSubtype()
+                } else {
+                    activeState.isSubtypeSelectionVisible = true
+                }
+            }
         }
     }
 
@@ -589,12 +604,16 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                 else -> { /* Do nothing */ }
             }
         }
-        if (prefs.correction.doubleSpacePeriod.get()) {
+        if (candidate == null && prefs.correction.doubleSpacePeriod.get()) {
             if (inputEventDispatcher.isConsecutiveUp(data)) {
                 val text = editorInstance.run { activeContent.getTextBeforeCursor(2) }
-                if (text.length == 2 && DoubleSpacePeriodMatcher.matches(text)) {
+                val replacement = AksharInputPolicy.doubleSpacePeriodReplacement(
+                    textBeforeCursor = text,
+                    activeLocaleLanguage = subtypeManager.activeSubtype.primaryLocale.language,
+                )
+                if (replacement != null) {
                     editorInstance.deleteBackwards(OperationUnit.CHARACTERS)
-                    editorInstance.commitText(". ")
+                    editorInstance.commitText(replacement)
                     return
                 }
             }
@@ -841,7 +860,13 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                         KeyType.CHARACTER, KeyType.NUMERIC ->{
                             val text = data.asString(isForDisplay = false)
                             var didAutoCommit = false
-                            if (!UCharacter.isUAlphabetic(UCharacter.codePointAt(text, 0))) {
+                            if (AksharInputPolicy.shouldAutoCommitBeforeChar(
+                                    insertedText = text,
+                                    composingText = editorInstance.activeContent.composingText,
+                                    keyVariation = activeState.keyVariation,
+                                    inputVariation = editorInstance.activeInfo.inputAttributes.variation,
+                                )
+                            ) {
                                 nlpManager.getAutoCommitCandidate()?.let {
                                     commitCandidate(it, isAutoCommitted = true)
                                     didAutoCommit = true
@@ -1032,7 +1057,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                     IncognitoMode.DYNAMIC_ON_OFF -> !editorInfo.imeOptions.flagNoPersonalizedLearning
                 }
                 KeyCode.LANGUAGE_SWITCH -> {
-                    subtypeManager.subtypes.size > 1
+                    true
                 }
                 else -> true
             }

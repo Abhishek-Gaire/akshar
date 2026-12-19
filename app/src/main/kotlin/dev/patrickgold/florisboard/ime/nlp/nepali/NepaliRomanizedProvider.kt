@@ -21,14 +21,14 @@ import dev.patrickgold.florisboard.editorInstance
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.editor.EditorContent
 import dev.patrickgold.florisboard.ime.editor.EditorRange
-import dev.patrickgold.florisboard.ime.editor.InputAttributes
-import dev.patrickgold.florisboard.ime.text.key.KeyVariation
+import dev.patrickgold.florisboard.ime.nlp.AksharInputPolicy
 import dev.patrickgold.florisboard.ime.nlp.BreakIteratorGroup
 import dev.patrickgold.florisboard.ime.nlp.SpellingProvider
 import dev.patrickgold.florisboard.ime.nlp.SpellingResult
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.SuggestionProvider
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
+import dev.patrickgold.florisboard.ime.smartbar.AksharCandidatePresentation
 import dev.patrickgold.florisboard.ime.text.gestures.AksharSwipeTypingPolicy
 import dev.patrickgold.florisboard.keyboardManager
 import org.akshar.linguistics.NepaliCoreLexicon
@@ -113,6 +113,14 @@ class NepaliRomanizedProvider(
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
     ): List<SuggestionCandidate> {
+        val keyVariation = keyboardManager.activeState.keyVariation
+        val inputVariation = editorInstance.activeInfo.inputAttributes.variation
+        if (AksharInputPolicy.isPasswordField(keyVariation, inputVariation) ||
+            AksharInputPolicy.isEmailField(keyVariation, inputVariation)
+        ) {
+            return emptyList()
+        }
+        val allowAutoCommit = AksharInputPolicy.isAutoCommitAllowedForField(keyVariation, inputVariation)
         AksharLinguisticsStore.ensureLoaded(context)
         val limit = maxCandidateCount.coerceIn(1, 8)
         val raw = content.composingText
@@ -155,11 +163,16 @@ class NepaliRomanizedProvider(
         return candidates.map { candidate ->
             WordSuggestionCandidate(
                 text = candidate.text,
-                secondaryText = if (!candidate.isVerbatim) raw else null,
+                secondaryText = AksharCandidatePresentation.romanizedSecondaryText(
+                    candidateText = candidate.text,
+                    rawTyped = raw,
+                    isVerbatim = candidate.isVerbatim,
+                ),
                 confidence = candidate.confidence.coerceIn(0.0, 1.0),
-                isEligibleForAutoCommit = candidate.isAutoCommit,
+                isEligibleForAutoCommit = allowAutoCommit && candidate.isAutoCommit,
                 isEligibleForUserRemoval = !candidate.isVerbatim,
                 sourceProvider = this,
+                rawTypedText = raw.takeIf { it.isNotBlank() && !candidate.isVerbatim },
             )
         }
     }
@@ -206,19 +219,17 @@ class NepaliRomanizedProvider(
     private fun isPrivateOrSensitiveInput(): Boolean {
         val activeState = keyboardManager.activeState
         val activeInfo = editorInstance.activeInfo
-        if (activeState.isIncognitoMode) return true
-        if (activeInfo.imeOptions.flagNoPersonalizedLearning) return true
-        if (activeState.keyVariation == KeyVariation.PASSWORD) return true
-        return when (activeInfo.inputAttributes.variation) {
-            InputAttributes.Variation.PASSWORD,
-            InputAttributes.Variation.VISIBLE_PASSWORD,
-            InputAttributes.Variation.WEB_PASSWORD -> true
-            else -> false
-        }
+        return AksharInputPolicy.isPrivateOrSensitiveInput(
+            isIncognitoMode = activeState.isIncognitoMode,
+            flagNoPersonalizedLearning = activeInfo.imeOptions.flagNoPersonalizedLearning,
+            keyVariation = activeState.keyVariation,
+            inputVariation = activeInfo.inputAttributes.variation,
+        )
     }
 
     override suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {
-        val rawTyped = candidate.secondaryText?.toString().orEmpty()
+        val rawTyped = (candidate as? WordSuggestionCandidate)?.rawTypedText?.toString()
+            ?: candidate.secondaryText?.toString().orEmpty()
         val rejected = candidate.text.toString()
         val isPrivate = isPrivateOrSensitiveInput()
         if (rawTyped.isNotEmpty() && rejected.isNotEmpty()) {
@@ -283,12 +294,12 @@ class NepaliRomanizedProvider(
     ): Pair<String?, String?> {
         val prefix = textBeforeSelection.removeSuffix(currentComposing).trimEnd()
         if (prefix.isEmpty()) return null to null
-        val breakChars = charArrayOf(' ', '\n', '\t', '।', '॥', ',', '?', '!')
+        val breakChars = charArrayOf(' ', '\n', '\t', '.', '।', '॥', ',', '?', '!')
         val lastBreak = prefix.lastIndexOfAny(breakChars)
         val prev = (if (lastBreak >= 0) prefix.substring(lastBreak + 1) else prefix).takeIf { it.isNotBlank() }
         if (prev == null || lastBreak <= 0) return prev to null
         // Stop context across sentence-ending punctuation
-        if (prefix[lastBreak] in charArrayOf('।', '॥', '?', '!', '\n')) return prev to null
+        if (prefix[lastBreak] in charArrayOf('.', '।', '॥', '?', '!', '\n')) return prev to null
         val beforePrev = prefix.substring(0, lastBreak).trimEnd()
         if (beforePrev.isEmpty()) return prev to null
         val prevBreak = beforePrev.lastIndexOfAny(breakChars)

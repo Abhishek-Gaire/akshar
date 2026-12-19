@@ -22,7 +22,15 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -34,16 +42,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,24 +64,40 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isUnspecified
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
+import dev.patrickgold.florisboard.ime.core.AksharSubtypeDisplay
+import dev.patrickgold.florisboard.ime.input.LocalInputFeedbackController
 import dev.patrickgold.florisboard.ime.keyboard.FlorisImeSizing
 import dev.patrickgold.florisboard.ime.nlp.NlpInlineAutofill
+import dev.patrickgold.florisboard.ime.smartbar.quickaction.QuickAction
 import dev.patrickgold.florisboard.ime.smartbar.quickaction.QuickActionButton
 import dev.patrickgold.florisboard.ime.smartbar.quickaction.QuickActionsRow
 import dev.patrickgold.florisboard.ime.smartbar.quickaction.ToggleOverflowPanelAction
+import dev.patrickgold.florisboard.ime.smartbar.quickaction.keyData
+import dev.patrickgold.florisboard.ime.text.key.KeyCode
+import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
 import dev.patrickgold.florisboard.keyboardManager
 import dev.patrickgold.florisboard.nlpManager
+import dev.patrickgold.florisboard.subtypeManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import kotlinx.coroutines.launch
 import org.florisboard.lib.android.AndroidVersion
 import org.florisboard.lib.compose.horizontalTween
+import org.florisboard.lib.compose.stringRes
 import org.florisboard.lib.compose.verticalTween
+import org.florisboard.lib.snygg.SnyggSelector
 import org.florisboard.lib.snygg.ui.SnyggBox
 import org.florisboard.lib.snygg.ui.SnyggColumn
 import org.florisboard.lib.snygg.ui.SnyggIcon
@@ -78,6 +106,34 @@ import org.florisboard.lib.snygg.ui.SnyggRow
 import org.florisboard.lib.snygg.ui.rememberSnyggThemeQuery
 
 const val AnimationDuration = 200
+
+/**
+ * Determines whether the dedicated Flag Language Switch button should be rendered directly to
+ * the right of the Smartbar sticky action (Voice Input mic). Returns `false` only if the user
+ * already customized their sticky action slot to [KeyCode.LANGUAGE_SWITCH] so we never show two
+ * duplicate Flag switches side by side.
+ */
+internal fun shouldShowDedicatedSmartbarLanguageSwitch(
+    stickyAction: QuickAction?,
+    smartbarLayout: SmartbarLayout = SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED,
+): Boolean {
+    if (smartbarLayout == SmartbarLayout.SUGGESTIONS_ONLY || smartbarLayout == SmartbarLayout.ACTIONS_ONLY) {
+        return true
+    }
+    return stickyAction?.keyData()?.code != KeyCode.LANGUAGE_SWITCH
+}
+
+/**
+ * Selects crisp single-line font sizing for Akshar's Flag/mode badges (`🇳🇵`, `🇺🇸`, `🇳🇵य`,
+ * `🇳🇵अ`, `🇺🇸→🇳🇵`) inside the Smartbar action slot.
+ */
+internal fun computeSmartbarFlagBadgeFontSizeSp(badge: String): Int {
+    return when {
+        badge.contains("\u2192") -> 11
+        badge.length > 4 -> 13
+        else -> 18
+    }
+}
 
 val VerticalEnterTransition = EnterTransition.verticalTween(AnimationDuration)
 val VerticalExitTransition = ExitTransition.verticalTween(AnimationDuration)
@@ -296,15 +352,98 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
 
         if (action != null) {
             QuickActionButton(
-                modifier = Modifier.padding(horizontal = 4.dp),
+                modifier = Modifier.padding(horizontal = 2.dp),
                 action = action,
                 evaluator = evaluator,
             )
         } else {
             Spacer(
                 modifier = Modifier
-                    .padding(horizontal = 4.dp)
+                    .padding(horizontal = 2.dp)
                     .aspectRatio(1f),
+            )
+        }
+    }
+
+    @Composable
+    fun SmartbarLanguageSwitchButton(modifier: Modifier = Modifier) {
+        val actionArrangement by prefs.smartbar.actionArrangement.collectAsState()
+        if (!shouldShowDedicatedSmartbarLanguageSwitch(actionArrangement.stickyAction, smartbarLayout)) {
+            return
+        }
+        val subtypeManager by context.subtypeManager()
+        val activeSubtype by subtypeManager.activeSubtypeFlow.collectAsState()
+        val subtypes by subtypeManager.subtypesFlow.collectAsState()
+        val inputFeedbackController = LocalInputFeedbackController.current
+        val interactionSource = remember { MutableInteractionSource() }
+        val isPressed by interactionSource.collectIsPressedAsState()
+
+        val badge = remember(activeSubtype) { AksharSubtypeDisplay.flagBadge(activeSubtype) }
+        val badgeFontSizeSp = remember(badge) { computeSmartbarFlagBadgeFontSizeSp(badge) }
+        val a11yDescription = stringRes(
+            R.string.akshar__a11y__language_switch,
+            "layout" to AksharSubtypeDisplay.accessibilityLabel(activeSubtype),
+        )
+        val attributes = remember { mapOf(FlorisImeUi.Attr.Code to KeyCode.LANGUAGE_SWITCH) }
+        val selector = if (isPressed) SnyggSelector.PRESSED else null
+
+        SnyggBox(
+            elementName = FlorisImeUi.SmartbarActionKey.elementName,
+            attributes = attributes,
+            selector = selector,
+            modifier = modifier
+                .padding(start = 2.dp, end = 4.dp)
+                .fillMaxHeight()
+                .widthIn(min = FlorisImeSizing.smartbarHeight),
+            clickAndSemanticsModifier = Modifier
+                .semantics(mergeDescendants = true) {
+                    contentDescription = a11yDescription
+                    role = Role.Button
+                }
+                .indication(interactionSource, LocalIndication.current)
+                .pointerInput(subtypes.size) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown()
+                        down.consume()
+                        val press = PressInteraction.Press(down.position)
+                        inputFeedbackController.keyPress(TextKeyData.LANGUAGE_SWITCH)
+                        interactionSource.tryEmit(press)
+                        val longPressDelay = prefs.keyboard.longPressDelay.get().toLong()
+                        val up = try {
+                            withTimeout(longPressDelay) {
+                                waitForUpOrCancellation()
+                            }
+                        } catch (_: PointerEventTimeoutCancellationException) {
+                            inputFeedbackController.keyLongPress(TextKeyData.LANGUAGE_SWITCH)
+                            keyboardManager.activeState.isActionsOverflowVisible = false
+                            keyboardManager.activeState.isSubtypeSelectionVisible = true
+                            interactionSource.tryEmit(PressInteraction.Release(press))
+                            waitForUpOrCancellation()?.consume()
+                            return@awaitEachGesture
+                        }
+                        if (up != null) {
+                            up.consume()
+                            interactionSource.tryEmit(PressInteraction.Release(press))
+                            keyboardManager.activeState.isActionsOverflowVisible = false
+                            if (subtypes.size > 1) {
+                                subtypeManager.switchToNextSubtype()
+                            } else {
+                                keyboardManager.activeState.isSubtypeSelectionVisible = true
+                            }
+                        } else {
+                            interactionSource.tryEmit(PressInteraction.Cancel(press))
+                        }
+                    }
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                modifier = Modifier.padding(horizontal = 4.dp),
+                text = badge,
+                color = LocalContentColor.current,
+                fontSize = badgeFontSizeSp.sp,
+                maxLines = 1,
+                softWrap = false,
             )
         }
     }
@@ -324,19 +463,33 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
     ) {
         when (smartbarLayout) {
             SmartbarLayout.SUGGESTIONS_ONLY -> {
-                if (shouldShowInlineSuggestionsUi) {
-                    InlineSuggestionsUi(inlineSuggestions)
-                } else {
-                    CandidatesRow()
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                ) {
+                    if (shouldShowInlineSuggestionsUi) {
+                        InlineSuggestionsUi(inlineSuggestions)
+                    } else {
+                        CandidatesRow()
+                    }
                 }
+                SmartbarLanguageSwitchButton()
             }
 
             SmartbarLayout.ACTIONS_ONLY -> {
-                if (shouldShowInlineSuggestionsUi) {
-                    InlineSuggestionsUi(inlineSuggestions)
-                } else {
-                    QuickActionsRow(FlorisImeUi.SmartbarSharedActionsRow.elementName)
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                ) {
+                    if (shouldShowInlineSuggestionsUi) {
+                        InlineSuggestionsUi(inlineSuggestions)
+                    } else {
+                        QuickActionsRow(FlorisImeUi.SmartbarSharedActionsRow.elementName)
+                    }
                 }
+                SmartbarLanguageSwitchButton()
             }
 
             SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED -> {
@@ -344,8 +497,10 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
                     SharedActionsToggle()
                     CenterContent()
                     StickyAction()
+                    SmartbarLanguageSwitchButton()
                 } else {
                     StickyAction()
+                    SmartbarLanguageSwitchButton()
                     CenterContent()
                     SharedActionsToggle()
                 }
@@ -356,8 +511,10 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
                     ExtendedActionsToggle()
                     CenterContent()
                     StickyAction()
+                    SmartbarLanguageSwitchButton()
                 } else {
                     StickyAction()
+                    SmartbarLanguageSwitchButton()
                     CenterContent()
                     ExtendedActionsToggle()
                 }

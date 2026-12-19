@@ -12,7 +12,7 @@ Right now, Akshar's bundled dictionaries rely on:
 - A **provisional / auto-generated** starter lexicon (**1,575 unique Nepali words + 110 bigrams**) inside [Akshar Engine](Akshar-Engine); and
 - **Imported** third-party open dictionaries (**50,000 Nepali words** from Madan Puraskar Pustakalaya `ne_NP`, `LGPL-2.1-only`, and **58,000 English words** from SCOWL, permissive) with **provisional frequency weights**.
 
-No personal Nepali dictionary has been supplied by the project owner yet, and Akshar's community Romanized, sentence, and correction corpora start cleanly at `0` human-verified rows (plus 20 human-verified Devanagari Unicode normalization vectors and 215 curated `0.1.0-seed` benchmark items awaiting independent linguist review). **Human-verified Nepali contributions are what will elevate everyday transliteration, ranking, and conservative autocorrection.**
+An owner-supplied Nepali headword dataset (`sabdakosh.json`) has been processed locally via `tools/dict-pipeline/process_vocabulary.py` for offline evaluation, and is **quarantined outside public Git and public APKs** until its source and redistribution license are confirmed. Public releases therefore ship only license-verified open dictionaries (`ne_NP` MPP `LGPL-2.1-only` + `en_US` SCOWL), while Akshar's community Romanized, sentence, and correction corpora start cleanly at `0` human-verified rows (plus 20 human-verified Devanagari Unicode normalization vectors and provisional curated benchmarks awaiting independent linguist review). **Human-verified CC0-1.0 Nepali contributions are what will elevate everyday transliteration, ranking, and conservative autocorrection in public builds.**
 
 ---
 

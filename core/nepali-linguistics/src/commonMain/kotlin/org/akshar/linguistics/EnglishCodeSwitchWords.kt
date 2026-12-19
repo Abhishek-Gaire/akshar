@@ -36,8 +36,15 @@ internal object EnglishCodeSwitchWords {
         price offer sale ticket class exam result report team boss manager job work company party
         birthday weekend plan idea problem system data software hardware network database backup screen
         keyboard mouse printer charger charge battery camera selfie hotel restaurant menu coffee juice
-        cake pizza burger doctor hospital bus tv radio movie music song bank atm card cash dear friend
+        cake pizza burger doctor hospital bus taxi tv radio movie music song bank atm card cash dear friend
         friends welcome morning night congratulations congrats anyway actually basically seriously really
         maybe sure fine ai ui id mb gb km pm am
+        reschedule schedule screenshot location submit push pull commit branch merge reset low high down
+        drive folder cloud browser attachment forwarded cancelled confirmed pending approved feedback
+        agenda calendar spreadsheet presentation signal adapter bluetooth hotspot router verify otp pin
+        transfer wallet booking flight airport boarding luggage passport visa receipt discount refund
+        warranty service shift leave holiday internship assignment syllabus lecture semester tuition
+        scholarship hostel canteen pharmacy clinic ambulance prescription appointment emergency traffic
+        parking petrol diesel helmet license pdf github android
     """.trimIndent().split(Regex("\\s+")).filter { it.isNotEmpty() }.toSet()
 }

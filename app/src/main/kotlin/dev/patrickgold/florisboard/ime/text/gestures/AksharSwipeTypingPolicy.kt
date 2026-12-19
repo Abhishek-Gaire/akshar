@@ -20,6 +20,7 @@ import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.keyboard.KeyboardMode
 import dev.patrickgold.florisboard.ime.nlp.nepali.NepaliDevanagariProvider
 import dev.patrickgold.florisboard.ime.nlp.nepali.NepaliRomanizedProvider
+import dev.patrickgold.florisboard.ime.smartbar.AksharCandidatePresentation
 import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import org.akshar.linguistics.EnglishWordEngine
 import org.akshar.linguistics.NepaliCoreLexicon
@@ -278,7 +279,11 @@ object AksharSwipeTypingPolicy {
                 for (cand in primaryTransliterated) {
                     val resolved = ResolvedGlideCandidate(
                         text = cand.text,
-                        secondaryText = if (!cand.isVerbatim) primaryRaw else null,
+                        secondaryText = AksharCandidatePresentation.romanizedSecondaryText(
+                            candidateText = cand.text,
+                            rawTyped = primaryRaw,
+                            isVerbatim = cand.isVerbatim,
+                        ),
                         confidence = cand.confidence.coerceIn(0.0, 1.0),
                         isAutoCommit = cand.isAutoCommit,
                         isVerbatim = cand.isVerbatim,
@@ -313,7 +318,11 @@ object AksharSwipeTypingPolicy {
                         if (cand.isVerbatim || merged.containsKey(cand.text)) continue
                         merged[cand.text] = ResolvedGlideCandidate(
                             text = cand.text,
-                            secondaryText = altRaw,
+                            secondaryText = AksharCandidatePresentation.romanizedSecondaryText(
+                                candidateText = cand.text,
+                                rawTyped = altRaw,
+                                isVerbatim = false,
+                            ),
                             confidence = (cand.confidence * 0.75).coerceIn(0.05, 0.95),
                             isAutoCommit = false,
                             isVerbatim = false,

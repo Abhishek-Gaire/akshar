@@ -137,7 +137,7 @@
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">Display language names in</string>
     <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">Display keyboard labels in subtype language</string>
     <string name="settings__localization__preeti_ikar_reorder__label" comment="Label of Preeti hraswa-ikar reorder helper preference">Preeti-order hraswa-ikar (ि) helper</string>
-    <string name="settings__localization__preeti_ikar_reorder__summary" comment="Summary of Preeti hraswa-ikar reorder helper preference">Automatically reorder ि typed before a consonant (e.g. ि + क → कि) for traditional Preeti typists</string>
+    <string name="settings__localization__preeti_ikar_reorder__summary" comment="Summary of Preeti hraswa-ikar reorder helper preference">Automatically reorder ि typed before a consonant (e.g. ि + क → कि) on Traditional Bakaman and Preeti layouts</string>
     <string name="settings__localization__group_subtypes__label" comment="Label of subtypes group">Subtypes</string>
     <string name="settings__localization__subtype_add_title" comment="Title of subtype dialog when adding a new subtype">Add subtype</string>
     <string name="settings__localization__language_pack_title" comment="Title of the language pack manager screen for managing installed and custom language packs">Manage installed language packs</string>
@@ -1250,7 +1250,7 @@
     <string name="akshar__keyboard__reset_layout__confirm_message">Reset keyboard height, width, padding, and one-handed/floating mode back to default for portrait and landscape?</string>
     <string name="akshar__keyboard__reset_layout__toast">Keyboard size and position reset to default</string>
     <string name="akshar__keyboard__languages_shortcut__label">Languages &amp; layout switching</string>
-    <string name="akshar__keyboard__languages_shortcut__summary">Tap flag key to cycle layouts; long-press spacebar for Android keyboard picker</string>
+    <string name="akshar__keyboard__languages_shortcut__summary">Tap the top-bar flag button (next to mic) to cycle layouts; long-press it for layout picker; long-press spacebar for Android keyboard picker</string>
     <string name="akshar__keyboard__feedback_summary">Sound: {sound} / Vibration: {vibration}</string>
     <string name="akshar__state__on">On</string>
     <string name="akshar__state__off">Off</string>
@@ -1296,7 +1296,12 @@
     <string name="akshar__localization__preview_show_full">Full 3-row preview</string>
     <string name="akshar__localization__preview_hide_full">Hide full preview</string>
     <string name="akshar__localization__cannot_disable_last_layout">At least one keyboard layout must stay enabled</string>
-    <string name="akshar__setup__choose_layouts_btn">Choose Nepali layouts (Bakaman, Romanized, Unicode Phonetic...)</string>
+    <string name="akshar__localization__layout_enabled_toast">{layout} enabled - tap or long-press the top-bar flag button to switch</string>
+    <string name="akshar__subtype_panel__manage_layouts">Manage / Add layouts (Unicode Phonetic, Preeti...)</string>
+    <string name="akshar__setup__choose_layouts__title">Choose your layouts</string>
+    <string name="akshar__setup__choose_layouts__description">Select the Nepali and English keyboard layouts you want ready from the start. You can change them anytime in Settings.</string>
+    <string name="akshar__setup__choose_layouts__continue_btn">Continue</string>
+    <string name="akshar__setup__choose_layouts_btn">Open Languages &amp; Layouts settings</string>
     <string name="akshar__dictionary__clear_learned__label">Clear learned typing data</string>
     <string name="akshar__dictionary__clear_learned__summary">Reset locally learned word recency, contextual bigrams &amp; undo history (keeps personal words)</string>
     <string name="akshar__dictionary__clear_learned__confirm">Clear locally learned word usage, contextual bigrams, and autocorrect rejection history? Your saved personal dictionary words and shortcuts will not be removed.</string>

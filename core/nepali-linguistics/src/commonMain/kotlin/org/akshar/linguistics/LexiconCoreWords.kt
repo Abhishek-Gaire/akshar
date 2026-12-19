@@ -320,6 +320,7 @@ internal object LexiconCoreWords {
 आमा 800 aama ama
 बुवा 700 buwa buba
 बाबा 500 baba
+मामु 400 mamu
 हजुरबुवा 400 hajurbuwa hajurba
 हजुरआमा 400 hajuraama hajurama
 छोरा 600 chhora
@@ -448,6 +449,9 @@ internal object LexiconCoreWords {
 नजिक 450 najik
 टाढा 450 tadha
 सुरु 450 suru shuru
+बाँकी 550 baki banki baanki
+जाम 350 jam jaam
+यार 350 yar yaar
 अन्त्य 300 antya
 अन्तिम 400 antim
 # Numbers

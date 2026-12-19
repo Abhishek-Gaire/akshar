@@ -3,7 +3,10 @@
 Reproducible, dependency-free (Python 3 stdlib) evaluation harness, curated seed benchmark datasets, and leakage-prevention tooling for **Akshar (अक्षर)** - evaluated against human-verified Nepali linguistic ground truth with **Google Gboard** as the primary external black-box quality comparator.
 
 > [!IMPORTANT]
-> **Dataset Status (`0.1.0-seed` / `seed-v1`):** The datasets currently in [`datasets/`](datasets/) contain **215 curated seed items** (`status: provisional_seed_awaiting_linguist_review`, license `CC0-1.0`). This is an **initial curated seed** toward Akshar's **5,000-example human-verified benchmark target** - not a completed 5,000-example benchmark.
+> **Dataset Status:**
+> - **Frozen Seed (`0.1.0-seed` / `seed-v1`):** [`datasets/`](datasets/) contains **215 curated seed items** (`status: provisional_seed_awaiting_linguist_review`, license `CC0-1.0`). Kept strictly unmodified for historical reproducibility across releases.
+> - **Expanded Real-World Suite (`0.2.0-expanded` / `v2-realworld`):** [`datasets/v2_realworld/`](datasets/v2_realworld/) contains **490 curated real-world Nepali items** (`status: provisional_curated_realworld_eval`, `human_verified: false`, `split: eval_v2`, license `CC0-1.0`), strictly disjoint from `0.1.0-seed` and training/lexicon data.
+> - Both suites remain **provisional** steps toward Akshar's **5,000-example human-verified benchmark target** - not a completed 5,000-example benchmark.
 >
 > **Integrity Rule:** Never use Google Gboard outputs as ground truth, never scrape proprietary suggestions, and never fabricate scores. Unmeasured metrics MUST remain `NOT_MEASURED`. See [`docs/BENCHMARK_METHODOLOGY.md`](../docs/BENCHMARK_METHODOLOGY.md) for the full 16-category protocol.
 
@@ -14,14 +17,22 @@ Reproducible, dependency-free (Python 3 stdlib) evaluation harness, curated seed
 ```text
 benchmarks/
 ├── README.md                              # Operational usage guide (this file)
-├── datasets/                              # Evaluation-only CC0-1.0 seed datasets (NEVER mix with training data)
-│   ├── MANIFEST.json                      # Version 0.1.0-seed metadata, exact counts & SHA-256 digests
-│   ├── romanized_words.jsonl              # 120 single-token Romanized Nepali & English preservation cases
-│   ├── romanized_sentences.jsonl          # 30 word-aligned Nepali & mixed Nepali–English sentences
+├── datasets/                              # Evaluation-only CC0-1.0 datasets (NEVER mix with training data)
+│   ├── MANIFEST.json                      # Version 0.1.0-seed metadata, SHA-256 digests & expanded_suites index
+│   ├── romanized_words.jsonl              # 120 single-token Romanized Nepali & English preservation cases (frozen)
+│   ├── romanized_sentences.jsonl          # 30 word-aligned Nepali & mixed Nepali-English sentences (frozen)
 │   ├── spelling_correction.jsonl          # 40 Devanagari cases (20 typos + 20 must_not_autocorrect FAR checks)
-│   └── unicode_composition.jsonl          # 25 Devanagari conjunct, eyelash-ra, Preeti ि reorder & deletion cases
+│   ├── unicode_composition.jsonl          # 25 Devanagari conjunct, eyelash-ra, Preeti ि reorder & deletion cases
+│   └── v2_realworld/                      # Expanded 0.2.0-expanded real-world suite (490 items, disjoint from seed)
+│       ├── MANIFEST.json                  # Version 0.2.0-expanded metadata, exact counts & SHA-256 digests
+│       ├── romanized_words.jsonl          # 270 colloquial, variant, proper noun, inflected, ambiguous & English cases
+│       ├── romanized_sentences.jsonl      # 65 natural conversational & mixed Nepali-English sentences
+│       ├── spelling_correction.jsonl      # 110 cases (60 typos + 50 protected must_not_autocorrect FAR checks)
+│       └── contextual_prediction.jsonl    # 45 bigram & trigram contextual next-word prediction cases
 ├── reports/
-│   └── REPORT_TEMPLATE.md                 # Honest side-by-side publication template (Akshar vs Gboard)
+│   ├── REPORT_TEMPLATE.md                 # Honest side-by-side publication template (Akshar vs Gboard)
+│   ├── wave1-vs-v0.2.0-baseline.md        # Wave 1 vs v0.2.0 seed comparison report
+│   └── v2-realworld-evaluation.md         # Before/after evaluation on 0.2.0-expanded & 0.1.0-seed
 └── tools/                                 # Pure Python 3 stdlib evaluation & verification tools (Apache-2.0)
     ├── __init__.py
     ├── metrics.py                         # Levenshtein, CER, WER, Top-k, FAR, English preservation, percentiles
@@ -40,7 +51,17 @@ benchmarks/
 | [`datasets/romanized_sentences.jsonl`](datasets/romanized_sentences.jsonl) | 30 | `mixed_nepali_english` (10), `colloquial_chat` (8), `formal_and_greetings` (6), `questions_and_dates` (6) | `CC0-1.0` |
 | [`datasets/spelling_correction.jsonl`](datasets/spelling_correction.jsonl) | 40 | `typo_correction` (20) + protected `must_not_autocorrect: true` valid words (20: proper nouns, cultural, colloquial, literary) | `CC0-1.0` |
 | [`datasets/unicode_composition.jsonl`](datasets/unicode_composition.jsonl) | 25 | `devanagari_conjunct` (8), `eyelash_ra` (5), `preeti_ikar_reorder` (6), `akshara_deletion` (6) | `CC0-1.0` |
-| **Total** | **215** | Initial curated seed (`provisional_seed_awaiting_linguist_review`) | `CC0-1.0` |
+| **Total (`0.1.0-seed`)** | **215** | Initial curated seed (`provisional_seed_awaiting_linguist_review`) | `CC0-1.0` |
+
+## Expanded Real-World Dataset Inventory (`0.2.0-expanded` / `v2_realworld`)
+
+| File | Items | Breakdown | License |
+| :--- | ---: | :--- | :--- |
+| [`datasets/v2_realworld/romanized_words.jsonl`](datasets/v2_realworld/romanized_words.jsonl) | 270 | `colloquial_conversational` (60), `romanized_variation` (55), `nepali_proper_nouns` (40), `inflections_and_verbs` (45), `ambiguous_phonetic` (25), `english_preservation` (45) | `CC0-1.0` |
+| [`datasets/v2_realworld/romanized_sentences.jsonl`](datasets/v2_realworld/romanized_sentences.jsonl) | 65 | `work_and_code_switch` (16), `daily_chat` (15), `travel_and_weather` (12), `food_and_family` (12), `formal_news_and_polite` (10) | `CC0-1.0` |
+| [`datasets/v2_realworld/spelling_correction.jsonl`](datasets/v2_realworld/spelling_correction.jsonl) | 110 | `typo_correction` (60) + protected `must_not_autocorrect: true` / `is_valid_no_change: true` (50: inflections, proper nouns, colloquial, compounds) | `CC0-1.0` |
+| [`datasets/v2_realworld/contextual_prediction.jsonl`](datasets/v2_realworld/contextual_prediction.jsonl) | 45 | `bigram_everyday_collocations` (13), `bigram_greetings_and_chat` (12), `trigram_conversational` (10), `trigram_realworld_challenge` (10) | `CC0-1.0` |
+| **Total (`0.2.0-expanded`)** | **490** | Provisional curated real-world eval (`provisional_curated_realworld_eval`, strictly disjoint from `0.1.0-seed`) | `CC0-1.0` |
 
 ---
 
@@ -51,8 +72,12 @@ All tools require **Python 3.9+** standard library only (zero external packages)
 ### 1. Validate Datasets, Manifest SHA-256, and Training Leakage
 
 ```bash
-# Basic manifest, schema, UTF-8 NFC, and duplicate validation
+# Basic manifest, schema, UTF-8 NFC, duplicate, and cross-suite disjointness validation
+# (automatically validates both 0.1.0-seed and registered 0.2.0-expanded under v2_realworld/)
 python3 benchmarks/tools/check_leakage.py
+
+# Validate 0.2.0-expanded directly
+python3 benchmarks/tools/check_leakage.py --datasets-dir benchmarks/datasets/v2_realworld
 
 # Include cross-dataset leakage verification against training pair files
 # and informational unigram dictionary vocabulary coverage
@@ -77,9 +102,10 @@ Engine predictions must be provided as UTF-8 JSONL with one record per benchmark
 Run the evaluator:
 
 ```bash
-# Markdown report to stdout
+# Markdown report to stdout (0.1.0-seed default, or pass --datasets-dir benchmarks/datasets/v2_realworld)
 python3 benchmarks/tools/evaluate.py \
   --predictions path/to/predictions.jsonl \
+  --datasets-dir benchmarks/datasets/v2_realworld \
   --format markdown
 
 # Deterministic JSON report with physical-device metadata

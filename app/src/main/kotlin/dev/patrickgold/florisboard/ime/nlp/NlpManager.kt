@@ -18,7 +18,6 @@
 package dev.patrickgold.florisboard.ime.nlp
 
 import android.content.Context
-import android.os.SystemClock
 import android.util.LruCache
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.clipboardManager
@@ -50,7 +49,7 @@ import kotlinx.coroutines.sync.withLock
 import org.florisboard.lib.kotlin.guardedByLock
 import org.florisboard.lib.kotlin.collectLatestIn
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.properties.Delegates
+import java.util.concurrent.atomic.AtomicLong
 
 private const val BLANK_STR_PATTERN = "^\\s*$"
 
@@ -76,10 +75,11 @@ class NlpManager(context: Context) {
     // lock unnecessary because values constant
     private val providersForceSuggestionOn = mutableMapOf<String, Boolean>()
 
+    private val suggestionRequestSeq = AtomicLong(0L)
     private val internalSuggestionsGuard = Mutex()
-    private var internalSuggestions by Delegates.observable(SystemClock.uptimeMillis() to listOf<SuggestionCandidate>()) { _, _, _ ->
-        scope.launch { assembleCandidates() }
-    }
+    private var internalSuggestionsSeq: Long = 0L
+    private var internalSuggestionsSubtypeId: Long = Subtype.DEFAULT.id
+    private var internalSuggestions: List<SuggestionCandidate> = emptyList()
 
     private val _activeCandidatesFlow = MutableStateFlow(listOf<SuggestionCandidate>())
     val activeCandidatesFlow = _activeCandidatesFlow.asStateFlow()
@@ -106,6 +106,8 @@ class NlpManager(context: Context) {
             assembleCandidates()
         }
         subtypeManager.activeSubtypeFlow.collectLatestIn(scope) { subtype ->
+            lastRevertedRawWord = null
+            clearSuggestions()
             preload(subtype)
         }
     }
@@ -213,8 +215,17 @@ class NlpManager(context: Context) {
     }
 
     fun suggest(subtype: Subtype, content: EditorContent) {
+        if (AksharInputPolicy.isPasswordField(
+                keyVariation = keyboardManager.activeState.keyVariation,
+                inputVariation = editorInstance.activeInfo.inputAttributes.variation,
+            )
+        ) {
+            clearSuggestions()
+            return
+        }
         clearRevertedRawWordIfChanged(content.composingText)
-        val reqTime = SystemClock.uptimeMillis()
+        val reqSeq = suggestionRequestSeq.incrementAndGet()
+        val targetSubtypeId = subtype.id
         scope.launch {
             val emojiSuggestions = when {
                 prefs.emoji.suggestionEnabled.get() -> {
@@ -242,37 +253,74 @@ class NlpManager(context: Context) {
                     )
                 }
             }
-            internalSuggestionsGuard.withLock {
-                if (internalSuggestions.first <= reqTime) {
-                    internalSuggestions = reqTime to buildList {
+            val shouldAssemble = internalSuggestionsGuard.withLock {
+                if (reqSeq >= internalSuggestionsSeq && subtypeManager.activeSubtype.id == targetSubtypeId) {
+                    internalSuggestionsSeq = reqSeq
+                    internalSuggestionsSubtypeId = targetSubtypeId
+                    internalSuggestions = buildList {
                         addAll(emojiSuggestions)
                         addAll(suggestions)
                     }
+                    true
+                } else {
+                    false
                 }
+            }
+            if (shouldAssemble) {
+                assembleCandidates()
             }
         }
     }
 
     fun suggestDirectly(suggestions: List<SuggestionCandidate>) {
-        val reqTime = SystemClock.uptimeMillis()
+        val reqSeq = suggestionRequestSeq.incrementAndGet()
+        val targetSubtypeId = subtypeManager.activeSubtype.id
         runBlocking {
-            internalSuggestions = reqTime to suggestions
+            internalSuggestionsGuard.withLock {
+                if (reqSeq >= internalSuggestionsSeq) {
+                    internalSuggestionsSeq = reqSeq
+                    internalSuggestionsSubtypeId = targetSubtypeId
+                    internalSuggestions = suggestions
+                }
+            }
         }
+        scope.launch { assembleCandidates() }
     }
 
     fun clearSuggestions() {
-        val reqTime = SystemClock.uptimeMillis()
+        val reqSeq = suggestionRequestSeq.incrementAndGet()
+        val targetSubtypeId = subtypeManager.activeSubtype.id
         runBlocking {
-            internalSuggestions = reqTime to emptyList()
+            internalSuggestionsGuard.withLock {
+                internalSuggestionsSeq = reqSeq
+                internalSuggestionsSubtypeId = targetSubtypeId
+                internalSuggestions = emptyList()
+            }
         }
+        activeCandidates = emptyList()
+        scope.launch { assembleCandidates() }
     }
 
     fun getAutoCommitCandidate(): SuggestionCandidate? {
-        val composing = editorInstance.activeContent.composingText
-        if (composing.isNotEmpty() && composing == lastRevertedRawWord) {
+        if (!AksharInputPolicy.isAutoCommitAllowedForField(
+                keyVariation = keyboardManager.activeState.keyVariation,
+                inputVariation = editorInstance.activeInfo.inputAttributes.variation,
+            )
+        ) {
             return null
         }
-        val candidate = activeCandidates.firstOrNull { it.isEligibleForAutoCommit } ?: return null
+        val composing = editorInstance.activeContent.composingText
+        if (composing.isEmpty() || composing == lastRevertedRawWord) {
+            return null
+        }
+        val activeProviderId = subtypeManager.activeSubtype.nlpProviders.suggestion
+        val candidate = activeCandidates.firstOrNull { candidate ->
+            candidate.isEligibleForAutoCommit &&
+                AksharInputPolicy.isCandidateMatchingActiveSubtype(
+                    candidateProviderId = candidate.sourceProvider?.providerId,
+                    activeSubtypeProviderId = activeProviderId,
+                )
+        } ?: return null
         val isRomanizedProvider = candidate.sourceProvider?.providerId == NepaliRomanizedProvider.ProviderId
         if (!isRomanizedProvider && !prefs.correction.autoCorrect.get()) {
             return null
@@ -305,7 +353,12 @@ class NlpManager(context: Context) {
 
     private fun assembleCandidates() {
         runBlocking {
+            val isPasswordField = AksharInputPolicy.isPasswordField(
+                keyVariation = keyboardManager.activeState.keyVariation,
+                inputVariation = editorInstance.activeInfo.inputAttributes.variation,
+            )
             val candidates = when {
+                isPasswordField -> emptyList()
                 isSuggestionOn() -> {
                     clipboardSuggestionProvider.suggest(
                         subtype = Subtype.DEFAULT,
@@ -316,7 +369,9 @@ class NlpManager(context: Context) {
                     ).ifEmpty {
                         buildList {
                             internalSuggestionsGuard.withLock {
-                                addAll(internalSuggestions.second)
+                                if (internalSuggestionsSubtypeId == subtypeManager.activeSubtype.id) {
+                                    addAll(internalSuggestions)
+                                }
                             }
                         }
                     }
@@ -372,7 +427,7 @@ class NlpManager(context: Context) {
         }
 
         suspend fun destroyIfNecessary() {
-            if (isInstanceAlive.getAndSet(true)) provider.destroy()
+            if (isInstanceAlive.getAndSet(false)) provider.destroy()
         }
     }
 

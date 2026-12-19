@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.LocalContentColor
@@ -63,6 +64,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import dev.patrickgold.florisboard.FlorisImeService
@@ -245,18 +247,25 @@ fun TextKeyboardLayout(
             keyboardRowBaseHeight, evaluator
         ) {
             val rowCount = keyboard.rowCount.coerceAtLeast(1)
-            // Keep vertical margins proportional on denser 5-6 row layouts (Traditional Bakaman,
-            // Preeti, Direct Nepali Alphabet) so keys fill the consistent keyboard height cleanly.
-            val effectiveKeyMarginV = if (rowCount > 4) {
-                keyMarginV * (4f / rowCount)
-            } else {
-                keyMarginV
-            }
+            val rowBaseHeightPx = keyboardRowBaseHeight.toPx()
+            val desiredRowHeightPx = FlorisImeSizing.computeDesiredRowHeightPx(
+                keyboardHeightPx = keyboardHeight,
+                rowBaseHeightPx = rowBaseHeightPx,
+                keyboardRowCount = rowCount,
+            )
+            // Keep vertical margins proportional to actual row compression across all 6 layouts
+            // (English QWERTY, Romanized, Unicode Phonetic, Traditional Bakaman, Preeti, Alphabet)
+            // so switching layouts never jumps vertically or crushes dense 5-6 row keys.
+            val effectiveKeyMarginV = FlorisImeSizing.computeEffectiveKeyMarginV(
+                baseKeyMarginV = keyMarginV,
+                keyboardHeightPx = keyboardHeight,
+                rowBaseHeightPx = rowBaseHeightPx,
+                keyboardRowCount = rowCount,
+            )
             TextKey(data = TextKeyData.UNSPECIFIED).also { desiredKey ->
                 desiredKey.touchBounds.apply {
                     width = keyboardWidth / 10f
-                    height = (keyboardHeight / rowCount)
-                        .coerceAtMost(keyboardRowBaseHeight.toPx() * 1.12f)
+                    height = desiredRowHeightPx
                 }
                 desiredKey.visibleBounds.applyFrom(desiredKey.touchBounds).deflateBy(keyMarginH, effectiveKeyMarginV)
                 keyboard.layout(keyboardWidth, keyboardHeight, desiredKey, true)
@@ -405,9 +414,11 @@ private fun TextKeyButton(
                     softWrap = false,
                 )
             } else {
+                val isSpaceKey = key.computedData.code == KeyCode.SPACE || key.computedData.code == KeyCode.CJK_SPACE
                 SnyggText(
                     modifier = Modifier
                         .wrapContentSize()
+                        .let { if (isSpaceKey) it.padding(horizontal = 4.dp) else it }
                         .align(if (isTelPadKey) BiasAlignment(-0.5f, 0f) else Alignment.Center),
                     text = customLabel,
                 )

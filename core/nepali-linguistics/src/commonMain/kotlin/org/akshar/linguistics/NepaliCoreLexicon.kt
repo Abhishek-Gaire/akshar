@@ -113,6 +113,8 @@ class NepaliCoreLexicon private constructor(
         val quality: Double,
         val explicitAlias: Boolean,
         val autoExact: Boolean,
+        val romanization: String = "",
+        val inCoreLexicon: Boolean = true,
     )
 
     private class RomanIndex(
@@ -367,6 +369,24 @@ class NepaliCoreLexicon private constructor(
             if (bin != null) {
                 addBinary(bin.lookupRomanLooseKey(qk, BINARY_ROMAN_LIMIT), exactLoose = true)
             }
+            // Also probe trailing nasal 'n' so Romanized forms omitting candrabindu/anusvara
+            // (e.g. `bujhe` -> `बुझेँ`, `gare` -> `गरेँ`, `kaha` -> `कहाँ`, `tapai` -> `तपाईं`) recall cleanly.
+            if (qk.length >= 3 && !qk.endsWith('n')) {
+                val withNasal = qk + "n"
+                addCore(index.looseIndex[withNasal], exactLoose = false)
+                if (bin != null) {
+                    addBinary(bin.lookupRomanLooseKey(withNasal, BINARY_TYPO_LIMIT), exactLoose = false)
+                }
+            }
+            // Also probe intervocalic glide 'y' elision (`bayen` -> `baen`, `gayek` -> `gaek`)
+            // common across Nepali past/participle spellings (`bhayena`/`vayena`, `bhayera`/`vayera`).
+            val glideElided = elideIntervocalicY(qk)
+            if (glideElided != null) {
+                addCore(index.looseIndex[glideElided], exactLoose = false)
+                if (bin != null) {
+                    addBinary(bin.lookupRomanLooseKey(glideElided, BINARY_TYPO_LIMIT), exactLoose = false)
+                }
+            }
             val sk = NepaliPhonetics.skeleton(qk)
             addCore(index.skeletonIndex[sk], exactLoose = false)
             if (bin != null) {
@@ -438,13 +458,34 @@ class NepaliCoreLexicon private constructor(
                 for (qk in queryKeys) {
                     val q = NepaliPhonetics.similarity(qk, k)
                     if (q > quality) quality = q
+                    if (qk.length >= 3 && !qk.endsWith('n') && k == qk + "n" &&
+                        (e.word.contains(DevanagariScript.CANDRABINDU) || e.word.contains(DevanagariScript.ANUSVARA))
+                    ) {
+                        if (OMITTED_NASAL_QUALITY > quality) quality = OMITTED_NASAL_QUALITY
+                    }
+                    val elided = elideIntervocalicY(qk)
+                    if (elided != null && k == elided && GLIDE_ELIDED_QUALITY > quality) {
+                        quality = GLIDE_ELIDED_QUALITY
+                    }
                 }
             }
             val typoQ = typoQualityByWord?.get(e.word)
             if (typoQ != null && typoQ > quality) quality = typoQ
             if (quality < MIN_MATCH_QUALITY) continue
-            val autoExact = lower == r || (r.endsWith("a") && lower == r.dropLast(1))
-            result.add(RomanMatch(e, quality, lower in e.aliases, autoExact))
+            val rNoSchwa = if (r.endsWith("a") && !r.endsWith("aa")) r.dropLast(1) else r
+            val singleR = NepaliPhonetics.singleVowelRoman(r)
+            val singleRNoSchwa = NepaliPhonetics.singleVowelRoman(rNoSchwa)
+            val autoExact = lower == r || lower == rNoSchwa || lower == singleR || lower == singleRNoSchwa
+            result.add(
+                RomanMatch(
+                    entry = e,
+                    quality = quality,
+                    explicitAlias = lower in e.aliases,
+                    autoExact = autoExact,
+                    romanization = r,
+                    inCoreLexicon = byWord.containsKey(e.word),
+                ),
+            )
         }
         return result
     }
@@ -505,6 +546,27 @@ class NepaliCoreLexicon private constructor(
         private const val TYPO_TRANSPOSITION_LONG_QUALITY = 0.78
         private const val TYPO_TRANSPOSITION_SHORT_QUALITY = 0.74
         private const val TYPO_DELETION_QUALITY = 0.74
+        private const val OMITTED_NASAL_QUALITY = 0.96
+        private const val GLIDE_ELIDED_QUALITY = 0.96
+
+        private fun elideIntervocalicY(key: String): String? {
+            if (key.length < 4 || !key.contains('y')) return null
+            val sb = StringBuilder(key.length)
+            var changed = false
+            for (i in key.indices) {
+                val c = key[i]
+                if (c == 'y' && i > 0 && i + 1 < key.length &&
+                    isAsciiVowel(key[i - 1]) && key[i + 1] == 'e'
+                ) {
+                    changed = true
+                    continue
+                }
+                sb.append(c)
+            }
+            return if (changed && sb.length >= 3) sb.toString() else null
+        }
+
+        private fun isAsciiVowel(c: Char): Boolean = c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u'
 
         private val WHITESPACE = Regex("\\s+")
 

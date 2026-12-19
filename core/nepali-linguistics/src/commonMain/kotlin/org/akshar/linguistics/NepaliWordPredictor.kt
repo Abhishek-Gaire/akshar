@@ -162,6 +162,14 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
             combined[w] = (combined[w] ?: 0) + ubw
         }
 
+        // Grammatical auxiliary backoff for verified Nepali verb participles (`-िरहेको`, `-एको`, `-दै`)
+        // when no lexical bigram/trigram/MWE continuations exist yet.
+        if (combined.isEmpty() && isParticipleExpectingAuxiliary(previous)) {
+            for ((aux, weight) in PARTICIPLE_AUXILIARIES) {
+                if (aux in lexicon) combined[aux] = weight
+            }
+        }
+
         val next = combined.entries
             .filter { (w, _) ->
                 (allowPossiblyOffensive || !lexicon.isPossiblyOffensive(w)) && overlay?.isBlocked(w) != true
@@ -179,9 +187,26 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
         }
     }
 
+    private fun isParticipleExpectingAuxiliary(word: String): Boolean {
+        val split = NepaliMorphologyEngine.decomposeDevanagari(word, lexicon) ?: return false
+        return split.second in PARTICIPLE_SUFFIXES
+    }
+
     private companion object {
         const val POOL_MARGIN = 32
         const val PERSONAL_BOOST = 1.0
         const val EXTENDED_VOCAB_PENALTY = 0.55
+
+        val PARTICIPLE_SUFFIXES: Set<String> = setOf(
+            "इरहेको", "इरहेका", "इरहेकी", "दै", "एको", "एका", "एकी",
+        )
+
+        val PARTICIPLE_AUXILIARIES: List<Pair<String, Int>> = listOf(
+            "छ" to 55,
+            "थियो" to 45,
+            "छैन" to 40,
+            "छन्" to 35,
+            "छु" to 30,
+        )
     }
 }

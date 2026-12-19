@@ -33,8 +33,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -46,6 +48,7 @@ import dev.patrickgold.florisboard.app.FlorisPreferenceModel
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
+import dev.patrickgold.florisboard.app.settings.localization.AksharLayoutPresetChecklist
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.lib.compose.FlorisScreenScope
 import dev.patrickgold.florisboard.lib.util.InputMethodUtils
@@ -112,23 +115,27 @@ private fun FlorisScreenScope.content(
     scope: CoroutineScope,
 ) {
 
+    var hasConfirmedLayouts by rememberSaveable { mutableStateOf(false) }
+
     val stepState = rememberSaveable(saver = FlorisStepState.Saver) {
         val initStep = when {
             !isFlorisBoardEnabled -> Steps.EnableIme.id
             !isFlorisBoardSelected -> Steps.SelectIme.id
             hasNotificationPermission == NotificationPermissionState.NOT_SET && AndroidVersion.ATLEAST_API33_T -> Steps.SelectNotification.id
+            !hasConfirmedLayouts -> Steps.ChooseLayouts.id
             else -> Steps.FinishUp.id
         }
         FlorisStepState.new(init = initStep)
     }
 
     content {
-        LaunchedEffect(isFlorisBoardEnabled, isFlorisBoardSelected, hasNotificationPermission) {
+        LaunchedEffect(isFlorisBoardEnabled, isFlorisBoardSelected, hasNotificationPermission, hasConfirmedLayouts) {
             stepState.setCurrentAuto(
                 when {
                     !isFlorisBoardEnabled -> Steps.EnableIme.id
                     !isFlorisBoardSelected -> Steps.SelectIme.id
                     hasNotificationPermission == NotificationPermissionState.NOT_SET && AndroidVersion.ATLEAST_API33_T -> Steps.SelectNotification.id
+                    !hasConfirmedLayouts -> Steps.ChooseLayouts.id
                     else -> Steps.FinishUp.id
                 }
             )
@@ -165,7 +172,11 @@ private fun FlorisScreenScope.content(
                 Spacer(modifier = Modifier.height(16.dp))
             },
             steps = steps(
-                context, navController, requestNotification, scope
+                context = context,
+                navController = navController,
+                requestNotification = requestNotification,
+                scope = scope,
+                onLayoutsConfirmed = { hasConfirmedLayouts = true },
             ),
             footer = {
                 footer(context)
@@ -201,6 +212,7 @@ private fun PreferenceUiScope<FlorisPreferenceModel>.steps(
     navController: NavController,
     requestNotification: ManagedActivityResultLauncher<String, Boolean>,
     scope: CoroutineScope,
+    onLayoutsConfirmed: () -> Unit,
 ): List<FlorisStep> {
 
     return listOfNotNull(
@@ -233,6 +245,21 @@ private fun PreferenceUiScope<FlorisPreferenceModel>.steps(
                 }
             }
         } else null,
+        FlorisStep(
+            id = Steps.ChooseLayouts.id,
+            title = stringRes(R.string.akshar__setup__choose_layouts__title),
+        ) {
+            StepText(stringRes(R.string.akshar__setup__choose_layouts__description))
+            Spacer(modifier = Modifier.height(10.dp))
+            AksharLayoutPresetChecklist(
+                modifier = Modifier.fillMaxWidth(),
+                compact = true,
+                showEnabledToast = false,
+            )
+            StepButton(label = stringRes(R.string.akshar__setup__choose_layouts__continue_btn)) {
+                onLayoutsConfirmed()
+            }
+        },
         FlorisStep(
             id = Steps.FinishUp.id,
             title = stringRes(R.string.setup__finish_up__title),
@@ -271,5 +298,6 @@ private sealed class Steps(val id: Int) {
     data object EnableIme : Steps(id = 1)
     data object SelectIme : Steps(id = 2)
     data object SelectNotification : Steps(id = 3)
-    data object FinishUp : Steps(id = 4)
+    data object ChooseLayouts : Steps(id = 4)
+    data object FinishUp : Steps(id = 5)
 }

@@ -358,14 +358,15 @@ abstract class AbstractEditorInstance(context: Context) {
         }
         val ic = currentInputConnection() ?: return false
         val previous = content.textBeforeSelection.takeLast(composer.toRead.coerceAtLeast(if (deletePreviousSpace) 1 else 0))
+        val composerPrevious = if (insertSpaceBeforeChar) "" else previous
         val (tempRm, tempText) = if (composer is DevanagariUnicodeComposer) {
             composer.getActionsForLayout(
-                precedingText = previous,
+                precedingText = composerPrevious,
                 toInsert = char,
                 charactersLayoutId = subtypeManager.activeSubtype.layoutMap.characters.componentId,
             )
         } else {
-            composer.getActions(previous, char)
+            composer.getActions(composerPrevious, char)
         }
         val rm = if (deletePreviousSpace && previous.isNotEmpty() && previous.last() == ' ') tempRm + 1 else tempRm
         val finalText = buildString(tempText.length + 2) {
@@ -430,25 +431,29 @@ abstract class AbstractEditorInstance(context: Context) {
         val ic = currentInputConnection() ?: return false
         val content = activeContent
         val composing = content.composing
-        ic.beginBatchEdit()
         if (activeInfo.isRawInputEditor || composing.isNotValid) {
             return false
-        } else runBlocking {
-            val newSelection = EditorRange.cursor(composing.end + (text.length - content.composingText.length))
-            val newContent = content.generateCopy(
-                selection = newSelection,
-                textBeforeSelection = buildString {
-                    append(content.textBeforeSelection.removeSuffix(content.composingText))
-                    append(text)
-                },
-                selectedText = "",
-            )
-            expectedContentQueue.push(newContent)
-            ic.setComposingText(text, 1)
-            ic.finishComposingText()
-            _lastCommitPosition.handleCommit(newContent.selection)
         }
-        ic.endBatchEdit()
+        ic.beginBatchEdit()
+        try {
+            runBlocking {
+                val newSelection = EditorRange.cursor(composing.end + (text.length - content.composingText.length))
+                val newContent = content.generateCopy(
+                    selection = newSelection,
+                    textBeforeSelection = buildString {
+                        append(content.textBeforeSelection.removeSuffix(content.composingText))
+                        append(text)
+                    },
+                    selectedText = "",
+                )
+                expectedContentQueue.push(newContent)
+                ic.setComposingText(text, 1)
+                ic.finishComposingText()
+                _lastCommitPosition.handleCommit(newContent.selection)
+            }
+        } finally {
+            ic.endBatchEdit()
+        }
         return true
     }
 
@@ -506,11 +511,10 @@ abstract class AbstractEditorInstance(context: Context) {
                     val length = when (unit) {
                         OperationUnit.CHARACTERS -> breakIterators.measureUChars(scopeText, n, locale)
                         OperationUnit.WORDS -> breakIterators.measureUWords(scopeText, n, locale)
-                    }
+                    }.coerceIn(1, scopeText.length)
                     val selection = content.selection
-                    val newSelection = selection.translatedBy(length)
                     val newContent = content.generateCopy(
-                        selection = newSelection,
+                        selection = selection,
                         textAfterSelection = scopeText.drop(length),
                     )
                     expectedContentQueue.push(newContent)

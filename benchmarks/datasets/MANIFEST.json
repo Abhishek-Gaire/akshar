@@ -69,5 +69,43 @@
       },
       "description": "Devanagari Unicode NFC composition and editing verification covering conjuncts, Nepali eyelash-ra (U+0930 U+094D U+200D) and ZWNJ, Preeti hraswa-ikar reorder sequences, and codepoint-step akshara deletion boundaries."
     }
+  ],
+  "expanded_suites": [
+    {
+      "dataset_version": "0.2.0-expanded",
+      "suite_label": "v2-realworld",
+      "suite_dir": "v2_realworld",
+      "manifest_path": "v2_realworld/MANIFEST.json",
+      "status": "provisional_curated_realworld_eval",
+      "human_verified": false,
+      "split": "eval_v2",
+      "total_items": 490,
+      "files": [
+        {
+          "name": "romanized_words",
+          "path": "v2_realworld/romanized_words.jsonl",
+          "item_count": 270,
+          "sha256": "a5e8c34b76c98ef7c9894f1d60f0dc31624fb7dbb66cc3ae6929e49e2d3c7324"
+        },
+        {
+          "name": "romanized_sentences",
+          "path": "v2_realworld/romanized_sentences.jsonl",
+          "item_count": 65,
+          "sha256": "6bc7d9256d911d99efbbe2743b3dd8d342b5b719614af8d17a6e0eeb4651a5ef"
+        },
+        {
+          "name": "spelling_correction",
+          "path": "v2_realworld/spelling_correction.jsonl",
+          "item_count": 110,
+          "sha256": "e6ceb7b9dfee96a2ed63a77f675696879df5bbcddf546a2f580f46b0297700d6"
+        },
+        {
+          "name": "contextual_prediction",
+          "path": "v2_realworld/contextual_prediction.jsonl",
+          "item_count": 45,
+          "sha256": "e0419da28557e2f0d67ad7815765ff3195f50a04b4b000b38b6afd7a725561b6"
+        }
+      ]
+    }
   ]
 }

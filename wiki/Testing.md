@@ -12,17 +12,15 @@ A Nepali keyboard succeeds or fails on **Devanagari Unicode correctness, Bakaman
 <!-- AKSHAR:GENERATED:START id="test-suites" -->
 | Suite | Directory | Test Files | Test Cases | Command |
 | :--- | :--- | ---: | ---: | :--- |
-| Akshar Engine (KMP `commonTest`) | [`core/nepali-linguistics/src/commonTest`](https://github.com/Rajsitaula/akshar/tree/main/core/nepali-linguistics/src/commonTest) | 12 | 129 | `./gradlew :core:nepali-linguistics:jvmTest` |
-| Android App Unit Tests | [`app/src/test`](https://github.com/Rajsitaula/akshar/tree/main/app/src/test) | 17 | 100 | `./gradlew :app:testOfflineDebugUnitTest :app:testFullDebugUnitTest` |
+| Akshar Engine (KMP `commonTest`) | [`core/nepali-linguistics/src/commonTest`](https://github.com/Rajsitaula/akshar/tree/main/core/nepali-linguistics/src/commonTest) | 13 | 136 | `./gradlew :core:nepali-linguistics:jvmTest` |
+| Android App Unit Tests | [`app/src/test`](https://github.com/Rajsitaula/akshar/tree/main/app/src/test) | 20 | 117 | `./gradlew :app:testOfflineDebugUnitTest :app:testFullDebugUnitTest` |
 | Dictionary Pipeline Tests | [`tools/dict-pipeline`](https://github.com/Rajsitaula/akshar/tree/main/tools/dict-pipeline) | 1 | 13 | `python3 -B -m unittest -v tools/dict-pipeline/test_pipeline.py` |
 | Akshar Corpus CLI Tests | [`tools/corpus`](https://github.com/Rajsitaula/akshar/tree/main/tools/corpus) | 1 | 27 | `python3 -B -m unittest -v tools/corpus/test_corpus.py` |
-| Akshar Benchmark Tests | [`benchmarks/tools`](https://github.com/Rajsitaula/akshar/tree/main/benchmarks/tools) | 1 | 17 | `python3 -B -m unittest -v benchmarks/tools/test_benchmark.py` |
-| Website & Akshar Lab Tests | [`website/src`](https://github.com/Rajsitaula/akshar/tree/main/website/src) | 6 | 28 | `cd website && npm test` |
-| Wiki Automation Tests | [`scripts/wiki`](https://github.com/Rajsitaula/akshar/tree/main/scripts/wiki) | 1 | 26 | `python3 -B -m unittest -v scripts/wiki/test_wiki.py` |
+| Akshar Benchmark Tests | [`benchmarks/tools`](https://github.com/Rajsitaula/akshar/tree/main/benchmarks/tools) | 1 | 20 | `python3 -B -m unittest -v benchmarks/tools/test_benchmark.py` |
+| Website & Akshar Lab Tests | [`website/src`](https://github.com/Rajsitaula/akshar/tree/main/website/src) | 7 | 31 | `cd website && npm test` |
+| Wiki Automation Tests | [`scripts/wiki`](https://github.com/Rajsitaula/akshar/tree/main/scripts/wiki) | 1 | 28 | `python3 -B -m unittest -v scripts/wiki/test_wiki.py` |
 | Project Automation Tests | [`scripts/project`](https://github.com/Rajsitaula/akshar/tree/main/scripts/project) | 1 | 23 | `python3 -B -m unittest -v scripts/project/test_project_automation.py` |
-| **Total** | - | **40** | **363** | See [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
-
-*Latest completed `Akshar CI` run on `main`: [`success`](https://github.com/Rajsitaula/akshar/actions/runs/50492697360) at commit `0ec8ddf5` (2026-12-19).*
+| **Total** | - | **45** | **395** | See [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
 <!-- AKSHAR:GENERATED:END id="test-suites" -->
 
 ---

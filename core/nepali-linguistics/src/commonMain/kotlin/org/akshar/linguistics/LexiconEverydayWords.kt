@@ -102,6 +102,7 @@ internal object LexiconEverydayWords {
 # Home and everyday objects
 घर 900 ghar
 कोठा 500 kotha
+बत्ती 450 batti
 ढोका 400 dhoka
 झ्याल 350 jhyal
 छत 300 chhat
@@ -342,6 +343,7 @@ internal object LexiconEverydayWords {
 प्यारी 300 pyari
 सुरक्षित 400 surakshit
 खतरनाक 300 khatarnak
+खतरा 450 khatra khatara
 उज्यालो 300 ujyalo
 अँध्यारो 300 andhyaro
 सेतो 350 seto

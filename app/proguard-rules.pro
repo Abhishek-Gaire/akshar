@@ -26,4 +26,23 @@
 }
 
 # @Serializable and @Polymorphic are used at runtime for polymorphic serialization.
--keepattributes RuntimeVisibleAnnotations,AnnotationDefault
+-keepattributes Signature,InnerClasses,EnclosingMethod,RuntimeVisibleAnnotations,AnnotationDefault
+
+# Keep custom kotlinx.serialization KSerializer implementations (e.g. FlorisLocale, FlorisRef, KeyType).
+-keep class * implements kotlinx.serialization.KSerializer {
+    public <init>(...);
+    public static ** INSTANCE;
+}
+
+# Keep Akshar shared KMP Nepali linguistics engine classes & data models intact in release builds.
+-keep class org.akshar.linguistics.** { *; }
+
+# Keep polymorphic text composers (including DevanagariUnicodeComposer) instantiated via ExtensionJsonConfig.
+-keep class dev.patrickgold.florisboard.ime.text.composing.** { *; }
+
+# Keep Navigation Compose @Serializable route destinations and runtime @Deeplink annotation.
+-keep @interface dev.patrickgold.florisboard.app.Deeplink { *; }
+-keep class dev.patrickgold.florisboard.app.Routes$** { *; }
+
+# Keep Rust JNI bridge methods intact.
+-keep class org.florisboard.libnative.** { *; }

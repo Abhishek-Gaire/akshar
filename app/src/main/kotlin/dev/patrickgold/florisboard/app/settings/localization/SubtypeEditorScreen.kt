@@ -64,6 +64,7 @@ import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
+import dev.patrickgold.florisboard.ime.core.AksharSubtypeDisplay
 import dev.patrickgold.florisboard.ime.core.DisplayLanguageNamesIn
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.core.SubtypeJsonConfig
@@ -204,6 +205,10 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
     val layoutExtensions by keyboardManager.resources.layouts.collectAsState()
     val popupMappings by keyboardManager.resources.popupMappings.collectAsState()
     val subtypePresets by keyboardManager.resources.subtypePresets.collectAsState()
+    val sortedSubtypePresets = remember(subtypePresets) {
+        AksharSubtypeDisplay.sortPresetsForPicker(subtypePresets)
+    }
+    val characterLayouts = layoutExtensions[LayoutType.CHARACTERS] ?: emptyMap()
 
     val subtypeEditor = rememberSaveable(saver = SubtypeEditorState.Saver) {
         val subtype = id?.let { subtypeManager.getSubtypeById(id) }
@@ -319,12 +324,12 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
                             }
                             list
                         }
-                        val suggestedPresets = remember(subtypePresets) {
+                        val suggestedPresets = remember(sortedSubtypePresets, systemLocales) {
                             val presets = mutableListOf<SubtypePreset>()
                             for (systemLocale in systemLocales) {
-                                subtypePresets.find { it.locale == systemLocale }?.let { presets.add(it) }
+                                presets.addAll(sortedSubtypePresets.filter { it.locale == systemLocale })
                             }
-                            presets
+                            AksharSubtypeDisplay.sortPresetsForPicker(presets.distinct())
                         }
                         if (suggestedPresets.isNotEmpty()) {
                             for (suggestedPreset in suggestedPresets) {
@@ -332,11 +337,14 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
                                     modifier = Modifier.clickable {
                                         subtypeEditor.applySubtype(suggestedPreset.toSubtype())
                                     },
-                                    text = when (displayLanguageNamesIn) {
-                                        DisplayLanguageNamesIn.SYSTEM_LOCALE -> suggestedPreset.locale.displayName()
-                                        DisplayLanguageNamesIn.NATIVE_LOCALE -> suggestedPreset.locale.displayName(suggestedPreset.locale)
-                                    },
-                                    secondaryText = suggestedPreset.preferred.characters.componentId,
+                                    text = AksharSubtypeDisplay.presetPickerTitle(
+                                        preset = suggestedPreset,
+                                        displayLanguageNamesIn = displayLanguageNamesIn,
+                                    ),
+                                    secondaryText = AksharSubtypeDisplay.presetPickerSubtitle(
+                                        preset = suggestedPreset,
+                                        layoutLabel = characterLayouts[suggestedPreset.preferred.characters]?.label,
+                                    ),
                                     colors = ListItemDefaults.colors(containerColor = CardDefaults.cardColors().containerColor),
                                 )
                             }
@@ -498,17 +506,20 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
                             .florisScrollbar(lazyListState, isVertical = true).weight(1f),
                         state = lazyListState,
                     ) {
-                        items(subtypePresets) { subtypePreset ->
+                        items(sortedSubtypePresets) { subtypePreset ->
                             JetPrefListItem(
                                 modifier = Modifier.clickable {
                                     subtypeEditor.applySubtype(subtypePreset.toSubtype())
                                     showSubtypePresetsDialog = false
                                 },
-                                text = when (displayLanguageNamesIn) {
-                                    DisplayLanguageNamesIn.SYSTEM_LOCALE -> subtypePreset.locale.displayName()
-                                    DisplayLanguageNamesIn.NATIVE_LOCALE -> subtypePreset.locale.displayName(subtypePreset.locale)
-                                },
-                                secondaryText = subtypePreset.preferred.characters.componentId,
+                                text = AksharSubtypeDisplay.presetPickerTitle(
+                                    preset = subtypePreset,
+                                    displayLanguageNamesIn = displayLanguageNamesIn,
+                                ),
+                                secondaryText = AksharSubtypeDisplay.presetPickerSubtitle(
+                                    preset = subtypePreset,
+                                    layoutLabel = characterLayouts[subtypePreset.preferred.characters]?.label,
+                                ),
                                 colors = ListItemDefaults.colors(containerColor = AlertDialogDefaults.containerColor),
                             )
                         }

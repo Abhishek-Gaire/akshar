@@ -235,6 +235,51 @@ def _validate_record_schema(
                 errors.append(
                     f"{dataset_name}:{line_no}: must_not_autocorrect=false requires expected != input"
                 )
+        if "is_valid_no_change" in record:
+            ivnc = record.get("is_valid_no_change")
+            if not isinstance(ivnc, bool):
+                errors.append(
+                    f"{dataset_name}:{line_no}: 'is_valid_no_change' must be a boolean"
+                )
+            elif isinstance(mna, bool) and ivnc != mna:
+                errors.append(
+                    f"{dataset_name}:{line_no}: 'is_valid_no_change' must match 'must_not_autocorrect'"
+                )
+
+    elif dataset_name == "contextual_prediction":
+        if "acceptable_alternatives" not in record:
+            errors.append(
+                f"{dataset_name}:{line_no}: missing required key 'acceptable_alternatives'"
+            )
+        else:
+            _validate_string_list(
+                errors,
+                dataset_name,
+                line_no,
+                "acceptable_alternatives",
+                record["acceptable_alternatives"],
+            )
+        prev = record.get("previous")
+        if not isinstance(prev, str) or not prev.strip():
+            errors.append(
+                f"{dataset_name}:{line_no}: 'previous' must be a non-empty string"
+            )
+        else:
+            _validate_nfc_field(errors, dataset_name, line_no, "previous", prev)
+        prev_prev = record.get("previous_previous")
+        if prev_prev is not None:
+            if not isinstance(prev_prev, str) or not prev_prev.strip():
+                errors.append(
+                    f"{dataset_name}:{line_no}: 'previous_previous' must be null or a non-empty string"
+                )
+            else:
+                _validate_nfc_field(errors, dataset_name, line_no, "previous_previous", prev_prev)
+        if isinstance(prev, str) and prev.strip() and isinstance(record.get("input"), str):
+            expected_input = f"{prev_prev} {prev}" if isinstance(prev_prev, str) and prev_prev.strip() else prev
+            if record["input"] != expected_input:
+                errors.append(
+                    f"{dataset_name}:{line_no}: 'input' ({record['input']!r}) must equal context ({expected_input!r})"
+                )
 
     elif dataset_name == "unicode_composition":
         op = record.get("operation")
@@ -571,6 +616,97 @@ def run_checks(
             f"does not match sum of dataset counts={total_actual_items}"
         )
 
+    # Verify strict cross-suite disjointness when manifest declares `disjoint_from`
+    disjoint_rel = manifest.get("disjoint_from")
+    if isinstance(disjoint_rel, str) and disjoint_rel.strip():
+        other_dir = (datasets_dir / disjoint_rel).resolve()
+        other_manifest_path = other_dir / "MANIFEST.json"
+        if not other_manifest_path.exists():
+            errors.append(f"MANIFEST.json: disjoint_from directory missing MANIFEST.json: {other_dir}")
+        else:
+            try:
+                other_manifest = json.loads(other_manifest_path.read_text(encoding="utf-8"))
+                other_ids: Dict[str, str] = {}
+                other_inputs_by_name: Dict[str, Set[str]] = {}
+                for other_entry in other_manifest.get("files", []):
+                    o_name = other_entry.get("name", "")
+                    o_path = other_dir / other_entry.get("path", "")
+                    if not o_path.exists():
+                        continue
+                    o_inputs = other_inputs_by_name.setdefault(o_name, set())
+                    for o_line in o_path.read_text(encoding="utf-8").splitlines():
+                        o_line = o_line.strip()
+                        if not o_line:
+                            continue
+                        o_rec = json.loads(o_line)
+                        if isinstance(o_rec.get("id"), str):
+                            other_ids[o_rec["id"]] = f"{o_name}"
+                        if isinstance(o_rec.get("input"), str):
+                            o_inputs.add(normalize_key(o_rec["input"]))
+                for name, records in datasets.items():
+                    o_inputs = other_inputs_by_name.get(name, set())
+                    for rec in records:
+                        rid = rec.get("id")
+                        if isinstance(rid, str) and rid in other_ids:
+                            errors.append(
+                                f"CROSS-SUITE OVERLAP [{name}:{rid}]: duplicate ID also exists in {other_manifest.get('dataset_version')}"
+                            )
+                        rin = rec.get("input")
+                        if isinstance(rin, str) and normalize_key(rin) in o_inputs:
+                            errors.append(
+                                f"CROSS-SUITE OVERLAP [{name}:{rid}]: input {rin!r} overlaps with {other_manifest.get('dataset_version')}"
+                            )
+            except (OSError, json.JSONDecodeError) as exc:
+                errors.append(f"Failed verifying disjoint_from manifest {other_manifest_path}: {exc}")
+
+    # Verify any registered expanded suites (e.g. 0.2.0-expanded under v2_realworld/)
+    expanded_results: Dict[str, Any] = {}
+    expanded_suites = manifest.get("expanded_suites")
+    if isinstance(expanded_suites, list):
+        for suite_entry in expanded_suites:
+            if not isinstance(suite_entry, dict):
+                errors.append("MANIFEST.json: expanded_suites entries must be objects")
+                continue
+            suite_ver = str(suite_entry.get("dataset_version", "<unknown>"))
+            suite_dir_rel = suite_entry.get("suite_dir", "")
+            suite_dir = (datasets_dir / suite_dir_rel).resolve()
+            if not suite_dir.is_dir():
+                errors.append(f"MANIFEST.json: expanded suite directory does not exist: {suite_dir_rel}")
+                continue
+            sub_res = run_checks(datasets_dir=suite_dir)
+            expanded_results[suite_ver] = {
+                "passed": sub_res["passed"],
+                "total_items": sub_res.get("total_items", 0),
+                "status": sub_res.get("status"),
+                "datasets": sub_res.get("datasets", {}),
+            }
+            if not sub_res["passed"]:
+                for sub_err in sub_res["errors"]:
+                    errors.append(f"expanded_suite[{suite_ver}]: {sub_err}")
+            if suite_entry.get("total_items") != sub_res.get("total_items"):
+                errors.append(
+                    f"MANIFEST.json: expanded_suite[{suite_ver}] total_items={suite_entry.get('total_items')} "
+                    f"does not match sub-manifest total_items={sub_res.get('total_items')}"
+                )
+            for f_entry in suite_entry.get("files", []):
+                f_name = f_entry.get("name", "<unknown>")
+                f_path = datasets_dir / f_entry.get("path", "")
+                if not f_path.exists():
+                    errors.append(f"MANIFEST.json: expanded_suite[{suite_ver}] file missing: {f_entry.get('path')}")
+                    continue
+                actual_sha = sha256_file(f_path)
+                if actual_sha != f_entry.get("sha256"):
+                    errors.append(
+                        f"SHA-256 mismatch for expanded_suite[{suite_ver}] {f_entry.get('path')}: "
+                        f"manifest={f_entry.get('sha256')}, actual={actual_sha}"
+                    )
+                sub_ds = sub_res.get("datasets", {}).get(f_name)
+                if not sub_ds or sub_ds.get("item_count") != f_entry.get("item_count"):
+                    errors.append(
+                        f"Item count mismatch for expanded_suite[{suite_ver}] {f_name}: "
+                        f"root_manifest={f_entry.get('item_count')}, sub_manifest={sub_ds.get('item_count') if sub_ds else None}"
+                    )
+
     # Cross-dataset training-pair leakage check
     leakage_findings: List[Dict[str, Any]] = []
     if training_pair_paths:
@@ -624,6 +760,7 @@ def run_checks(
         "total_items": total_actual_items,
         "datasets_dir": str(datasets_dir),
         "datasets": dataset_stats,
+        "expanded_suites": expanded_results,
         "training_pairs_checked": [str(p) for p in training_pair_paths],
         "leakage_findings": leakage_findings,
         "errors": errors,
@@ -657,6 +794,14 @@ def _format_text_report(result: Dict[str, Any]) -> str:
         lines.append(
             f"  - {name} ({info['path']}): {info['item_count']} items | sha256={info['sha256'][:16]}..."
         )
+    if result.get("expanded_suites"):
+        lines.append("")
+        lines.append("Expanded Suites Verified:")
+        for sver, sinfo in result["expanded_suites"].items():
+            status_str = "PASS" if sinfo.get("passed") else "FAIL"
+            lines.append(
+                f"  - {sver} ({sinfo.get('status')}): {sinfo.get('total_items')} items [{status_str}]"
+            )
     if result.get("training_pairs_checked"):
         lines.append("")
         lines.append(

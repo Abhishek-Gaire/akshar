@@ -50,11 +50,46 @@ object FlorisImeSizing {
      *
      * Keeping total height dependent only on the user's keyboard height setting and optional
      * number row (rather than each subtype's internal character row count) prevents vertical
-     * jumping when switching between 4-row layouts (English QWERTY, Romanized Nepali) and 5-row
-     * layouts (Traditional Bakaman, Preeti, Direct Nepali Alphabet).
+     * jumping when switching between 4-row layouts (English QWERTY, Romanized Nepali, Nepali
+     * Unicode Phonetic) and 5-row layouts (Traditional Bakaman, Preeti, Direct Nepali Alphabet).
      */
     internal fun effectiveSizingRowCount(numberRowEnabled: Boolean): Int {
         return if (numberRowEnabled) NUMBER_ROW_COUNT else BASELINE_ROW_COUNT
+    }
+
+    /**
+     * Computes the per-row touch height inside the layout-invariant keyboard container so all
+     * layouts (4-row and 5-row without number row; 5-row and 6-row with number row) fill the
+     * exact same total height without vertical jumping or key overlap.
+     */
+    internal fun computeDesiredRowHeightPx(
+        keyboardHeightPx: Float,
+        rowBaseHeightPx: Float,
+        keyboardRowCount: Int,
+    ): Float {
+        val safeRowCount = keyboardRowCount.coerceAtLeast(1)
+        return (keyboardHeightPx / safeRowCount).coerceAtMost(rowBaseHeightPx * 1.12f)
+    }
+
+    /**
+     * Scales vertical key margins strictly by actual vertical row compression relative to
+     * [rowBaseHeightPx], so 4-row layouts (including Nepali Unicode Phonetic, Romanized, and
+     * English QWERTY) keep identical key margins whether or not the optional number row is on,
+     * while denser 5-row/6-row layouts (Bakaman, Preeti, Direct Alphabet) stay proportionally
+     * crisp inside the shared container height.
+     */
+    internal fun computeEffectiveKeyMarginV(
+        baseKeyMarginV: Float,
+        keyboardHeightPx: Float,
+        rowBaseHeightPx: Float,
+        keyboardRowCount: Int,
+    ): Float {
+        if (baseKeyMarginV <= 0f || rowBaseHeightPx <= 0f || keyboardHeightPx <= 0f) {
+            return baseKeyMarginV.coerceAtLeast(0f)
+        }
+        val rowHeight = computeDesiredRowHeightPx(keyboardHeightPx, rowBaseHeightPx, keyboardRowCount)
+        val compressionRatio = (rowHeight / rowBaseHeightPx).coerceIn(0.65f, 1.0f)
+        return baseKeyMarginV * compressionRatio
     }
 
     val keyboardRowBaseHeight: Dp

@@ -18,9 +18,10 @@ A Nepali keyboard benchmark is only credible if its ground truth, measurement pr
    - **NEVER fabricate, estimate, extrapolate, or back-fill benchmark scores, latency percentiles, memory footprints, or battery numbers.**
    - **NEVER claim Akshar matches or outperforms Gboard** without reproducible, timestamped measurements taken under comparable conditions on real hardware.
    - Any metric not explicitly measured in a run MUST be printed as **`NOT_MEASURED`** (enforced automatically by [`benchmarks/tools/evaluate.py`](../benchmarks/tools/evaluate.py)).
-3. **Honest Dataset Maturity Disclosure (`[PROVISIONAL_SEED]`):**
-   - The current seed dataset (`0.1.0-seed` / `seed-v1`, **215 curated items** across 4 JSONL files) is an **initial curated seed** toward Akshar's **5,000-example human-verified benchmark target**.
-   - Its manifest status is explicitly `"provisional_seed_awaiting_linguist_review"`. No report may present `0.1.0-seed` as the completed 5,000-example benchmark.
+3. **Honest Dataset Maturity Disclosure (`[PROVISIONAL_SEED]` / `[PROVISIONAL_EXPANDED]`):**
+   - The frozen initial seed dataset (`0.1.0-seed` / `seed-v1`, **215 curated items** across 4 JSONL files, `status: provisional_seed_awaiting_linguist_review`) is preserved unchanged for historical comparability.
+   - The expanded real-world evaluation suite (`0.2.0-expanded` / `v2_realworld`, **490 curated items** across 4 JSONL files, `status: provisional_curated_realworld_eval`, `human_verified: false`, `split: eval_v2`) is strictly disjoint from `0.1.0-seed` and adds colloquial Nepali, alternative Romanizations, Nepali proper nouns, inflections/verb conjugations, code-switching, expanded Devanagari typos + FAR negative cases, and a dedicated contextual next-word prediction track.
+   - Together they total **705 provisional curated items** toward Akshar's **5,000-example human-verified benchmark target**. No report may present either suite as the completed 5,000-example human-verified benchmark.
 4. **Strict Offline vs. Online Separation:**
    - Akshar's core language engine operates **100% offline** with zero network permissions.
    - External baselines such as Google Gboard MUST be measured and reported **separately** in **Offline Mode** (Airplane Mode ON, Wi-Fi/Cellular OFF) and **Online Mode** (Wi-Fi/Cellular ON). Offline and online scores MUST NEVER be averaged or compared without explicit mode labels.
@@ -31,7 +32,8 @@ A Nepali keyboard benchmark is only credible if its ground truth, measurement pr
 
 | Tag | Meaning |
 | :--- | :--- |
-| **`[PROVISIONAL_SEED]`** | Curated initial `0.1.0-seed` benchmark suite (215 items) awaiting independent native Nepali linguist review and expansion toward 5,000 examples. |
+| **`[PROVISIONAL_SEED]`** | Frozen initial `0.1.0-seed` benchmark suite (215 items) awaiting independent native Nepali linguist review. |
+| **`[PROVISIONAL_EXPANDED]`** | Curated `0.2.0-expanded` (`v2_realworld`, 490 items, strictly disjoint from `0.1.0-seed`) awaiting independent native Nepali linguist review toward the 5,000-example target. |
 | **`[TARGET]`** | Engineering aspiration or release gate criterion - **not** an observed measurement. |
 | **`[MEASURED]`** | Real empirical output recorded with exact Git SHA, dataset manifest SHA-256, device model, OS version, network mode, and raw prediction artifacts. |
 | **`[NOT_MEASURED]`** | Metric not executed in the reported run; must remain literally `NOT_MEASURED`. |
@@ -50,7 +52,19 @@ All seed datasets are pinned in [`benchmarks/datasets/MANIFEST.json`](../benchma
 | [`romanized_sentences.jsonl`](../benchmarks/datasets/romanized_sentences.jsonl) | **30** | `mixed_nepali_english` (10), `colloquial_chat` (8), `formal_and_greetings` (6), `questions_and_dates` (6) - all 1:1 word-aligned | Top-1, Top-3, CER, WER, Context Disambiguation |
 | [`spelling_correction.jsonl`](../benchmarks/datasets/spelling_correction.jsonl) | **40** | `typo_correction` (20 genuine Devanagari typos) + 20 valid Nepali proper nouns / cultural / colloquial / literary words (`must_not_autocorrect: true`) | Correction Top-1/Top-3, Correction CER, **False Autocorrection Rate (FAR)** |
 | [`unicode_composition.jsonl`](../benchmarks/datasets/unicode_composition.jsonl) | **25** | `devanagari_conjunct` (8), `eyelash_ra` (5), `preeti_ikar_reorder` (6), `akshara_deletion` (6) | Strict Codepoint Exact Match |
-| **Total (`0.1.0-seed`)** | **215** | **Initial curated seed (4.3% of 5,000-example target)** | All linguistic & Unicode seed checks |
+| **Total (`0.1.0-seed`)** | **215** | **Frozen initial curated seed (4.3% of 5,000-example target)** | All linguistic & Unicode seed checks |
+
+### 2.1b Expanded Real-World Suite (`0.2.0-expanded` / `v2_realworld`) `[PROVISIONAL_EXPANDED]`
+
+Pinned in [`benchmarks/datasets/v2_realworld/MANIFEST.json`](../benchmarks/datasets/v2_realworld/MANIFEST.json) and cross-registered in [`benchmarks/datasets/MANIFEST.json`](../benchmarks/datasets/MANIFEST.json) (`license: CC0-1.0`, `status: provisional_curated_realworld_eval`, `human_verified: false`, `split: eval_v2`, strictly disjoint from `0.1.0-seed`):
+
+| Dataset File | Items | Categories Covered | Primary Metrics |
+| :--- | ---: | :--- | :--- |
+| [`v2_realworld/romanized_words.jsonl`](../benchmarks/datasets/v2_realworld/romanized_words.jsonl) | **270** | `colloquial_conversational` (60), `romanized_variation` (55), `nepali_proper_nouns` (40), `inflections_and_verbs` (45), `ambiguous_phonetic` (25), `english_preservation` (45) | Top-1, Top-3, Top-5, CER, English Preservation Rate |
+| [`v2_realworld/romanized_sentences.jsonl`](../benchmarks/datasets/v2_realworld/romanized_sentences.jsonl) | **65** | `work_and_code_switch` (16), `daily_chat` (15), `travel_and_weather` (12), `food_and_family` (12), `formal_news_and_polite` (10) - all 1:1 word-aligned | Top-1, Top-3, CER, WER, Context Disambiguation |
+| [`v2_realworld/spelling_correction.jsonl`](../benchmarks/datasets/v2_realworld/spelling_correction.jsonl) | **110** | `typo_correction` (60 genuine Devanagari typos) + 50 valid inflections, proper nouns, colloquialisms & compounds (`must_not_autocorrect: true`, `is_valid_no_change: true`) | Correction Top-1/Top-3, Correction CER, **False Autocorrection Rate (FAR)** |
+| [`v2_realworld/contextual_prediction.jsonl`](../benchmarks/datasets/v2_realworld/contextual_prediction.jsonl) | **45** | `bigram_everyday_collocations` (13), `bigram_greetings_and_chat` (12), `trigram_conversational` (10), `trigram_realworld_challenge` (10) | Contextual Next-Word Top-1, Top-3, Top-5 |
+| **Total (`0.2.0-expanded`)** | **490** | **Provisional real-world eval (705 combined provisional items with `0.1.0-seed`)** | Real-world Nepali typing & next-word prediction |
 
 ### 2.2 Expansion Path to `1.0.0` (5,000 Human-Verified Examples) `[TARGET]`
 
@@ -128,7 +142,7 @@ Every comprehensive Akshar release benchmark report covers **all 16 categories**
 - **Scope:** Two sub-capabilities:
   1. **In-Context Transliteration Disambiguation:** Selecting contextually right Devanagari homographs (`pani` → `पनि` vs `पानी`, exercised in `rs-029` and `rs-030` of `romanized_sentences.jsonl`).
   2. **Next-Word Prediction & Keystroke Savings Rate (KSR):** Given committed prefix tokens $(w_1, \dots, w_{t-1})$, measuring Top-1 / Top-3 next-word recall and $\text{KSR} = 1 - \frac{\text{keystrokes\_with\_prediction}}{\text{keystrokes\_without\_prediction}}$.
-- **Current Status:** Dedicated next-word prediction split is scheduled for `0.2.0-reviewed`; until measured, `contextual_next_word_top1` and `contextual_next_word_top3` remain `NOT_MEASURED`.
+- **Current Status:** A provisional 45-item dedicated next-word prediction track (`benchmarks/datasets/v2_realworld/contextual_prediction.jsonl`) is included in `0.2.0-expanded`, alongside sentence-level next-word probing in `AksharBenchmarkCli`. For suites without `contextual_prediction.jsonl` or runs without `--device-info` telemetry, `contextual_next_word_top1` and `contextual_next_word_top3` remain `NOT_MEASURED`.
 
 ### Category 11: Offline vs. Online Separation
 - **Protocol:** Every benchmark report MUST record `network_mode` as one of:
@@ -257,7 +271,8 @@ python3 benchmarks/tools/check_leakage.py \
 4. Strict Unicode NFC compliance on every Devanagari and Latin field (including catching Unicode Composition Exclusions and decomposed nuktas).
 5. Strict per-dataset schema invariants (including 1:1 sentence `word_alignments` reconstruction, `must_not_autocorrect` polarity checks, and `expected_codepoints` exact match for Unicode composition cases).
 6. Zero duplicate IDs globally and zero duplicate normalized inputs within any dataset or category.
-7. Zero overlap against all supplied `--training-pairs` files (JSONL, TSV, or CSV).
+7. Strict cross-suite disjointness between frozen `0.1.0-seed` and expanded suites (`0.2.0-expanded`), ensuring zero shared IDs and zero exact-input overlap.
+8. Zero overlap against all supplied `--training-pairs` files (JSONL, TSV, or CSV).
 
 ### 5.4 Human Linguist Review & Version Freezing
 - Before promoting `0.1.0-seed` (`provisional_seed_awaiting_linguist_review`) to a reviewed release (`0.2.0+` / `1.0.0`), at least two independent native Nepali reviewers verify orthography, naturalness, regional balance, and `acceptable_alternatives`.

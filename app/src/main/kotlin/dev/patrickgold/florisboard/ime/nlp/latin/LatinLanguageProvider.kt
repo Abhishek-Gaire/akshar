@@ -20,8 +20,10 @@ package dev.patrickgold.florisboard.ime.nlp.latin
 import android.content.Context
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.appContext
+import dev.patrickgold.florisboard.editorInstance
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.editor.EditorContent
+import dev.patrickgold.florisboard.ime.nlp.AksharInputPolicy
 import dev.patrickgold.florisboard.ime.nlp.SpellingProvider
 import dev.patrickgold.florisboard.ime.nlp.SpellingResult
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
@@ -52,6 +54,7 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
 
     private val prefs by FlorisPreferenceStore
     private val appContext by context.appContext()
+    private val editorInstance by context.editorInstance()
     private val keyboardManager by context.keyboardManager()
 
     private val wordData = guardedByLock { mutableMapOf<String, Int>() }
@@ -116,6 +119,12 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
     ): List<SuggestionCandidate> {
+        val keyVariation = keyboardManager.activeState.keyVariation
+        val inputVariation = editorInstance.activeInfo.inputAttributes.variation
+        if (AksharInputPolicy.isPasswordField(keyVariation, inputVariation)) {
+            return emptyList()
+        }
+        val allowAutoCommit = AksharInputPolicy.isAutoCommitAllowedForField(keyVariation, inputVariation)
         AksharLinguisticsStore.ensureLoaded(context)
         val limit = maxCandidateCount.coerceIn(1, 8)
         val raw = content.composingText
@@ -132,17 +141,18 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
             previousWord = prevWord,
             maxCandidates = limit,
             allowPossiblyOffensive = allowPossiblyOffensive,
-            autocorrectEnabled = prefs.correction.autoCorrect.get(),
+            autocorrectEnabled = allowAutoCommit && prefs.correction.autoCorrect.get(),
             overlay = overlay,
         )
         return candidates.map { candidate ->
             WordSuggestionCandidate(
                 text = candidate.text,
-                secondaryText = if (raw.isNotBlank() && !candidate.isVerbatim && candidate.text != raw) raw else null,
+                secondaryText = null,
                 confidence = candidate.confidence.coerceIn(0.0, 1.0),
-                isEligibleForAutoCommit = candidate.isAutoCommit,
+                isEligibleForAutoCommit = allowAutoCommit && candidate.isAutoCommit,
                 isEligibleForUserRemoval = !candidate.isVerbatim,
                 sourceProvider = this,
+                rawTypedText = raw.takeIf { it.isNotBlank() && !candidate.isVerbatim && !candidate.text.equals(it, ignoreCase = true) },
             )
         }
     }
@@ -152,9 +162,17 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
     }
 
     override suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {
-        val rawTyped = candidate.secondaryText?.toString().orEmpty()
+        val rawTyped = (candidate as? WordSuggestionCandidate)?.rawTypedText?.toString()
+            ?: candidate.secondaryText?.toString().orEmpty()
         val rejected = candidate.text.toString()
-        val isPrivate = keyboardManager.activeState.isIncognitoMode
+        val activeState = keyboardManager.activeState
+        val activeInfo = editorInstance.activeInfo
+        val isPrivate = AksharInputPolicy.isPrivateOrSensitiveInput(
+            isIncognitoMode = activeState.isIncognitoMode,
+            flagNoPersonalizedLearning = activeInfo.imeOptions.flagNoPersonalizedLearning,
+            keyVariation = activeState.keyVariation,
+            inputVariation = activeInfo.inputAttributes.variation,
+        )
         if (rawTyped.isNotEmpty() && rejected.isNotEmpty()) {
             AksharLinguisticsStore.recordRejection(
                 rawTyped = rawTyped,

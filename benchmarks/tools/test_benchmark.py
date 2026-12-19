@@ -37,6 +37,7 @@ except ImportError:
     import metrics  # type: ignore[no-redef]
 
 REPO_DATASETS_DIR = Path(__file__).resolve().parent.parent / "datasets"
+REPO_V2_DATASETS_DIR = REPO_DATASETS_DIR / "v2_realworld"
 
 
 class TestMetrics(unittest.TestCase):
@@ -293,6 +294,40 @@ class TestLeakageAndManifest(unittest.TestCase):
             self.assertGreater(vc["vocab_coverage_ratio"], 0.0)
             self.assertEqual(vc["covered_tokens"], 3)
 
+    def test_v2_realworld_expanded_suite_passes_and_is_disjoint_from_seed(self) -> None:
+        result = check_leakage.run_checks(REPO_V2_DATASETS_DIR)
+        self.assertTrue(result["passed"], f"Unexpected v2 errors: {result['errors']}")
+        self.assertEqual(result["dataset_version"], "0.2.0-expanded")
+        self.assertEqual(result["status"], "provisional_curated_realworld_eval")
+        self.assertGreaterEqual(result["datasets"]["romanized_words"]["item_count"], 220)
+        self.assertGreaterEqual(result["datasets"]["romanized_sentences"]["item_count"], 60)
+        self.assertGreaterEqual(result["datasets"]["spelling_correction"]["item_count"], 100)
+        self.assertGreaterEqual(result["datasets"]["contextual_prediction"]["item_count"], 40)
+
+        root_res = check_leakage.run_checks(REPO_DATASETS_DIR)
+        self.assertTrue(root_res["passed"], f"Unexpected root errors: {root_res['errors']}")
+        self.assertIn("0.2.0-expanded", root_res["expanded_suites"])
+        self.assertTrue(root_res["expanded_suites"]["0.2.0-expanded"]["passed"])
+
+    def test_cross_suite_overlap_between_seed_and_v2_detected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ds_dir = self._copy_datasets(Path(tmp))
+            v2_dir = ds_dir / "v2_realworld"
+            rw_path = v2_dir / "romanized_words.jsonl"
+            overlap_rec = json.dumps({
+                "id": "rw2-999",
+                "input": "namaste",
+                "expected": "नमस्ते",
+                "acceptable_alternatives": [],
+                "category": "colloquial_conversational",
+                "script_target": "devanagari",
+            }, ensure_ascii=False)
+            rw_path.write_text(rw_path.read_text(encoding="utf-8") + overlap_rec + "\n", encoding="utf-8")
+            self._update_manifest_hashes(v2_dir)
+            result = check_leakage.run_checks(v2_dir)
+            self.assertFalse(result["passed"])
+            self.assertTrue(any("CROSS-SUITE OVERLAP" in e for e in result["errors"]))
+
 
 class TestEvaluatorEndToEnd(unittest.TestCase):
     """End-to-end tests for benchmarks/tools/evaluate.py on mock engine predictions."""
@@ -490,6 +525,42 @@ class TestEvaluatorEndToEnd(unittest.TestCase):
             )
             with self.assertRaises(ValueError):
                 evaluate.evaluate_predictions(pred_path, REPO_DATASETS_DIR)
+
+    def test_v2_realworld_evaluator_scores_contextual_prediction(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            _, v2_datasets = evaluate.load_datasets(REPO_V2_DATASETS_DIR)
+            pred_lines: List[str] = []
+            for idx, rec in enumerate(v2_datasets["contextual_prediction"]):
+                if idx == 0:
+                    cands = ["गलत", rec["expected"], "अन्य"]  # rank 2 -> misses top1, hits top3
+                elif idx == 1:
+                    cands = ["क", "ख", "ग", rec["expected"], "ङ"]  # rank 4 -> misses top3, hits top5
+                else:
+                    cands = [rec["expected"]]
+                pred_lines.append(json.dumps({
+                    "id": rec["id"],
+                    "candidates": cands,
+                    "auto_commit": None,
+                    "latency_ms": 0.15,
+                }, ensure_ascii=False))
+            pred_path = tmp_path / "v2_cp_preds.jsonl"
+            pred_path.write_text("\n".join(pred_lines) + "\n", encoding="utf-8")
+
+            report = evaluate.evaluate_predictions(pred_path, REPO_V2_DATASETS_DIR)
+            self.assertEqual(report["dataset_version"], "0.2.0-expanded")
+            cp = report["results"]["contextual_prediction"]
+            total_cp = len(v2_datasets["contextual_prediction"])
+            self.assertEqual(cp["status"], "MEASURED")
+            self.assertEqual(cp["evaluated_items"], total_cp)
+            self.assertAlmostEqual(cp["top1_accuracy"], (total_cp - 2) / total_cp, places=5)
+            self.assertAlmostEqual(cp["top3_accuracy"], (total_cp - 1) / total_cp, places=5)
+            self.assertAlmostEqual(cp["top5_accuracy"], 1.0, places=5)
+
+            md = evaluate.render_markdown(report)
+            self.assertIn("0.2.0-expanded", md)
+            self.assertIn("`contextual_prediction`", md)
+            self.assertIn("Contextual Next-Word Prediction Per-Category Breakdown", md)
 
 
 if __name__ == "__main__":

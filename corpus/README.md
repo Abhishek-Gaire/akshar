@@ -6,9 +6,8 @@ Akshar Corpus provides clean schemas, cryptographic provenance manifests, strict
 
 > [!IMPORTANT]
 > **Truth & Provenance Disclosure:**
-> - The project owner has **NOT** provided any personal Nepali dictionary yet.
-> - The Phase 1 ~1,575-word starter lexicon (+ 110 bigrams) inside `core/nepali-linguistics` is **provisional / auto-generated** (`generated` tier).
-> - The Phase 2 50,000-word `ne_NP` (LibreOffice / Madan Puraskar Pustakalaya, `LGPL-2.1-only`) and 58,000-word `en_US` (SCOWL Size 60, `SCOWL-Permissive` / `MIT`) dictionaries are **imported** third-party open-source datasets with **provisional frequency weights**.
+> - An owner-supplied Nepali headword dataset (`sabdakosh.json`) has been processed locally under gitignored `local-datasets/` for offline evaluation, and remains **quarantined outside public Git and public APKs** until its source and open-source redistribution rights are confirmed.
+> - Public releases bundle **only** license-verified open dictionaries: the Phase 2 50,000-word `ne_NP` (LibreOffice / Madan Puraskar Pustakalaya, `LGPL-2.1-only`) and 58,000-word `en_US` (SCOWL Size 60, `SCOWL-Permissive` / `MIT`) dictionaries with **provisional frequency weights**, plus the Phase 1 starter fallback lexicon (`generated` tier).
 > - Every count listed below distinguishes **verified current inventory** from **future collection targets**.
 
 ---

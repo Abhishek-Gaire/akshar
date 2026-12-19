@@ -53,7 +53,7 @@ object AksharBenchmarkCli {
     @JvmStatic
     fun main(args: Array<String>) {
         val opts = parseArgs(args)
-        val datasetsDir = File(opts["datasets-dir"] ?: "benchmarks/datasets")
+        val datasetsDir = File(opts["suite-dir"] ?: opts["datasets-dir"] ?: "benchmarks/datasets")
         val predictionsOut = File(opts["predictions-out"] ?: "build/benchmark/predictions.jsonl")
         val deviceInfoOut = File(opts["device-info-out"] ?: "build/benchmark/device-info.json")
         val neAkdFile = opts["ne-akd"]?.let { File(it) }?.takeIf { it.isFile }
@@ -275,6 +275,32 @@ object AksharBenchmarkCli {
             }
         }
 
+        // 5. contextual_prediction.jsonl (dedicated next-word prediction suite when present)
+        val cpFile = File(datasetsDir, "contextual_prediction.jsonl")
+        if (cpFile.isFile) {
+            for (rec in readJsonl(cpFile)) {
+                val id = rec.str("id")
+                val prev = rec.str("previous")
+                val prevPrev = rec["previous_previous"]?.jsonPrimitive?.contentOrNull
+                    ?.takeIf { it.isNotBlank() }
+                val t0 = System.nanoTime()
+                val preds = predictor.predictNextWords(
+                    previousNepaliWord = prev,
+                    maxCandidates = 5,
+                    previousPreviousNepaliWord = prevPrev,
+                )
+                val latencyMs = (System.nanoTime() - t0) / 1_000_000.0
+                predictionLines.add(
+                    formatPredictionLine(
+                        id = id,
+                        candidates = preds.map { it.text },
+                        autoCommit = null,
+                        latencyMs = latencyMs,
+                    )
+                )
+            }
+        }
+
         predictionsOut.parentFile?.mkdirs()
         predictionsOut.writeText(predictionLines.joinToString("\n") + "\n", StandardCharsets.UTF_8)
 
@@ -368,6 +394,9 @@ object AksharBenchmarkCli {
             perTokenAlts.add(wrapped)
             if (DevanagariUnicodeComposer.containsDevanagari(topText)) {
                 prevPrevNepali = prevNepali
+                prevNepali = topText
+            } else if (topText.isNotEmpty() && topText.all { it in 'a'..'z' || it in 'A'..'Z' }) {
+                prevPrevNepali = null
                 prevNepali = topText
             } else {
                 prevPrevNepali = null

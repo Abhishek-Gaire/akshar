@@ -21,8 +21,7 @@ import dev.patrickgold.florisboard.editorInstance
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.editor.EditorContent
 import dev.patrickgold.florisboard.ime.editor.EditorRange
-import dev.patrickgold.florisboard.ime.editor.InputAttributes
-import dev.patrickgold.florisboard.ime.text.key.KeyVariation
+import dev.patrickgold.florisboard.ime.nlp.AksharInputPolicy
 import dev.patrickgold.florisboard.ime.nlp.BreakIteratorGroup
 import dev.patrickgold.florisboard.ime.nlp.SpellingProvider
 import dev.patrickgold.florisboard.ime.nlp.SpellingResult
@@ -30,7 +29,6 @@ import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.SuggestionProvider
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.keyboardManager
-import org.akshar.linguistics.DevanagariScript
 import org.akshar.linguistics.TransliterationCandidate
 
 /**
@@ -103,6 +101,13 @@ class NepaliDevanagariProvider(
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
     ): List<SuggestionCandidate> {
+        if (AksharInputPolicy.isPasswordField(
+                keyVariation = keyboardManager.activeState.keyVariation,
+                inputVariation = editorInstance.activeInfo.inputAttributes.variation,
+            )
+        ) {
+            return emptyList()
+        }
         AksharLinguisticsStore.ensureLoaded(context)
         val limit = maxCandidateCount.coerceIn(1, 8)
         val composing = content.composingText
@@ -164,12 +169,13 @@ class NepaliDevanagariProvider(
         return results.map { candidate ->
             WordSuggestionCandidate(
                 text = candidate.text,
-                secondaryText = if (composing.isNotBlank() && candidate.text != composing) composing else null,
+                secondaryText = null,
                 confidence = candidate.confidence.coerceIn(0.0, 1.0),
                 // Conservative Bakaman/Devanagari default: suggest only, never force-replace
                 isEligibleForAutoCommit = false,
                 isEligibleForUserRemoval = !candidate.isVerbatim,
                 sourceProvider = this,
+                rawTypedText = composing.takeIf { it.isNotBlank() && candidate.text != it },
             )
         }
     }
@@ -180,19 +186,7 @@ class NepaliDevanagariProvider(
         breakIterators: BreakIteratorGroup,
         localLastCommitPosition: Int,
     ): EditorRange {
-        val end = textBeforeSelection.length
-        if (end == 0) return EditorRange.Unspecified
-        val floor = localLastCommitPosition.coerceIn(0, end)
-        var start = end
-        while (start > floor) {
-            val ch = textBeforeSelection[start - 1]
-            if (DevanagariScript.isDevanagari(ch) || ch == '\u200D' || ch == '\u200C') {
-                start--
-            } else {
-                break
-            }
-        }
-        return if (start < end) EditorRange(start, end) else EditorRange.Unspecified
+        return AksharInputPolicy.findDevanagariComposingRange(textBeforeSelection, localLastCommitPosition)
     }
 
     override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
@@ -216,19 +210,17 @@ class NepaliDevanagariProvider(
     private fun isPrivateOrSensitiveInput(): Boolean {
         val activeState = keyboardManager.activeState
         val activeInfo = editorInstance.activeInfo
-        if (activeState.isIncognitoMode) return true
-        if (activeInfo.imeOptions.flagNoPersonalizedLearning) return true
-        if (activeState.keyVariation == KeyVariation.PASSWORD) return true
-        return when (activeInfo.inputAttributes.variation) {
-            InputAttributes.Variation.PASSWORD,
-            InputAttributes.Variation.VISIBLE_PASSWORD,
-            InputAttributes.Variation.WEB_PASSWORD -> true
-            else -> false
-        }
+        return AksharInputPolicy.isPrivateOrSensitiveInput(
+            isIncognitoMode = activeState.isIncognitoMode,
+            flagNoPersonalizedLearning = activeInfo.imeOptions.flagNoPersonalizedLearning,
+            keyVariation = activeState.keyVariation,
+            inputVariation = activeInfo.inputAttributes.variation,
+        )
     }
 
     override suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {
-        val rawTyped = candidate.secondaryText?.toString().orEmpty()
+        val rawTyped = (candidate as? WordSuggestionCandidate)?.rawTypedText?.toString()
+            ?: candidate.secondaryText?.toString().orEmpty()
         val rejected = candidate.text.toString()
         val isPrivate = isPrivateOrSensitiveInput()
         if (rawTyped.isNotEmpty() && rejected.isNotEmpty()) {
@@ -254,11 +246,11 @@ class NepaliDevanagariProvider(
     ): Pair<String?, String?> {
         val prefix = textBeforeSelection.removeSuffix(currentComposing).trimEnd()
         if (prefix.isEmpty()) return null to null
-        val breakChars = charArrayOf(' ', '\n', '\t', '।', '॥', ',', '?', '!')
+        val breakChars = charArrayOf(' ', '\n', '\t', '.', '।', '॥', ',', '?', '!')
         val lastBreak = prefix.lastIndexOfAny(breakChars)
         val prev = (if (lastBreak >= 0) prefix.substring(lastBreak + 1) else prefix).takeIf { it.isNotBlank() }
         if (prev == null || lastBreak <= 0) return prev to null
-        if (prefix[lastBreak] in charArrayOf('।', '॥', '?', '!', '\n')) return prev to null
+        if (prefix[lastBreak] in charArrayOf('.', '।', '॥', '?', '!', '\n')) return prev to null
         val beforePrev = prefix.substring(0, lastBreak).trimEnd()
         if (beforePrev.isEmpty()) return prev to null
         val prevBreak = beforePrev.lastIndexOfAny(breakChars)

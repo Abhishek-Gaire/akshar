@@ -34,7 +34,7 @@ Key automated invariants:
 ## Current Dataset Catalog & Collection Targets
 
 <!-- AKSHAR:GENERATED:START id="corpus-catalog" -->
-> This catalog reports exact, verifiable counts only. No personal Nepali dictionary has been supplied by the project owner yet. Phase 1 starter lexicon entries are provisional/generated. Phase 2 ne_NP (MPP, LGPL-2.1) and en_US (SCOWL, Permissive) dictionaries are imported third-party datasets with provisional frequency weights.
+> This catalog reports exact, verifiable public inventory counts only. An owner-supplied Nepali headword dataset (sabdakosh.json) has been processed locally under gitignored local-datasets/ for evaluation and remains quarantined outside public Git and public APKs pending redistribution license confirmation. Phase 1 starter lexicon entries are provisional/generated, and bundled public ne_NP (MPP, LGPL-2.1) and en_US (SCOWL, Permissive) dictionaries carry provisional frequency weights.
 
 ### Collection Targets vs. Verified Counts
 

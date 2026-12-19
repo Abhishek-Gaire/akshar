@@ -37,6 +37,8 @@ object NepaliMorphologyEngine {
         NU_FAMILY,
         CONSONANT_ATTACH,
         E_VOWEL,
+        I_COMPOUND,
+        AU_VOWEL,
         PAST_Y,
     }
 
@@ -58,6 +60,27 @@ object NepaliMorphologyEngine {
     private const val CANDRABINDU: Char = DevanagariScript.CANDRABINDU
     private const val ZWJ: Char = DevanagariScript.ZWJ
     private const val MATRA_E: Char = DevanagariScript.VOWEL_SIGN_E
+    private const val MATRA_I: Char = DevanagariScript.VOWEL_SIGN_I
+    private const val MATRA_AU: Char = DevanagariScript.VOWEL_SIGN_AU
+
+    /**
+     * Common English loanword stems in Nepali-English typing when directly suffixed with a
+     * Nepali nominal postposition (e.g. `schoolbata` -> `स्कुलबाट`, `officema` -> `अफिसमा`).
+     * Never used for standalone English tokens.
+     */
+    private val LOANWORD_NOMINAL_STEMS: Map<String, String> = mapOf(
+        "school" to "स्कुल",
+        "college" to "कलेज",
+        "office" to "अफिस",
+        "hospital" to "अस्पताल",
+        "hotel" to "होटल",
+        "bank" to "बैंक",
+        "phone" to "फोन",
+        "mobile" to "मोबाइल",
+        "computer" to "कम्प्युटर",
+        "ticket" to "टिकट",
+        "bus" to "बस",
+    )
 
     /** Ordered longest Devanagari suffix first so chained vibhakti match before simple ones. */
     private val NOMINAL_SUFFIXES: List<NominalSuffix> = listOf(
@@ -104,6 +127,19 @@ object NepaliMorphologyEngine {
 
     /** Ordered longest Devanagari suffix first. */
     private val VERB_SUFFIXES: List<VerbSuffix> = listOf(
+        VerbSuffix("इदिनुहोस्", VerbKind.I_COMPOUND, listOf("idinuhosh", "idinuhos")),
+        VerbSuffix("इदिन्छु", VerbKind.I_COMPOUND, listOf("idinchhu", "idinchu", "idinxu")),
+        VerbSuffix("इदिन्छ", VerbKind.I_COMPOUND, listOf("idinchha", "idincha", "idinxa")),
+        VerbSuffix("इदिनुस्", VerbKind.I_COMPOUND, listOf("idinus")),
+        VerbSuffix("इदिनु", VerbKind.I_COMPOUND, listOf("idinu")),
+        VerbSuffix("इदेऊ", VerbKind.I_COMPOUND, listOf("ideu")),
+        VerbSuffix("इदियो", VerbKind.I_COMPOUND, listOf("idiyo")),
+        VerbSuffix("इरहन्छु", VerbKind.I_COMPOUND, listOf("irahanchhu", "irahanchu", "irahanxu")),
+        VerbSuffix("इरहन्छ", VerbKind.I_COMPOUND, listOf("irahanchha", "irahancha", "irahanxa")),
+        VerbSuffix("इरहेको", VerbKind.I_COMPOUND, listOf("iraheko")),
+        VerbSuffix("इरहेकी", VerbKind.I_COMPOUND, listOf("iraheki")),
+        VerbSuffix("इरहेका", VerbKind.I_COMPOUND, listOf("iraheka")),
+        VerbSuffix("औंला", VerbKind.AU_VOWEL, listOf("aunla", "aula", "amla")),
         VerbSuffix("नुहुन्छ", VerbKind.NU_FAMILY, listOf("nuhunchha", "nuhuncha", "nuhunxa")),
         VerbSuffix("नुपर्छ", VerbKind.NU_FAMILY, listOf("nuparchha", "nuparcha", "nuparxa")),
         VerbSuffix("नुपर्ने", VerbKind.NU_FAMILY, listOf("nuparne")),
@@ -212,6 +248,11 @@ object NepaliMorphologyEngine {
             val minLen = if (stemLatin == "ma" && suf.allowedOnMa) 2 else 3
             if (stemLatin.length < minLen) continue
 
+            val loanStem = LOANWORD_NOMINAL_STEMS[stemLatin]
+            if (loanStem != null && loanStem in lexicon) {
+                val freq = lexicon.frequencyOf(loanStem).coerceAtLeast(350)
+                offer(loanStem + suf.devanagari, scoreCandidate(1.0, freq, exactStem = true, romanSuf.length))
+            }
             for (m in lexicon.lookupRomanized(stemLatin)) {
                 if (m.quality < MIN_STEM_QUALITY) continue
                 val stemDeva = m.entry.word
@@ -393,6 +434,48 @@ object NepaliMorphologyEngine {
                 null
             }
 
+            VerbKind.I_COMPOUND -> {
+                val tail = suf.devanagari.removePrefix("इ")
+                val matraSuf = MATRA_I.toString() + tail
+                if (w.endsWith(matraSuf) && w.length > matraSuf.length) {
+                    val base = w.removeSuffix(matraSuf)
+                    val viramaStem = base + VIRAMA
+                    if (hasVerbInfinitiveForRawStem(viramaStem, lexicon)) return viramaStem to suf.devanagari
+                    if (hasVerbInfinitiveForRawStem(base, lexicon)) return base to suf.devanagari
+                }
+                if (w.endsWith(suf.devanagari) && w.length > suf.devanagari.length) {
+                    val rawStem = w.removeSuffix(suf.devanagari)
+                    if (rawStem == "ग" && "जानु" in lexicon) return "ग" to suf.devanagari
+                    if (rawStem == "भ" && "हुनु" in lexicon) return "भ" to suf.devanagari
+                    if (hasVerbInfinitiveForRawStem(rawStem, lexicon) ||
+                        hasVerbInfinitiveForRawStem(rawStem + "उ", lexicon)
+                    ) {
+                        return rawStem to suf.devanagari
+                    }
+                }
+                null
+            }
+
+            VerbKind.AU_VOWEL -> {
+                val tail = suf.devanagari.removePrefix("औ")
+                val matraSuf = MATRA_AU.toString() + tail
+                if (w.endsWith(matraSuf) && w.length > matraSuf.length) {
+                    val base = w.removeSuffix(matraSuf)
+                    val viramaStem = base + VIRAMA
+                    if (hasVerbInfinitiveForRawStem(viramaStem, lexicon)) return viramaStem to suf.devanagari
+                    if (hasVerbInfinitiveForRawStem(base, lexicon)) return base to suf.devanagari
+                }
+                if (w.endsWith(suf.devanagari) && w.length > suf.devanagari.length) {
+                    val rawStem = w.removeSuffix(suf.devanagari)
+                    if (hasVerbInfinitiveForRawStem(rawStem, lexicon) ||
+                        hasVerbInfinitiveForRawStem(rawStem + "उ", lexicon)
+                    ) {
+                        return rawStem to suf.devanagari
+                    }
+                }
+                null
+            }
+
             VerbKind.PAST_Y -> {
                 if (!w.endsWith(suf.devanagari) || w.length <= suf.devanagari.length) return null
                 val rawStem = w.removeSuffix(suf.devanagari)
@@ -436,10 +519,14 @@ object NepaliMorphologyEngine {
                 }
             }
 
-            VerbKind.E_VOWEL, VerbKind.PAST_Y -> {
+            VerbKind.E_VOWEL, VerbKind.I_COMPOUND, VerbKind.PAST_Y -> {
                 probes.add(stemLatin + "unu")
                 if (stemLatin == "ga") probes.add("janu")
                 if (stemLatin == "bha") probes.add("hunu")
+            }
+
+            VerbKind.AU_VOWEL -> {
+                probes.add(stemLatin + "unu")
             }
 
             VerbKind.NU_FAMILY -> Unit
@@ -475,6 +562,28 @@ object NepaliMorphologyEngine {
                     stem.endsWith(VIRAMA) -> stem.dropLast(1) + MATRA_E + tail
                     stem.endsWith('\u0909') -> stem.dropLast(1) + suf.devanagari
                     DevanagariScript.isConsonant(stem.last()) -> stem + MATRA_E + tail
+                    else -> stem + suf.devanagari
+                }
+            }
+
+            VerbKind.I_COMPOUND -> {
+                val tail = suf.devanagari.removePrefix("इ")
+                when {
+                    stem == "जा" -> "ग" + suf.devanagari
+                    stem == "हु" -> "भ" + suf.devanagari
+                    stem.endsWith(VIRAMA) -> stem.dropLast(1) + MATRA_I + tail
+                    stem.endsWith('\u0909') -> stem.dropLast(1) + suf.devanagari
+                    DevanagariScript.isConsonant(stem.last()) -> stem + MATRA_I + tail
+                    else -> stem + suf.devanagari
+                }
+            }
+
+            VerbKind.AU_VOWEL -> {
+                val tail = suf.devanagari.removePrefix("औ")
+                when {
+                    stem.endsWith(VIRAMA) -> stem.dropLast(1) + MATRA_AU + tail
+                    stem.endsWith('\u0909') -> stem.dropLast(1) + suf.devanagari
+                    DevanagariScript.isConsonant(stem.last()) -> stem + MATRA_AU + tail
                     else -> stem + suf.devanagari
                 }
             }

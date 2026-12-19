@@ -388,6 +388,56 @@ def _evaluate_unicode_composition(
     }
 
 
+def _evaluate_contextual_prediction(
+    records: Sequence[Dict[str, Any]], predictions: Mapping[str, Dict[str, Any]]
+) -> Dict[str, Any]:
+    matched = [(rec, predictions[rec["id"]]) for rec in records if rec["id"] in predictions]
+    total = len(records)
+    if not matched:
+        return {
+            "status": NOT_MEASURED,
+            "evaluated_items": 0,
+            "total_items": total,
+            "coverage": 0.0,
+        }
+
+    cases = [m[0] for m in matched]
+    preds_list = [m[1]["candidates"] for m in matched]
+    expected_list = [c["expected"] for c in cases]
+    alts_list = [c.get("acceptable_alternatives", []) for c in cases]
+    latencies = [m[1]["latency_ms"] for m in matched if m[1]["latency_ms"] is not None]
+
+    by_category: Dict[str, List[Tuple[Dict[str, Any], Dict[str, Any]]]] = defaultdict(list)
+    for pair in matched:
+        by_category[pair[0]["category"]].append(pair)
+
+    category_breakdown: Dict[str, Any] = {}
+    for cat in sorted(by_category):
+        cat_pairs = by_category[cat]
+        cat_cases = [p[0] for p in cat_pairs]
+        cat_preds = [p[1]["candidates"] for p in cat_pairs]
+        cat_exp = [c["expected"] for c in cat_cases]
+        cat_alts = [c.get("acceptable_alternatives", []) for c in cat_cases]
+        category_breakdown[cat] = {
+            "items": len(cat_pairs),
+            "top1_accuracy": _round_metric(metrics.top_k_accuracy(cat_preds, cat_exp, cat_alts, k=1)),
+            "top3_accuracy": _round_metric(metrics.top_k_accuracy(cat_preds, cat_exp, cat_alts, k=3)),
+            "top5_accuracy": _round_metric(metrics.top_k_accuracy(cat_preds, cat_exp, cat_alts, k=5)),
+        }
+
+    return {
+        "status": "MEASURED",
+        "evaluated_items": len(matched),
+        "total_items": total,
+        "coverage": _round_metric(len(matched) / total) if total else 0.0,
+        "top1_accuracy": _round_metric(metrics.top_k_accuracy(preds_list, expected_list, alts_list, k=1)),
+        "top3_accuracy": _round_metric(metrics.top_k_accuracy(preds_list, expected_list, alts_list, k=3)),
+        "top5_accuracy": _round_metric(metrics.top_k_accuracy(preds_list, expected_list, alts_list, k=5)),
+        "latency": _summarize_latency(latencies),
+        "categories": category_breakdown,
+    }
+
+
 def evaluate_predictions(
     predictions_path: Path,
     datasets_dir: Path = DEFAULT_DATASETS_DIR,
@@ -428,35 +478,44 @@ def evaluate_predictions(
     rs_res = _evaluate_romanized_sentences(datasets.get("romanized_sentences", []), predictions)
     sc_res = _evaluate_spelling_correction(datasets.get("spelling_correction", []), predictions)
     uc_res = _evaluate_unicode_composition(datasets.get("unicode_composition", []), predictions)
+    cp_res = _evaluate_contextual_prediction(datasets.get("contextual_prediction", []), predictions)
 
     all_latencies = [
         p["latency_ms"] for p in predictions.values() if p["latency_ms"] is not None
     ]
 
+    ds_version = manifest.get("dataset_version")
+    total_items = manifest.get("total_items", manifest.get("total_seed_items"))
+    suite_label = manifest.get("suite_label") or manifest.get("seed_label")
+
+    results_map: Dict[str, Any] = {
+        "romanized_words": rw_res,
+        "romanized_sentences": rs_res,
+        "spelling_correction": sc_res,
+        "unicode_composition": uc_res,
+    }
+    if "contextual_prediction" in datasets or cp_res["status"] == "MEASURED":
+        results_map["contextual_prediction"] = cp_res
+
     report: Dict[str, Any] = {
         "benchmark_suite": manifest.get("benchmark_suite", "akshar-nepali-benchmark"),
-        "dataset_version": manifest.get("dataset_version"),
-        "seed_label": manifest.get("seed_label"),
+        "dataset_version": ds_version,
+        "seed_label": suite_label,
         "dataset_status": manifest.get("status"),
         "dataset_license": manifest.get("license"),
         "target_full_benchmark_size": manifest.get("target_full_benchmark_size", 5000),
-        "total_seed_items": manifest.get("total_seed_items"),
+        "total_seed_items": total_items,
         "manifest_verified": True,
         "predictions_file": str(predictions_path),
         "predictions_loaded": len(predictions),
         "device_and_environment": device_meta,
         "overall_latency": _summarize_latency(all_latencies),
-        "results": {
-            "romanized_words": rw_res,
-            "romanized_sentences": rs_res,
-            "spelling_correction": sc_res,
-            "unicode_composition": uc_res,
-        },
+        "results": results_map,
         "system_and_hardware_metrics": hardware_metrics,
         "integrity_notice": (
-            "Initial curated seed dataset (0.1.0-seed / 215 items) toward Akshar's "
-            "5,000-example human-verified benchmark target. Any metric marked "
-            "NOT_MEASURED was not measured in this run and must not be inferred."
+            f"Provisional curated dataset ({ds_version} / {total_items} items) toward Akshar's "
+            f"5,000-example human-verified benchmark target. Any metric marked "
+            f"NOT_MEASURED was not measured in this run and must not be inferred."
         ),
     }
     return report
@@ -480,6 +539,7 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     rs = res["romanized_sentences"]
     sc = res["spelling_correction"]
     uc = res["unicode_composition"]
+    cp = res.get("contextual_prediction")
     lat = report["overall_latency"]
     hw = report["system_and_hardware_metrics"]
 
@@ -583,6 +643,25 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         f"| `unicode_composition` | {uc['evaluated_items']}/{uc['total_items']} | {uc_metrics} | {uc_lat} |"
     )
 
+    if cp is not None:
+        if cp["status"] == "MEASURED":
+            cp_metrics = (
+                f"Top-1: {_fmt(cp['top1_accuracy'], pct=True)}, "
+                f"Top-3: {_fmt(cp['top3_accuracy'], pct=True)}, "
+                f"Top-5: {_fmt(cp['top5_accuracy'], pct=True)}"
+            )
+            cp_lat = (
+                f"{_fmt(cp['latency']['p50_ms'])} / "
+                f"{_fmt(cp['latency']['p95_ms'])} / "
+                f"{_fmt(cp['latency']['p99_ms'])}"
+            )
+        else:
+            cp_metrics = NOT_MEASURED
+            cp_lat = NOT_MEASURED
+        lines.append(
+            f"| `contextual_prediction` | {cp['evaluated_items']}/{cp['total_items']} | {cp_metrics} | {cp_lat} |"
+        )
+
     lines.extend([
         "",
         "## 3. Latency & System / Device Metrics",
@@ -640,6 +719,22 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         for cat, stats in uc["categories"].items():
             lines.append(
                 f"| `{cat}` | {stats['items']} | {_fmt(stats['exact_match_rate'], pct=True)} |"
+            )
+
+    if cp is not None and cp["status"] == "MEASURED" and cp.get("categories"):
+        lines.extend([
+            "",
+            "## 7. Contextual Next-Word Prediction Per-Category Breakdown",
+            "",
+            "| Category | Items | Top-1 | Top-3 | Top-5 |",
+            "| :--- | ---: | ---: | ---: | ---: |",
+        ])
+        for cat, stats in cp["categories"].items():
+            lines.append(
+                f"| `{cat}` | {stats['items']} | "
+                f"{_fmt(stats['top1_accuracy'], pct=True)} | "
+                f"{_fmt(stats['top3_accuracy'], pct=True)} | "
+                f"{_fmt(stats['top5_accuracy'], pct=True)} |"
             )
 
     lines.append("")

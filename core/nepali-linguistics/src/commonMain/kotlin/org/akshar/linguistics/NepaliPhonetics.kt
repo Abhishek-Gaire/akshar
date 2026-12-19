@@ -138,6 +138,130 @@ internal object NepaliPhonetics {
         return 1.0 - levenshtein(a, b).toDouble() / maxLen
     }
 
+    /**
+     * Collapses pure Devanagari vowel-length markers (`aa`->`a`, `ii`->`i`, `uu`->`u`) in an
+     * internal [romanize] string so single-vowel Romanized typing (`pat`, `mar`, `dan`, `nam`)
+     * matches words containing `ा`/`ी`/`ू` on equal footing with short-vowel words.
+     */
+    fun singleVowelRoman(romanized: String): String {
+        val sb = StringBuilder(romanized.length)
+        var i = 0
+        while (i < romanized.length) {
+            val c = romanized[i]
+            if (i + 1 < romanized.length && romanized[i + 1] == c && (c == 'a' || c == 'i' || c == 'u')) {
+                sb.append(c)
+                i += 2
+            } else {
+                sb.append(c)
+                i++
+            }
+        }
+        return sb.toString()
+    }
+
+    /**
+     * Fine-grained phonetic fidelity in `[0.0, 1.0]` comparing raw lowercase Romanized [lowerLatin]
+     * against [devanagariWord] (via its romanization [romanizedWord]).
+     *
+     * Unlike [looseKey], this preserves aspiration (`kh`/`gh`/`chh`/`jh`/`th`/`dh`/`ph`/`bh`),
+     * sibilants (`sh`/`s`), geminate consonants (`nn`/`tt`), and vowel qualities (`i`/`u`/`e`/`o`),
+     * while charging small costs for common Nepali typing variations (medial schwa syncope,
+     * omitted candrabindu/anusvara `n`, intervocalic `y` glide, `ch`/`chh`, `s`/`sh`, `b`/`v`,
+     * and colloquial `v` for `भ`).
+     */
+    fun phoneticFidelity(lowerLatin: String, devanagariWord: String, romanizedWord: String = romanize(devanagariWord)): Double {
+        val hasKsha = devanagariWord.contains("\u0915\u094D\u0937")
+        val targetKey = fineKey(romanizedWord, vAsBh = false, xAsKsh = hasKsha)
+        if (targetKey.isEmpty()) return 0.0
+        val queryStandard = fineKey(lowerLatin, vAsBh = false, xAsKsh = hasKsha)
+        if (queryStandard.isEmpty()) return 0.0
+        var best = fineSimilarity(queryStandard, targetKey)
+        if (lowerLatin.any { it == 'v' || it == 'w' } && devanagariWord.contains('\u092D')) {
+            val queryVBh = fineKey(lowerLatin, vAsBh = true, xAsKsh = hasKsha)
+            val vBhSim = (fineSimilarity(queryVBh, targetKey) - 0.03).coerceAtLeast(0.0)
+            if (vBhSim > best) best = vBhSim
+        }
+        return best
+    }
+
+    private fun fineKey(latin: String, vAsBh: Boolean, xAsKsh: Boolean): String {
+        val sb = StringBuilder(latin.length)
+        var i = 0
+        val n = latin.length
+        while (i < n) {
+            val c = latin[i].lowercaseChar()
+            if (c !in 'a'..'z') {
+                i++
+                continue
+            }
+            val next = if (i + 1 < n) latin[i + 1].lowercaseChar() else '\u0000'
+            val next2 = if (i + 2 < n) latin[i + 2].lowercaseChar() else '\u0000'
+            when {
+                c == 'k' && next == 's' && next2 == 'h' -> { sb.append('X'); i += 3 }
+                c == 'c' && next == 'h' && next2 == 'h' -> { sb.append('C'); i += 3 }
+                c == 'c' && next == 'h' -> { sb.append('c'); i += 2 }
+                c == 'k' && next == 'h' -> { sb.append('K'); i += 2 }
+                c == 'g' && next == 'h' -> { sb.append('G'); i += 2 }
+                c == 'j' && next == 'h' -> { sb.append('J'); i += 2 }
+                c == 't' && next == 'h' -> { sb.append('T'); i += 2 }
+                c == 'd' && next == 'h' -> { sb.append('D'); i += 2 }
+                c == 'p' && next == 'h' -> { sb.append('P'); i += 2 }
+                c == 'b' && next == 'h' -> { sb.append('B'); i += 2 }
+                c == 's' && next == 'h' -> { sb.append('S'); i += 2 }
+                (c == 'g' && next == 'y') || (c == 'j' && next == 'n') -> { sb.append('Q'); i += 2 }
+                c == 'e' && next == 'e' -> { appendVowel(sb, 'i'); i += 2 }
+                c == 'i' && next == 'i' -> { appendVowel(sb, 'i'); i += 2 }
+                c == 'o' && next == 'o' -> { appendVowel(sb, 'u'); i += 2 }
+                c == 'u' && next == 'u' -> { appendVowel(sb, 'u'); i += 2 }
+                c == 'a' && next == 'a' -> { appendVowel(sb, 'a'); i += 2 }
+                c == 'o' && next == 'u' -> { appendVowel(sb, 'a'); appendVowel(sb, 'u'); i += 2 }
+                c == 'x' -> { sb.append(if (xAsKsh) 'X' else 'C'); i++ }
+                c == 'f' -> { sb.append('P'); i++ }
+                c == 'v' || c == 'w' -> { sb.append(if (vAsBh) 'B' else 'v'); i++ }
+                c == 'q' -> { sb.append('k'); i++ }
+                c == 'z' -> { sb.append('j'); i++ }
+                c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' -> { appendVowel(sb, c); i++ }
+                else -> { sb.append(c); i++ }
+            }
+        }
+        if (sb.length > 1 && sb[sb.length - 1] == 'a') sb.setLength(sb.length - 1)
+        return sb.toString()
+    }
+
+    private fun appendVowel(sb: StringBuilder, v: Char) {
+        if (sb.isEmpty() || sb[sb.length - 1] != v) sb.append(v)
+    }
+
+    private fun fineSimilarity(a: String, b: String): Double {
+        if (a == b) return 1.0
+        val maxLen = maxOf(a.length, b.length)
+        if (maxLen == 0) return 1.0
+        val d = WeightedEditDistance.distance(
+            a = a,
+            b = b,
+            maxCost = maxLen.toDouble(),
+            substitution = ::fineSubCost,
+            insertion = { c, _ -> fineInsDelCost(c) },
+            deletion = { c, _ -> fineInsDelCost(c) },
+            transposition = 0.85,
+        )
+        if (d == WeightedEditDistance.EXCEEDED) return 0.0
+        return (1.0 - d / maxLen).coerceIn(0.0, 1.0)
+    }
+
+    private fun fineInsDelCost(c: Char): Double = when (c) {
+        'a', 'n', 'y' -> 0.35
+        else -> 1.0
+    }
+
+    private fun fineSubCost(x: Char, y: Char): Double = when {
+        x == y -> 0.0
+        (x == 'c' && y == 'C') || (x == 'C' && y == 'c') -> 0.25
+        (x == 's' && y == 'S') || (x == 'S' && y == 's') -> 0.30
+        (x == 'b' && y == 'v') || (x == 'v' && y == 'b') -> 0.30
+        else -> 1.0
+    }
+
     fun levenshtein(a: String, b: String): Int {
         if (a.isEmpty()) return b.length
         if (b.isEmpty()) return a.length

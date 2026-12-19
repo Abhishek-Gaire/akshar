@@ -73,9 +73,50 @@ object AksharCandidatePresentation {
     }
 
     /**
-     * Determines whether a candidate chip should render its secondary label. On narrow screens in
-     * 3-column [CandidatesDisplayMode.CLASSIC] mode, suppressing redundant secondary text on
-     * non-primary candidates avoids vertical crowding and clipping of tall Devanagari matras.
+     * Returns a sanitized secondary label for display inside a candidate chip, or `null` whenever
+     * the secondary text is blank, duplicates [primaryText] (case-insensitively), or is merely a
+     * redundant same-script prefix of [primaryText] (such as `"hel"` under `"hello"` or `"नेपा"`
+     * under `"नेपाल"`). Emoji candidates retain their descriptive name label.
+     */
+    fun sanitizeSecondaryText(
+        primaryText: CharSequence,
+        secondaryText: CharSequence?,
+        role: CandidateVisualRole = CandidateVisualRole.SECONDARY,
+    ): String? {
+        val primary = primaryText.toString().trim()
+        val secondary = secondaryText?.toString()?.trim().orEmpty()
+        if (secondary.isEmpty()) return null
+        if (secondary.equals(primary, ignoreCase = true)) return null
+        if (role != CandidateVisualRole.EMOJI && primary.startsWith(secondary, ignoreCase = true)) {
+            return null
+        }
+        return secondary
+    }
+
+    /**
+     * Computes the optional secondary label emitted by Romanized Nepali transliteration providers.
+     * Shows the Latin source token ONLY when transliterating across scripts into a distinct word
+     * (e.g. `नमस्ते` / `namaste`), never for verbatim tokens, case-only matches (e.g. `Hello` /
+     * `hello`), or English code-switch completions (`meeting` / `meet`).
+     */
+    fun romanizedSecondaryText(
+        candidateText: String,
+        rawTyped: String,
+        isVerbatim: Boolean,
+    ): String? {
+        if (isVerbatim) return null
+        return sanitizeSecondaryText(
+            primaryText = candidateText,
+            secondaryText = rawTyped,
+            role = CandidateVisualRole.PRIMARY_AUTO_COMMIT,
+        )
+    }
+
+    /**
+     * Determines whether a candidate chip should render its secondary label. Guarantees duplicate
+     * or redundant secondary text is never stacked beneath the primary label, and suppresses
+     * non-primary secondary lines in 3-column [CandidatesDisplayMode.CLASSIC] mode to avoid
+     * vertical crowding of tall Devanagari matras.
      */
     fun shouldShowSecondaryText(
         candidate: SuggestionCandidate,
@@ -83,10 +124,9 @@ object AksharCandidatePresentation {
         displayMode: CandidatesDisplayMode = CandidatesDisplayMode.DYNAMIC,
         totalVisibleCandidates: Int = 1,
     ): Boolean {
-        val secondary = candidate.secondaryText?.toString()?.trim().orEmpty()
-        if (secondary.isEmpty() || secondary == candidate.text.toString()) {
-            return false
-        }
+        val sanitized = sanitizeSecondaryText(candidate.text, candidate.secondaryText, role)
+            ?: return false
+        if (sanitized.isEmpty()) return false
         return when (role) {
             CandidateVisualRole.EMOJI -> true
             CandidateVisualRole.PRIMARY_AUTO_COMMIT -> true

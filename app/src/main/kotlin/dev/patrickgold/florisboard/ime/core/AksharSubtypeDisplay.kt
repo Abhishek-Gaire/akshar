@@ -117,6 +117,93 @@ object AksharSubtypeDisplay {
     }
 
     /**
+     * Curated sort order for the Add Subtype presets list so all Nepali layouts (including
+     * community-requested Unicode Phonetic and Preeti Half-Shift) appear at the very top
+     * followed by English and then all other locales in their original order.
+     */
+    fun sortPresetsForPicker(presets: List<SubtypePreset>): List<SubtypePreset> {
+        return presets.withIndex()
+            .sortedWith(
+                compareBy<IndexedValue<SubtypePreset>>(
+                    { presetSortPriority(it.value) },
+                    { it.index },
+                )
+            )
+            .map { it.value }
+    }
+
+    private fun presetSortPriority(preset: SubtypePreset): Int {
+        val lang = preset.locale.language.lowercase()
+        val layoutId = preset.preferred.characters.componentId
+        if (lang == "ne") {
+            return when (layoutId) {
+                "nepali_bakaman" -> 0
+                "nepali_romanized" -> 1
+                "nepali_unicode_phonetic" -> 2
+                "nepali_alphabet" -> 3
+                "nepali_bakaman_preeti" -> 4
+                else -> 5
+            }
+        }
+        if (lang == "en") {
+            return when (preset.locale.country.uppercase()) {
+                "US" -> 10
+                "GB", "UK" -> 11
+                "AU" -> 12
+                "CA" -> 13
+                else -> 14
+            }
+        }
+        return 100
+    }
+
+    /**
+     * Clear, flag-badged title for a [SubtypePreset] in the Add Subtype presets dialog and
+     * suggested presets card. Avoids showing identical "Nepali (Nepal)" rows across all 5
+     * Nepali layouts.
+     */
+    fun presetPickerTitle(
+        preset: SubtypePreset,
+        displayLanguageNamesIn: DisplayLanguageNamesIn,
+    ): String {
+        val layoutId = preset.preferred.characters.componentId
+        return when (layoutId) {
+            "nepali_bakaman",
+            "nepali_bakaman_preeti",
+            "nepali_romanized",
+            "nepali_unicode_phonetic",
+            "nepali_alphabet",
+            -> pickerDisplayName(preset.toSubtype())
+            else -> {
+                val badge = flagForLocale(preset.locale)
+                val name = when (displayLanguageNamesIn) {
+                    DisplayLanguageNamesIn.SYSTEM_LOCALE -> preset.locale.displayName()
+                    DisplayLanguageNamesIn.NATIVE_LOCALE -> preset.locale.displayName(preset.locale)
+                }
+                "$badge $name"
+            }
+        }
+    }
+
+    /**
+     * Concise, recognizable secondary line for a [SubtypePreset] showing keycap hints for Akshar's
+     * Nepali layouts instead of raw layout component IDs like `nepali_unicode_phonetic`.
+     */
+    fun presetPickerSubtitle(
+        preset: SubtypePreset,
+        layoutLabel: String? = null,
+    ): String {
+        return when (preset.preferred.characters.componentId) {
+            "nepali_bakaman" -> "ब क म ा न · Traditional Unicode Bakaman"
+            "nepali_romanized" -> "hamro → हाम्रो · Type Nepali with English letters"
+            "nepali_unicode_phonetic" -> "Community requested · ट ◌ौ ◌े र त य · Direct Unicode"
+            "nepali_alphabet" -> "अ आ इ ई उ · Alphabetical Nepali keys"
+            "nepali_bakaman_preeti" -> "क् ख् ग् ब क · Preeti half-consonant Shift layer"
+            else -> layoutLabel?.takeIf { it.isNotBlank() } ?: preset.preferred.characters.componentId
+        }
+    }
+
+    /**
      * Converts a [FlorisLocale]'s 2-letter ISO-3166 country code into its Unicode Regional
      * Indicator flag emoji (defaulting `ne` → `🇳🇵` and `en` → `🇺🇸`).
      */

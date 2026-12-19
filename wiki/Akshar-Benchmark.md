@@ -8,7 +8,7 @@ Akshar uses **Google Gboard** as its primary external quality comparator - evalu
 > **Strict Epistemic Integrity (Non-Negotiable):**
 > - **Zero fabricated scores:** Akshar **never** invents, estimates, or extrapolates benchmark scores, latency percentiles, memory figures, or battery measurements.
 > - **No unverified claims against Gboard:** Akshar does **not** claim to match or beat Google Gboard without published, reproducible, timestamped measurements taken on real hardware. Physical-device comparative runs against Gboard have **not yet been conducted** and remain `NOT_MEASURED`.
-> - **Seed maturity disclosure (`0.1.0-seed`):** The current **215 curated seed items** (`status: provisional_seed_awaiting_linguist_review`) represent an **initial curated seed (4.3%)** toward Akshar's **5,000-example human-verified benchmark target**, not a completed benchmark.
+> - **Suite maturity disclosure (`0.1.0-seed` + `0.2.0-expanded`):** Alongside the frozen **215-item `0.1.0-seed`** suite, Akshar now evaluates on the disjoint **490-item `0.2.0-expanded`** real-world suite (`benchmarks/datasets/v2_realworld/`, `provisional_curated_realworld_eval`, `human_verified: false`, 705 combined provisional items toward the 5,000-example human-verified target). See [`benchmarks/reports/v2-realworld-evaluation.md`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/reports/v2-realworld-evaluation.md) for reproducible before/after offline results.
 
 ---
 
@@ -46,7 +46,7 @@ Full mathematical definitions live in [`docs/BENCHMARK_METHODOLOGY.md`](https://
 | 7 | **Nepali Spelling Correction** | Devanagari typo correction Top-1, Top-3, and CER |
 | 8 | **False Autocorrection Rate (FAR)** | Rate of wrongly mutating protected valid Nepali proper nouns / cultural / colloquial words (`[TARGET] < 2.0%`) |
 | 9 | **Mixed Nepali–English Typing** | English Preservation Rate + mixed-sentence WER/CER (100% bypass for URLs, emails, `@handles`, `#hashtags`) |
-| 10 | **Contextual Prediction** | Homograph disambiguation (`पनि` vs `पानी`) & next-word prediction / KSR *(dedicated split scheduled for `0.2.0-reviewed`)* |
+| 10 | **Contextual Prediction** | Homograph disambiguation (`पनि` vs `पानी`) & next-word prediction (`45`-item `contextual_prediction.jsonl` track in `0.2.0-expanded`) |
 | 11 | **Offline vs. Online Separation** | Strict mode separation: **Akshar Offline vs. Gboard Offline (Airplane Mode)** primary; Gboard Online always in a separate labeled column |
 | 12 | **Typing Latency (p50 / p95 / p99)** | Engine query latency (`[TARGET] p50 < 15 ms`, `p95 < 30 ms`) separated from device touch-to-frame time (`p95 < 16.6 ms`) |
 | 13 | **Memory Consumption** | Android `dumpsys meminfo` PSS & iOS Xcode Instruments RSS (`[TARGET] ≤ 14 MB` engine+lexicon) |

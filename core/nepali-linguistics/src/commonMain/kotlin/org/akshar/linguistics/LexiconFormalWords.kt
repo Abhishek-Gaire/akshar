@@ -138,6 +138,8 @@ internal object LexiconFormalWords {
 परिवर्तन 400 pariwartan
 सुधार 400 sudhar
 प्रगति 350 pragati
+समृद्धि 400 samriddhi samridhi
+राजधानी 450 rajdhani raajdhani
 उन्नति 300 unnati
 लक्ष्य 350 lakshya
 उद्देश्य 400 uddeshya
@@ -262,6 +264,8 @@ internal object LexiconFormalWords {
 पर्व 350 parwa parva
 दसैं 450 dashain dasain
 तिहार 450 tihar
+तीज 350 teej tij
+शिवरात्रि 350 shivaratri shivaratrii sibaratri
 छठ 250 chhath
 होली 300 holi
 लोसार 250 losar

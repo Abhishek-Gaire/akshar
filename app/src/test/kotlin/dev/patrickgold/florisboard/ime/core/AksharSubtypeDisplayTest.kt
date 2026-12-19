@@ -112,4 +112,85 @@ class AksharSubtypeDisplayTest {
             assertTrue(!hasRegionalIndicator, "TalkBack label must not contain raw flag emojis: $label")
         }
     }
+
+    @Test
+    fun `sortPresetsForPicker puts all five Nepali layouts first in curated order ahead of English and others`() {
+        fun Subtype.asPreset(): SubtypePreset = SubtypePreset(
+            locale = primaryLocale,
+            nlpProviders = nlpProviders,
+            composer = composer,
+            currencySet = currencySet,
+            punctuationRule = punctuationRule,
+            popupMapping = popupMapping,
+            preferred = layoutMap,
+        )
+
+        val germanPreset = AksharDefaultSubtypes.ENGLISH_QWERTY.copy(
+            primaryLocale = FlorisLocale.from("de", "DE"),
+        ).asPreset()
+        val unsorted = listOf(
+            germanPreset,
+            AksharDefaultSubtypes.ENGLISH_QWERTY.asPreset(),
+            AksharDefaultSubtypes.PREETI_HALF_SHIFT.asPreset(),
+            AksharDefaultSubtypes.DIRECT_NEPALI_ALPHABET.asPreset(),
+            AksharDefaultSubtypes.UNICODE_PHONETIC.asPreset(),
+            AksharDefaultSubtypes.ROMANIZED_NEPALI.asPreset(),
+            AksharDefaultSubtypes.TRADITIONAL_BAKAMAN.asPreset(),
+        )
+
+        val sorted = AksharSubtypeDisplay.sortPresetsForPicker(unsorted)
+        val sortedLayoutIds = sorted.map { "${it.locale.language}:${it.preferred.characters.componentId}" }
+        assertEquals(
+            listOf(
+                "ne:nepali_bakaman",
+                "ne:nepali_romanized",
+                "ne:nepali_unicode_phonetic",
+                "ne:nepali_alphabet",
+                "ne:nepali_bakaman_preeti",
+                "en:qwerty",
+                "de:qwerty",
+            ),
+            sortedLayoutIds,
+        )
+    }
+
+    @Test
+    fun `presetPickerTitle and presetPickerSubtitle clearly differentiate Unicode Phonetic and all Nepali presets`() {
+        val nepaliPresets = listOf(
+            AksharDefaultSubtypes.TRADITIONAL_BAKAMAN,
+            AksharDefaultSubtypes.ROMANIZED_NEPALI,
+            AksharDefaultSubtypes.UNICODE_PHONETIC,
+            AksharDefaultSubtypes.DIRECT_NEPALI_ALPHABET,
+            AksharDefaultSubtypes.PREETI_HALF_SHIFT,
+        ).map { subtype ->
+            SubtypePreset(
+                locale = subtype.primaryLocale,
+                nlpProviders = subtype.nlpProviders,
+                composer = subtype.composer,
+                currencySet = subtype.currencySet,
+                punctuationRule = subtype.punctuationRule,
+                popupMapping = subtype.popupMapping,
+                preferred = subtype.layoutMap,
+            )
+        }
+
+        val titles = nepaliPresets.map {
+            AksharSubtypeDisplay.presetPickerTitle(it, DisplayLanguageNamesIn.SYSTEM_LOCALE)
+        }
+        val subtitles = nepaliPresets.map {
+            AksharSubtypeDisplay.presetPickerSubtitle(it)
+        }
+
+        assertEquals(nepaliPresets.size, titles.distinct().size, "All 5 Nepali presets must have distinct titles")
+        assertEquals(nepaliPresets.size, subtitles.distinct().size, "All 5 Nepali presets must have distinct subtitles")
+
+        val unicodePhoneticPreset = nepaliPresets[2]
+        assertEquals(
+            "🇳🇵य नेपाली - युनिकोड ध्वन्यात्मक (Unicode Phonetic)",
+            AksharSubtypeDisplay.presetPickerTitle(unicodePhoneticPreset, DisplayLanguageNamesIn.SYSTEM_LOCALE),
+        )
+        val phoneticSubtitle = AksharSubtypeDisplay.presetPickerSubtitle(unicodePhoneticPreset)
+        assertTrue(phoneticSubtitle.contains("Community requested"), "Expected Community requested hint in $phoneticSubtitle")
+        assertTrue(phoneticSubtitle.contains("ट"), "Expected keycap preview in $phoneticSubtitle")
+    }
 }

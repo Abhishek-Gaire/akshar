@@ -87,14 +87,17 @@ fun CandidatesRow(modifier: Modifier = Modifier) {
     val candidates by nlpManager.activeCandidatesFlow.collectAsState()
     val lastCommitted by editorInstance.lastCommittedCandidateFlow.collectAsState()
 
+    val showLeadingUndoChip = lastCommitted?.isAutoCommitted == true && candidates.isNotEmpty()
+    val totalItemCount = candidates.size + if (showLeadingUndoChip) 1 else 0
+
     SnyggRow(
         elementName = FlorisImeUi.SmartbarCandidatesRow.elementName,
         modifier = modifier
             .fillMaxSize()
-            .conditional(displayMode == CandidatesDisplayMode.DYNAMIC_SCROLLABLE && candidates.size > 1) {
+            .conditional(displayMode == CandidatesDisplayMode.DYNAMIC_SCROLLABLE && totalItemCount > 1) {
                 florisHorizontalScroll(scrollbarHeight = CandidatesRowScrollbarHeight)
             },
-        horizontalArrangement = if (candidates.size > 1) {
+        horizontalArrangement = if (totalItemCount > 1) {
             Arrangement.Start
         } else {
             Arrangement.Center
@@ -102,11 +105,25 @@ fun CandidatesRow(modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (candidates.isNotEmpty()) {
+            if (showLeadingUndoChip) {
+                UndoLastCommitChip(
+                    lastCommitted = lastCommitted!!,
+                    onUndoClick = { keyboardManager.revertLastCommittedCandidate() },
+                )
+                SnyggSpacer(
+                    elementName = FlorisImeUi.SmartbarCandidateSpacer.elementName,
+                    modifier = Modifier
+                        .width(1.dp)
+                        .fillMaxHeight(0.55f)
+                        .align(Alignment.CenterVertically),
+                )
+            }
+            val maxClassicCandidates = if (showLeadingUndoChip) 2 else 3
             val list = when (displayMode) {
-                CandidatesDisplayMode.CLASSIC -> candidates.subList(0, 3.coerceAtMost(candidates.size))
+                CandidatesDisplayMode.CLASSIC -> candidates.subList(0, maxClassicCandidates.coerceAtMost(candidates.size))
                 else -> candidates
             }
-            val candidateModifier = if (list.size == 1) {
+            val candidateModifier = if (list.size == 1 && !showLeadingUndoChip) {
                 Modifier
                     .fillMaxHeight()
                     .weight(1f, fill = false)
@@ -134,7 +151,7 @@ fun CandidatesRow(modifier: Modifier = Modifier) {
                     modifier = candidateModifier,
                     candidate = candidate,
                     displayMode = displayMode,
-                    totalVisibleCandidates = list.size,
+                    totalVisibleCandidates = list.size + if (showLeadingUndoChip) 1 else 0,
                     onClick = {
                         candidates.getOrNull(n)?.let { keyboardManager.commitCandidate(it) }
                     },
@@ -232,11 +249,22 @@ private fun CandidateItem(
             totalVisibleCandidates = totalVisibleCandidates,
         )
     }
+    val visibleSecondaryText = remember(candidate, visualRole, displayLabel, showSecondary) {
+        if (!showSecondary) {
+            null
+        } else {
+            AksharCandidatePresentation.sanitizeSecondaryText(
+                primaryText = candidate.text,
+                secondaryText = candidate.secondaryText,
+                role = visualRole,
+            )?.takeIf { !it.equals(displayLabel.trim(), ignoreCase = true) }
+        }
+    }
 
     val a11yDescription = when (visualRole) {
         CandidateVisualRole.PRIMARY_AUTO_COMMIT -> {
-            val raw = candidate.secondaryText?.toString().orEmpty()
-            if (raw.isNotBlank() && raw != candidate.text.toString()) {
+            val raw = visibleSecondaryText.orEmpty()
+            if (raw.isNotBlank() && !raw.equals(candidate.text.toString().trim(), ignoreCase = true)) {
                 stringRes(
                     R.string.akshar__a11y__candidate_primary_from,
                     "text" to candidate.text.toString(),
@@ -333,12 +361,12 @@ private fun CandidateItem(
                 selector = selector,
                 text = displayLabel,
             )
-            if (showSecondary && candidate.secondaryText != null) {
+            if (visibleSecondaryText != null) {
                 SnyggText(
                     elementName = "$elementName-secondary-text",
                     attributes = attributes,
                     selector = selector,
-                    text = candidate.secondaryText!!.toString(),
+                    text = visibleSecondaryText,
                 )
             }
         }
