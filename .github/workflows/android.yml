@@ -104,10 +104,11 @@ jobs:
             "cmake;4.1.2" \
             "ndk;29.0.14206865"
 
-      - name: Set up Rust 1.93.0 toolchain
+      - name: Set up Rust 1.93.0 toolchain and Android targets
         run: |
           rustup toolchain install 1.93.0 --profile minimal
           rustup default 1.93.0
+          rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
 
       - name: Build Debug APK
         run: ./gradlew assembleDebug
