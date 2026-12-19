@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 The Akshar Contributors
+# SPDX-License-Identifier: Apache-2.0
 """Verification & regression test suite for Akshar's dictionary pipeline.
 
 Run via:
@@ -272,6 +274,121 @@ class DictionaryAssetsTest(unittest.TestCase):
             self.assertEqual(bigram_lines[2], "तपाईं\tकस्तो\t240")
 
             # Verify --verify-only also succeeds on the custom build
+            self.assertEqual(bd.main(["--output-dir", str(out_dir), "--verify-only"]), 0)
+
+    def test_extra_romanized_and_trigrams_helpers_deterministic(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            rom_a = tmp_path / "rom_a.tsv"
+            rom_b = tmp_path / "rom_b.tsv"
+            tri_a = tmp_path / "tri_a.tsv"
+            tri_b = tmp_path / "tri_b.tsv"
+
+            # Supports both 3-col akshar-romanized-v1 and 2-col pipe/semicolon variants + fake vowel repair
+            rom_a.write_text(
+                "# akshar-romanized-v1 locale=ne-NP license=CC0-1.0\n"
+                "छ\t255\tchha,cha\n"
+                "अाज\t230\taaja,aja\n"
+                "not_nepali\t200\tbad\n",
+                encoding="utf-8",
+            )
+            rom_b.write_text(
+                "छ\txa|chha\n"
+                "गर्\u200dयो\t215\tgaryo\n",
+                encoding="utf-8",
+            )
+            tri_a.write_text(
+                "# akshar-trigrams-v1 locale=ne-NP license=CC0-1.0\n"
+                "तपाईंलाई\tकस्तो\tछ\t96\n"
+                "अाज\tमौसम\tराम्रो\t80\n"
+                "bad\tword\there\t90\n",
+                encoding="utf-8",
+            )
+            tri_b.write_text(
+                "तपाईंलाई\tकस्तो\tछ\t99\n"
+                "मेरो\tनाम\tअक्षर\t85\n",
+                encoding="utf-8",
+            )
+
+            rom_ab = bd.build_nepali_romanized([rom_a, rom_b])
+            rom_ba = bd.build_nepali_romanized([rom_b, rom_a])
+            self.assertEqual(rom_ab, rom_ba)
+            self.assertEqual(
+                rom_ab,
+                [
+                    ("छ", 255, ["cha", "chha", "xa"]),
+                    ("आज", 230, ["aaja", "aja"]),
+                    ("गर्\u200dयो", 215, ["garyo"]),
+                ],
+            )
+
+            tri_ab = bd.build_nepali_trigrams([tri_a, tri_b])
+            tri_ba = bd.build_nepali_trigrams([tri_b, tri_a])
+            self.assertEqual(tri_ab, tri_ba)
+            self.assertEqual(
+                tri_ab,
+                [
+                    ("तपाईंलाई", "कस्तो", "छ", 99),
+                    ("मेरो", "नाम", "अक्षर", 85),
+                    ("आज", "मौसम", "राम्रो", 80),
+                ],
+            )
+
+    def test_extra_romanized_and_trigrams_cli_end_to_end(self) -> None:
+        cache_dir = Path("/tmp/akshar-dict-cache")
+        if not (cache_dir / "ne_NP.dic").exists():
+            self.skipTest("Upstream cache not present at /tmp/akshar-dict-cache")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            rom_tsv = tmp_path / "extra_romanized.tsv"
+            tri_tsv = tmp_path / "extra_trigrams.tsv"
+            out_dir = tmp_path / "out_dict"
+
+            rom_tsv.write_text(
+                "# akshar-romanized-v1 locale=ne-NP license=CC0-1.0\n"
+                "छ\t255\tchha,cha,xa\n"
+                "नेपाल\t250\tnepal,nepaal\n",
+                encoding="utf-8",
+            )
+            tri_tsv.write_text(
+                "# akshar-trigrams-v1 locale=ne-NP license=CC0-1.0\n"
+                "तपाईंलाई\tकस्तो\tछ\t96\n"
+                "नेपाल\tसुन्दर\tदेश\t82\n",
+                encoding="utf-8",
+            )
+
+            rc = bd.main([
+                "--cache-dir", str(cache_dir),
+                "--no-download",
+                "--output-dir", str(out_dir),
+                "--extra-romanized", str(rom_tsv),
+                "--extra-trigrams", str(tri_tsv),
+            ])
+            self.assertEqual(rc, 0)
+
+            out_rom = out_dir / "ne_NP" / "akshar_ne_romanized_v1.tsv"
+            out_tri = out_dir / "ne_NP" / "akshar_ne_trigrams_v1.tsv"
+            self.assertTrue(out_rom.exists())
+            self.assertTrue(out_tri.exists())
+
+            rom_lines = out_rom.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(rom_lines[0], "# akshar-romanized-v1 locale=ne-NP license=LGPL-2.1-data")
+            self.assertEqual(rom_lines[1], "छ\t255\tcha,chha,xa")
+            self.assertEqual(rom_lines[2], "नेपाल\t250\tnepaal,nepal")
+
+            tri_lines = out_tri.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(tri_lines[0], "# akshar-trigrams-v1 locale=ne-NP license=LGPL-2.1-data")
+            self.assertEqual(tri_lines[1], "तपाईंलाई\tकस्तो\tछ\t96")
+            self.assertEqual(tri_lines[2], "नेपाल\tसुन्दर\tदेश\t82")
+
+            prov = json.loads((out_dir / "ne_NP" / "PROVENANCE.json").read_text(encoding="utf-8"))
+            self.assertEqual(prov["outputs"]["akshar_ne_romanized_v1.tsv"]["sha256"], sha256_of(out_rom))
+            self.assertEqual(prov["outputs"]["akshar_ne_trigrams_v1.tsv"]["sha256"], sha256_of(out_tri))
+            self.assertEqual(prov["extra_romanized_inputs"], [str(rom_tsv)])
+            self.assertEqual(prov["extra_trigrams_inputs"], [str(tri_tsv)])
+
+            # --verify-only passes on the custom output dir
             self.assertEqual(bd.main(["--output-dir", str(out_dir), "--verify-only"]), 0)
 
 

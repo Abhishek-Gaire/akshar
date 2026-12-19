@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akshar.org.np/schemas/corpus/v1/nepali_morphology.schema.json",
+  "title": "Akshar Corpus Nepali Morphology Record",
+  "description": "Models a Nepali morphological paradigm with canonical NFC root/stem, part of speech, inflected surface forms, attached vibhakti/suffixes, Romanized stems/variants, verification tier, SPDX license, and provenance source ID.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "root",
+    "pos",
+    "inflected_forms",
+    "vibhakti_suffixes",
+    "romanized_stems",
+    "verification_tier",
+    "license_spdx",
+    "provenance_source_id"
+  ],
+  "properties": {
+    "root": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Canonical Unicode NFC Devanagari dictionary root or lemma (e.g. गर्, नेपाल, घर, तपाईं)."
+    },
+    "stem": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Optional inflecting NFC Devanagari stem when distinct from root (e.g. गर for verb root गर्)."
+    },
+    "pos": {
+      "type": "string",
+      "enum": [
+        "noun",
+        "verb",
+        "adjective",
+        "pronoun",
+        "postposition",
+        "adverb",
+        "proper_noun"
+      ],
+      "description": "Nepali part-of-speech classification."
+    },
+    "inflected_forms": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Attested inflected NFC Devanagari surface forms derived from the root/stem.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["surface"],
+        "properties": {
+          "surface": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Canonical NFC Devanagari inflected surface form (preserving valid medial conjunct ZWJ/ZWNJ such as eyelash-ra र्‍य)."
+          },
+          "suffixes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "description": "Ordered list of attached inflectional suffixes and/or vibhakti markers (e.g. [\"हरू\", \"मा\"])."
+          },
+          "vibhakti": {
+            "type": ["string", "null"],
+            "minLength": 1,
+            "maxLength": 32,
+            "description": "Primary Nepali case/postpositional vibhakti marker if attached (e.g. को, मा, ले, लाई, बाट, सँग)."
+          },
+          "romanized_variants": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9' -]+$"
+            },
+            "description": "Optional Romanized spellings for this specific inflected surface form."
+          },
+          "frequency": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "maximum": 255,
+            "description": "Optional quantized 1..255 frequency weight for this surface form."
+          },
+          "is_living_variant": {
+            "type": "boolean",
+            "default": false,
+            "description": "True when this surface form is an accepted secondary living orthographic variant."
+          },
+          "features": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Optional morphosyntactic feature tags.",
+            "properties": {
+              "number": {
+                "type": ["string", "null"],
+                "enum": ["singular", "plural", null]
+              },
+              "tense": {
+                "type": ["string", "null"],
+                "enum": [
+                  "present",
+                  "past",
+                  "future",
+                  "imperative",
+                  "infinitive",
+                  "participle",
+                  "habitual",
+                  null
+                ]
+              },
+              "honorific": {
+                "type": ["string", "null"],
+                "enum": ["low", "mid", "high", "royal", null]
+              },
+              "case": {
+                "type": ["string", "null"],
+                "enum": [
+                  "nominative",
+                  "ergative",
+                  "dative",
+                  "accusative",
+                  "genitive",
+                  "locative",
+                  "ablative",
+                  "comitative",
+                  "instrumental",
+                  null
+                ]
+              },
+              "aspect": {
+                "type": ["string", "null"],
+                "enum": ["simple", "progressive", "perfect", "unknown", null]
+              }
+            }
+          }
+        }
+      }
+    },
+    "vibhakti_suffixes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "description": "Unique NFC Devanagari vibhakti markers and inflectional suffixes attested for this root/stem."
+    },
+    "romanized_stems": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9' -]+$"
+      },
+      "description": "Canonical Romanized stems for the root (e.g. [\"gar\", \"garnu\"], [\"nepal\"])."
+    },
+    "romanized_variants": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9' -]+$"
+      },
+      "description": "Additional colloquial or phonetic Romanized stem variants (e.g. [\"nepaal\", \"garnuhosh\"])."
+    },
+    "locale": {
+      "type": "string",
+      "default": "ne-NP",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$",
+      "description": "BCP-47 locale tag (default ne-NP)."
+    },
+    "verification_tier": {
+      "type": "string",
+      "enum": [
+        "human_verified",
+        "human-verified",
+        "imported",
+        "generated",
+        "experimental"
+      ],
+      "description": "Strict provenance trust tier; generated and experimental entries must never masquerade as human_verified."
+    },
+    "license_spdx": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Canonical SPDX license identifier (e.g. CC0-1.0, LGPL-2.1-only, MIT, Apache-2.0)."
+    },
+    "license": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "Optional Akshar license registry label when distinct from license_spdx."
+    },
+    "provenance_source_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$",
+      "description": "Stable provenance source identifier linking back to the authoring or imported dataset."
+    },
+    "notes": {
+      "type": ["string", "null"],
+      "description": "Optional linguistic or provenance notes."
+    },
+    "reviewed_by": {
+      "type": ["string", "null"],
+      "description": "Optional human reviewer identifier for human_verified entries."
+    },
+    "updated_at": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$",
+      "description": "Optional UTC ISO-8601 date or timestamp."
+    }
+  },
+  "examples": [
+    {
+      "root": "गर्",
+      "stem": "गर",
+      "pos": "verb",
+      "inflected_forms": [
+        {
+          "surface": "गर्नु",
+          "suffixes": ["नु"],
+          "vibhakti": null,
+          "romanized_variants": ["garnu"],
+          "frequency": 240,
+          "is_living_variant": false,
+          "features": {"tense": "infinitive"}
+        },
+        {
+          "surface": "गर्नुहोस्",
+          "suffixes": ["नुहोस्"],
+          "vibhakti": null,
+          "romanized_variants": ["garnuhos", "garnuhosh"],
+          "frequency": 235,
+          "is_living_variant": false,
+          "features": {"tense": "imperative", "honorific": "high"}
+        },
+        {
+          "surface": "गर्‍यो",
+          "suffixes": ["यो"],
+          "vibhakti": null,
+          "romanized_variants": ["garyo"],
+          "frequency": 215,
+          "is_living_variant": false,
+          "features": {"tense": "past", "honorific": "low"}
+        }
+      ],
+      "vibhakti_suffixes": ["नु", "नुहोस्", "छ", "यो", "ेको", "ेर"],
+      "romanized_stems": ["gar", "garnu"],
+      "romanized_variants": ["garchha", "garcha", "garyo"],
+      "locale": "ne-NP",
+      "verification_tier": "human_verified",
+      "license_spdx": "CC0-1.0",
+      "provenance_source_id": "akshar-community-cc0"
+    },
+    {
+      "root": "नेपाल",
+      "stem": "नेपाल",
+      "pos": "proper_noun",
+      "inflected_forms": [
+        {
+          "surface": "नेपालको",
+          "suffixes": ["को"],
+          "vibhakti": "को",
+          "romanized_variants": ["nepalko"],
+          "frequency": 230,
+          "is_living_variant": false,
+          "features": {"number": "singular", "case": "genitive"}
+        },
+        {
+          "surface": "नेपालमा",
+          "suffixes": ["मा"],
+          "vibhakti": "मा",
+          "romanized_variants": ["nepalma"],
+          "frequency": 232,
+          "is_living_variant": false,
+          "features": {"number": "singular", "case": "locative"}
+        }
+      ],
+      "vibhakti_suffixes": ["को", "मा", "ले", "लाई", "बाट", "सँग"],
+      "romanized_stems": ["nepal"],
+      "romanized_variants": ["nepaal"],
+      "locale": "ne-NP",
+      "verification_tier": "human_verified",
+      "license_spdx": "CC0-1.0",
+      "provenance_source_id": "akshar-community-cc0"
+    }
+  ]
+}

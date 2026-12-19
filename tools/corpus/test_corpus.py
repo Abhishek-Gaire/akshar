@@ -574,7 +574,7 @@ class TestRepositoryCorpusIntegrity(unittest.TestCase):
         self.assertEqual(rc, 0, f"Corpus validation failed:\n{out}\n{err}")
         summary = json.loads(out)
         self.assertTrue(summary["passed"])
-        self.assertEqual(summary["corpus"]["checked_schemas"], 8)
+        self.assertEqual(summary["corpus"]["checked_schemas"], 10)
         self.assertEqual(summary["corpus"]["checked_manifests"], 7)
 
     def test_all_expected_schemas_exist_and_are_draft_2020_12(self) -> None:
@@ -583,6 +583,8 @@ class TestRepositoryCorpusIntegrity(unittest.TestCase):
             "romanized_pair.schema.json",
             "sentence_pair.schema.json",
             "ngram.schema.json",
+            "nepali_morphology.schema.json",
+            "contextual_ngrams.schema.json",
             "correction_pair.schema.json",
             "normalization.schema.json",
             "dataset_manifest.schema.json",
@@ -594,6 +596,38 @@ class TestRepositoryCorpusIntegrity(unittest.TestCase):
         for p in sorted(schemas_dir.glob("*.schema.json")):
             doc = json.loads(p.read_text(encoding="utf-8"))
             self.assertEqual(doc["$schema"], ac.DRAFT_2020_12_URI)
+
+    def test_new_schemas_structure_and_catalog_registration(self) -> None:
+        schemas_dir = REPO_ROOT / "corpus" / "schemas"
+        morph = json.loads((schemas_dir / "nepali_morphology.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(morph["$schema"], ac.DRAFT_2020_12_URI)
+        self.assertEqual(
+            set(morph["properties"]["pos"]["enum"]),
+            {"noun", "verb", "adjective", "pronoun", "postposition", "adverb", "proper_noun"},
+        )
+        for tier_name in ("human_verified", "imported", "generated", "experimental"):
+            self.assertIn(tier_name, morph["properties"]["verification_tier"]["enum"])
+        for req in ("root", "pos", "inflected_forms", "vibhakti_suffixes", "romanized_stems", "verification_tier", "license_spdx", "provenance_source_id"):
+            self.assertIn(req, morph["required"])
+
+        ctx_ng = json.loads((schemas_dir / "contextual_ngrams.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(ctx_ng["$schema"], ac.DRAFT_2020_12_URI)
+        self.assertEqual(ctx_ng["properties"]["order"]["enum"], [2, 3])
+        for dom in ("conversational", "formal", "mixed_nepali_english"):
+            self.assertIn(dom, ctx_ng["properties"]["context_domain"]["enum"])
+        self.assertEqual(ctx_ng["properties"]["normalized_weight"]["minimum"], 1)
+        self.assertEqual(ctx_ng["properties"]["normalized_weight"]["maximum"], 100)
+        for req in ("order", "tokens", "normalized_weight", "raw_count", "verification_tier", "license", "provenance"):
+            self.assertIn(req, ctx_ng["required"])
+
+        catalog = json.loads((REPO_ROOT / "corpus" / "manifests" / "catalog.json").read_text(encoding="utf-8"))
+        registered_paths = {s["path"] for s in catalog.get("schemas", [])}
+        self.assertIn("corpus/schemas/nepali_morphology.schema.json", registered_paths)
+        self.assertIn("corpus/schemas/contextual_ngrams.schema.json", registered_paths)
+        self.assertTrue(catalog.get("truth_policy_notice"))
+        targets = catalog["collection_targets"]
+        for key in ("unique_nepali_words", "romanized_pairs", "sentence_pairs", "contextual_ngram_sequences"):
+            self.assertEqual(targets[key]["current_human_verified"], 0)
 
     def test_catalog_honest_truth_invariants(self) -> None:
         catalog = json.loads((REPO_ROOT / "corpus" / "manifests" / "catalog.json").read_text(encoding="utf-8"))
@@ -618,6 +652,701 @@ class TestRepositoryCorpusIntegrity(unittest.TestCase):
             self.assertEqual(by_id[seed_id]["license"], "CC0-1.0")
             self.assertEqual(by_id[seed_id]["record_count"], 0)
             self.assertEqual(by_id[seed_id]["verification_status"], "unverified-seed")
+
+
+class TestMorphologyAndContextualNgrams(unittest.TestCase):
+    """Tests ingestion and validation of nepali_morphology and contextual_ngrams datasets."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_import_and_validate_nepali_morphology(self) -> None:
+        src = self.tmp / "morph.jsonl"
+        src.write_text(
+            "\n".join([
+                json.dumps({
+                    "root": "गर्",
+                    "stem": "गर",
+                    "pos": "verb",
+                    "inflected_forms": [
+                        {
+                            "surface": "गर्नु",
+                            "suffixes": ["नु"],
+                            "vibhakti": None,
+                            "romanized_variants": ["garnu"],
+                            "frequency": 240,
+                            "is_living_variant": False,
+                        },
+                        {
+                            "surface": "गर्\u200dयो",
+                            "suffixes": ["यो"],
+                            "vibhakti": None,
+                            "romanized_variants": ["garyo"],
+                            "frequency": 215,
+                            "is_living_variant": False,
+                        },
+                    ],
+                    "vibhakti_suffixes": ["नु", "यो", "नुहोस्"],
+                    "romanized_stems": ["gar", "garnu"],
+                    "verification_tier": "human_verified",
+                    "license_spdx": "CC0-1.0",
+                    "provenance_source_id": "test-morph-cc0",
+                }, ensure_ascii=False),
+                json.dumps({
+                    "root": "नेपाल",
+                    "pos": "proper_noun",
+                    "inflected_forms": [
+                        {
+                            "surface": "नेपालको",
+                            "suffixes": ["को"],
+                            "vibhakti": "को",
+                            "romanized_variants": ["nepalko"],
+                            "frequency": 230,
+                        },
+                    ],
+                    "vibhakti_suffixes": ["को", "मा", "बाट"],
+                    "romanized_stems": ["nepal"],
+                    "verification_tier": "human_verified",
+                    "license_spdx": "CC0-1.0",
+                    "provenance_source_id": "test-morph-cc0",
+                }, ensure_ascii=False),
+                # Invalid POS must be rejected
+                json.dumps({
+                    "root": "अक्षर",
+                    "pos": "invalid_pos",
+                    "inflected_forms": [{"surface": "अक्षरहरू"}],
+                    "vibhakti_suffixes": ["हरू"],
+                    "romanized_stems": ["akshar"],
+                    "verification_tier": "human_verified",
+                    "license_spdx": "CC0-1.0",
+                    "provenance_source_id": "test-morph-cc0",
+                }, ensure_ascii=False),
+            ]) + "\n",
+            encoding="utf-8",
+        )
+        out_dir = self.tmp / "morph_out"
+        rc, _o, err = run_cli(
+            "import",
+            "--input", str(src),
+            "--dataset-type", "nepali_morphology",
+            "--output-dir", str(out_dir),
+            "--dataset-id", "test-morph-v1",
+            "--source", "test-morph-cc0",
+            "--license", "CC0-1.0",
+            "--tier", "human-verified",
+        )
+        self.assertEqual(rc, 0, err)
+        mp = out_dir / "test-morph-v1.manifest.json"
+        m = json.loads(mp.read_text(encoding="utf-8"))
+        self.assertEqual(m["record_count"], 2)
+        self.assertEqual(m["schema_ref"], "corpus/schemas/nepali_morphology.schema.json")
+        v_rc, _vo, ve = run_cli("validate", "--manifest", str(mp))
+        self.assertEqual(v_rc, 0, ve)
+
+    def test_import_and_validate_contextual_ngrams_and_reject_invalid(self) -> None:
+        src = self.tmp / "ctx_ngrams.jsonl"
+        src.write_text(
+            "\n".join([
+                json.dumps({
+                    "order": 2,
+                    "tokens": ["तपाईंलाई", "कस्तो"],
+                    "context_domain": "conversational",
+                    "normalized_weight": 92,
+                    "raw_count": 1450,
+                    "verification_tier": "human_verified",
+                    "license": "CC0-1.0",
+                    "provenance": {"source_id": "akshar-test-cc0"},
+                }, ensure_ascii=False),
+                json.dumps({
+                    "order": 3,
+                    "tokens": ["तपाईंलाई", "कस्तो", "छ"],
+                    "context_domain": "conversational",
+                    "normalized_weight": 96,
+                    "raw_count": 1210,
+                    "verification_tier": "human_verified",
+                    "license": "CC0-1.0",
+                    "provenance": {"source_id": "akshar-test-cc0"},
+                }, ensure_ascii=False),
+                json.dumps({
+                    "order": 2,
+                    "tokens": ["आजको", "meeting"],
+                    "context_domain": "mixed_nepali_english",
+                    "normalized_weight": 78,
+                    "raw_count": 320,
+                    "verification_tier": "human_verified",
+                    "license": "CC0-1.0",
+                    "provenance": {"source_id": "akshar-test-cc0"},
+                }, ensure_ascii=False),
+            ]) + "\n",
+            encoding="utf-8",
+        )
+        out_dir = self.tmp / "ctx_out"
+        rc, _o, err = run_cli(
+            "import",
+            "--input", str(src),
+            "--dataset-type", "contextual_ngrams",
+            "--output-dir", str(out_dir),
+            "--dataset-id", "ctx-ngrams-v1",
+            "--source", "akshar-test-cc0",
+            "--license", "CC0-1.0",
+            "--tier", "human-verified",
+        )
+        self.assertEqual(rc, 0, err)
+        mp = out_dir / "ctx-ngrams-v1.manifest.json"
+        v_rc, _vo, ve = run_cli("validate", "--manifest", str(mp))
+        self.assertEqual(v_rc, 0, ve)
+
+        # Standalone dataset validator must reject weight > 100 and mismatched order/tokens
+        bad = self.tmp / "bad_ctx.jsonl"
+        bad.write_text(
+            json.dumps({
+                "order": 3,
+                "tokens": ["तपाईंलाई", "कस्तो"],
+                "context_domain": "unknown_domain",
+                "normalized_weight": 150,
+                "raw_count": -1,
+                "verification_tier": "generated",
+                "license": "CC0-1.0",
+                "provenance": {"source_id": "bad"},
+            }, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        b_rc, _bo, berr = run_cli(
+            "validate",
+            "--dataset", str(bad),
+            "--dataset-type", "contextual_ngrams",
+            "--expected-tier", "human-verified",
+        )
+        self.assertNotEqual(b_rc, 0)
+        self.assertIn("normalized_weight", berr)
+        self.assertIn("tier violation", berr)
+        self.assertIn("invalid context_domain", berr)
+
+
+class TestImportVariants(unittest.TestCase):
+    """Tests import-variants multi-alias parsing, NFC/ZWJ hygiene, PII redaction, and conflict detection."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_import_variants_multi_alias_nfc_zwj_pii_and_dedup(self) -> None:
+        csv_path = self.tmp / "variants.csv"
+        csv_path.write_text(
+            "nepali,romanized,frequency,context_notes\n"
+            "\ufeffछ,\"chha,cha,xa\",255,Copula verb\n"
+            "छ,chha|chhaa;cha,240,Duplicate with extra variant\n"
+            "गर्\u200dयो,garyo|goryo,215,Eyelash-ra preserved\n"
+            "अाज,aaja|aja,230,Fake vowel normalized\n"
+            "दु:ख,dukha;dukkha,200,Visarga colon repaired\n"
+            "\u200dने\u200bपाल\u200c,nepal|nepaal,250,Stray ZWJ/ZWSP stripped\n"
+            "इमेल,ram.sharma@example.com,100,PII email rejected\n"
+            "लिङ्क,https://evil.example.org/test,100,PII URL rejected\n"
+            "नम्बर,9841234567,100,PII phone rejected\n",
+            encoding="utf-8",
+        )
+        out_dir = self.tmp / "var_out"
+        rc, _out, err = run_cli(
+            "import-variants",
+            "--input", str(csv_path),
+            "--output-dir", str(out_dir),
+            "--dataset-id", "owner-rom-v1",
+            "--source", "owner-curated",
+            "--license", "CC0-1.0",
+            "--tier", "human-verified",
+        )
+        self.assertEqual(rc, 0, err)
+
+        mp = out_dir / "owner-rom-v1.manifest.json"
+        v_rc, _vo, ve = run_cli("validate", "--manifest", str(mp))
+        self.assertEqual(v_rc, 0, ve)
+
+        recs = {
+            r["nepali"]: r
+            for r in (json.loads(ln) for ln in (out_dir / "owner-rom-v1.jsonl").read_text(encoding="utf-8").splitlines())
+        }
+        self.assertEqual(set(recs.keys()), {"छ", "गर्\u200dयो", "आज", "दुःख", "नेपाल"})
+        chha_vars = sorted(v["text"] for v in recs["छ"]["romanized_variants"])
+        self.assertEqual(chha_vars, ["cha", "chha", "chhaa", "xa"])
+        self.assertEqual(recs["छ"]["frequency"], 255)
+
+        report = json.loads((out_dir / "owner-rom-v1.import_report.json").read_text(encoding="utf-8"))
+        self.assertEqual(report["pii_rejected"], 3)
+        self.assertEqual(report["duplicates_collapsed"], 1)
+        self.assertEqual(report["romanized_conflict_count"], 0)
+
+    def test_import_variants_cross_source_conflict_detection_no_silent_overwrite(self) -> None:
+        src_a = self.tmp / "source_a.tsv"
+        src_a.write_text(
+            "छ\tchha|cha|xa\t255\n"
+            "नमस्ते\tnamaste|namaskar\t250\n",
+            encoding="utf-8",
+        )
+        src_b = self.tmp / "source_b.tsv"
+        src_b.write_text(
+            "छा\tchha\t210\n"
+            "नमस्ते\tnamaste\t245\n",
+            encoding="utf-8",
+        )
+        out_dir = self.tmp / "conflict_out"
+        rc, _out, err = run_cli(
+            "import-variants",
+            "--input", str(src_a),
+            "--input", str(src_b),
+            "--output-dir", str(out_dir),
+            "--dataset-id", "conflict-rom-v1",
+            "--source", "multi-src",
+            "--license", "CC0-1.0",
+            "--tier", "human-verified",
+        )
+        self.assertEqual(rc, 0, err)
+        self.assertIn("Flagged 1 Romanized key conflict", err)
+
+        # Both Nepali entries MUST be preserved (zero silent overwrite!)
+        recs = {
+            r["nepali"]: r
+            for r in (json.loads(ln) for ln in (out_dir / "conflict-rom-v1.jsonl").read_text(encoding="utf-8").splitlines())
+        }
+        self.assertIn("छ", recs)
+        self.assertIn("छा", recs)
+        self.assertIn("नमस्ते", recs)
+
+        conflicts_doc = json.loads((out_dir / "conflict-rom-v1.conflicts.json").read_text(encoding="utf-8"))
+        self.assertEqual(conflicts_doc["romanized_conflict_count"], 1)
+        self.assertEqual(conflicts_doc["cross_source_conflict_count"], 1)
+        self.assertFalse(conflicts_doc["silent_overwrite"])
+        c0 = conflicts_doc["romanized_conflicts"][0]
+        self.assertEqual(c0["romanized_key"], "chha")
+        self.assertEqual(c0["conflict_type"], "cross_source_primary_conflict")
+        self.assertEqual(c0["resolution_status"], "flagged_for_review")
+        self.assertFalse(c0["silent_overwrite"])
+        self.assertEqual({t["nepali"] for t in c0["conflicting_targets"]}, {"छ", "छा"})
+
+        # --fail-on-conflict must exit non-zero on the same conflicting inputs
+        rc_fail, _o2, err_fail = run_cli(
+            "import-variants",
+            "--input", str(src_a),
+            "--input", str(src_b),
+            "--output-dir", str(self.tmp / "conflict_fail"),
+            "--dataset-id", "conflict-fail-v1",
+            "--source", "multi-src",
+            "--license", "CC0-1.0",
+            "--tier", "human-verified",
+            "--fail-on-conflict",
+        )
+        self.assertNotEqual(rc_fail, 0)
+        self.assertIn("--fail-on-conflict", err_fail)
+
+        # JSON & JSONL multi-format ingestion works cleanly too
+        j_path = self.tmp / "variants.json"
+        j_path.write_text(json.dumps({"नेपाल": ["nepal", "nepaal"], "xa": "छ"}, ensure_ascii=False), encoding="utf-8")
+        j_out = self.tmp / "json_var_out"
+        rc_j, _oj, err_j = run_cli(
+            "import-variants",
+            "--input", str(j_path),
+            "--output-dir", str(j_out),
+            "--dataset-id", "json-var-v1",
+            "--source", "json-src",
+            "--license", "CC0-1.0",
+            "--tier", "human-verified",
+        )
+        self.assertEqual(rc_j, 0, err_j)
+        v_j, _vj, vej = run_cli("validate", "--manifest", str(j_out / "json-var-v1.manifest.json"))
+        self.assertEqual(v_j, 0, vej)
+
+
+class TestCompileBundle(unittest.TestCase):
+    """Tests compile-bundle safety gates, deterministic SHA-256, rollback metadata, and all 4 TSV exports."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _build_fixture_manifests(self) -> dict[str, Path]:
+        # 1. Vocabulary manifest (human-verified)
+        v_raw = self.tmp / "vocab.tsv"
+        v_raw.write_text(
+            "अक्षर\t255\t0\n"
+            "गर्\u200dयो\t215\t0\n"
+            "तपाई\t185\t2\n"
+            "नेपाल\t250\t0\n",
+            encoding="utf-8",
+        )
+        rc, _o, err = run_cli(
+            "import",
+            "--input", str(v_raw),
+            "--output-dir", str(self.tmp / "ds_vocab"),
+            "--dataset-id", "owner-vocab-v1",
+            "--source", "owner-cc0",
+            "--license", "CC0-1.0",
+            "--tier", "human-verified",
+        )
+        self.assertEqual(rc, 0, err)
+
+        # 2. Romanized variants manifest (human-verified, via import-variants)
+        r_raw = self.tmp / "rom.csv"
+        r_raw.write_text(
+            "nepali,romanized,frequency\n"
+            "छ,chha|cha|xa,255\n"
+            "नेपाल,nepal|nepaal,250\n"
+            "गर्\u200dयो,garyo,215\n",
+            encoding="utf-8",
+        )
+        rc, _o, err = run_cli(
+            "import-variants",
+            "--input", str(r_raw),
+            "--output-dir", str(self.tmp / "ds_rom"),
+            "--dataset-id", "owner-rom-v1",
+            "--source", "owner-cc0",
+            "--license", "CC0-1.0",
+            "--tier", "human-verified",
+        )
+        self.assertEqual(rc, 0, err)
+
+        # 3. Contextual n-grams manifest (bigrams + trigrams, imported MIT)
+        ng_raw = self.tmp / "ctx_ngrams.jsonl"
+        ng_raw.write_text(
+            "\n".join([
+                json.dumps({
+                    "order": 2,
+                    "tokens": ["तपाईंलाई", "कस्तो"],
+                    "context_domain": "conversational",
+                    "normalized_weight": 92,
+                    "raw_count": 1400,
+                    "verification_tier": "imported",
+                    "license": "MIT",
+                    "provenance": {"source_id": "indic-stats"},
+                }, ensure_ascii=False),
+                json.dumps({
+                    "order": 2,
+                    "tokens": ["नेपाल", "सुन्दर"],
+                    "context_domain": "formal",
+                    "normalized_weight": 80,
+                    "raw_count": 500,
+                    "verification_tier": "imported",
+                    "license": "MIT",
+                    "provenance": {"source_id": "indic-stats"},
+                }, ensure_ascii=False),
+                json.dumps({
+                    "order": 3,
+                    "tokens": ["तपाईंलाई", "कस्तो", "छ"],
+                    "context_domain": "conversational",
+                    "normalized_weight": 96,
+                    "raw_count": 1100,
+                    "verification_tier": "imported",
+                    "license": "MIT",
+                    "provenance": {"source_id": "indic-stats"},
+                }, ensure_ascii=False),
+            ]) + "\n",
+            encoding="utf-8",
+        )
+        rc, _o, err = run_cli(
+            "import",
+            "--input", str(ng_raw),
+            "--dataset-type", "contextual_ngrams",
+            "--output-dir", str(self.tmp / "ds_ng"),
+            "--dataset-id", "ctx-ngrams-v1",
+            "--source", "indic-stats",
+            "--license", "MIT",
+            "--tier", "imported",
+        )
+        self.assertEqual(rc, 0, err)
+
+        # 4. Provisional generated manifest (must be blocked by default)
+        g_raw = self.tmp / "gen.tsv"
+        g_raw.write_text("सपना\t180\t0\n", encoding="utf-8")
+        rc, _o, err = run_cli(
+            "import",
+            "--input", str(g_raw),
+            "--output-dir", str(self.tmp / "ds_gen"),
+            "--dataset-id", "gen-vocab-v1",
+            "--source", "starter-gen",
+            "--license", "Apache-2.0",
+            "--tier", "generated",
+        )
+        self.assertEqual(rc, 0, err)
+
+        # 5. Experimental manifest (must also be blocked by default)
+        e_raw = self.tmp / "exp.tsv"
+        e_raw.write_text("प्रयोग\t150\t0\n", encoding="utf-8")
+        rc, _o, err = run_cli(
+            "import",
+            "--input", str(e_raw),
+            "--output-dir", str(self.tmp / "ds_exp"),
+            "--dataset-id", "exp-vocab-v1",
+            "--source", "lab-exp",
+            "--license", "CC0-1.0",
+            "--tier", "experimental",
+        )
+        self.assertEqual(rc, 0, err)
+
+        return {
+            "vocab": self.tmp / "ds_vocab" / "owner-vocab-v1.manifest.json",
+            "rom": self.tmp / "ds_rom" / "owner-rom-v1.manifest.json",
+            "ng": self.tmp / "ds_ng" / "ctx-ngrams-v1.manifest.json",
+            "gen": self.tmp / "ds_gen" / "gen-vocab-v1.manifest.json",
+            "exp": self.tmp / "ds_exp" / "exp-vocab-v1.manifest.json",
+        }
+
+    def test_compile_bundle_safety_gate_for_generated_and_experimental(self) -> None:
+        m = self._build_fixture_manifests()
+
+        # Generated refused by default
+        rc_gen, _o, err_gen = run_cli(
+            "compile-bundle",
+            "--manifest", str(m["vocab"]),
+            "--manifest", str(m["gen"]),
+            "--output-dir", str(self.tmp / "bundle_refuse_gen"),
+            "--version", "1.0.0",
+        )
+        self.assertNotEqual(rc_gen, 0)
+        self.assertIn("--allow-provisional", err_gen)
+
+        # Experimental refused by default
+        rc_exp, _o, err_exp = run_cli(
+            "compile-bundle",
+            "--manifest", str(m["exp"]),
+            "--output-dir", str(self.tmp / "bundle_refuse_exp"),
+            "--version", "1.0.0",
+        )
+        self.assertNotEqual(rc_exp, 0)
+        self.assertIn("--allow-provisional", err_exp)
+
+        # Explicitly passing --allow-provisional succeeds AND sets contains_provisional=True
+        prov_dir = self.tmp / "bundle_allow_prov"
+        rc_ok, _o, err_ok = run_cli(
+            "compile-bundle",
+            "--manifest", str(m["vocab"]),
+            "--manifest", str(m["gen"]),
+            "--output-dir", str(prov_dir),
+            "--version", "1.0.0-rc1",
+            "--allow-provisional",
+        )
+        self.assertEqual(rc_ok, 0, err_ok)
+        pm = json.loads((prov_dir / "package_manifest.json").read_text(encoding="utf-8"))
+        self.assertTrue(pm["contains_provisional"])
+        self.assertIn("generated", pm["tiers_included"])
+        self.assertTrue(any("provisional" in w.lower() for w in pm["validation_results"]["warnings"]))
+
+        v_rc, _vo, ve = run_cli("validate", "--package-manifest", str(prov_dir / "package_manifest.json"))
+        self.assertEqual(v_rc, 0, ve)
+
+    def test_compile_bundle_deterministic_sha256_all_artifacts_and_rollback(self) -> None:
+        m = self._build_fixture_manifests()
+        dir_fwd = self.tmp / "bundle_fwd"
+        dir_rev = self.tmp / "bundle_rev"
+
+        for out_dir, order in (
+            (dir_fwd, [m["vocab"], m["rom"], m["ng"]]),
+            (dir_rev, [m["ng"], m["rom"], m["vocab"]]),
+        ):
+            rc, _out, err = run_cli(
+                "compile-bundle",
+                "--manifest", str(order[0]),
+                "--manifest", str(order[1]),
+                "--manifest", str(order[2]),
+                "--output-dir", str(out_dir),
+                "--version", "2.0.0",
+                "--min-engine-version", "1.0.0",
+                "--max-engine-version", "2.9.9",
+                "--rollback-from", "1.0.0",
+                "--changelog", "Compiled full Nepali bundle with romanized aliases and contextual n-grams",
+            )
+            self.assertEqual(rc, 0, err)
+
+        expected_files = (
+            "akshar_ne_v1.tsv",
+            "akshar_romanized_v1.tsv",
+            "akshar_bigrams_v1.tsv",
+            "akshar_trigrams_v1.tsv",
+        )
+        # Byte-for-byte deterministic SHA-256 across all 4 TSV artifacts regardless of manifest order
+        for fname in expected_files:
+            self.assertEqual(ac.sha256_file(dir_fwd / fname), ac.sha256_file(dir_rev / fname))
+
+        pm_path = dir_fwd / "package_manifest.json"
+        pm = json.loads(pm_path.read_text(encoding="utf-8"))
+        self.assertEqual(pm["version"], "2.0.0")
+        self.assertEqual(pm["format"], "akshar-bundle-v1")
+        self.assertEqual(pm["min_engine_version"], "1.0.0")
+        self.assertEqual(pm["max_engine_version"], "2.9.9")
+        self.assertEqual(pm["compatibility"]["min_engine_version"], "1.0.0")
+        self.assertEqual(pm["compatibility"]["max_engine_version"], "2.9.9")
+        self.assertEqual(pm["rollback_from"], "1.0.0")
+        self.assertEqual(pm["rollback_target_version"], "1.0.0")
+        self.assertFalse(pm["contains_provisional"])
+        self.assertEqual(pm["license"], "MIT")
+        self.assertEqual(pm["licenses"], ["CC0-1.0", "MIT"])
+        self.assertEqual(len(pm["source_datasets"]), 3)
+
+        for fname in expected_files:
+            self.assertIn(fname, pm["artifacts"])
+            self.assertEqual(pm["artifacts"][fname]["sha256"], ac.sha256_file(dir_fwd / fname))
+
+        # Check exported contents
+        ne_lines = (dir_fwd / "akshar_ne_v1.tsv").read_text(encoding="utf-8").splitlines()
+        self.assertTrue(ne_lines[0].startswith("# akshar-dict-v1 "))
+        self.assertIn("अक्षर\t255\t0", ne_lines)
+        self.assertIn("छ\t255\t0", ne_lines)
+        self.assertIn("तपाई\t185\t2", ne_lines)
+
+        rom_lines = (dir_fwd / "akshar_romanized_v1.tsv").read_text(encoding="utf-8").splitlines()
+        self.assertTrue(rom_lines[0].startswith("# akshar-romanized-v1 "))
+        self.assertEqual(rom_lines[1], "छ\t255\tcha,chha,xa")
+        self.assertEqual(rom_lines[2], "नेपाल\t250\tnepaal,nepal")
+        self.assertEqual(rom_lines[3], "गर्\u200dयो\t215\tgaryo")
+
+        bi_lines = (dir_fwd / "akshar_bigrams_v1.tsv").read_text(encoding="utf-8").splitlines()
+        self.assertTrue(bi_lines[0].startswith("# akshar-bigrams-v1 "))
+        self.assertEqual(bi_lines[1], "तपाईंलाई\tकस्तो\t92")
+        self.assertEqual(bi_lines[2], "नेपाल\tसुन्दर\t80")
+
+        tri_lines = (dir_fwd / "akshar_trigrams_v1.tsv").read_text(encoding="utf-8").splitlines()
+        self.assertTrue(tri_lines[0].startswith("# akshar-trigrams-v1 "))
+        self.assertEqual(tri_lines[1], "तपाईंलाई\tकस्तो\tछ\t96")
+
+        # Validate bundle manifest via CLI
+        v_rc, _vo, ve = run_cli("validate", "--package-manifest", str(pm_path))
+        self.assertEqual(v_rc, 0, ve)
+
+        # Tampering with akshar_trigrams_v1.tsv MUST fail validation
+        (dir_fwd / "akshar_trigrams_v1.tsv").write_text("# akshar-trigrams-v1 tampered\n", encoding="utf-8")
+        v_tamper, _vt, err_tamper = run_cli("validate", "--package-manifest", str(pm_path))
+        self.assertNotEqual(v_tamper, 0)
+        self.assertIn("SHA-256 mismatch", err_tamper)
+
+        # Verify direct compatibility with tools/dict-pipeline/build_dictionaries.py hooks
+        dp_path = REPO_ROOT / "tools" / "dict-pipeline" / "build_dictionaries.py"
+        spec = importlib.util.spec_from_file_location("build_dictionaries", dp_path)
+        assert spec is not None and spec.loader is not None
+        dp_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(dp_mod)
+        self.assertEqual(
+            dp_mod.build_nepali_romanized([dir_rev / "akshar_romanized_v1.tsv"]),
+            [
+                ("छ", 255, ["cha", "chha", "xa"]),
+                ("नेपाल", 250, ["nepaal", "nepal"]),
+                ("गर्\u200dयो", 215, ["garyo"]),
+            ],
+        )
+        self.assertEqual(
+            dp_mod.build_nepali_trigrams([dir_rev / "akshar_trigrams_v1.tsv"]),
+            [("तपाईंलाई", "कस्तो", "छ", 96)],
+        )
+
+    def test_compile_bundle_morphology_copyleft_and_engine_version_guards(self) -> None:
+        # Morphology manifest contributes inflected surface forms + living variants + romanized aliases
+        morph_src = self.tmp / "morph_bundle.jsonl"
+        morph_src.write_text(
+            json.dumps({
+                "root": "नेपाल",
+                "pos": "proper_noun",
+                "inflected_forms": [
+                    {
+                        "surface": "नेपालको",
+                        "suffixes": ["को"],
+                        "vibhakti": "को",
+                        "romanized_variants": ["nepalko"],
+                        "frequency": 230,
+                        "is_living_variant": False,
+                    },
+                    {
+                        "surface": "तपाई",
+                        "suffixes": [],
+                        "vibhakti": None,
+                        "romanized_variants": ["tapai"],
+                        "frequency": 180,
+                        "is_living_variant": True,
+                    },
+                ],
+                "vibhakti_suffixes": ["को"],
+                "romanized_stems": ["nepal"],
+                "verification_tier": "human_verified",
+                "license_spdx": "CC0-1.0",
+                "provenance_source_id": "morph-test",
+            }, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        rc, _o, err = run_cli(
+            "import",
+            "--input", str(morph_src),
+            "--dataset-type", "nepali_morphology",
+            "--output-dir", str(self.tmp / "ds_morph"),
+            "--dataset-id", "morph-cc0-v1",
+            "--source", "morph-test",
+            "--license", "CC0-1.0",
+            "--tier", "human-verified",
+        )
+        self.assertEqual(rc, 0, err)
+        m_morph = self.tmp / "ds_morph" / "morph-cc0-v1.manifest.json"
+
+        out_m = self.tmp / "bundle_morph"
+        rc_b, _ob, err_b = run_cli(
+            "compile-bundle",
+            "--manifest", str(m_morph),
+            "--output-dir", str(out_m),
+            "--version", "1.0.0",
+            "--min-engine-version", "1.0.0",
+            "--max-engine-version", "1.5.0",
+        )
+        self.assertEqual(rc_b, 0, err_b)
+        ne_lines = (out_m / "akshar_ne_v1.tsv").read_text(encoding="utf-8").splitlines()
+        self.assertIn("नेपालको\t230\t0", ne_lines)
+        self.assertIn("तपाई\t180\t2", ne_lines)
+        rom_lines = (out_m / "akshar_romanized_v1.tsv").read_text(encoding="utf-8").splitlines()
+        self.assertIn("नेपालको\t230\tnepalko", rom_lines)
+        self.assertEqual(run_cli("validate", "--package-manifest", str(out_m / "package_manifest.json"))[0], 0)
+
+        # Invalid max_engine_version < min_engine_version MUST fail
+        rc_ver, _ov, err_ver = run_cli(
+            "compile-bundle",
+            "--manifest", str(m_morph),
+            "--output-dir", str(self.tmp / "bundle_bad_ver"),
+            "--version", "1.0.0",
+            "--min-engine-version", "2.0.0",
+            "--max-engine-version", "1.0.0",
+        )
+        self.assertNotEqual(rc_ver, 0)
+        self.assertIn("--max-engine-version", err_ver)
+
+        # Incompatible copyleft licenses (LGPL-2.1-only + CC-BY-SA-4.0) MUST fail
+        lgpl_raw = self.tmp / "lgpl.tsv"
+        lgpl_raw.write_text("नेपाल\t240\t0\n", encoding="utf-8")
+        ccsa_raw = self.tmp / "ccsa.tsv"
+        ccsa_raw.write_text("हिमाल\t220\t0\n", encoding="utf-8")
+        self.assertEqual(
+            run_cli(
+                "import", "--input", str(lgpl_raw), "--output-dir", str(self.tmp / "ds_lgpl"),
+                "--dataset-id", "lgpl-v1", "--source", "mpp", "--license", "LGPL-2.1-only", "--tier", "imported",
+            )[0],
+            0,
+        )
+        self.assertEqual(
+            run_cli(
+                "import", "--input", str(ccsa_raw), "--output-dir", str(self.tmp / "ds_ccsa"),
+                "--dataset-id", "ccsa-v1", "--source", "wiki", "--license", "CC-BY-SA-4.0", "--tier", "imported",
+            )[0],
+            0,
+        )
+        rc_lic, _ol, err_lic = run_cli(
+            "compile-bundle",
+            "--manifest", str(self.tmp / "ds_lgpl" / "lgpl-v1.manifest.json"),
+            "--manifest", str(self.tmp / "ds_ccsa" / "ccsa-v1.manifest.json"),
+            "--output-dir", str(self.tmp / "bundle_bad_lic"),
+            "--version", "1.0.0",
+        )
+        self.assertNotEqual(rc_lic, 0)
+        self.assertIn("Incompatible copyleft", err_lic)
 
 
 if __name__ == "__main__":

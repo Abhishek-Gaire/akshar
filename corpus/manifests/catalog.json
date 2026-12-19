@@ -4,6 +4,78 @@
   "updated_at_utc": "2026-12-19T00:00:00Z",
   "truth_policy_notice": "This catalog reports exact, verifiable counts only. No personal Nepali dictionary has been supplied by the project owner yet. Phase 1 starter lexicon entries are provisional/generated. Phase 2 ne_NP (MPP, LGPL-2.1) and en_US (SCOWL, Permissive) dictionaries are imported third-party datasets with provisional frequency weights.",
   "collection_targets_note": "Targets below are adjustable long-term community goals, NOT completed counts.",
+  "schemas": [
+    {
+      "schema_id": "vocabulary",
+      "path": "corpus/schemas/vocabulary.schema.json",
+      "draft": "2020-12",
+      "dataset_type": "vocabulary",
+      "description": "Normalized vocabulary records with quantized 1..255 weights, flag bitmask, and provenance."
+    },
+    {
+      "schema_id": "romanized_pair",
+      "path": "corpus/schemas/romanized_pair.schema.json",
+      "draft": "2020-12",
+      "dataset_type": "romanized_pair",
+      "description": "Multi-variant Romanized-to-Devanagari Nepali word/phrase mappings."
+    },
+    {
+      "schema_id": "sentence_pair",
+      "path": "corpus/schemas/sentence_pair.schema.json",
+      "draft": "2020-12",
+      "dataset_type": "sentence_pair",
+      "description": "PII-scrubbed natural Nepali and Nepali-English code-mixed sentence pairs."
+    },
+    {
+      "schema_id": "ngram",
+      "path": "corpus/schemas/ngram.schema.json",
+      "draft": "2020-12",
+      "dataset_type": "ngram",
+      "description": "Aggregate word bigram (n=2) and trigram (n=3) frequency statistics."
+    },
+    {
+      "schema_id": "nepali_morphology",
+      "path": "corpus/schemas/nepali_morphology.schema.json",
+      "draft": "2020-12",
+      "dataset_type": "nepali_morphology",
+      "description": "Nepali morphological paradigms with root/stem, POS, inflected surface forms, vibhakti/suffixes, Romanized stems/variants, verification tier, license SPDX, and provenance source ID."
+    },
+    {
+      "schema_id": "contextual_ngrams",
+      "path": "corpus/schemas/contextual_ngrams.schema.json",
+      "draft": "2020-12",
+      "dataset_type": "contextual_ngrams",
+      "description": "Contextual bigrams (order=2) and trigrams (order=3) with NFC tokens, context domain, normalized 1..100 weight, raw count, verification tier, license, and provenance."
+    },
+    {
+      "schema_id": "correction_pair",
+      "path": "corpus/schemas/correction_pair.schema.json",
+      "draft": "2020-12",
+      "dataset_type": "correction_pair",
+      "description": "Common Nepali spelling errors vs. accepted living orthographic variants."
+    },
+    {
+      "schema_id": "normalization",
+      "path": "corpus/schemas/normalization.schema.json",
+      "draft": "2020-12",
+      "dataset_type": "normalization",
+      "description": "Programmatically verifiable Devanagari Unicode normalization reference vectors."
+    },
+    {
+      "schema_id": "dataset_manifest",
+      "path": "corpus/schemas/dataset_manifest.schema.json",
+      "draft": "2020-12",
+      "dataset_type": null,
+      "description": "Authoritative dataset metadata, provenance, licensing, tier separation, and SHA-256 manifest."
+    },
+    {
+      "schema_id": "dictionary_package",
+      "path": "corpus/schemas/dictionary_package.schema.json",
+      "draft": "2020-12",
+      "dataset_type": null,
+      "description": "Exported offline keyboard dictionary package and compiled bundle manifest with compatibility and rollback metadata."
+    }
+  ],
   "collection_targets": {
     "unique_nepali_words": {
       "target": 100000,

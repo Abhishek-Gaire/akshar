@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 The Akshar Contributors
+# SPDX-License-Identifier: Apache-2.0
 """Reproducible, license-audited dictionary pipeline for Akshar (अक्षर).
 
 Generates verified Nepali (ne_NP, LGPL-2.1 data pack) and English (en_US,
@@ -49,6 +51,7 @@ DEVANAGARI_NUKTA: int = 0x093C
 DEVANAGARI_DISALLOWED: Set[int] = set(range(0x0964, 0x0971))  # danda, digits, abbreviation sign
 
 ENGLISH_WORD_RE = re.compile(r"^[A-Za-z][A-Za-z'-]*$")
+ROMANIZED_ALIAS_RE = re.compile(r"^[A-Za-z0-9' -]+$")
 SINGLE_CHAR_ENGLISH_WORDS = {"a", "A", "I"}
 
 # Tier-1 closed-class Nepali Hunspell flags (pronouns, demonstratives, irregular verbs, adjectives)
@@ -963,6 +966,81 @@ def build_nepali_bigrams(paths: Sequence[Path]) -> List[Tuple[str, str, int]]:
     return rows
 
 
+def build_nepali_trigrams(paths: Sequence[Path]) -> List[Tuple[str, str, str, int]]:
+    """Loads optional Nepali trigrams (prev_prev\\tprev\\tnext\\tweight), deduplicating deterministically."""
+    merged: Dict[Tuple[str, str, str], int] = {}
+    for p in paths:
+        with p.open("r", encoding="utf-8") as f:
+            for raw in f:
+                s = raw.replace("\ufeff", "").strip()
+                if not s or s.startswith("#"):
+                    continue
+                cols = s.split("\t")
+                if len(cols) < 4:
+                    continue
+                w1 = normalize_nepali_word(cols[0])
+                w2 = normalize_nepali_word(cols[1])
+                w3 = normalize_nepali_word(cols[2])
+                if not (
+                    is_valid_devanagari_word(w1)
+                    and is_valid_devanagari_word(w2)
+                    and is_valid_devanagari_word(w3)
+                ):
+                    continue
+                weight = clamp_freq(int(cols[3].strip()))
+                key = (w1, w2, w3)
+                if key not in merged or weight > merged[key]:
+                    merged[key] = weight
+    rows = [(k[0], k[1], k[2], v) for k, v in merged.items()]
+    rows.sort(key=lambda item: (-item[3], item[0], item[1], item[2]))
+    return rows
+
+
+def build_nepali_romanized(paths: Sequence[Path]) -> List[Tuple[str, int, List[str]]]:
+    """Loads optional Nepali Romanized alias files (akshar_romanized_v1.tsv or 2-col TSV).
+
+    Supported row layouts:
+      - 3 columns: nepali_word<TAB>frequency<TAB>alias1,alias2,... (akshar-romanized-v1)
+      - 2 columns: nepali_word<TAB>alias1|alias2|alias3 (comma/pipe/semicolon delimited; default freq=128)
+    """
+    merged: Dict[str, Tuple[int, Set[str]]] = {}
+    for p in paths:
+        with p.open("r", encoding="utf-8") as f:
+            for raw in f:
+                s = raw.replace("\ufeff", "").strip()
+                if not s or s.startswith("#"):
+                    continue
+                cols = s.split("\t")
+                if len(cols) < 2:
+                    continue
+                word = normalize_nepali_word(cols[0])
+                if not is_valid_devanagari_word(word):
+                    continue
+                if len(cols) >= 3 and cols[1].strip().isdigit():
+                    freq = clamp_freq(int(cols[1].strip()))
+                    raw_aliases = cols[2]
+                else:
+                    freq = 128
+                    raw_aliases = cols[1]
+                    if len(cols) >= 3 and cols[2].strip().isdigit():
+                        freq = clamp_freq(int(cols[2].strip()))
+                aliases: Set[str] = set()
+                for tok in re.split(r"[,|;]", raw_aliases):
+                    a = tok.strip().lower()
+                    if a and ROMANIZED_ALIAS_RE.match(a):
+                        aliases.add(a)
+                if not aliases:
+                    continue
+                if word in merged:
+                    prev_freq, prev_aliases = merged[word]
+                    merged[word] = (max(prev_freq, freq), prev_aliases | aliases)
+                else:
+                    merged[word] = (freq, aliases)
+    rows = [(w, meta[0], sorted(meta[1])) for w, meta in merged.items()]
+    rows.sort(key=lambda item: (-item[1], item[0]))
+    return rows
+
+
 def write_tsv(path: Path, header: str, rows: Iterable[Tuple[str, int, int]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="\n") as f:
@@ -977,6 +1055,22 @@ def write_bigram_tsv(path: Path, header: str, rows: Iterable[Tuple[str, str, int
         f.write(header + "\n")
         for w1, w2, freq in rows:
             f.write(f"{w1}\t{w2}\t{freq}\n")
+
+
+def write_trigram_tsv(path: Path, header: str, rows: Iterable[Tuple[str, str, str, int]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(header + "\n")
+        for w1, w2, w3, weight in rows:
+            f.write(f"{w1}\t{w2}\t{w3}\t{weight}\n")
+
+
+def write_romanized_tsv(path: Path, header: str, rows: Iterable[Tuple[str, int, Sequence[str]]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(header + "\n")
+        for word, freq, aliases in rows:
+            f.write(f"{word}\t{freq}\t{','.join(aliases)}\n")
 
 
 def write_json_pretty(path: Path, obj: object) -> None:
@@ -1076,6 +1170,70 @@ def verify_outputs(output_dir: Path) -> int:
                             errors.append(f"{tsv_path}:{lineno}: invalid English word {w!r}")
                             break
 
+        if locale == "ne_NP":
+            rom_path = locale_dir / "akshar_ne_romanized_v1.tsv"
+            if rom_path.exists():
+                with rom_path.open("r", encoding="utf-8") as f:
+                    r_hdr = f.readline().rstrip("\n")
+                    if not r_hdr.startswith("# akshar-romanized-v1 "):
+                        errors.append(f"Header mismatch in {rom_path}: {r_hdr!r}")
+                    r_prev: Optional[Tuple[int, str]] = None
+                    r_seen: Set[str] = set()
+                    for lineno, line in enumerate(f, start=2):
+                        parts = line.rstrip("\n").split("\t")
+                        if len(parts) != 3:
+                            errors.append(f"{rom_path}:{lineno}: expected 3 columns, got {len(parts)}")
+                            break
+                        w, freq_s, aliases_s = parts
+                        freq = int(freq_s)
+                        if not (1 <= freq <= 255) or w != unicodedata.normalize("NFC", w) or not is_valid_devanagari_word(w):
+                            errors.append(f"{rom_path}:{lineno}: invalid word or frequency ({w!r}, {freq})")
+                            break
+                        if not aliases_s or any(not ROMANIZED_ALIAS_RE.match(a) for a in aliases_s.split(",")):
+                            errors.append(f"{rom_path}:{lineno}: invalid aliases {aliases_s!r}")
+                            break
+                        if w in r_seen:
+                            errors.append(f"{rom_path}:{lineno}: duplicate entry {w!r}")
+                            break
+                        r_seen.add(w)
+                        sk = (-freq, w)
+                        if r_prev is not None and sk < r_prev:
+                            errors.append(f"{rom_path}:{lineno}: unsorted entry {w!r}")
+                            break
+                        r_prev = sk
+
+            tri_path = locale_dir / "akshar_ne_trigrams_v1.tsv"
+            if tri_path.exists():
+                with tri_path.open("r", encoding="utf-8") as f:
+                    t_hdr = f.readline().rstrip("\n")
+                    if not t_hdr.startswith("# akshar-trigrams-v1 "):
+                        errors.append(f"Header mismatch in {tri_path}: {t_hdr!r}")
+                    t_prev: Optional[Tuple[int, str, str, str]] = None
+                    t_seen: Set[Tuple[str, str, str]] = set()
+                    for lineno, line in enumerate(f, start=2):
+                        parts = line.rstrip("\n").split("\t")
+                        if len(parts) != 4:
+                            errors.append(f"{tri_path}:{lineno}: expected 4 columns, got {len(parts)}")
+                            break
+                        w1, w2, w3, wt_s = parts
+                        wt = int(wt_s)
+                        if not (1 <= wt <= 255) or not all(
+                            tok == unicodedata.normalize("NFC", tok) and is_valid_devanagari_word(tok)
+                            for tok in (w1, w2, w3)
+                        ):
+                            errors.append(f"{tri_path}:{lineno}: invalid trigram or weight")
+                            break
+                        key3 = (w1, w2, w3)
+                        if key3 in t_seen:
+                            errors.append(f"{tri_path}:{lineno}: duplicate trigram {key3!r}")
+                            break
+                        t_seen.add(key3)
+                        sk3 = (-wt, w1, w2, w3)
+                        if t_prev is not None and sk3 < t_prev:
+                            errors.append(f"{tri_path}:{lineno}: unsorted trigram {key3!r}")
+                            break
+                        t_prev = sk3
+
     data_json_path = output_dir / "data.json"
     if not data_json_path.exists():
         errors.append(f"Missing {data_json_path}")
@@ -1123,6 +1281,23 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         action="append",
         default=[],
         help="Repeatable path to optional Nepali bigram .tsv (word1\\tword2\\tfreq) to merge.",
+    )
+    parser.add_argument(
+        "--extra-trigrams",
+        type=Path,
+        action="append",
+        default=[],
+        help="Repeatable path to optional Nepali trigram .tsv (word1\\tword2\\tword3\\tweight) to merge.",
+    )
+    parser.add_argument(
+        "--extra-romanized",
+        type=Path,
+        action="append",
+        default=[],
+        help=(
+            "Repeatable path to optional Nepali Romanized alias .tsv "
+            "(nepali_word\\tfreq\\talias1,alias2,... or nepali_word\\talias1|alias2) to merge."
+        ),
     )
     parser.add_argument(
         "--blocklist",
@@ -1245,6 +1420,34 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "entries": len(bigram_rows),
         }
 
+    if args.extra_trigrams:
+        trigram_rows = build_nepali_trigrams(args.extra_trigrams)
+        trigram_path = ne_dir / "akshar_ne_trigrams_v1.tsv"
+        write_trigram_tsv(
+            trigram_path,
+            "# akshar-trigrams-v1 locale=ne-NP license=LGPL-2.1-data",
+            trigram_rows,
+        )
+        ne_outputs_meta["akshar_ne_trigrams_v1.tsv"] = {
+            "sha256": sha256_file(trigram_path),
+            "bytes": trigram_path.stat().st_size,
+            "entries": len(trigram_rows),
+        }
+
+    if args.extra_romanized:
+        romanized_rows = build_nepali_romanized(args.extra_romanized)
+        romanized_path = ne_dir / "akshar_ne_romanized_v1.tsv"
+        write_romanized_tsv(
+            romanized_path,
+            "# akshar-romanized-v1 locale=ne-NP license=LGPL-2.1-data",
+            romanized_rows,
+        )
+        ne_outputs_meta["akshar_ne_romanized_v1.tsv"] = {
+            "sha256": sha256_file(romanized_path),
+            "bytes": romanized_path.stat().st_size,
+            "entries": len(romanized_rows),
+        }
+
     ne_src = sources["locales"]["ne_NP"]
     ne_provenance = {
         "schema_version": "1.0",
@@ -1283,6 +1486,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "counts": ne_stats,
         "outputs": ne_outputs_meta,
     }
+    if args.extra_bigrams:
+        ne_provenance["extra_bigrams_inputs"] = [str(p) for p in args.extra_bigrams]
+    if args.extra_trigrams:
+        ne_provenance["extra_trigrams_inputs"] = [str(p) for p in args.extra_trigrams]
+    if args.extra_romanized:
+        ne_provenance["extra_romanized_inputs"] = [str(p) for p in args.extra_romanized]
     write_json_pretty(ne_dir / "PROVENANCE.json", ne_provenance)
 
     # ---------------- Build English (en_US) ----------------

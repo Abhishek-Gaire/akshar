@@ -143,3 +143,49 @@ python3 tools/dict-pipeline/build_dictionaries.py \
 ```
 
 The exported TSV uses `# akshar-dict-v1 locale=ne-NP license=...` and `word<TAB>freq<TAB>flags` (NFC, quantized `1..255`, sorted by `(-freq, word)`), making it directly compatible with both `tools/dict-pipeline/build_dictionaries.py` and `core/nepali-linguistics` `AksharDictionaryLoader.parseTsv()`.
+
+---
+
+## 5. Multi-Variant Romanized Ingestion (`import-variants`)
+
+Ingest multi-variant Romanized-to-Nepali CSV/TSV/JSON/JSONL files where a single Nepali word may carry comma-, pipe-, or semicolon-separated spellings (`chha|cha|xa`, `chha,cha,xa`, or separate rows) with NFC normalization, ZWJ/ZWNJ hygiene, PII filtering, duplicate collapsing, and cross-source conflict detection (without silent overwrite):
+
+```bash
+python3 tools/corpus/akshar_corpus.py import-variants \
+  --input /path/to/source_a.csv \
+  --input /path/to/source_b.tsv \
+  --output-dir /tmp/akshar-stage/owner-rom-v1 \
+  --dataset-id owner-romanized-v1 \
+  --source "Owner Romanized Curations" \
+  --license CC0-1.0 \
+  --tier human-verified
+```
+
+Conflicting primary Romanized-to-Nepali mappings across sources are flagged in `<dataset_id>.conflicts.json` without silently overwriting either Nepali entry (pass `--fail-on-conflict` to gate CI on unresolved conflicts).
+
+---
+
+## 6. Compiling a Multi-Artifact Offline Keyboard Bundle (`compile-bundle`)
+
+Compile one or more validated corpus manifests (`vocabulary`, `romanized_pair`, `ngram`, `contextual_ngrams`, `nepali_morphology`) into a versioned offline keyboard package directory:
+
+```bash
+python3 tools/corpus/akshar_corpus.py compile-bundle \
+  --manifest /tmp/akshar-stage/owner-ne-v1/owner-nepali-v1.manifest.json \
+  --manifest /tmp/akshar-stage/owner-rom-v1/owner-romanized-v1.manifest.json \
+  --manifest /tmp/akshar-stage/ctx-ngrams-v1/ctx-ngrams-v1.manifest.json \
+  --output-dir /tmp/akshar-bundle/ne-v2 \
+  --version 2.0.0 \
+  --min-engine-version 1.0.0 \
+  --max-engine-version 2.9.9 \
+  --rollback-from 1.0.0
+```
+
+Emits:
+- `akshar_ne_v1.tsv` (`# akshar-dict-v1`, quantized `1..255` weights + flag bitmask)
+- `akshar_romanized_v1.tsv` (`nepali_word<TAB>frequency<TAB>alias1,alias2,...`, deterministically sorted)
+- `akshar_bigrams_v1.tsv` (`prev<TAB>next<TAB>weight`)
+- `akshar_trigrams_v1.tsv` (`prev_prev<TAB>prev<TAB>next<TAB>weight`)
+- `package_manifest.json` (version, min/max Akshar Engine compatibility, per-artifact SHA-256 checksums, source provenance & licenses, rollback target version, and `contains_provisional` flag)
+
+> **Strict Safety Gate:** `compile-bundle` refuses `generated` or `experimental` tier datasets by default unless `--allow-provisional` is explicitly passed (which permanently sets `"contains_provisional": true`).

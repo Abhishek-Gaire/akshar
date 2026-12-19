@@ -59,15 +59,17 @@ Every dataset and every record carries an explicit `verification_tier` enforced 
 ```text
 corpus/
 ├── README.md                             # This overview
-├── schemas/                              # JSON Schema Draft 2020-12 definitions (8 schemas)
+├── schemas/                              # JSON Schema Draft 2020-12 definitions (10 schemas)
 │   ├── vocabulary.schema.json            # Normalized vocabulary records
 │   ├── romanized_pair.schema.json        # Multi-variant Romanized -> Devanagari mappings
 │   ├── sentence_pair.schema.json         # Natural Nepali & Nepali-English code-mixed sentences
 │   ├── ngram.schema.json                 # Contextual bigrams (n=2) & trigrams (n=3)
+│   ├── nepali_morphology.schema.json     # Nepali roots/stems, POS, inflected forms & vibhakti/suffixes
+│   ├── contextual_ngrams.schema.json     # Contextual bigrams/trigrams with domain & 1..100 weights
 │   ├── correction_pair.schema.json       # Common Nepali spelling mistakes & living variants
 │   ├── normalization.schema.json         # Devanagari Unicode normalization reference vectors
 │   ├── dataset_manifest.schema.json      # Dataset provenance, license, SHA-256 & tier manifest
-│   └── dictionary_package.schema.json    # Exported offline dictionary package & rollback manifest
+│   └── dictionary_package.schema.json    # Exported offline dictionary package & bundle manifest
 ├── manifests/
 │   ├── catalog.json                      # Master honest catalog of all current corpus datasets
 │   ├── mpp-ne-np-v1.manifest.json        # Imported MPP ne_NP (LGPL-2.1-only, 50,000 words)

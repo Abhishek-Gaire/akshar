@@ -46,6 +46,8 @@
         "romanized_pair",
         "sentence_pair",
         "ngram",
+        "contextual_ngrams",
+        "nepali_morphology",
         "correction_pair",
         "normalization",
         "mixed"

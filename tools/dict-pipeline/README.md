@@ -57,6 +57,12 @@ All imported words undergo strict **Unicode NFC normalization**, legacy fake-vow
 ### Optional Nepali Bigrams (`--extra-bigrams`)
 Pass `--extra-bigrams <path>` (repeatable) with UTF-8 TSV rows `word1<TAB>word2<TAB>freq` (`1..255`). When provided, the pipeline writes `app/src/main/assets/ime/dict/ne_NP/akshar_ne_bigrams_v1.tsv` sorted by `(-freq, word1, word2)` and records its SHA-256 in `ne_NP/PROVENANCE.json`.
 
+### Optional Nepali Trigrams (`--extra-trigrams`)
+Pass `--extra-trigrams <path>` (repeatable) with UTF-8 TSV rows `prev_prev<TAB>prev<TAB>next<TAB>weight` (`1..255`, directly compatible with `akshar_trigrams_v1.tsv` from `akshar_corpus.py compile-bundle`). When provided, the pipeline writes `app/src/main/assets/ime/dict/ne_NP/akshar_ne_trigrams_v1.tsv` sorted by `(-weight, prev_prev, prev, next)` and records its SHA-256 in `ne_NP/PROVENANCE.json`.
+
+### Optional Nepali Romanized Aliases (`--extra-romanized`)
+Pass `--extra-romanized <path>` (repeatable) with UTF-8 TSV rows `nepali_word<TAB>frequency<TAB>alias1,alias2,...` (directly compatible with `akshar_romanized_v1.tsv` from `akshar_corpus.py compile-bundle`) or 2-column `nepali_word<TAB>alias1|alias2`. When provided, the pipeline writes `app/src/main/assets/ime/dict/ne_NP/akshar_ne_romanized_v1.tsv` sorted by `(-frequency, nepali_word)` and records its SHA-256 in `ne_NP/PROVENANCE.json`.
+
 ### Optional Offensive / Unsolicited-Filter Blocklist (`--blocklist`)
 Pass `--blocklist <path>` (repeatable, one word per line) to tag matching Nepali or English words with **bit 0 (`flags |= 1`, `FLAG_OFFENSIVE`)**.
 
