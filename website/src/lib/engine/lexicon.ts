@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2026 The Akshar Contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 /**
  * Curated starter lexicon, informal chat aliases, bigrams, and English code-switch vocabulary
  * for the Akshar browser Romanized Nepali playground.
@@ -5,7 +21,15 @@
  * Parity-aligned with Akshar's core KMP linguistic rules.
  */
 
-import { ZWJ, looseKey, normalizeDevanagari, romanizeDevanagari, similarity, skeleton } from './phonetics';
+import {
+	ZWJ,
+	looseKey,
+	looseKeysForQuery,
+	normalizeDevanagari,
+	romanizeDevanagari,
+	similarity,
+	skeleton
+} from './phonetics';
 
 export interface LexiconEntry {
 	word: string;
@@ -79,6 +103,14 @@ const RAW_ENTRIES = `
 पछाडि 600 pachhadi pachadi
 पहिले 700 pahile paile
 पछि 780 pachhi pachi paxi
+लाई 840 lai laai
+बाट 840 bata baata
+ले 820 le
+मा 820 maa
+देखि 780 dekhi
+सम्म 780 samma
+तिर 740 tira
+हरू 760 haru
 
 # Core copula & chat spellings
 छ 990 chha cha xa
@@ -126,7 +158,7 @@ const RAW_ENTRIES = `
 जान 760 jaana jana
 जान्छु 860 janchhu janchu janxu jaanchhu jaanchu
 जान्छ 760 janchha jancha janxa
-जान्छन् 550 janchhan janchan
+जान्छन् 550 janchhan janchan janxan
 जाँदै 550 jadai jaandai
 गयो 760 gayo
 गएँ 600 gaen gayen
@@ -136,8 +168,8 @@ const RAW_ENTRIES = `
 जानुहोस् 600 januhos
 आउनु 680 aaunu aunu
 आउन 700 aauna auna
-आउँछु 760 aauchhu aunchhu aauchu auchu aunchu aauxu
-आउँछ 740 aauchha aunchha auchha aucha aauxa
+आउँछु 760 aauchhu aunchhu aauchu auchu aunchu aauxu auxu
+आउँछ 740 aauchha aunchha auchha aucha aauxa auxa
 आउँदै 550 aaudai audai
 आयो 760 aayo ayo
 आए 650 aaye aae
@@ -149,43 +181,74 @@ const RAW_ENTRIES = `
 खान्छु 700 khanchhu khanchu khanxu
 खान्छ 620 khanchha khancha khanxa
 खायो 640 khayo khaayo
+खाएको 700 khayeko khaeko khaayeko
 खाना 780 khana khaana
 खानुभयो 650 khanubhayo khaanubhayo
+पिउनु 700 piunu
+पिउने 760 piune
+पिउँछु 700 piunchhu piunchu piuxu
+पिउँछ 680 piunchha piuncha piuxa
+पियो 660 piyo
 भन्नु 600 bhannu vannu
 भने 750 bhane vane
 भन्यो 650 bhanyo vanyo
-भन्छु 620 bhanchhu bhanchu bhanxu
-भन्छ 620 bhanchha bhancha bhanxa
+भन्छु 680 bhanchhu bhanchu bhanxu vanchhu vanchu vanxu
+भन्छ 660 bhanchha bhancha bhanxa vanchha vancha vanxa
 भन्नुहोस् 640 bhannuhos vannuhos
 दिनु 640 dinu
 दिनुहोस् 680 dinuhos
-दिन्छु 620 dinchhu dinchu dinxu
+दिन्छु 660 dinchhu dinchu dinxu
+दिन्छ 720 dinchha dincha dinxa
 दियो 620 diyo
 लिनु 580 linu
-पर्छ 760 parchha parcha parxa
+लिन्छु 640 linchhu linchu linxu
+लिन्छ 660 linchha lincha linxa
+लियो 600 liyo
+मिल्नु 640 milnu
+मिल्छ 740 milchha milcha milxa
+मिल्छु 640 milchhu milchu milxu
+मिल्यो 680 milyo
+पर्छ 780 parchha parcha parxa
 पर्~यो 680 paryo
 पर्दैन 620 pardaina
 सक्छ 720 sakchha sakcha sakxa
 सक्छु 720 sakchhu sakchu sakxu
 सक्दैन 620 sakdaina
 सक्यो 620 sakyo
-लाग्छ 700 lagchha lagcha lagxa laagchha
+लाग्छ 740 lagchha lagcha lagxa laagchha laagcha laagxa
 लाग्यो 680 lagyo laagyo
 बस्नु 620 basnu
 बस्छु 640 baschhu baschu basxu
+बस्छ 660 baschha bascha basxa
 बस्यो 580 basyo
 हेर्नु 620 hernu
 हेर्छु 620 herchhu herchu herxu
+हेर्छ 660 herchha hercha herxa
 हेर्नुहोस् 640 hernuhos
 पढ्नु 620 padhnu
 पढ्छु 640 padhchhu padhchu padhxu
+पढ्छ 660 padhchha padhcha padhxa
+पढ्दै 680 padhdai
 लेख्नु 620 lekhnu
 लेख्छु 620 lekhchhu lekhchu lekhxu
+लेख्छ 640 lekhchha lekhcha lekhxa
 बोल्नु 620 bolnu
 बोल्छु 600 bolchhu bolchu bolxu
+बोल्छ 640 bolchha bolcha bolxa
 बुझ्नु 600 bujhnu
 बुझें 580 bujhe bujhen
-बुझ्छु 600 bujhchhu bujhchu
+बुझ्छु 620 bujhchhu bujhchu bujhxu
+बुझ्छ 640 bujhchha bujhcha bujhxa
+देख्छ 640 dekhchha dekhcha dekhxa
+देख्छु 620 dekhchhu dekhchu dekhxu
+सुन्छ 620 sunchha suncha sunxa
+सुन्छु 620 sunchhu sunchu sunxu
+खेल्छ 620 khelchha khelcha khelxa
+खेल्छु 620 khelchhu khelchu khelxu
+राख्छ 620 rakhchha rakhcha rakhxa
+राख्छु 620 rakhchhu rakhchu rakhxu
+पुग्छ 640 pugchha pugcha pugxa
+चल्छ 640 chalchha chalcha chalxa
 भेट्नु 580 bhetnu vetnu
 भेटौंला 600 bhetaula bhetaunla vetaula
 भेटौं 550 bhetaun bhetau
@@ -238,7 +301,14 @@ const RAW_ENTRIES = `
 थाहा 820 thaha thaaha thaa
 कुरा 820 kura kuraa
 काम 860 kam kaam
+कम 800 kam
 नाम 900 naam nam
+राम 840 ram raam
+सीता 720 sita seeta
+हरि 720 hari
+गीता 700 gita geeta
+सफा 720 safa sapha
+गिलास 680 gilas gilaas
 घर 920 ghar
 देश 880 desh des
 मान्छे 820 manchhe manche manxe
@@ -278,7 +348,18 @@ const RAW_ENTRIES = `
 नेपाली 940 nepali nepaali
 अक्षर 900 akshar axar akshyar
 साहित्य 760 sahitya saahitya
-शिक्षा 800 shiksha siksha shikhya
+शिक्षा 800 shiksha siksha sikxa shikxa shikhya
+शिक्षक 720 shikshak sikshak sikxak shikxak
+क्षेत्र 780 kshetra xetra
+क्षमा 760 kshama kshamaa xama xamaa
+लक्ष्मी 760 lakshmi laxmi laxmee
+परीक्षा 780 pariksha parikshaa parikxa parikxaa
+रक्षा 720 raksha rakxa
+दक्षिण 720 dakshin dakxin
+पक्ष 720 paksha pakxa
+समीक्षा 700 samiksha samikxa
+प्रतीक्षा 700 pratiksha pratikxa
+क्षमता 700 kshamata xamata
 संस्कृति 760 sanskriti
 कार्यक्रम 780 karyakram kaaryakram
 स्वतन्त्रता 740 swatantrata swatantrataa
@@ -345,7 +426,43 @@ const RAW_BIGRAMS = `
 मेरो घर 85
 मेरो साथी 70
 मेरो परिवार 60
-मेरो काम 50
+मेरो काम 95
+तिम्रो काम 85
+हाम्रो काम 85
+तपाईंको काम 85
+राम्रो काम 85
+नयाँ काम 85
+ठूलो काम 80
+सानो काम 80
+आज काम 80
+काम छ 80
+काम गर्छु 85
+काम हुन्छ 85
+धेरै कम 95
+अलि कम 85
+एकदम कम 85
+थोरै कम 80
+समय कम 85
+पिउने पानी 95
+चिसो पानी 90
+तातो पानी 85
+सफा पानी 85
+खाने पानी 90
+गिलास पानी 85
+पानी पिउँछु 85
+पानी पर्छ 80
+म पनि 90
+हामी पनि 85
+तिमी पनि 85
+तपाईं पनि 85
+उनी पनि 80
+यो पनि 85
+त्यो पनि 80
+आज पनि 80
+भोलि पनि 80
+अहिले पनि 80
+फेरि पनि 80
+केही पनि 85
 तपाईंको नाम 100
 तपाईंलाई कस्तो 70
 तपाईं कस्तो 70
@@ -374,8 +491,9 @@ const RAW_BIGRAMS = `
 अलि ढिला 75
 ढिला हुन्छ 80
 ढिला भयो 65
-थाहा छ 80
-थाहा छैन 90
+थाहा छ 85
+थाहा छैन 95
+मलाई थाहा 85
 माफ गर्नुहोस् 100
 नेपाली भाषा 80
 नेपाल सरकार 80
@@ -399,7 +517,7 @@ export const ENGLISH_CODE_SWITCH_WORDS: ReadonlySet<string> = new Set(
 	battery camera selfie hotel restaurant menu coffee juice cake pizza burger tv radio movie
 	music song bank atm card cash dear friend friends welcome morning night
 	congratulations congrats anyway actually basically seriously really maybe sure fine
-	android ios github linux docker privacy keyboard alpha beta release
+	android ios github linux docker privacy keyboard alpha beta release contact visit
 	`
 		.trim()
 		.split(/\s+/)
@@ -488,6 +606,10 @@ export class NepaliLexicon {
 		}
 	}
 
+	get size(): number {
+		return this.entries.length;
+	}
+
 	entry(word: string): LexiconEntry | undefined {
 		return this.byWord.get(word);
 	}
@@ -498,12 +620,14 @@ export class NepaliLexicon {
 
 	lookupRomanized(input: string): RomanMatch[] {
 		const lower = input.toLowerCase();
-		const key = looseKey(lower);
-		if (!key) return [];
+		const queryKeys = looseKeysForQuery(lower);
+		if (queryKeys.length === 0) return [];
 
 		const candidateSet = new Set<LexiconEntry>();
-		for (const e of this.looseIndex.get(key) ?? []) candidateSet.add(e);
-		for (const e of this.skeletonIndex.get(skeleton(key)) ?? []) candidateSet.add(e);
+		for (const qk of queryKeys) {
+			for (const e of this.looseIndex.get(qk) ?? []) candidateSet.add(e);
+			for (const e of this.skeletonIndex.get(skeleton(qk)) ?? []) candidateSet.add(e);
+		}
 
 		// Also include exact alias hits even if looseKey differed (e.g. "xa" -> "छ").
 		for (const e of this.entries) {
@@ -516,9 +640,12 @@ export class NepaliLexicon {
 		for (const entry of candidateSet) {
 			const explicitAlias = entry.aliases.includes(lower);
 			let quality = explicitAlias ? 1.0 : 0;
-			for (const k of this.looseKeysByWord.get(entry.word) ?? []) {
-				const q = similarity(key, k);
-				if (q > quality) quality = q;
+			const entryKeys = this.looseKeysByWord.get(entry.word) ?? [];
+			for (const qk of queryKeys) {
+				for (const k of entryKeys) {
+					const q = similarity(qk, k);
+					if (q > quality) quality = q;
+				}
 			}
 			if (quality < 0.6) continue;
 			const rom = this.romanization.get(entry.word) ?? '';

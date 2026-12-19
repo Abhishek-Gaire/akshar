@@ -36,6 +36,43 @@ describe('Akshar Lab Validation & PII Protection', () => {
 			cc0Consent: true
 		});
 		expect(sent.ok).toBe(true);
+
+		for (const domain of [
+			'everyday',
+			'colloquial',
+			'formal',
+			'mixed_nepali_english',
+			'geography'
+		] as const) {
+			const res = validateContributionInput({
+				kind: 'sentence',
+				romanizedInput: `kathmanduko mausam ${domain} ramro xa`,
+				devanagariText: 'काठमाडौँको मौसम राम्रो छ',
+				alternativeSpellings: ['kathmandu ko mausam ramro chha'],
+				sentenceTag: domain,
+				cc0Consent: true
+			});
+			expect(res.ok, `sentence domain ${domain}`).toBe(true);
+			if (res.ok) {
+				expect(res.data.sentenceTag).toBe(domain);
+				expect(res.data.alternativeSpellings).toEqual(['kathmandu ko mausam ramro chha']);
+			}
+		}
+
+		const dictWithDomain = validateContributionInput({
+			kind: 'dictionary',
+			devanagariText: 'भन्ज्याङ',
+			romanizedInput: 'bhanjyang',
+			alternativeSpellings: ['भञ्ज्याङ', 'bhanjyaang'],
+			meaningPos: 'noun - mountain pass',
+			sentenceTag: 'geography',
+			cc0Consent: true
+		});
+		expect(dictWithDomain.ok).toBe(true);
+		if (dictWithDomain.ok) {
+			expect(dictWithDomain.data.sentenceTag).toBe('geography');
+			expect(dictWithDomain.data.alternativeSpellings).toEqual(['भञ्ज्याङ', 'bhanjyaang']);
+		}
 	});
 
 	it('requires explicit CC0 consent and Devanagari script', () => {

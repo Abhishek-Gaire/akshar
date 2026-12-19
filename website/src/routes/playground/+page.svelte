@@ -1,6 +1,11 @@
+<!--
+  Copyright (C) 2026 The Akshar Contributors
+  Licensed under the Apache License, Version 2.0
+-->
 <script lang="ts">
 	import { transliterateSentence } from '$lib/engine/transliterator';
 	import { pickText } from '$lib/i18n';
+	import { buildPlaygroundReportUrl } from '$lib/playgroundReport';
 	import { usePreferences } from '$lib/preferences.svelte';
 
 	const prefs = usePreferences();
@@ -29,24 +34,29 @@
 
 	const presets = [
 		{
-			label: 'Mixed Nepali–English',
+			labelEn: 'Mixed Nepali-English',
+			labelNe: 'मिश्रित नेपाली-अङ्ग्रेजी',
 			text: 'aaja office jaana ali dhila hunchha'
 		},
 		{
-			label: 'Chat Variants (xa / hunxa / janxu)',
-			text: 'ramro xa, bholi ghar janxu, kaam hunxa'
+			labelEn: 'Chat x -> छ & Sanskrit क्ष',
+			labelNe: 'च्याट x -> छ र संस्कृत क्ष',
+			text: 'kasto xa, malai thaha xaina, parikxa ra xetra ramro hunxa'
 		},
 		{
-			label: 'Greeting & Places',
-			text: 'namaste nepal, kathmandu ra pokhara dherai ramro chha'
+			labelEn: 'Vibhakti & Verbs',
+			labelNe: 'विभक्ति र क्रिया',
+			text: 'kathmanduko sathiharulai pokharama garnuhos, ramle gharma padhdai khayeko'
 		},
 		{
-			label: 'Negation & Context',
-			text: 'mero naam akshar ho, malai thaha chhaina'
+			labelEn: 'Context (pani / kam)',
+			labelNe: 'सन्दर्भ (पानी/पनि, काम/कम)',
+			text: 'piune pani chiso xa, ma pani nepalbata aauxa, mero kam dherai kam xa'
 		},
 		{
-			label: 'Bypassed Tokens',
-			text: 'contact @akshar_np or https://akshar.org #nepal 2081'
+			labelEn: 'Bypassed Tokens',
+			labelNe: 'बाइपास टोकन',
+			text: 'contact @akshar_np or user@example.com at https://example.org/akshar #nepal 2081'
 		}
 	];
 
@@ -75,12 +85,10 @@
 	}
 
 	const reportHref = $derived.by(() => {
-		const roman = activeTokenEntry?.token.raw ?? inputText.trim();
-		const suggested = activeTokenEntry?.token.selected ?? result.output.trim();
-		const params = new URLSearchParams();
-		if (roman) params.set('roman', roman);
-		if (suggested) params.set('suggested', suggested);
-		return `/lab/transliteration?${params.toString()}`;
+		const romanized = activeTokenEntry?.token.raw ?? inputText.trim();
+		const observed = activeTokenEntry?.token.selected ?? result.output.trim();
+		const context = inputText.trim();
+		return buildPlaygroundReportUrl({ romanized, observed, context });
 	});
 </script>
 
@@ -90,24 +98,31 @@
 
 <section class="page-header">
 	<div class="container">
-		<span class="eyebrow">Interactive Engine Demo · 100% Client-Side</span>
+		<span class="eyebrow">
+			{pickText(
+				prefs.locale,
+				'Interactive Engine Demo · 100% Client-Side',
+				'प्रत्यक्ष इन्जिन परीक्षण · १००% ब्राउजरमै अफलाइन'
+			)}
+		</span>
 		<h1>
 			{pickText(prefs.locale, 'Romanized Nepali Playground', 'रोमनाइज्ड नेपाली प्रयोगशाला')}
 		</h1>
 		<p class="lead">
-			Powered by a clean-room TypeScript implementation with automated parity tests matching
-			Akshar’s KMP engine rules - including informal chat spellings (<code>chha / cha / xa</code>,
-			<code>chhaina / xaina</code>, <code>hunchha / hunxa</code>, <code>janchhu / janxu</code>),
-			bigram context, and Nepali–English code-switching. Nothing typed here is uploaded.
+			{pickText(
+				prefs.locale,
+				'Test Akshar offline Romanized Nepali intelligence directly in your browser - including chat x -> छ alongside Sanskrit क्ष, Nepali vibhakti and verb suffix decomposition, contextual bigram disambiguation (पिउने पानी vs म पनि, मेरो काम vs धेरै कम), and clean Nepali-English code-switching. Nothing typed here is ever uploaded.',
+				'अक्षरको अफलाइन रोमनाइज्ड नेपाली इन्जिन सिधै ब्राउजरमै परीक्षण गर्नुहोस् - च्याट x -> छ र संस्कृत क्ष, नेपाली विभक्ति र क्रिया प्रत्यय, सन्दर्भ छुट्याउने क्षमता (पिउने पानी / म पनि, मेरो काम / धेरै कम) र मिश्रित नेपाली-अङ्ग्रेजी सहित। यहाँ टाइप गरिएको कुनै पनि पाठ सर्भरमा पठाइँदैन।'
+			)}
 		</p>
 	</div>
 </section>
 
 <section class="container stack-lg">
 	<div class="row-wrap">
-		{#each presets as preset (preset.label)}
+		{#each presets as preset (preset.labelEn)}
 			<button type="button" class="btn btn-sm btn-secondary" onclick={() => setPreset(preset.text)}>
-				{preset.label}
+				{pickText(prefs.locale, preset.labelEn, preset.labelNe)}
 			</button>
 		{/each}
 	</div>
@@ -115,7 +130,9 @@
 	<div class="grid-2">
 		<div class="card stack-sm">
 			<div class="row-wrap" style="justify-content: space-between;">
-				<label for="playground-roman" style="font-weight: 700;">Romanized Nepali Input</label>
+				<label for="playground-roman" style="font-weight: 700;">
+					{pickText(prefs.locale, 'Romanized Nepali Input', 'रोमनाइज्ड नेपाली इनपुट')}
+				</label>
 				<button
 					type="button"
 					class="btn btn-sm btn-ghost"
@@ -125,7 +142,7 @@
 						selectedTokenIndex = null;
 					}}
 				>
-					Clear
+					{pickText(prefs.locale, 'Clear', 'मेटाउनुहोस्')}
 				</button>
 			</div>
 
@@ -134,12 +151,18 @@
 				rows="5"
 				value={inputText}
 				oninput={handleInput}
-				placeholder="Type Romanized Nepali here... e.g. namaste, kathmandu, aaja office jaana ali dhila hunchha"
+				placeholder="Type Romanized Nepali here... e.g. kasto xa, kathmanduko sathiharulai, piune pani, aaja office jaana ali dhila hunchha"
 				spellcheck="false"
 			></textarea>
 
 			<div class="stack-sm">
-				<span class="form-hint">Click any word below to inspect &amp; switch its Devanagari candidates:</span>
+				<span class="form-hint">
+					{pickText(
+						prefs.locale,
+						'Click any word below to inspect candidates or select it for reporting:',
+						'विकल्प हेर्न वा सुधार रिपोर्ट गर्न तलको कुनै पनि शब्दमा क्लिक गर्नुहोस्:'
+					)}
+				</span>
 				<div class="row-wrap">
 					{#each wordTokens as entry (entry.idx)}
 						<button
@@ -158,13 +181,25 @@
 
 		<div class="card stack-md">
 			<div class="row-wrap" style="justify-content: space-between;">
-				<h2 style="font-size: 1.08rem; margin: 0;">Live Devanagari Output</h2>
+				<h2 style="font-size: 1.08rem; margin: 0;">
+					{pickText(prefs.locale, 'Live Devanagari Output', 'प्रत्यक्ष देवनागरी नतिजा')}
+				</h2>
 				<div class="row-wrap">
 					<button type="button" class="btn btn-sm btn-secondary" onclick={copyOutput}>
-						{copied ? 'Copied ✓' : 'Copy Nepali'}
+						{copied
+							? pickText(prefs.locale, 'Copied ✓', 'कपी भयो ✓')
+							: pickText(prefs.locale, 'Copy Nepali', 'नेपाली कपी')}
 					</button>
-					<a href={reportHref} class="btn btn-sm btn-ghost" title="Voluntarily submit a correction to Akshar Lab">
-						Report wrong output →
+					<a
+						href={reportHref}
+						class="btn btn-sm btn-primary"
+						title="Open Akshar Lab pre-filled with this word so you can review, enter the correction, and opt in under CC0-1.0"
+					>
+						{pickText(
+							prefs.locale,
+							'Report Incorrect Transliteration',
+							'गलत रोमनाइज्ड रिपोर्ट गर्नुहोस्'
+						)}
 					</a>
 				</div>
 			</div>
@@ -174,7 +209,11 @@
 					{result.output}
 				{:else}
 					<span style="color: var(--text-muted); font-size: 1rem;">
-						Devanagari output appears live as you type…
+						{pickText(
+							prefs.locale,
+							'Devanagari output appears live as you type...',
+							'टाइप गर्दा देवनागरी नतिजा तुरुन्त यहाँ देखिन्छ...'
+						)}
 					</span>
 				{/if}
 			</div>
@@ -183,9 +222,12 @@
 				<div class="card-subtle stack-sm">
 					<div class="row-wrap" style="justify-content: space-between;">
 						<span style="font-size: 0.85rem; font-weight: 700;">
-							Candidates for <code>{activeTokenEntry.token.raw}</code>
+							{pickText(prefs.locale, 'Candidates for', 'विकल्पहरू:')}
+							<code>{activeTokenEntry.token.raw}</code>
 						</span>
-						<span class="form-hint">Tap to override word</span>
+						<span class="form-hint">
+							{pickText(prefs.locale, 'Tap to override word', 'शब्द बदल्न थिच्नुहोस्')}
+						</span>
 					</div>
 					<div class="candidate-strip">
 						{#each activeTokenEntry.token.candidates as candidate (candidate.text)}
@@ -201,6 +243,18 @@
 							</button>
 						{/each}
 					</div>
+					<div class="row-wrap" style="justify-content: space-between; padding-top: 0.25rem;">
+						<span class="form-hint">
+							{pickText(
+								prefs.locale,
+								`Spotted a wrong mapping for "${activeTokenEntry.token.raw}" -> "${activeTokenEntry.token.selected}"?`,
+								`"${activeTokenEntry.token.raw}" -> "${activeTokenEntry.token.selected}" गलत देखियो?`
+							)}
+						</span>
+						<a href={reportHref} class="btn btn-sm btn-ghost">
+							{pickText(prefs.locale, 'Report this word in Lab ->', 'ल्याबमा सुधार पठाउनुहोस् ->')}
+						</a>
+					</div>
 				</div>
 			{/if}
 		</div>
@@ -208,11 +262,22 @@
 
 	<div class="callout callout-forest row-wrap" style="justify-content: space-between;">
 		<div style="max-width: 72ch;">
-			<strong>Zero Tracking &amp; Voluntary Feedback:</strong> All transliteration runs locally inside
-			your browser tab. Nothing is logged or transmitted unless you explicitly click
-			<strong>Report wrong output</strong> and choose to submit a CC0-1.0 improvement in Akshar Lab.
+			<strong>
+				{pickText(
+					prefs.locale,
+					'Zero Tracking & Explicit Review Gate:',
+					'शून्य ट्र्याकिङ र स्पष्ट मानव प्रमाणीकरण:'
+				)}
+			</strong>
+			{pickText(
+				prefs.locale,
+				' All transliteration runs locally inside your browser tab. Clicking Report Incorrect Transliteration only opens the Akshar Lab form pre-filled with the selected word and context - nothing is ever submitted until you review it, enter the correct Devanagari spelling, and explicitly accept CC0-1.0 consent.',
+				' सबै रोमनाइज्ड रूपान्तरण तपाईंको ब्राउजरभित्रै स्थानीय रूपमा चल्छ। रिपोर्ट बटन थिच्दा अक्षर ल्याब फारम पूर्व-भरेर खुल्छ - तपाईंले सही देवनागरी लेखेर CC0-1.0 सहमति नदिएसम्म केही पनि पठाइँदैन।'
+			)}
 		</div>
-		<a href={reportHref} class="btn btn-sm btn-primary">Improve this mapping in Lab</a>
+		<a href={reportHref} class="btn btn-sm btn-primary">
+			{pickText(prefs.locale, 'Report Incorrect Transliteration', 'गलत रोमनाइज्ड रिपोर्ट गर्नुहोस्')}
+		</a>
 	</div>
 </section>
 

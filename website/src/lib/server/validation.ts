@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2026 The Akshar Contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 import crypto from 'node:crypto';
 import type {
 	AbuseReason,
@@ -13,8 +29,12 @@ export const VALID_KINDS: ReadonlySet<ContributionKind> = new Set([
 ]);
 
 export const VALID_SENTENCE_TAGS: ReadonlySet<SentenceTag> = new Set([
-	'standard',
+	'everyday',
 	'colloquial',
+	'formal',
+	'mixed_nepali_english',
+	'geography',
+	'standard',
 	'mixed-nepali-english',
 	'regional',
 	'literary'
@@ -237,11 +257,21 @@ export function validateContributionInput(raw: ContributionCreateInput): Validat
 		if (alternativeSpellings.length > 10) {
 			errors.push('Please provide at most 10 alternative spellings.');
 		}
+		for (const alt of alternativeSpellings) {
+			if (alt.length > 80) {
+				errors.push(`Alternative spelling "${alt.slice(0, 24)}..." exceeds 80 characters.`);
+			}
+		}
 		if (meaningPos && meaningPos.length > 240) {
 			errors.push('Meaning / part-of-speech must be 240 characters or fewer.');
 		}
 		if (usageExample && usageExample.length > 320) {
 			errors.push('Usage example must be 320 characters or fewer.');
+		}
+		if (sentenceTag && !VALID_SENTENCE_TAGS.has(sentenceTag)) {
+			errors.push(
+				'Domain tag must be one of: everyday, colloquial, formal, mixed_nepali_english, geography.'
+			);
 		}
 	} else if (raw.kind === 'sentence') {
 		if (!romanizedInput || romanizedInput.length < 3) {
@@ -256,9 +286,17 @@ export function validateContributionInput(raw: ContributionCreateInput): Validat
 		} else if (devanagariText.length > 500) {
 			errors.push('Nepali Devanagari sentence must be 500 characters or fewer.');
 		}
+		if (alternativeSpellings.length > 8) {
+			errors.push('Please provide at most 8 alternative sentence spellings.');
+		}
+		for (const alt of alternativeSpellings) {
+			if (alt.length > 400) {
+				errors.push(`Alternative spelling "${alt.slice(0, 24)}..." exceeds 400 characters.`);
+			}
+		}
 		if (!sentenceTag || !VALID_SENTENCE_TAGS.has(sentenceTag)) {
 			errors.push(
-				'Sentence tag must be one of: standard, colloquial, mixed-nepali-english, regional, literary.'
+				'Domain tag must be one of: everyday, colloquial, formal, mixed_nepali_english, geography.'
 			);
 		}
 	}
@@ -269,7 +307,7 @@ export function validateContributionInput(raw: ContributionCreateInput): Validat
 
 	if (contributorHandle && !HANDLE_RE.test(contributorHandle)) {
 		errors.push(
-			'Contributor handle must be 2–39 characters using letters, numbers, dots, underscores, or hyphens.'
+			'Contributor handle must be 2-39 characters using letters, numbers, dots, underscores, or hyphens.'
 		);
 	}
 
@@ -306,7 +344,8 @@ export function validateContributionInput(raw: ContributionCreateInput): Validat
 		return { ok: false, code: 'validation_failed', errors };
 	}
 
-	const normalizedSentenceTag = raw.kind === 'sentence' ? (sentenceTag as SentenceTag) : null;
+	const normalizedSentenceTag =
+		raw.kind === 'sentence' || raw.kind === 'dictionary' ? (sentenceTag as SentenceTag | null) : null;
 	const contentHash = computeContentHash({
 		kind: raw.kind,
 		romanizedInput,

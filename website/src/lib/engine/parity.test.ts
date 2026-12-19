@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2026 The Akshar Contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
 	isBypassedToken,
@@ -7,11 +23,13 @@ import {
 import { NepaliLexicon } from './lexicon';
 
 describe('Akshar Romanized Nepali Engine Parity', () => {
-	it('matches core chat and standard transliteration variations', () => {
+	it('matches core chat and standard transliteration variations including full x -> छ support', () => {
 		const cases: Array<[string, string]> = [
 			['chha', 'छ'],
 			['cha', 'छ'],
 			['xa', 'छ'],
+			['xu', 'छु'],
+			['xan', 'छन्'],
 			['chhaina', 'छैन'],
 			['xaina', 'छैन'],
 			['chaina', 'छैन'],
@@ -23,15 +41,21 @@ describe('Akshar Romanized Nepali Engine Parity', () => {
 			['janchu', 'जान्छु'],
 			['janchhu', 'जान्छु'],
 			['janxu', 'जान्छु'],
+			['garchu', 'गर्छु'],
+			['garxu', 'गर्छु'],
+			['parxa', 'पर्छ'],
+			['lagxa', 'लाग्छ'],
+			['aauxa', 'आउँछ'],
+			['dinxa', 'दिन्छ'],
+			['milxa', 'मिल्छ'],
+			['bhanxu', 'भन्छु'],
 			['namaste', 'नमस्ते'],
 			['nepal', 'नेपाल'],
 			['kathmandu', 'काठमाडौँ'],
 			['dhanyabad', 'धन्यवाद'],
 			['dhanyawad', 'धन्यवाद'],
 			['tapai', 'तपाईं'],
-			['tapain', 'तपाईं'],
-			['garchu', 'गर्छु'],
-			['garxu', 'गर्छु']
+			['tapain', 'तपाईं']
 		];
 
 		for (const [roman, expected] of cases) {
@@ -43,6 +67,53 @@ describe('Akshar Romanized Nepali Engine Parity', () => {
 		}
 	});
 
+	it('resolves Sanskrit क्ष words accurately alongside chat x -> छ phrases', () => {
+		const sanskritCases: Array<[string, string]> = [
+			['xetra', 'क्षेत्र'],
+			['xama', 'क्षमा'],
+			['laxmi', 'लक्ष्मी'],
+			['parikxa', 'परीक्षा'],
+			['sikxa', 'शिक्षा']
+		];
+
+		for (const [roman, expected] of sanskritCases) {
+			const candidates = transliterateWord(roman);
+			expect(candidates[0].text, `${roman} top candidate`).toBe(expected);
+			expect(candidates[0].isAutoCommit).toBe(true);
+		}
+
+		expect(transliterateSentence('thaha xaina').output).toBe('थाहा छैन');
+		expect(transliterateSentence('kasto xa').output).toBe('कस्तो छ');
+	});
+
+	it('decomposes Nepali nominal vibhakti and productive verb suffixes', () => {
+		const morphCases: Array<[string, string]> = [
+			['kathmanduko', 'काठमाडौँको'],
+			['nepalbata', 'नेपालबाट'],
+			['sathiharulai', 'साथीहरूलाई'],
+			['pokharama', 'पोखरामा'],
+			['gharma', 'घरमा'],
+			['ramle', 'रामले'],
+			['garnuhos', 'गर्नुहोस्'],
+			['padhdai', 'पढ्दै'],
+			['khayeko', 'खाएको'],
+			['lekhdai', 'लेख्दै'],
+			['padhnuhos', 'पढ्नुहोस्'],
+			['deshko', 'देशको'],
+			['kitabharu', 'किताबहरू']
+		];
+
+		for (const [roman, expected] of morphCases) {
+			const candidates = transliterateWord(roman);
+			expect(candidates[0].text, `${roman} decomposed top candidate`).toBe(expected);
+			expect(candidates[0].isAutoCommit).toBe(true);
+		}
+
+		const ktmKoTexts = transliterateWord('kathmanduko').map((c) => c.text);
+		expect(ktmKoTexts).toContain('काठमाडौँको');
+		expect(ktmKoTexts).toContain('काठमाडौंको');
+	});
+
 	it('offers both काठमाडौँ and काठमाडौं for kathmandu', () => {
 		const candidates = transliterateWord('kathmandu');
 		const texts = candidates.map((c) => c.text);
@@ -50,14 +121,37 @@ describe('Akshar Romanized Nepali Engine Parity', () => {
 		expect(texts).toContain('काठमाडौं');
 	});
 
-	it('transliterates mixed Nepali–English sentence naturally', () => {
-		const result = transliterateSentence('aaja office jaana ali dhila hunchha');
-		expect(result.output).toBe('आज office जान अलि ढिला हुन्छ');
+	it('disambiguates pani, kam, and xaina/chaina using contextual bigrams', () => {
+		expect(transliterateWord('pani', { previousNepaliWord: 'पिउने' })[0].text).toBe('पानी');
+		expect(transliterateWord('pani', { previousNepaliWord: 'म' })[0].text).toBe('पनि');
+
+		expect(transliterateWord('kam', { previousNepaliWord: 'मेरो' })[0].text).toBe('काम');
+		expect(transliterateWord('kam', { previousNepaliWord: 'धेरै' })[0].text).toBe('कम');
+
+		expect(transliterateWord('xaina', { previousNepaliWord: 'थाहा' })[0].text).toBe('छैन');
+		expect(transliterateWord('chaina', { previousNepaliWord: 'थाहा' })[0].text).toBe('छैन');
+
+		expect(transliterateSentence('piune pani chiso xa').output).toBe('पिउने पानी चिसो छ');
+		expect(transliterateSentence('ma pani gharma janxu').output).toBe('म पनि घरमा जान्छु');
+		expect(transliterateSentence('mero kam dherai kam xa').output).toBe('मेरो काम धेरै कम छ');
+		expect(transliterateSentence('malai thaha xaina').output).toBe('मलाई थाहा छैन');
+	});
+
+	it('transliterates mixed Nepali-English sentences and preserves embedded tokens intact', () => {
+		const mixed = transliterateSentence('aaja office jaana ali dhila hunchha');
+		expect(mixed.output).toBe('आज office जान अलि ढिला हुन्छ');
+
+		const withBypassed = transliterateSentence(
+			'aaja email user@example.com ra @akshar_np, https://example.org/lab #nepal 2081.'
+		);
+		expect(withBypassed.output).toBe(
+			'आज email user@example.com र @akshar_np, https://example.org/lab #nepal 2081.'
+		);
 	});
 
 	it('bypasses URLs, emails, handles, hashtags, numbers, and identifiers verbatim', () => {
 		const bypassed = [
-			'https://akshar.org/lab',
+			'https://example.org/lab',
 			'www.example.com',
 			'user@example.com',
 			'@akshar_np',

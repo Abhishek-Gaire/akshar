@@ -1,3 +1,7 @@
+<!--
+  Copyright (C) 2026 The Akshar Contributors
+  Licensed under the Apache License, Version 2.0
+-->
 <script lang="ts">
 	import type { PageData } from './$types';
 	import { pickText } from '$lib/i18n';
@@ -107,8 +111,8 @@
 			</span>
 			<h3>Natural Nepali Sentences</h3>
 			<p>
-				Contribute parallel Romanized + Devanagari sentences tagged as standard, colloquial,
-				mixed Nepali–English, regional, or literary to train context &amp; evaluation sets.
+				Contribute parallel Romanized + Devanagari sentences tagged as everyday, colloquial,
+				formal, mixed Nepali-English, or geography to strengthen context and evaluation sets.
 			</p>
 			<div class="row-wrap">
 				<a href="/lab/sentences" class="btn btn-primary">Contribute Sentence →</a>
@@ -121,8 +125,8 @@
 			</span>
 			<h3>Community Verification Queue</h3>
 			<p>
-				Review pending submissions from fellow Nepali speakers - Verify accurate entries, Reject
-				invalid spam, Suggest Corrections, or Flag Abuse/PII.
+				Compare Romanized input and proposed Devanagari side-by-side - Verify (सही) accurate
+				entries, suggest Needs Correction (सुधार), or Reject / Flag (अस्वीकार) invalid spam or PII.
 			</p>
 			<div class="row-wrap">
 				<a href="/lab/verify" class="btn btn-secondary">Open Verification Queue →</a>

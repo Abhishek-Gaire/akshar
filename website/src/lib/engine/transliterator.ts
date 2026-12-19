@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2026 The Akshar Contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 /**
  * Clean-room TypeScript implementation of Akshar's Romanized Nepali Transliteration Engine
  * for the interactive browser playground.
@@ -5,6 +21,7 @@
 
 import { generatePhoneticCandidates } from './lattice';
 import { ENGLISH_CODE_SWITCH_WORDS, getDefaultLexicon, type NepaliLexicon } from './lexicon';
+import { decomposeMorphology } from './morphology';
 import { isBypassedToken, looseKey, normalizeDevanagari } from './phonetics';
 
 export interface TransliterationCandidate {
@@ -86,6 +103,12 @@ export function transliterateWord(
 		offer(match.entry.word, s);
 	}
 
+	if (lexicon.size > 0) {
+		for (const morph of decomposeMorphology(lower, lexicon)) {
+			offer(morph.text, morph.score);
+		}
+	}
+
 	const generated = generatePhoneticCandidates(lower, 8);
 	if (generated.length > 0) {
 		const best = generated[0].logScore;
@@ -149,6 +172,9 @@ export function transliterateWord(
 	});
 }
 
+const SENTENCE_TOKEN_RE =
+	/\s+|https?:\/\/[^\s"'<>]+?(?=[.,!?;:)\]"']*(?:\s|$))|www\.[^\s"'<>]+?(?=[.,!?;:)\]"']*(?:\s|$))|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|[@#][A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*|v?\d+(?:\.\d+)+(?:-[A-Za-z0-9.-]+)?|\d+:\d+|[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?:\/[^\s"'<>]*?)?(?=[.,!?;:)\]"']*(?:\s|$))|[^\s.,!?;:()"'।]+|[.,!?;:()"'।]+/g;
+
 /**
  * Transliterates a multi-word Romanized Nepali sentence, preserving whitespace, punctuation,
  * code-switched English words, URLs/emails/handles, and word-to-word bigram context.
@@ -161,14 +187,14 @@ export function transliterateSentence(
 		return { output: '', tokens: [] };
 	}
 
-	// Split preserving whitespace and non-word chunks, keeping URLs/emails/handles intact.
-	const parts = input.match(/\s+|https?:\/\/\S+|www\.\S+|[^\s.,!?;:()"']+|[.,!?;:()"']+/g) ?? [];
+	// Split preserving whitespace, punctuation, URLs, emails, domains, handles, and version numbers intact.
+	const parts = input.match(SENTENCE_TOKEN_RE) ?? [];
 	const tokens: SentenceTokenResult[] = [];
 	let previousNepaliWord: string | null = null;
 
 	for (let i = 0; i < parts.length; i += 1) {
 		const raw = parts[i];
-		if (/^\s+$/.test(raw) || /^[.,!?;:()"']+$/.test(raw)) {
+		if (/^\s+$/.test(raw) || /^[.,!?;:()"'।]+$/.test(raw)) {
 			tokens.push({ raw, isWord: false, selected: raw, candidates: [] });
 			if (/[.!?।]/.test(raw)) {
 				previousNepaliWord = null;

@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2026 The Akshar Contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 /**
  * Clean-room Devanagari normalization and phonetic key utilities for
  * Akshar's browser Romanized Nepali playground.
@@ -229,6 +245,30 @@ export function looseKey(latin: string): string {
 		collapsed = collapsed.slice(0, -1);
 	}
 	return collapsed;
+}
+
+/**
+ * Returns one or more phonetic lookup keys for a Romanized query.
+ * Handles dual Nepali usage of `x`: everyday chat `x -> छ` (e.g. xa, hunxa, janxu)
+ * alongside Sanskrit `x` / `kx -> क्ष` (e.g. xetra, laxmi, parikxa).
+ */
+export function looseKeysForQuery(latin: string): string[] {
+	const lower = latin.toLowerCase().replace(/[^a-z]/g, '');
+	if (!lower) return [];
+
+	const keys = new Set<string>();
+	const base = looseKey(lower);
+	if (base) keys.add(base);
+
+	if (lower.includes('x')) {
+		const chatVariant = looseKey(lower.replace(/x/g, 'chh'));
+		if (chatVariant) keys.add(chatVariant);
+
+		const sanskritVariant = looseKey(lower.replace(/kx/g, 'ksh').replace(/x/g, 'ksh'));
+		if (sanskritVariant) keys.add(sanskritVariant);
+	}
+
+	return [...keys];
 }
 
 export function skeleton(key: string): string {

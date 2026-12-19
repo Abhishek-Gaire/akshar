@@ -35,9 +35,13 @@ describe('Akshar Lab Contributions & Moderation State Machine', () => {
 		// Duplicate vote from same voter rejected
 		const v1 = await service.voteOnContribution(created.data.id, {
 			voterFingerprint: 'voter-a',
-			voteType: 'verify'
+			voteType: 'verify',
+			comment: 'Standard Nepali spelling confirmed'
 		});
 		expect(v1.ok).toBe(true);
+		if (v1.ok) {
+			expect(v1.data.vote.comment).toBe('Standard Nepali spelling confirmed');
+		}
 		const dupVote = await service.voteOnContribution(created.data.id, {
 			voterFingerprint: 'voter-a',
 			voteType: 'verify'

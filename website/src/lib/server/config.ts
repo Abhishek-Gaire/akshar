@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2026 The Akshar Contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 /**
  * Runtime server & public configuration loaded strictly from environment variables.
  * Never hardcodes an assumed production domain.
@@ -25,7 +41,10 @@ export function getServerConfig(): ServerConfig {
 		/\/+$/,
 		''
 	);
-	const appUrl = (process.env.PUBLIC_APP_URL || '').replace(/\/+$/, '');
+	const appUrl = (process.env.PUBLIC_SITE_URL || process.env.PUBLIC_APP_URL || '').replace(
+		/\/+$/,
+		''
+	);
 	const turnstileSiteKey = (process.env.PUBLIC_TURNSTILE_SITE_KEY || '').trim();
 	const turnstileSecretKey = (process.env.TURNSTILE_SECRET_KEY || '').trim();
 	const adminApiToken = (process.env.ADMIN_API_TOKEN || '').trim();

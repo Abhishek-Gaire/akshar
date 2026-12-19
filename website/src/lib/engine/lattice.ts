@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2026 The Akshar Contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 /**
  * Clean-room rule-based phonetic syllable lattice for unseen Romanized Nepali words.
  * Uses beam search over weighted consonant/vowel Devanagari alternatives.
@@ -65,6 +81,7 @@ const CONSONANT_PATTERNS = [
 	'ksh',
 	'chh',
 	'shr',
+	'kx',
 	'kh',
 	'gh',
 	'ch',
@@ -273,6 +290,9 @@ function consonantUnit(p: string, s: string, end: number, prevIsVowel: boolean):
 		case 'ksh':
 			options = opts(['\u0915\u094D\u0937', 1.0]);
 			break;
+		case 'kx':
+			options = opts(['\u0915\u094D\u0937', 0.92], ['\u0915\u094D\u091B', 0.35]);
+			break;
 		case 'chh':
 			options = opts(['\u091B', 1.0]);
 			break;
@@ -371,7 +391,7 @@ function consonantUnit(p: string, s: string, end: number, prevIsVowel: boolean):
 			options = opts(['\u0939', 1.0]);
 			break;
 		case 'x':
-			options = opts(['\u091B', 0.72], ['\u0915\u094D\u0937', 0.68], ['\u0915\u094D\u0938', 0.25]);
+			options = opts(['\u091B', 0.78], ['\u0915\u094D\u0937', 0.68], ['\u0915\u094D\u0938', 0.22]);
 			break;
 		case 'q':
 			options = opts(['\u0915', 1.0]);
