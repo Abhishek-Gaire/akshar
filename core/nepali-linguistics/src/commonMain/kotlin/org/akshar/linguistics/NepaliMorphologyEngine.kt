@@ -283,9 +283,21 @@ object NepaliMorphologyEngine {
         lexicon: NepaliCoreLexicon,
         overlay: UserLexiconOverlay?,
     ): Pair<String, String>? {
-        // 1. Nominal postpositions (longest first).
+        // 1. Nominal postpositions (longest first); check chained `<postposition> + नै` before bare `नै`
+        // so words like नेपालमानै decompose consistently to (नेपाल, मानै) even if नेपालमा is cached.
         for (suf in NOMINAL_SUFFIXES) {
             if (!w.endsWith(suf.devanagari) || w.length <= suf.devanagari.length) continue
+            if (suf.devanagari == "नै") {
+                val withoutNai = w.removeSuffix("नै")
+                for (inner in NOMINAL_SUFFIXES) {
+                    if (inner.devanagari == "नै") continue
+                    if (!withoutNai.endsWith(inner.devanagari) || withoutNai.length <= inner.devanagari.length) continue
+                    val stem = withoutNai.removeSuffix(inner.devanagari)
+                    if (isKnownNominalStem(stem, inner, lexicon, overlay)) {
+                        return stem to (inner.devanagari + "नै")
+                    }
+                }
+            }
             val stem = w.removeSuffix(suf.devanagari)
             if (isKnownNominalStem(stem, suf, lexicon, overlay)) {
                 return stem to suf.devanagari
@@ -293,18 +305,6 @@ object NepaliMorphologyEngine {
             val withVirama = stem + VIRAMA
             if (isKnownNominalStem(withVirama, suf, lexicon, overlay)) {
                 return withVirama to suf.devanagari
-            }
-        }
-        // Chained emphatic नै after a nominal postposition (e.g. नेपालमानै).
-        if (w.endsWith("नै") && w.length > 2) {
-            val withoutNai = w.removeSuffix("नै")
-            for (suf in NOMINAL_SUFFIXES) {
-                if (suf.devanagari == "नै") continue
-                if (!withoutNai.endsWith(suf.devanagari) || withoutNai.length <= suf.devanagari.length) continue
-                val stem = withoutNai.removeSuffix(suf.devanagari)
-                if (isKnownNominalStem(stem, suf, lexicon, overlay)) {
-                    return stem to (suf.devanagari + "नै")
-                }
             }
         }
         return null

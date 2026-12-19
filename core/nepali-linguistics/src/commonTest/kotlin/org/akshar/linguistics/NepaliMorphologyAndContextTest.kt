@@ -263,6 +263,7 @@ class NepaliMorphologyAndContextTest {
             // Genuine nominal postpositions (including longer postpositions and chained नै) stay intact.
             "नेपालभन्दा" to ("नेपाल" to "भन्दा"),
             "नेपालमानै" to ("नेपाल" to "मानै"),
+            "पोखरामानै" to ("पोखरा" to "मानै"),
             "मान्छेको" to ("मान्छे" to "को"),
         )
         for ((word, expectedSplit) in cases) {

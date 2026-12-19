@@ -252,6 +252,30 @@ jobs:
           name: akshar-full-debug-apk
           path: app/build/outputs/apk/full/debug/app-full-debug.apk
 
+      - name: Surface JUnit test failure diagnostics
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          count = 0
+          for xml_path in sorted(glob.glob("**/build/test-results/**/*.xml", recursive=True)):
+              try:
+                  root = ET.parse(xml_path).getroot()
+              except Exception:
+                  continue
+              for tc in root.iter("testcase"):
+                  for fail in list(tc.findall("failure")) + list(tc.findall("error")):
+                      cls = tc.attrib.get("classname", "")
+                      name = tc.attrib.get("name", "")
+                      msg = (fail.attrib.get("message") or fail.text or "").replace("\n", " ")[:400]
+                      print(f"::error title=Test Failure {cls}.{name}::{msg}")
+                      count += 1
+                      if count >= 20:
+                          break
+          if count == 0:
+              print("::notice title=CI Failure Diagnostic::No JUnit XML failure records found (failure occurred during build/compile or non-JUnit step).")
+          PY
+
   ios-kmp-verify:
     name: Verify Shared Akshar Engine KMP Build & Tests on iOS (macOS)
     runs-on: macos-latest
