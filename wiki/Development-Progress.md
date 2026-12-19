@@ -56,7 +56,7 @@ This page provides an honest, auditable engineering snapshot of **Akshar (अक
 ## Key Epistemic Disclosures
 
 1. **Dictionaries & Lexicon Provenance:**
-   - An owner-supplied Nepali headword dataset (`sabdakosh.json`) has been processed locally under gitignored `local-datasets/` for evaluation and remains quarantined outside public Git and public APKs until redistribution rights are confirmed.
+   - A locally evaluated headword-only extraction from `sabdakosh.json` (`bikashpadhikari/nepali-brihat-sabdakosh-json` / Nepal Academy's *Nepali Brihat Sabdakosh*, extracted from a third-party Android app; MIT covers code only, dictionary data license unknown) is preserved locally under `.gitignore`d `local-datasets/` (`redistribution_confirmed: false`) and blocked from public Git/APKs pending written permission from Nepal Academy or legal clearance ([`docs/legal/SABDAKOSH_PROVENANCE_AND_LEGAL_ANALYSIS.md`](https://github.com/Rajsitaula/akshar/blob/main/docs/legal/SABDAKOSH_PROVENANCE_AND_LEGAL_ANALYSIS.md)).
    - The built-in starter fallback lexicon (`akshar-starter-lexicon-v1`) is **provisional / generated** (`generated` tier).
    - The bundled public 50,000-word Nepali (`mpp-ne-np-v1`, LGPL-2.1-only, compiled to `akshar_ne_v1.akd`) and 58,000-word English (`scowl-en-us-v1`, SCOWL Permissive) dictionaries are **imported** third-party datasets carrying `"provisional_frequencies": true` until calibrated with open/verified corpora.
 2. **Benchmarks & Google Gboard Comparisons:**
