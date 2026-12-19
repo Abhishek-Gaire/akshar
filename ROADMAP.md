@@ -52,7 +52,8 @@ This living roadmap tracks the complete **Akshar (अक्षर) Nepali Langua
 - [x] Upgrade `:core:nepali-linguistics` with `AksharDictionaryLoader`, binary-search sorted indices (~59 µs prefix lookup), `UserLexiconOverlay` (personal words, shortcuts, blocklist, private-session-safe rejection learning), `EnglishWordEngine`, conservative `NepaliAutocorrectEngine`, `BikramSambatCalendar` (1970–2100 BS), clean-room `PreetiUnicodeConverter`, `NepaliSnippets`, and `XCFramework("NepaliLinguisticsKit")` (104 unit tests).
 - [x] Wire shared `AksharLinguisticsStore`, personal dictionary Room/System DB bridge (excluded from cloud backup), 1-tap Backspace correction/transliteration undo, real autocorrect toggle, and **Flag Language Switch** (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵अ`, `🇺🇸`) + Spacebar long-press system keyboard picker UX.
 - [x] Verify `:core:nepali-linguistics` compiles and passes tests for **iOS** on `macos-latest` CI (`iosArm64` + `iosSimulatorArm64Test` + `NepaliLinguisticsKit`).
-- [ ] Incorporate owner-provided & community-verified Nepali frequency/Romanized/bigram datasets as they become available via Akshar Corpus & Lab.
+- [x] Implement reproducible vocabulary ingestion (`process_vocabulary.py`), compact build-time `AKD1` v1 binary lexicon (`akd_compiler.py` + pure KMP `AksharBinaryLexicon`, cutting JVM heap RSS by 71.9% and autocorrect p50 by 20.5x), tiered ranking without invented frequencies, and Settings -> Clear learned typing data (`main` / upcoming `v0.4.0-alpha.1`).
+- [ ] Incorporate owner-provided & community-verified Nepali frequency/Romanized/bigram datasets once redistribution rights are confirmed via Akshar Corpus & Lab.
 
 ### Phase 3 - Productivity, Privacy Hardening & Nepali Utilities - ✅ Core Implemented
 - [x] Harden Clipboard Manager & `NlpManager` (suppress capture, media cloning, and smartbar suggestions in Incognito, password/PIN fields, and `EXTRA_IS_SENSITIVE` on API 26–36).
@@ -62,6 +63,7 @@ This living roadmap tracks the complete **Akshar (अक्षर) Nepali Langua
 - [x] Implement Devanagari akshara-safe **Text Editing Panel** and **Nepali Utilities Panel** (Bikram Sambat date picker, Nepali snippets, `१२३↔123` converter, clean-room Preeti↔Unicode converter).
 - [x] Re-enable and tune **Gesture / Swipe Typing** for English & Romanized Nepali (`AksharSwipeTypingPolicy`, automatically suppressed on Bakaman, Preeti, and Direct Alphabet) (`v0.3.0-alpha.1`).
 - [x] Stabilize multi-layout keyboard height across Bakaman, Preeti, Romanized, English, and Alphabet (`FlorisImeSizing.effectiveSizingRowCount`) and surface **Keyboard Height, Width & Layout Mode** controls under Settings -> Keyboard -> Layout & Sizing synced with `ImeWindowConfig` (`v0.3.0-alpha.1`).
+- [x] Implement community-requested **Nepali - Unicode Phonetic** (`nepali_unicode_phonetic`, MPP mobile 11-11-8 direct Unicode grid) with visual-only dotted circles, visual layout preview cards in Settings -> Languages & Layouts, onboarding shortcut, and interactive Website preview & practice pad (`main` / upcoming `v0.4.0-alpha.1`).
 
 ### Ecosystem Launch - Akshar Corpus, Lab, Website, Benchmark & SDK - ✅ Foundations Implemented
 - [x] **Akshar Corpus (`corpus/`, `tools/corpus/`):** 8 JSON Schemas, 4-tier provenance separation, multi-format CSV/TSV/JSON/JSONL/TXT CLI with NFC normalization, PII filtering, conflict resolution, and SHA-256 package manifests with rollback metadata (19 tests).

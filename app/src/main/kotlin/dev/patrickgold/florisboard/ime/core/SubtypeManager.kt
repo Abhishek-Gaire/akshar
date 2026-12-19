@@ -99,14 +99,110 @@ class SubtypeManager(context: Context) {
      *  that the subtype already exists.
      */
     fun addSubtype(subtype: Subtype): Boolean {
-        val subtypeToAdd = subtype.copy(id = System.currentTimeMillis())
         val subtypeList = subtypes
         if (subtypeList.find { it.equalsExcludingId(subtype) } != null) {
             return false
         }
+        val subtypeToAdd = subtype.copy(id = allocateUniqueSubtypeId(subtypeList))
         val newSubtypeList = subtypeList + subtypeToAdd
+        subtypes = newSubtypeList
         persistNewSubtypeList(newSubtypeList)
         return true
+    }
+
+    /**
+     * Atomically appends every subtype in [subtypesToAdd] that is not already present in the
+     * configured list (matched by [Subtype.equalsExcludingId] or matching preset locale and
+     * characters layout). Existing user-configured and custom subtypes are preserved intact, and
+     * every newly appended subtype receives a strictly unique ID.
+     *
+     * @return The number of newly added subtypes.
+     */
+    fun addSubtypesIfMissing(subtypesToAdd: List<Subtype>): Int {
+        if (subtypesToAdd.isEmpty()) return 0
+        val current = subtypes
+        val updated = current.toMutableList()
+        var nextId = System.currentTimeMillis()
+        var addedCount = 0
+        for (candidate in subtypesToAdd) {
+            if (updated.none { matchesPreset(it, candidate) }) {
+                val uniqueId = allocateUniqueSubtypeId(updated, nextId)
+                nextId = uniqueId + 1
+                updated.add(candidate.copy(id = uniqueId))
+                addedCount++
+            }
+        }
+        if (addedCount > 0) {
+            subtypes = updated
+            persistNewSubtypeList(updated)
+            evaluateActiveSubtype(updated)
+        }
+        return addedCount
+    }
+
+    /**
+     * Returns whether a configured subtype in [subtypeList] corresponds to [preset].
+     */
+    fun isPresetEnabled(preset: Subtype, subtypeList: List<Subtype> = subtypes): Boolean {
+        return subtypeList.any { matchesPreset(it, preset) }
+    }
+
+    /**
+     * Enables or disables a known layout [preset] cleanly without colliding IDs or dropping
+     * unrelated subtypes. Refuses to disable the last remaining subtype so the keyboard always
+     * retains at least one active layout.
+     *
+     * @return `true` if the requested state is now active, or `false` if disabling was refused
+     *  because it would leave zero enabled subtypes.
+     */
+    fun setPresetEnabled(preset: Subtype, enabled: Boolean): Boolean {
+        val current = subtypes
+        return if (enabled) {
+            if (current.any { matchesPreset(it, preset) }) {
+                true
+            } else {
+                val uniqueId = allocateUniqueSubtypeId(current)
+                val updated = current + preset.copy(id = uniqueId)
+                subtypes = updated
+                persistNewSubtypeList(updated)
+                evaluateActiveSubtype(updated)
+                true
+            }
+        } else {
+            val remaining = current.filterNot { matchesPreset(it, preset) }
+            if (remaining.size == current.size) {
+                true
+            } else if (remaining.isEmpty()) {
+                false
+            } else {
+                subtypes = remaining
+                persistNewSubtypeList(remaining)
+                evaluateActiveSubtype(remaining)
+                true
+            }
+        }
+    }
+
+    private fun allocateUniqueSubtypeId(
+        existing: List<Subtype>,
+        seed: Long = System.currentTimeMillis(),
+    ): Long {
+        val usedIds = existing.mapTo(HashSet(existing.size)) { it.id }
+        var candidate = seed
+        while (candidate in usedIds) {
+            candidate++
+        }
+        return candidate
+    }
+
+    private fun matchesPreset(existing: Subtype, preset: Subtype): Boolean {
+        if (existing.equalsExcludingId(preset)) return true
+        if (existing.layoutMap.characters != preset.layoutMap.characters) return false
+        return if (preset.primaryLocale.language == "ne") {
+            existing.primaryLocale.language == "ne"
+        } else {
+            existing.primaryLocale == preset.primaryLocale
+        }
     }
 
     /**

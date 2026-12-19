@@ -35,8 +35,35 @@ object DevanagariUnicodeComposer : Composer {
     override val label = "Devanagari Unicode"
     override val toRead = 8
 
+    /**
+     * Preeti visual-order `ि` (hraswa-ikar) reordering is exclusively intended for traditional
+     * Bakaman / Preeti layouts. Logical-order layouts such as Nepali Unicode Phonetic and Direct
+     * Nepali Alphabet must never apply Preeti visual reordering even if the user enabled the
+     * Preeti helper for Bakaman.
+     */
+    fun supportsPreetiIkarReorder(charactersLayoutId: String): Boolean {
+        return charactersLayoutId == "nepali_bakaman" || charactersLayoutId == "nepali_bakaman_preeti"
+    }
+
     override fun getActions(precedingText: String, toInsert: String): Pair<Int, String> {
         val preetiReorder = runCatching {
+            val prefs by FlorisPreferenceStore
+            prefs.localization.preetiIkarReorder.get()
+        }.getOrDefault(false)
+        val action = CoreDevanagariComposer.compose(
+            precedingText = precedingText,
+            toInsert = toInsert,
+            preetiIkarReorder = preetiReorder,
+        )
+        return action.deleteCharsBeforeCursor to action.insertText
+    }
+
+    fun getActionsForLayout(
+        precedingText: String,
+        toInsert: String,
+        charactersLayoutId: String,
+    ): Pair<Int, String> {
+        val preetiReorder = supportsPreetiIkarReorder(charactersLayoutId) && runCatching {
             val prefs by FlorisPreferenceStore
             prefs.localization.preetiIkarReorder.get()
         }.getOrDefault(false)

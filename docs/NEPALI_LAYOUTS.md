@@ -8,14 +8,18 @@
 
 ## 1. Layout Philosophy & Disambiguation
 
-Nepal's digital typing ecosystem suffers from chronic layout confusion across operating systems and mobile IMEs. Akshar treats Nepali typography as a first-class engineering discipline and establishes strict naming and behavioral boundaries across four distinct Nepali input paradigms:
+> **Important Clarification:** **ALL Nepali keyboard layouts in Akshar output standard Unicode Devanagari text (NFC).** None of Akshar's layouts use legacy non-Unicode ASCII/Preeti font encodings. The layouts differ solely in their **key arrangement** and **input method** so users can pick the typing habit they already know.
 
-| Layout Family | Native Name | Core Identity | Must NEVER Be Confused With |
+Nepal's digital typing ecosystem suffers from chronic layout confusion across operating systems and mobile IMEs. Akshar treats Nepali typography as a first-class engineering discipline and establishes strict naming and behavioral boundaries across five distinct Nepali typing options plus English QWERTY:
+
+| Layout Family (ID) | Native Name | Core Identity | Must NEVER Be Confused With |
 | :--- | :--- | :--- | :--- |
-| **Traditional Bakaman** *(Primary)* | नेपाली परम्परागत (बकमान) | Home row starts with **`ब क म ा न`** (`a s d f g`); derived from Nepali mechanical typewriter & Madan Puraskar Pustakalaya (MPP) / Language Technology Kendra (LTK) Unicode standard | **Indian InScript** (vowel-left / consonant-right layout designed for Indian languages) or **Romanized Nepali** |
-| **Romanized Nepali** | रोमनाइज्ड नेपाली | Latin QWERTY surface feeding a phonetic Devanagari transliteration & code-switching engine (`namaste` → `नमस्ते`) | Static 1-to-1 letter transliteration or Traditional Bakaman |
-| **Direct Nepali Alphabet** | सरल नेपाली वर्णमाला | Beginner-friendly phonetic grid organized by **स्वर (vowels/matras)** and **व्यञ्जन (क–ह वर्ग order)** to minimize layer switching | Bakaman or InScript |
-| **English QWERTY** | English (QWERTY) | Standard Latin QWERTY paired tightly with Nepali for seamless bilingual typing | - |
+| **Nepali - Bakaman** (`nepali_bakaman`) *(Primary Default)* | नेपाली - बकमान | Home row starts with **`ब क म ा न`** (`a s d f g`); derived from Nepali mechanical typewriter & Madan Puraskar Pustakalaya (MPP) / Language Technology Kendra (LTK) Unicode Traditional standard | **Indian InScript** or **Unicode Phonetic (`ट ौ े र त य`)** |
+| **Nepali - Preeti / Bakaman** (`nepali_bakaman_preeti`) | नेपाली - प्रीति / बकमान | Same Bakaman unshifted rows with 11 Preeti-style half-consonant Shift keys (`क्, म्, न्, ल्, स्...`); still outputs 100% standard Unicode Devanagari | Legacy proprietary `Preeti.ttf` ASCII encoding |
+| **Nepali - Romanized** (`nepali_romanized`) | नेपाली - रोमनाइज्ड | Latin QWERTY surface feeding Akshar's offline phonetic Devanagari transliteration & code-switching engine (`hamro -> हाम्रो`, `namaste -> नमस्ते`) | Direct Devanagari keycap layouts |
+| **Nepali - Unicode Phonetic** (`nepali_unicode_phonetic`) *(Community Requested)* | नेपाली - युनिकोड ध्वन्यात्मक | 30-key (11-11-8) direct Devanagari layout mapped phonetically onto QWERTY (`ट ◌ौ ◌े र त य` / Shift `ठ औ ◌ै ◌ृ थ ञ`), derived from MPP Nepali Unicode Romanized mobile grid | **Bakaman (`ब क म ा न`)**, **Romanized transliteration (`hamro -> हाम्रो`)**, or **Indian InScript** |
+| **Nepali - Alphabet** (`nepali_alphabet`) | नेपाली - वर्णमाला | Beginner-friendly phonetic grid organized by **व्यञ्जन (क-ह वर्ग order)** and **स्वर/मात्रा** | Bakaman, Unicode Phonetic, or InScript |
+| **English - US** (`qwerty`) | अङ्ग्रेजी - US | Standard Latin QWERTY paired tightly with Nepali for seamless bilingual typing | - |
 
 > **Critical Upstream Disambiguation Warning (Linux XKB `symbols/np`):**  
 > In `freedesktop/xkeyboard-config`'s `symbols/np`, **`xkb_symbols "basic"` is Romanized Nepali - NOT Traditional Bakaman**. The Bakaman Traditional mapping in XKB lives under **`xkb_symbols "olpc"`**. Furthermore, FlorisBoard's upstream `hindi_in.json` is neither Nepali Bakaman nor standard InScript (it is a Hindi phonetic touch layout). Akshar ships dedicated, primary-source-verified Nepali layouts and never aliases InScript or Hindi layouts as Nepali Traditional.
@@ -375,6 +379,64 @@ Designed specifically for beginners, older adults, and casual Nepali typists who
   - Row 3 (प-वर्ग + य-वर्ग): `प फ ब भ म य र ल व`
   - Row 4 (श-वर्ग + conjuncts + halanta): `⇧` `श ष स ह क्ष त्र ज्ञ ्` `⌫`
 - **All 36 Nepali letters + every vowel/matra fit on a SINGLE page** (no page-1 / page-2 alphabet juggling!). Secondary Shift layer exposes rare symbols (`ः, ऽ, ॐ, ॥, र्, ्र, श्र, द्य, द्ध, ZWJ, ZWNJ`).
+
+### 6.2.1 Nepali - Unicode Phonetic (`nepali_unicode_phonetic` - नेपाली - युनिकोड ध्वन्यात्मक)
+
+Added directly from early-tester community feedback, **`nepali_unicode_phonetic`** implements the widely used 30-key (11-11-8) mobile direct Devanagari keyboard derived from the **Madan Puraskar Pustakalaya (MPP) Nepali Unicode Romanized** standard (distinct from Traditional Bakaman `ब क म ा न`, Indian InScript, and English-letter Romanized transliteration `hamro -> हाम्रो`).
+
+- **Asset Files:**
+  - Character layout: [`app/src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/characters/nepali_unicode_phonetic.json`](../app/src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/characters/nepali_unicode_phonetic.json)
+  - Popup mapping: [`app/src/main/assets/ime/keyboard/org.florisboard.localization/popupMappings/ne-unicode-phonetic.json`](../app/src/main/assets/ime/keyboard/org.florisboard.localization/popupMappings/ne-unicode-phonetic.json)
+  - Modifier bar: reuses `org.florisboard.layouts:nepali_bakaman` (Akshar's standard bottom row with `?१२३`, `,`, Flag Language Switch `🇳🇵य`, Emoji, Spacebar, `।` Danda, Enter) so keyboard height stays 100% layout-invariant via `FlorisImeSizing`.
+- **Dotted-Circle Display Guarantee:** Dependent vowel signs and combining marks (`◌ौ`, `◌े`, `◌ै`, `◌ृ`, `◌ु`, `◌ू`, `◌ि`, `◌ी`, `◌ो`, `◌ा`, `◌ः`, `◌ँ`, `◌ं`, `◌्`) render with `◌` (`U+25CC`) on keycaps for legibility ONLY; `TextKeyData.asString(isForDisplay = false)` emits ONLY the canonical Devanagari Unicode code point and **never** commits `U+25CC` into user text.
+- **Direct Language Engine & Logical Unicode Composition:** Bound to `NepaliDevanagariProvider` (offline Nepali completions, next-word prediction, conservative spelling suggestions) and `DevanagariUnicodeComposer` in strict logical Unicode order (`supportsPreetiIkarReorder("nepali_unicode_phonetic") == false`, so enabling the Preeti helper for Bakaman never affects Unicode Phonetic). Swipe typing is suppressed via `AksharSwipeTypingPolicy.SUPPRESSED_LAYOUT_IDS` until a dedicated Devanagari swipe decoder is validated.
+
+#### Complete Verified 60-Key Normal & Shift Mapping (`nepali_unicode_phonetic`)
+
+**Row 1 (11 keys; top-row numeric popups `१-०` / `1-0` on keys 1-10):**
+
+| Key # | Normal Display | Normal Codepoint | Shift Display | Shift Codepoint | Notes |
+| :---: | :---: | :--- | :---: | :--- | :--- |
+| 1 | `ट` | `U+091F` (`2335`) | `ठ` | `U+0920` (`2336`) | QWERTY `q/Q` |
+| 2 | `◌ौ` | `U+094C` (`2380`) | `औ` | `U+0914` (`2324`) | Visual `◌` only; commits `U+094C` |
+| 3 | `◌े` | `U+0947` (`2375`) | `◌ै` | `U+0948` (`2376`) | Visual `◌` only; commits `U+0947`/`U+0948` |
+| 4 | `र` | `U+0930` (`2352`) | `◌ृ` | `U+0943` (`2371`) | QWERTY `r/R`; Shift commits `U+0943` |
+| 5 | `त` | `U+0924` (`2340`) | `थ` | `U+0925` (`2341`) | QWERTY `t/T` |
+| 6 | `य` | `U+092F` (`2351`) | `ञ` | `U+091E` (`2334`) | QWERTY `y/Y` |
+| 7 | `◌ु` | `U+0941` (`2369`) | `◌ू` | `U+0942` (`2370`) | Visual `◌` only; commits `U+0941`/`U+0942` |
+| 8 | `◌ि` | `U+093F` (`2367`) | `◌ी` | `U+0940` (`2368`) | Logical order (`क` + `◌ि` -> `कि`) |
+| 9 | `◌ो` | `U+094B` (`2379`) | `ओ` | `U+0913` (`2323`) | Visual `◌` only; commits `U+094B` |
+| 10 | `प` | `U+092A` (`2346`) | `फ` | `U+092B` (`2347`) | QWERTY `p/P` |
+| 11 | `इ` | `U+0907` (`2311`) | `ई` | `U+0908` (`2312`) | Independent vowels |
+
+**Row 2 (11 keys):**
+
+| Key # | Normal Display | Normal Codepoint | Shift Display | Shift Codepoint | Notes |
+| :---: | :---: | :--- | :---: | :--- | :--- |
+| 1 | `◌ा` | `U+093E` (`2366`) | `आ` | `U+0906` (`2310`) | Visual `◌` only; commits `U+093E` |
+| 2 | `स` | `U+0938` (`2360`) | `श` | `U+0936` (`2358`) | QWERTY `s/S` |
+| 3 | `द` | `U+0926` (`2342`) | `ध` | `U+0927` (`2343`) | QWERTY `d/D` |
+| 4 | `उ` | `U+0909` (`2313`) | `ऊ` | `U+090A` (`2314`) | Independent vowels |
+| 5 | `ग` | `U+0917` (`2327`) | `घ` | `U+0918` (`2328`) | QWERTY `g/G` |
+| 6 | `ह` | `U+0939` (`2361`) | `अ` | `U+0905` (`2309`) | QWERTY `h/H` |
+| 7 | `ज` | `U+091C` (`2332`) | `झ` | `U+091D` (`2333`) | QWERTY `j/J` |
+| 8 | `क` | `U+0915` (`2325`) | `ख` | `U+0916` (`2326`) | QWERTY `k/K` |
+| 9 | `ल` | `U+0932` (`2354`) | `॥` | `U+0965` (`2405`) | Double danda on Shift |
+| 10 | `ए` | `U+090F` (`2319`) | `ऐ` | `U+0910` (`2320`) | Independent vowels |
+| 11 | `ॐ` | `U+0950` (`2384`) | `◌ः` | `U+0903` (`2307`) | Shift commits Visarga `U+0903` |
+
+**Row 3 (Shift + 8 character keys + Backspace):**
+
+| Key # | Normal Display | Normal Codepoint | Shift Display | Shift Codepoint | Notes |
+| :---: | :---: | :--- | :---: | :--- | :--- |
+| 1 | `ष` | `U+0937` (`2359`) | `ऋ` | `U+090B` (`2315`) | Retroflex sibilant / vocalic-r |
+| 2 | `ड` | `U+0921` (`2337`) | `ढ` | `U+0922` (`2338`) | Retroflex voiced stops |
+| 3 | `च` | `U+091A` (`2330`) | `छ` | `U+091B` (`2331`) | QWERTY `c/C` |
+| 4 | `व` | `U+0935` (`2357`) | `◌ँ` | `U+0901` (`2305`) | Shift commits Chandrabindu `U+0901` |
+| 5 | `ब` | `U+092C` (`2348`) | `भ` | `U+092D` (`2349`) | QWERTY `b/B` |
+| 6 | `न` | `U+0928` (`2344`) | `ण` | `U+0923` (`2339`) | QWERTY `n/N` |
+| 7 | `म` | `U+092E` (`2350`) | `◌ं` | `U+0902` (`2306`) | Shift commits Anusvara `U+0902` |
+| 8 | `◌्` | `U+094D` (`2381`) | `ङ` | `U+0919` (`2329`) | Normal commits Halant `U+094D` |
 
 ### 6.3 English QWERTY (`qwerty` - Bilingual Companion)
 

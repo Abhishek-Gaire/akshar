@@ -17,7 +17,6 @@
 package org.akshar.linguistics.benchmark
 
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -57,6 +56,7 @@ object AksharBenchmarkCli {
         val datasetsDir = File(opts["datasets-dir"] ?: "benchmarks/datasets")
         val predictionsOut = File(opts["predictions-out"] ?: "build/benchmark/predictions.jsonl")
         val deviceInfoOut = File(opts["device-info-out"] ?: "build/benchmark/device-info.json")
+        val neAkdFile = opts["ne-akd"]?.let { File(it) }?.takeIf { it.isFile }
         val neDictFile = opts["ne-dict"]?.let { File(it) }?.takeIf { it.isFile }
         val enDictFile = opts["en-dict"]?.let { File(it) }?.takeIf { it.isFile }
         val engineVersion = opts["engine-version"] ?: "0.2.0-alpha.1"
@@ -72,14 +72,29 @@ object AksharBenchmarkCli {
         val coldStartNs = System.nanoTime()
 
         var dictBytes = 0L
-        val lexicon = if (neDictFile != null) {
-            dictBytes += neDictFile.length()
-            AksharDictionaryLoader.loadNepaliLexicon(
-                content = neDictFile.readText(StandardCharsets.UTF_8),
-                base = NepaliCoreLexicon.default(),
-            )
-        } else {
-            NepaliCoreLexicon.default()
+        val dictionaryFormat: String
+        val lexicon = when {
+            neAkdFile != null -> {
+                dictionaryFormat = "akd1"
+                val akdBytes = neAkdFile.readBytes()
+                dictBytes += akdBytes.size.toLong()
+                AksharDictionaryLoader.loadNepaliBinaryLexicon(
+                    bytes = akdBytes,
+                    base = NepaliCoreLexicon.default(),
+                )
+            }
+            neDictFile != null -> {
+                dictionaryFormat = "tsv"
+                dictBytes += neDictFile.length()
+                AksharDictionaryLoader.loadNepaliLexicon(
+                    content = neDictFile.readText(StandardCharsets.UTF_8),
+                    base = NepaliCoreLexicon.default(),
+                )
+            }
+            else -> {
+                dictionaryFormat = "tsv"
+                NepaliCoreLexicon.default()
+            }
         }
 
         val englishEngine = if (enDictFile != null) {
@@ -102,10 +117,13 @@ object AksharBenchmarkCli {
         val heapUsedMb = maxOf(heapAfterMb, heapAfterMb - heapBeforeMb)
 
         // Warm-up passes so JIT compilation does not distort steady-state per-token latency.
-        repeat(50) {
+        repeat(50) { i ->
             transliterator.transliterate("kathmandu", maxCandidates = 5)
             transliterator.transliterate("hunchha", previousNepaliWord = "राम्रो", maxCandidates = 5)
             autocorrect.suggest("नमसते", maxCandidates = 5, conservativeAutocorrectOptIn = true)
+            lexicon.wordsWithPrefix(BENCHMARK_PREFIXES[i % BENCHMARK_PREFIXES.size], 16)
+            predictor.predictCompletions(BENCHMARK_PREFIXES[i % BENCHMARK_PREFIXES.size], previousNepaliWord = "मेरो", maxCandidates = 5)
+            predictor.predictNextWords(BENCHMARK_NEXT_WORD_CONTEXTS[i % BENCHMARK_NEXT_WORD_CONTEXTS.size], maxCandidates = 5)
         }
 
         val predictionLines = ArrayList<String>(256)
@@ -179,6 +197,7 @@ object AksharBenchmarkCli {
         }
 
         // 3. spelling_correction.jsonl
+        val autocorrectLatenciesMs = ArrayList<Double>(128)
         val scFile = File(datasetsDir, "spelling_correction.jsonl")
         if (scFile.isFile) {
             for (rec in readJsonl(scFile)) {
@@ -191,6 +210,7 @@ object AksharBenchmarkCli {
                     conservativeAutocorrectOptIn = true,
                 )
                 val latencyMs = (System.nanoTime() - t0) / 1_000_000.0
+                autocorrectLatenciesMs.add(latencyMs)
                 val autoCommit = suggestions.firstOrNull { it.isAutoCommit }?.text
                 predictionLines.add(
                     formatPredictionLine(
@@ -201,6 +221,35 @@ object AksharBenchmarkCli {
                     )
                 )
             }
+        }
+        if (autocorrectLatenciesMs.size < 20) {
+            for (sample in BENCHMARK_AUTOCORRECT_PROBES) {
+                val t0 = System.nanoTime()
+                autocorrect.suggest(typed = sample, maxCandidates = 5, conservativeAutocorrectOptIn = true)
+                autocorrectLatenciesMs.add((System.nanoTime() - t0) / 1_000_000.0)
+            }
+        }
+
+        // 3b. Dedicated latency micro-benchmarks over 100 real Nepali prefixes & suggestions.
+        val prefixLatenciesMs = ArrayList<Double>(BENCHMARK_PREFIXES.size)
+        for (prefix in BENCHMARK_PREFIXES) {
+            val t0 = System.nanoTime()
+            lexicon.wordsWithPrefix(prefix, 16)
+            prefixLatenciesMs.add((System.nanoTime() - t0) / 1_000_000.0)
+        }
+
+        val suggestionLatenciesMs = ArrayList<Double>(BENCHMARK_PREFIXES.size + BENCHMARK_NEXT_WORD_CONTEXTS.size)
+        for (i in BENCHMARK_PREFIXES.indices) {
+            val prefix = BENCHMARK_PREFIXES[i]
+            val prev = if (i % 2 == 0) BENCHMARK_NEXT_WORD_CONTEXTS[i % BENCHMARK_NEXT_WORD_CONTEXTS.size] else null
+            val t0 = System.nanoTime()
+            predictor.predictCompletions(prefix, previousNepaliWord = prev, maxCandidates = 5)
+            suggestionLatenciesMs.add((System.nanoTime() - t0) / 1_000_000.0)
+        }
+        for (prev in BENCHMARK_NEXT_WORD_CONTEXTS) {
+            val t0 = System.nanoTime()
+            predictor.predictNextWords(prev, maxCandidates = 5)
+            suggestionLatenciesMs.add((System.nanoTime() - t0) / 1_000_000.0)
         }
 
         // 4. unicode_composition.jsonl
@@ -246,9 +295,17 @@ object AksharBenchmarkCli {
             put(
                 "hardware_metrics",
                 buildJsonObject {
-                    put("memory_rss_mb", round2(heapUsedMb))
+                    put("dictionary_format", dictionaryFormat)
+                    put("dictionary_word_count", lexicon.size)
                     put("dictionary_size_bytes", dictBytes)
+                    put("prefix_lookup_p50_ms", round4(percentile(prefixLatenciesMs, 50.0)))
+                    put("prefix_lookup_p95_ms", round4(percentile(prefixLatenciesMs, 95.0)))
+                    put("suggestion_p50_ms", round4(percentile(suggestionLatenciesMs, 50.0)))
+                    put("suggestion_p95_ms", round4(percentile(suggestionLatenciesMs, 95.0)))
+                    put("autocorrect_p50_ms", round4(percentile(autocorrectLatenciesMs, 50.0)))
+                    put("autocorrect_p95_ms", round4(percentile(autocorrectLatenciesMs, 95.0)))
                     put("cold_start_p50_ms", round2(coldStartMs))
+                    put("memory_rss_mb", round2(heapUsedMb))
                     if (nextWordTotal > 0) {
                         put("contextual_next_word_top1", round6(nextWordTop1.toDouble() / nextWordTotal))
                         put("contextual_next_word_top3", round6(nextWordTop3.toDouble() / nextWordTotal))
@@ -261,8 +318,11 @@ object AksharBenchmarkCli {
 
         println(
             "AksharBenchmarkCli: evaluated ${predictionLines.size} items " +
-                "(lexicon=${lexicon.size} ne words, dict_bytes=$dictBytes, " +
-                "cold_start=${round2(coldStartMs)} ms, heap=${round2(heapUsedMb)} MB) -> ${predictionsOut.path}",
+                "(format=$dictionaryFormat, lexicon=${lexicon.size} ne words, dict_bytes=$dictBytes, " +
+                "cold_start=${round2(coldStartMs)} ms, heap=${round2(heapUsedMb)} MB, " +
+                "prefix_p95=${round4(percentile(prefixLatenciesMs, 95.0))} ms, " +
+                "suggest_p95=${round4(percentile(suggestionLatenciesMs, 95.0))} ms, " +
+                "autocorrect_p95=${round4(percentile(autocorrectLatenciesMs, 95.0))} ms) -> ${predictionsOut.path}",
         )
     }
 
@@ -406,7 +466,42 @@ object AksharBenchmarkCli {
     }
 
     private fun round2(v: Double): Double = (v * 100.0).roundToLong() / 100.0
+    private fun round4(v: Double): Double = (v * 10_000.0).roundToLong() / 10_000.0
     private fun round6(v: Double): Double = (v * 1_000_000.0).roundToLong() / 1_000_000.0
+
+    private fun percentile(samples: List<Double>, p: Double): Double {
+        if (samples.isEmpty()) return 0.0
+        val sorted = samples.sorted()
+        val idx = (((p / 100.0) * (sorted.size - 1)).toInt()).coerceIn(0, sorted.lastIndex)
+        return sorted[idx]
+    }
+
+    /** 100 real Nepali Devanagari prefixes spanning common roots, conjuncts, vowels, and inflections. */
+    private val BENCHMARK_PREFIXES: List<String> = listOf(
+        "अ", "अक", "अक्", "अन", "अनु", "अन्", "अप", "अभ", "अर", "अव",
+        "आ", "आज", "आउ", "आफ", "आमा", "इ", "इति", "उ", "उत", "उप",
+        "एक", "एव", "ओ", "औ", "क", "कम", "कर", "कल", "कह", "का",
+        "काठ", "काम", "कि", "कित", "कु", "कृ", "के", "को", "ख", "खा",
+        "खेल", "ग", "गर", "गर्", "गा", "गी", "गु", "घ", "घर", "च",
+        "चा", "चि", "छ", "ज", "जन", "जम", "जा", "जि", "जी", "ट",
+        "ठ", "ड", "त", "तपा", "ति", "थ", "द", "दि", "दु", "दे",
+        "ध", "धन", "न", "नम", "नमस", "नय", "ना", "ने", "नेपा", "प",
+        "पन", "पर", "पा", "पो", "प्र", "ब", "बा", "बि", "भ", "भा",
+        "म", "मन", "मा", "मे", "र", "रा", "वि", "विद्या", "सं", "ह",
+    )
+
+    private val BENCHMARK_NEXT_WORD_CONTEXTS: List<String> = listOf(
+        "मेरो", "हाम्रो", "तपाईंको", "नेपालको", "म", "तपाईं", "हामी", "आज",
+        "घर", "काम", "राम्रो", "धेरै", "के", "थाहा", "पिउने", "नयाँ",
+        "अँगालो", "मन", "समय", "जीवन",
+    )
+
+    private val BENCHMARK_AUTOCORRECT_PROBES: List<String> = listOf(
+        "नमसते", "बिद्यार्थी", "शहर", "पानि", "धन्यबाद", "काठमाडौ",
+        "ग्यान", "छेत्र", "महत्व", "उदेश्य", "बिध्यार्थी", "बिग्यान",
+        "दुध", "बिकार", "देशै", "नेपाला", "सन्स्कृति", "स्वतन्त्रत",
+        "प्रसासन", "सम्बिधान",
+    )
 
     private fun parseArgs(args: Array<String>): Map<String, String> {
         val out = LinkedHashMap<String, String>()

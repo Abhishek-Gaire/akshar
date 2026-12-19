@@ -247,6 +247,22 @@ private fun PreferenceUiScope<FlorisPreferenceModel>.steps(
                     }
                 }
             }
+            TextButton(
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(top = 4.dp),
+                onClick = {
+                    scope.launch { this@steps.prefs.internal.isImeSetUp.set(true) }
+                    navController.navigate(Routes.Settings.Home) {
+                        popUpTo(Routes.Setup.Screen) {
+                            inclusive = true
+                        }
+                    }
+                    navController.navigate(Routes.Settings.Localization)
+                },
+            ) {
+                Text(text = stringRes(R.string.akshar__setup__choose_layouts_btn))
+            }
         }
     )
 }

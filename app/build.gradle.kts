@@ -84,6 +84,18 @@ configure<ApplicationExtension> {
         sourceSets {
             maybeCreate("main").apply {
                 assets.directories += "src/main/assets"
+                val localNepaliAkdPath = providers.gradleProperty("akshar.localNepaliAkd").orNull
+                if (!localNepaliAkdPath.isNullOrBlank()) {
+                    val srcFile = file(localNepaliAkdPath)
+                    require(srcFile.isFile) {
+                        "akshar.localNepaliAkd file does not exist: ${srcFile.absolutePath}"
+                    }
+                    val overlayDir = layout.buildDirectory.dir("generated/aksharLocalDict").get().asFile
+                    val targetFile = File(overlayDir, "ime/dict/ne_NP/akshar_ne_local.akd")
+                    targetFile.parentFile.mkdirs()
+                    srcFile.copyTo(targetFile, overwrite = true)
+                    assets.directories += overlayDir.path
+                }
             }
         }
     }

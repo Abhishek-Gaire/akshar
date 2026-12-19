@@ -207,27 +207,30 @@ All 10 core Nepali benchmarks and code-switching test cases below form Akshar's 
 
 ## 4. Nepali Prediction, Ranking & Conservative Autocorrection
 
-### 4.1 Compact Platform-Independent Data Structures
+### 4.1 Compact Platform-Independent Data Structures (`AKD1` v1 Implemented)
 
-To respect both Android APK budgets and **iOS's strict 30–60 MB Keyboard Extension Jetsam memory limit**, Akshar compiles dictionaries into immutable, zero-copy, memory-mapped binary files (`*.akd` - Akshar Dictionary Format) readable identically from Kotlin/JVM and Kotlin/Native (iOS):
+To respect both Android APK budgets and **iOS's strict 30-60 MB Keyboard Extension Jetsam memory limit**, Akshar compiles dictionaries at build time into immutable, deterministic binary files (`*.akd`, magic `AKD1` v1) built by [`tools/dict-pipeline/akd_compiler.py`](../tools/dict-pipeline/akd_compiler.py) and decoded natively in pure Kotlin Multiplatform by [`AksharBinaryLexicon.kt`](../core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/AksharBinaryLexicon.kt) (zero `java.*` imports, zero per-word `String`/`Entry` allocations on load):
 
-1. **Unigram Lexicon - LOUDS-FST / Double-Array Trie (DAT):**
-   - Keys stored as UTF-8 NFC Nepali strings (plus secondary normalized phonetic index for typo-tolerant lookup).
-   - Maps each word to a compact `24-bit wordId`, `8-bit quantized log-frequency`, and `8-bit linguistic flags` (proper noun, literary/formal, colloquial, offensive/profanity flag, morphological stem class).
-   - **Size:** ~100,000 Nepali words fit in **~1.8–2.5 MB on disk** (~2.5–4 MB mmap resident pages).
-2. **Compressed Bigram & Trigram Backoff Table:**
-   - Top ~250,000 Nepali bigrams and ~100,000 high-utility trigrams stored as sorted `(prevWordId, nextWordId) → 8-bit quantized Kneser-Ney score` arrays (delta/varint encoded blocks with binary-search index).
-   - **Size:** **~2.5–3.5 MB on disk** (mmap'd with OS page-cache eviction under memory pressure).
-3. **Combined Memory Budget Check:**
+1. **48-Byte Big-Endian Header + IEEE 802.3 CRC-32:**
+   - Validates magic `AKD1`, format version `1`, block size `16`, feature bitflags, word count, section byte offsets, embedded provenance JSON string, and full payload CRC-32 checksum on open.
+2. **Section 1 - Front-Coded Word Table (`16`-entry UTF-8 blocks):**
+   - Words sorted strictly in unsigned UTF-8 byte order (matching UTF-16 code-unit order across BMP Devanagari), with `uint32` block anchor offsets for zero-allocation binary search and `O(log B)` prefix scans.
+   - Each entry stores `uint16` frequency (`1..1000`) and `uint8` bitflags: `bit 0 = offensive`, `bit 1 = secondaryVariant`, `bit 2 = extendedVocabulary` (unranked headword without invented frequencies), `bit 3 = compound`.
+3. **Sections 2, 3 & 5 - Pre-Sorted Delta-Varint Posting Indexes:**
+   - **Section 2 (Romanized Loose-Key Index):** Precomputed phonetic keys (including dual `क्ष` keys) with delta-encoded `wordId` posting lists (capped at 128 postings/key) for sub-millisecond transliteration validation and single-edit typo recovery.
+   - **Section 3 (Consonant Skeleton Index):** Vowel-stripped phonetic skeletons (capped at top 96 words/bucket) enabling tolerant Romanized spelling matches.
+   - **Section 5 (Devanagari Phonetic Skeleton Index):** Canonicalized Devanagari confusable skeletons (`श/ष->स`, `व->ब`, `ण/ञ/ङ->न`, `ट/त`, `ड/द`, vowel-length folding, matra/virama stripping; capped at top 96 words/bucket) powering O(1) candidate lookup for `NepaliAutocorrectEngine` instead of scanning the entire lexicon.
+4. **Section 4 - Multi-Word Expression (MWE) Continuation Table:**
+   - Front-coded `first_word -> (next_word, weight)` transitions that boost multi-word Nepali expressions in contextual prediction and transliteration without polluting single-word dictionary validity checks.
+5. **Measured `AKD1` v1 Footprint & Latency (ARM64 Linux JVM Eval, 215-item Akshar Benchmark Suite):**
 
-| Component | On-Disk Size | Peak Resident RAM |
-| :--- | :---: | :---: |
-| Nepali Unigram Trie + Morphological FST | ~2.2 MB | ~3.5 MB |
-| Nepali Bigram/Trigram Backoff Table | ~3.0 MB | ~3.5 MB |
-| English Companion Unigram + Bigram Table | ~2.0 MB | ~2.5 MB |
-| Romanized Phonetic FST Weights | ~0.3 MB | ~0.5 MB |
-| Runtime Beam Heap + Personal SQLite Cache | *(dynamic)* | ~3.0 MB |
-| **Total Language Engine Budget** | **~7.5 MB** | **~13.0 MB** *(well under 30 MB iOS floor)* |
+| Configuration | Words | Raw `.akd` / Gzip-9 | Cold-Start p50 | Heap RSS | Prefix p50 / p95 | Autocorrect p50 / p95 | Romanized Sent. Top-1 / WER |
+| :--- | ---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Before (`akshar_ne_v1.tsv`, LGPL-2.1)** | 50,239 | 1,300.4 KB / 193.0 KB | 2,640.3 ms | 33.45 MB | 0.020 / 0.329 ms | 31.84 / 84.15 ms | 86.67% / 3.47% |
+| **After Public (`akshar_ne_v1.akd`, LGPL-2.1)** | 50,000 | 1,327.2 KB / 626.7 KB | **979.1 ms** | **9.39 MB** | 0.078 / 0.389 ms | **1.55 / 16.59 ms** | 86.67% / 3.47% |
+| **Local Eval (`akshar_ne_sabdakosh_eval.akd`, gitignored)** | 136,940 (+6,163 MWEs) | 4,080.6 KB / 1,937.0 KB | **1,037.3 ms** | **11.44 MB** | 0.143 / 1.044 ms | **1.40 / 10.22 ms** | **90.00% / 2.78%** |
+
+*(All three configurations measured `99.17%` Romanized word Top-1, `100.0%` Top-3, `100.0%` English preservation, `95.0%` spelling correction Top-1, `0.00%` false autocorrection rate, and `100.0%` Unicode composition exact match. Cold-start includes loading the companion 58,000-word English TSV.)*
 
 ### 4.2 Typo Tolerance - Phonetic Confusions & Layout-Aware Proximity
 

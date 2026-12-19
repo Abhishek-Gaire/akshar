@@ -118,10 +118,63 @@ object AksharDefaultSubtypes {
         ),
     )
 
+    val UNICODE_PHONETIC = Subtype(
+        id = 5L,
+        primaryLocale = LOCALE_NE_NP,
+        secondaryLocales = emptyList(),
+        nlpProviders = SubtypeNlpProviderMap(
+            spelling = NepaliDevanagariProvider.ProviderId,
+            suggestion = NepaliDevanagariProvider.ProviderId,
+        ),
+        composer = extCoreComposer("devanagari-unicode"),
+        currencySet = extCoreCurrencySet("nepalese_rupee"),
+        punctuationRule = extCorePunctuationRule("default"),
+        popupMapping = extCorePopupMapping("ne-unicode-phonetic"),
+        layoutMap = SubtypeLayoutMap(
+            characters = extCoreLayout("nepali_unicode_phonetic"),
+            symbols = extCoreLayout("nepali"),
+            symbols2 = extCoreLayout("nepali"),
+            numeric = extCoreLayout("nepali"),
+            numericAdvanced = extCoreLayout("nepali"),
+            numericRow = extCoreLayout("devanagari"),
+        ),
+    )
+
+    val PREETI_HALF_SHIFT = Subtype(
+        id = 6L,
+        primaryLocale = LOCALE_NE_NP,
+        secondaryLocales = emptyList(),
+        nlpProviders = SubtypeNlpProviderMap(
+            spelling = NepaliDevanagariProvider.ProviderId,
+            suggestion = NepaliDevanagariProvider.ProviderId,
+        ),
+        composer = extCoreComposer("devanagari-unicode"),
+        currencySet = extCoreCurrencySet("nepalese_rupee"),
+        punctuationRule = extCorePunctuationRule("default"),
+        popupMapping = extCorePopupMapping("ne-bakaman"),
+        layoutMap = SubtypeLayoutMap(
+            characters = extCoreLayout("nepali_bakaman_preeti"),
+            symbols = extCoreLayout("nepali"),
+            symbols2 = extCoreLayout("nepali"),
+            numeric = extCoreLayout("nepali"),
+            numericAdvanced = extCoreLayout("nepali"),
+            numericRow = extCoreLayout("devanagari"),
+        ),
+    )
+
     val ALL: List<Subtype> = listOf(
         TRADITIONAL_BAKAMAN,
         ROMANIZED_NEPALI,
         DIRECT_NEPALI_ALPHABET,
+        ENGLISH_QWERTY,
+    )
+
+    val ALL_KNOWN_PRESETS: List<Subtype> = listOf(
+        TRADITIONAL_BAKAMAN,
+        ROMANIZED_NEPALI,
+        UNICODE_PHONETIC,
+        DIRECT_NEPALI_ALPHABET,
+        PREETI_HALF_SHIFT,
         ENGLISH_QWERTY,
     )
 }

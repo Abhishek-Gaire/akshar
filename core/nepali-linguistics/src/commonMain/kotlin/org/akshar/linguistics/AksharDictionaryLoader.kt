@@ -33,6 +33,10 @@ data class DictionaryRow(val word: String, val frequency: Int, val flags: Int = 
 
     val isSecondaryVariant: Boolean get() = (flags and FLAG_SECONDARY_VARIANT) != 0
 
+    val isExtendedVocabulary: Boolean get() = (flags and FLAG_EXTENDED_VOCABULARY) != 0
+
+    val isCompound: Boolean get() = (flags and FLAG_COMPOUND) != 0
+
     companion object {
         /**
          * The word may be offensive (or is marked no-suggest, e.g. SCOWL `!`): never suggest it
@@ -45,6 +49,17 @@ data class DictionaryRow(val word: String, val frequency: Int, val flags: Int = 
          * word that is never auto-corrected away, typically ranked below its standard form.
          */
         const val FLAG_SECONDARY_VARIANT: Int = 2
+
+        /**
+         * Extended literary, technical, or low-frequency vocabulary: valid for spelling
+         * recognition and exact/specific lookup, while ranked below core conversational words.
+         */
+        const val FLAG_EXTENDED_VOCABULARY: Int = 4
+
+        /**
+         * Compound or hyphenated entry (e.g. `इ-शासन`).
+         */
+        const val FLAG_COMPOUND: Int = 8
     }
 }
 
@@ -72,6 +87,15 @@ object AksharDictionaryLoader {
 
     /** Same as [DictionaryRow.FLAG_POSSIBLY_OFFENSIVE]. */
     const val FLAG_POSSIBLY_OFFENSIVE: Int = DictionaryRow.FLAG_POSSIBLY_OFFENSIVE
+
+    /** Same as [DictionaryRow.FLAG_SECONDARY_VARIANT]. */
+    const val FLAG_SECONDARY_VARIANT: Int = DictionaryRow.FLAG_SECONDARY_VARIANT
+
+    /** Same as [DictionaryRow.FLAG_EXTENDED_VOCABULARY]. */
+    const val FLAG_EXTENDED_VOCABULARY: Int = DictionaryRow.FLAG_EXTENDED_VOCABULARY
+
+    /** Same as [DictionaryRow.FLAG_COMPOUND]. */
+    const val FLAG_COMPOUND: Int = DictionaryRow.FLAG_COMPOUND
 
     /** Frequency given to rows of word lists that have no frequency column. */
     const val DEFAULT_FREQUENCY: Int = 100
@@ -176,7 +200,7 @@ object AksharDictionaryLoader {
                 else -> NepaliCoreLexicon.Entry(word, maxOf(old.frequency, freq), old.aliases, old.flags or r.flags)
             }
         }
-        return NepaliCoreLexicon(merged.values.toList(), base.bigrams(), base.trigrams())
+        return NepaliCoreLexicon(merged.values.toList(), base.bigrams(), base.trigrams(), base.binaryIndex)
     }
 
     /** Convenience: [parseTsv] + [mergeIntoNepaliLexicon] onto [base] (the starter lexicon by default). */
@@ -185,6 +209,19 @@ object AksharDictionaryLoader {
         base: NepaliCoreLexicon = NepaliCoreLexicon.default(),
         overrideFrequencies: Boolean = false,
     ): NepaliCoreLexicon = mergeIntoNepaliLexicon(base, parseTsv(content), overrideFrequencies)
+
+    /**
+     * Loads a compact `AKD1` v1 binary lexicon ([AksharBinaryLexicon]) layered behind [base]
+     * without materializing per-word `String`/`Entry` objects on startup.
+     */
+    fun loadNepaliBinaryLexicon(
+        bytes: ByteArray,
+        base: NepaliCoreLexicon = NepaliCoreLexicon.default(),
+        verifyChecksum: Boolean = true,
+    ): NepaliCoreLexicon {
+        val binary = AksharBinaryLexicon.fromBytes(bytes, verifyChecksum = verifyChecksum)
+        return base.withBinaryIndex(binary)
+    }
 
     /**
      * Parses a bigram file: `previous<TAB>next<TAB>weight` (weight 1..100, default 50), `#` comments.

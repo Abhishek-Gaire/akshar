@@ -18,6 +18,7 @@ package org.akshar.linguistics
 
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.math.ln
 
 /**
  * The user's personal language data, layered on top of the shared lexicons:
@@ -51,6 +52,9 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
     /** A locally learned word transition: [nextWord] followed [previousWord] [count] times. */
     data class UserBigram(val previousWord: String, val nextWord: String, val count: Int)
 
+    /** A locally learned word usage entry for bounded recency and frequency preference. */
+    data class UserWordUsage(val word: String, val count: Int, val lastUsedSeq: Long)
+
     /** Immutable state of an overlay. All maps are keyed by [lookupKey]. */
     class Snapshot internal constructor(
         internal val words: Map<String, PersonalWord>,
@@ -58,15 +62,18 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
         internal val blocked: Map<String, String>,
         internal val rejections: Map<String, Rejection>,
         internal val bigrams: Map<String, UserBigram> = emptyMap(),
+        internal val wordUsages: Map<String, UserWordUsage> = emptyMap(),
+        internal val usageSeq: Long = 0L,
     ) {
         val personalWords: List<PersonalWord> get() = words.values.toList()
         val shortcutList: List<Shortcut> get() = shortcuts.values.toList()
         val blockedWords: Set<String> get() = blocked.values.toSet()
         val rejectionList: List<Rejection> get() = rejections.values.toList()
         val userBigramList: List<UserBigram> get() = bigrams.values.toList()
+        val userWordUsageList: List<UserWordUsage> get() = wordUsages.values.toList()
         val isEmpty: Boolean
             get() = words.isEmpty() && shortcuts.isEmpty() && blocked.isEmpty() &&
-                rejections.isEmpty() && bigrams.isEmpty()
+                rejections.isEmpty() && bigrams.isEmpty() && wordUsages.isEmpty()
 
         /** Personal words sorted by lookup key, for prefix queries (built once per snapshot). */
         internal val sortedWordKeys: Array<String> by lazy { words.keys.toTypedArray().also { it.sort() } }
@@ -97,10 +104,12 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
             blocked: Map<String, String> = this.blocked,
             rejections: Map<String, Rejection> = this.rejections,
             bigrams: Map<String, UserBigram> = this.bigrams,
-        ) = Snapshot(words, shortcuts, blocked, rejections, bigrams)
+            wordUsages: Map<String, UserWordUsage> = this.wordUsages,
+            usageSeq: Long = this.usageSeq,
+        ) = Snapshot(words, shortcuts, blocked, rejections, bigrams, wordUsages, usageSeq)
 
         companion object {
-            val EMPTY: Snapshot = Snapshot(emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptyMap())
+            val EMPTY: Snapshot = Snapshot(emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptyMap(), 0L)
         }
     }
 
@@ -199,7 +208,13 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
         val display = canonical(word)
         if (display.isEmpty()) return
         val key = lookupKey(display)
-        update { s -> s.copy(blocked = s.blocked + (key to display), words = s.words - key) }
+        update { s ->
+            s.copy(
+                blocked = s.blocked + (key to display),
+                words = s.words - key,
+                wordUsages = s.wordUsages - key,
+            )
+        }
     }
 
     fun unblockWord(word: String) {
@@ -304,6 +319,73 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
             .take(limit)
     }
 
+    // ---------------------------------------------------------------- local user word usage history
+
+    /**
+     * Records a locally committed [word] for bounded frequency and recency preference.
+     *
+     * Strictly a no-op when [isPrivateSession] is `true`, or when [word] is blank or blocked.
+     * Entries are bounded by LRU eviction to at most [MAX_USER_WORD_USAGE] (1024) entries.
+     */
+    fun recordCommittedWord(word: String, isPrivateSession: Boolean = false) {
+        if (isPrivateSession) return
+        val display = canonical(word)
+        if (display.isEmpty()) return
+        val key = lookupKey(display)
+        update { s ->
+            if (key in s.blocked) return@update s
+            val old = s.wordUsages[key]
+            val nextCount = ((old?.count ?: 0) + 1).coerceAtMost(MAX_USER_WORD_USAGE_COUNT)
+            val nextSeq = s.usageSeq + 1L
+            val updated = LinkedHashMap<String, UserWordUsage>(minOf(s.wordUsages.size + 1, MAX_USER_WORD_USAGE + 1))
+            for ((k, v) in s.wordUsages) {
+                if (k != key) updated[k] = v
+            }
+            updated[key] = UserWordUsage(display, nextCount, nextSeq)
+            while (updated.size > MAX_USER_WORD_USAGE) {
+                val oldestKey = updated.keys.first()
+                updated.remove(oldestKey)
+            }
+            s.copy(wordUsages = updated, usageSeq = nextSeq)
+        }
+    }
+
+    /**
+     * Bounded local usage preference for [word] in `0.0..0.85`, smoothly combining frequency count
+     * and recency. Returns `0.0` if [word] is unseen or blocked.
+     */
+    fun wordUsageBoost(word: String): Double {
+        val key = lookupKey(word)
+        if (key.isEmpty()) return 0.0
+        val s = snapshot
+        if (s.blocked.containsKey(key)) return 0.0
+        val usage = s.wordUsages[key] ?: return 0.0
+        if (usage.count <= 0) return 0.0
+        val freqPart = 0.55 * (ln(1.0 + usage.count.toDouble()) / ln(33.0)).coerceIn(0.0, 1.0)
+        val age = (s.usageSeq - usage.lastUsedSeq).coerceAtLeast(0L).toDouble()
+        val recencyPart = 0.30 / (1.0 + age / 24.0)
+        return (freqPart + recencyPart).coerceIn(0.0, MAX_WORD_USAGE_BOOST)
+    }
+
+    /**
+     * Clears locally learned history (bigrams, word usage history, and correction rejections)
+     * while keeping explicit user-added personal words, shortcuts, and blocked words intact.
+     */
+    fun clearLearnedHistory() {
+        update { s ->
+            if (s.bigrams.isEmpty() && s.wordUsages.isEmpty() && s.rejections.isEmpty()) {
+                s
+            } else {
+                s.copy(
+                    rejections = emptyMap(),
+                    bigrams = emptyMap(),
+                    wordUsages = emptyMap(),
+                    usageSeq = 0L,
+                )
+            }
+        }
+    }
+
     /** Removes all personal data. */
     fun clear() {
         update { Snapshot.EMPTY }
@@ -341,6 +423,10 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
             sb.append(KIND_BIGRAM).append('\t').append(escape(b.previousWord)).append('\t').append(escape(b.nextWord))
                 .append('\t').append(b.count).append('\n')
         }
+        for (u in s.wordUsages.values.sortedWith(compareBy({ it.lastUsedSeq }, { it.word }))) {
+            sb.append(KIND_USAGE).append('\t').append(escape(u.word)).append('\t').append(u.count)
+                .append('\t').append(u.lastUsedSeq).append('\n')
+        }
         return sb.toString()
     }
 
@@ -357,6 +443,7 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
         val blocked = LinkedHashMap<String, String>()
         val rejections = LinkedHashMap<String, Rejection>()
         val bigrams = LinkedHashMap<String, UserBigram>()
+        val usages = LinkedHashMap<String, UserWordUsage>()
         var imported = 0
         for (rawLine in tsv.lineSequence()) {
             val line = rawLine.removePrefix("\uFEFF").trimEnd('\r')
@@ -395,6 +482,13 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
                     if (prev.isEmpty() || next.isEmpty()) continue
                     bigrams[bigramKey(prev, next)] = UserBigram(prev, next, count)
                 }
+                KIND_USAGE -> {
+                    val w = canonical(cols.getOrNull(1).orEmpty())
+                    val count = cols.getOrNull(2)?.toIntOrNull()?.coerceIn(1, MAX_USER_WORD_USAGE_COUNT) ?: 1
+                    val seq = cols.getOrNull(3)?.toLongOrNull()?.coerceAtLeast(1L) ?: 1L
+                    if (w.isEmpty()) continue
+                    usages[lookupKey(w)] = UserWordUsage(w, count, seq)
+                }
                 else -> {
                     val row = AksharDictionaryLoader.parseTsv(line).firstOrNull() ?: continue
                     words[lookupKey(row.word)] = PersonalWord(
@@ -412,14 +506,35 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
             val baseBlocked = if (replace) emptyMap() else s.blocked
             val baseRejections = if (replace) emptyMap() else s.rejections
             val baseBigrams = if (replace) emptyMap() else s.bigrams
+            val baseUsages = if (replace) emptyMap() else s.wordUsages
+            val baseSeq = if (replace) 0L else s.usageSeq
+            val mergedBlocked = baseBlocked + blocked
             val mergedWords = LinkedHashMap(baseWords + words)
-            for (k in blocked.keys) mergedWords.remove(k)
+            for (k in mergedBlocked.keys) mergedWords.remove(k)
             val mergedBigrams = LinkedHashMap<String, UserBigram>(baseBigrams + bigrams)
             while (mergedBigrams.size > MAX_USER_BIGRAMS) {
                 val oldestKey = mergedBigrams.keys.first()
                 mergedBigrams.remove(oldestKey)
             }
-            Snapshot(mergedWords, baseShortcuts + shortcuts, baseBlocked + blocked, baseRejections + rejections, mergedBigrams)
+            val mergedUsages = LinkedHashMap<String, UserWordUsage>(baseUsages + usages)
+            for (k in mergedBlocked.keys) mergedUsages.remove(k)
+            while (mergedUsages.size > MAX_USER_WORD_USAGE) {
+                val oldestKey = mergedUsages.keys.first()
+                mergedUsages.remove(oldestKey)
+            }
+            var maxSeq = baseSeq
+            for (u in mergedUsages.values) {
+                if (u.lastUsedSeq > maxSeq) maxSeq = u.lastUsedSeq
+            }
+            Snapshot(
+                mergedWords,
+                baseShortcuts + shortcuts,
+                mergedBlocked,
+                baseRejections + rejections,
+                mergedBigrams,
+                mergedUsages,
+                maxSeq,
+            )
         }
         return imported
     }
@@ -433,15 +548,21 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
         /** Maximum number of locally learned user bigrams kept in memory (LRU eviction). */
         const val MAX_USER_BIGRAMS: Int = 512
 
+        /** Maximum number of locally tracked committed word usages kept in memory (LRU eviction). */
+        const val MAX_USER_WORD_USAGE: Int = 1024
+
         const val TSV_HEADER: String = "# akshar-user-lexicon v1"
 
         private const val MAX_USER_BIGRAM_COUNT: Int = 10_000
+        private const val MAX_USER_WORD_USAGE_COUNT: Int = 100_000
+        private const val MAX_WORD_USAGE_BOOST: Double = 0.85
 
         private const val KIND_WORD = "word"
         private const val KIND_SHORTCUT = "shortcut"
         private const val KIND_BLOCKED = "blocked"
         private const val KIND_REJECTION = "rejection"
         private const val KIND_BIGRAM = "bigram"
+        private const val KIND_USAGE = "usage"
 
         /** Canonical display form: trimmed, Devanagari normalized. */
         internal fun canonical(word: String): String =

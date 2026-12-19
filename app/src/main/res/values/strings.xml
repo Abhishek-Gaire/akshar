@@ -1213,7 +1213,7 @@
     <string name="akshar__translate__tap_notice">Manual tap-to-translate only - keystrokes are never auto-transmitted.</string>
 
     <!-- Akshar keyboard height, layout controls & settings discoverability -->
-    <string name="akshar__home__localization__summary">Nepali (Bakaman, Preeti, Romanized, Alphabet), English &amp; layout switching</string>
+    <string name="akshar__home__localization__summary">Nepali (Bakaman, Romanized, Unicode Phonetic, Alphabet, Preeti), English &amp; layout switching</string>
     <string name="akshar__home__theme__summary">Day &amp; night themes, Akshar styles, Material You &amp; key borders</string>
     <string name="akshar__home__keyboard__summary">Keyboard height, width, one-handed mode, number row, font size, sound &amp; vibration</string>
     <string name="akshar__home__smartbar__summary">Candidate suggestion strip, 1-tap undo chip &amp; quick action toolbar</string>
@@ -1232,7 +1232,7 @@
     <string name="akshar__keyboard__height__size_compact">Compact</string>
     <string name="akshar__keyboard__height__size_normal">Normal</string>
     <string name="akshar__keyboard__height__size_tall">Tall</string>
-    <string name="akshar__keyboard__height__sync_hint">Synced with the keyboard\'s live Resize tool. Height stays consistent when switching between Bakaman, Romanized, Alphabet, and English.</string>
+    <string name="akshar__keyboard__height__sync_hint">Synced with the keyboard\'s live Resize tool. Height stays consistent when switching between Bakaman, Romanized, Unicode Phonetic, Alphabet, and English.</string>
     <string name="akshar__keyboard__width__label">Keyboard width</string>
     <string name="akshar__keyboard__width__summary">Portrait: {portrait}% / Landscape: {landscape}%</string>
     <string name="akshar__keyboard__width__dialog_title">Keyboard width</string>
@@ -1255,7 +1255,7 @@
     <string name="akshar__state__on">On</string>
     <string name="akshar__state__off">Off</string>
 
-    <string name="akshar__glide__info">Swipe typing works offline on English QWERTY and Romanized Nepali (producing ranked Devanagari words). It is automatically disabled on Traditional Bakaman, Preeti, and Direct Nepali Alphabet to prevent accidental swipes.</string>
+    <string name="akshar__glide__info">Swipe typing works offline on English QWERTY and Romanized Nepali (producing ranked Devanagari words). It is automatically disabled on Traditional Bakaman, Preeti, Nepali Unicode Phonetic, and Direct Nepali Alphabet to prevent accidental swipes.</string>
     <string name="akshar__glide__show_preview__summary">Requires word suggestions to be enabled in Typing settings</string>
     <string name="akshar__typing__swipe_shortcut__summary_enabled">Enabled for English &amp; Romanized Nepali - tap to configure</string>
     <string name="akshar__typing__swipe_shortcut__summary_disabled">Disabled - tap to enable swipe typing</string>
@@ -1276,6 +1276,31 @@
     <string name="akshar__localization__restore_defaults__label">Restore default Nepali &amp; English layouts</string>
     <string name="akshar__localization__restore_defaults__summary">Ensure Bakaman, Romanized Nepali, Direct Alphabet &amp; English (US) are available</string>
     <string name="akshar__localization__restore_defaults__toast">Default Akshar layouts restored</string>
+    <string name="akshar__localization__layouts_group__title">Nepali &amp; English Layouts</string>
+    <string name="akshar__localization__unicode_note">All Nepali layouts produce standard Unicode Devanagari text. Choose one or more arrangements below.</string>
+    <string name="akshar__localization__community_requested_badge">Community requested</string>
+    <string name="akshar__localization__layout_bakaman__title">Nepali - Bakaman</string>
+    <string name="akshar__localization__layout_bakaman__desc">Traditional Bakaman arrangement</string>
+    <string name="akshar__localization__layout_romanized__title">Nepali - Romanized</string>
+    <string name="akshar__localization__layout_romanized__desc">Type Nepali using English letters</string>
+    <string name="akshar__localization__layout_unicode_phonetic__title">Nepali - Unicode Phonetic</string>
+    <string name="akshar__localization__layout_unicode_phonetic__desc">Direct Unicode phonetic arrangement</string>
+    <string name="akshar__localization__layout_alphabet__title">Nepali - Alphabet</string>
+    <string name="akshar__localization__layout_alphabet__desc">Alphabetically arranged Nepali characters</string>
+    <string name="akshar__localization__layout_preeti__title">Nepali - Preeti / Bakaman</string>
+    <string name="akshar__localization__layout_preeti__desc">Bakaman with Preeti half-consonant Shift keys</string>
+    <string name="akshar__localization__layout_english__title">English - US</string>
+    <string name="akshar__localization__layout_english__desc">Standard QWERTY keyboard</string>
+    <string name="akshar__localization__preview_normal">Normal</string>
+    <string name="akshar__localization__preview_shift">Shift</string>
+    <string name="akshar__localization__preview_show_full">Full 3-row preview</string>
+    <string name="akshar__localization__preview_hide_full">Hide full preview</string>
+    <string name="akshar__localization__cannot_disable_last_layout">At least one keyboard layout must stay enabled</string>
+    <string name="akshar__setup__choose_layouts_btn">Choose Nepali layouts (Bakaman, Romanized, Unicode Phonetic...)</string>
+    <string name="akshar__dictionary__clear_learned__label">Clear learned typing data</string>
+    <string name="akshar__dictionary__clear_learned__summary">Reset locally learned word recency, contextual bigrams &amp; undo history (keeps personal words)</string>
+    <string name="akshar__dictionary__clear_learned__confirm">Clear locally learned word usage, contextual bigrams, and autocorrect rejection history? Your saved personal dictionary words and shortcuts will not be removed.</string>
+    <string name="akshar__dictionary__clear_learned__toast">Learned typing data cleared</string>
     <string name="akshar__swipe_action__show_subtype_picker">Show Akshar layout picker</string>
     <string name="akshar__media__pinned_emojis_name">pinned emojis</string>
     <string name="akshar__media__emoji_history_name">emoji history</string>

@@ -139,13 +139,14 @@ Statuses reflect the **verified state of this repository on `main` today**:
 | Feature | Android Status (`main`) | iOS Status | Offline? | Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | **Traditional Nepali Bakaman (बकमान)** | Available *(Alpha - needs device QA)* | Planned *(KMP mapper ready)* | 100% Offline | 4-row MPP/LTK layout + Preeti half-consonant shift variant + 47-key mapper + popups |
-| **Romanized Nepali Transliteration** | Available *(Alpha - 50k Nepali + 58k English)* | Planned *(KMP engine ready)* | 100% Offline | Hybrid phonetic lattice + verified MPP/SCOWL lexicons + code-switching & URL/email guard |
+| **Nepali - Unicode Phonetic (`ट ◌ौ ◌े र त य`)** | Available *(on `main` - Community requested)* | Planned *(KMP composer ready)* | 100% Offline | 30-key (11-11-8) direct MPP phonetic Unicode layout with visual-only dotted circles, Settings visual preview & logical Unicode order |
+| **Romanized Nepali Transliteration** | Available *(Alpha - `AKD1` v1 binary lexicon + 58k English)* | Planned *(KMP engine ready)* | 100% Offline | Hybrid phonetic lattice + compact `AKD1` v1 binary lexicon (9.4 MB heap, 2.7x faster cold-start) + typo recovery & code-switching |
 | **Direct Nepali Alphabet (वर्णमाला)** | Available *(Alpha)* | Planned | 100% Offline | Beginner-friendly Devanagari vowel/consonant layout with Danda & popups |
 | **English QWERTY & Bilingual Typing** | Available *(Alpha - 58k SCOWL engine)* | Planned *(KMP engine ready)* | 100% Offline | Prefix completions, bigram next-word predictions, conservative autocorrection |
-| **Flag Language Switch & Spacebar UX** | Available *(on `main`)* | Planned | 100% Offline | Flag switch key (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵अ`, `🇺🇸`) cycles Akshar layouts (long-press opens Akshar picker); long-press Spacebar opens Android system keyboard picker |
-| **Devanagari Unicode Composition** | Available *(unit-tested)* | Verified in KMP core | 100% Offline | Per-step matra/virama backspace preserving atomic emoji, NFC, optional Preeti `ि` reorder, akshara navigation |
-| **Conservative Autocorrection & 1-Tap Undo** | Available *(on `main`)* | Verified in KMP core | 100% Offline | Bakaman defaults to suggestions-only; English/Romanized auto-commits revert on immediate Backspace + rejection learning (disabled in Incognito) |
-| **Personal Dictionary & Text Expansion** | Available *(wired & hardened on `main`)* | Verified in KMP core | 100% Offline | Room DB + Android UserDictionary bridged into `UserLexiconOverlay`, excluded from cloud backup |
+| **Flag Language Switch & Spacebar UX** | Available *(on `main`)* | Planned | 100% Offline | Flag switch key (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵य`, `🇳🇵अ`, `🇺🇸`) cycles Akshar layouts (long-press opens Akshar picker); long-press Spacebar opens Android system keyboard picker |
+| **Devanagari Unicode Composition** | Available *(unit-tested)* | Verified in KMP core | 100% Offline | Per-step matra/virama backspace preserving atomic emoji, NFC, layout-scoped Preeti `ि` reorder, akshara navigation |
+| **Conservative Autocorrection & 1-Tap Undo** | Available *(on `main`)* | Verified in KMP core | 100% Offline | O(1) Devanagari phonetic-skeleton index (`1.55 ms` p50), 0.00% FAR, 1-tap Backspace undo + clearable local learned history |
+| **Personal Dictionary & Text Expansion** | Available *(wired & hardened on `main`)* | Verified in KMP core | 100% Offline | Room DB + Android UserDictionary bridged into `UserLexiconOverlay`, "Clear learned typing data" privacy control, excluded from cloud backup |
 | **Clipboard Privacy & Sensitive-Field Protection** | Available *(hardened on `main`)* | Platform-restricted | 100% Offline | Suppresses capture, media cloning & smartbar suggestions in Incognito, password/PIN fields, and `EXTRA_IS_SENSITIVE` (API 26–36) |
 | **Voice Typing (`ne-NP` & `en-US`)** | Available *(Full Edition only)* | Platform-restricted | Online (`ne-NP`) | `RECORD_AUDIO` strictly isolated to `full` flavor; `offline` flavor shows strict-offline notice + system voice IME handoff; blocked in password fields |
 | **Offline Handwriting Recognition** | Available *(on `main` - experimental)* | Planned | 100% Offline | Pure-Kotlin `$P`-style multi-stroke Nepali & English canvas recognizer (no proprietary ML Kit SDK) |
@@ -161,11 +162,14 @@ See [ROADMAP.md](ROADMAP.md) for the complete milestone matrix.
 
 ## Supported Keyboard Layouts
 
-1. **Traditional Nepali Bakaman (`🇳🇵`)** - MPP/LTK Traditional Unicode layout preserving `ब क म ा न` muscle memory, plus Preeti half-consonant shift variant (`nepali_bakaman_preeti`), popups, and optional Preeti-order `ि` reordering.
-2. **Romanized Nepali (`🇺🇸→🇳🇵`)** - Real-time phonetic transliteration backed by Akshar Engine with natural spelling variation support and seamless English code-switching.
-3. **Direct Nepali Alphabet (`🇳🇵अ`)** - Simple वर्णमाला layout for learners and casual typists.
-4. **English QWERTY (`🇺🇸`)** - Full English typing with SCOWL-backed completions, next-word predictions, and conservative autocorrection.
-5. **Nepali & English Numeric / Symbol Panels** - Dedicated `०–९` / `0–9` numpads and Nepali punctuation (`।`, `॥`, `₨`).
+> **All Nepali layouts in Akshar output standard Unicode Devanagari (NFC).** None use legacy non-Unicode Preeti ASCII encodings; they differ only in key arrangement and typing method.
+
+1. **Nepali - Bakaman (`🇳🇵`, `nepali_bakaman`)** - MPP/LTK Traditional Unicode layout preserving `ब क म ा न` muscle memory, plus **Preeti / Bakaman (`nepali_bakaman_preeti`)** half-consonant shift variant, popups, and optional Preeti-order `ि` reordering.
+2. **Nepali - Romanized (`🇺🇸→🇳🇵`, `nepali_romanized`)** - Real-time offline phonetic transliteration (`hamro -> हाम्रो`) backed by Akshar Engine with natural spelling variation support and seamless English code-switching.
+3. **Nepali - Unicode Phonetic (`🇳🇵य`, `nepali_unicode_phonetic`)** *(Community requested)* - 30-key (11-11-8) direct Devanagari layout mapped phonetically onto QWERTY (`ट ◌ौ ◌े र त य` / Shift `ठ औ ◌ै ◌ृ थ ञ`, MPP Nepali Unicode Romanized mobile grid), with visual-only dotted circles and one-tap visual preview selection in **Settings -> Languages & Layouts**.
+4. **Nepali - Alphabet (`🇳🇵अ`, `nepali_alphabet`)** - Simple वर्णमाला layout (`अ आ इ ई उ` / `क ख ग घ ङ`) for learners and casual typists.
+5. **English - US (`🇺🇸`, `qwerty`)** - Full English QWERTY typing with SCOWL-backed completions, next-word predictions, and conservative autocorrection.
+6. **Nepali & English Numeric / Symbol Panels** - Dedicated `०–९` / `0–9` numpads and Nepali punctuation (`।`, `॥`, `₨`).
 
 ---
 
@@ -205,7 +209,7 @@ cd akshar
 # Build Strict Offline and Full debug APKs
 ./gradlew assembleOfflineDebug assembleFullDebug
 
-# Run shared KMP linguistic tests (104 tests) & Android/Kotlin unit tests
+# Run shared KMP linguistic tests (129 tests) & Android/Kotlin unit tests
 ./gradlew :core:nepali-linguistics:jvmTest :lib:kotlin:test :app:testOfflineDebugUnitTest
 ```
 

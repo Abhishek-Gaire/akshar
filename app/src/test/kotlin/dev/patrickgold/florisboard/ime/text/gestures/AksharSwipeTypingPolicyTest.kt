@@ -58,6 +58,15 @@ class AksharSwipeTypingPolicyTest {
         )
         assertEquals(
             GlideRoutingMode.DISABLED,
+            AksharSwipeTypingPolicy.routingModeFor(AksharDefaultSubtypes.UNICODE_PHONETIC),
+        )
+        assertEquals(
+            GlideRoutingMode.DISABLED,
+            AksharSwipeTypingPolicy.routingModeForLayout("nepali_unicode_phonetic"),
+        )
+        assertTrue("nepali_unicode_phonetic" in AksharSwipeTypingPolicy.SUPPRESSED_LAYOUT_IDS)
+        assertEquals(
+            GlideRoutingMode.DISABLED,
             AksharSwipeTypingPolicy.routingModeForLayout("nepali_bakaman_preeti"),
         )
         assertEquals(
@@ -120,6 +129,15 @@ class AksharSwipeTypingPolicyTest {
         assertFalse(
             AksharSwipeTypingPolicy.isGlideAllowed(
                 subtype = AksharDefaultSubtypes.DIRECT_NEPALI_ALPHABET,
+                userGlideEnabled = true,
+                isRichInputEditor = true,
+                keyVariation = KeyVariation.NORMAL,
+                keyboardMode = KeyboardMode.CHARACTERS,
+            )
+        )
+        assertFalse(
+            AksharSwipeTypingPolicy.isGlideAllowed(
+                subtype = AksharDefaultSubtypes.UNICODE_PHONETIC,
                 userGlideEnabled = true,
                 isRichInputEditor = true,
                 keyVariation = KeyVariation.NORMAL,

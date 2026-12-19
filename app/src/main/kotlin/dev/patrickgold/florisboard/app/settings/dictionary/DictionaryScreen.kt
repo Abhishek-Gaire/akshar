@@ -16,13 +16,22 @@
 
 package dev.patrickgold.florisboard.app.settings.dictionary
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
+import dev.patrickgold.florisboard.ime.nlp.nepali.AksharLinguisticsStore
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.jetpref.datastore.ui.Preference
 import dev.patrickgold.jetpref.datastore.ui.SwitchPreference
+import dev.patrickgold.jetpref.material.ui.JetPrefAlertDialog
+import org.florisboard.lib.android.showShortToastSync
 import org.florisboard.lib.compose.stringRes
 
 @Composable
@@ -31,6 +40,8 @@ fun DictionaryScreen() = FlorisScreen {
     previewFieldVisible = true
 
     val navController = LocalNavController.current
+    val context = LocalContext.current
+    var showClearLearnedDialog by remember { mutableStateOf(false) }
 
     content {
         SwitchPreference(
@@ -55,5 +66,26 @@ fun DictionaryScreen() = FlorisScreen {
             onClick = { navController.navigate(Routes.Settings.UserDictionary(UserDictionaryType.FLORIS)) },
             enabledIf = { prefs.dictionary.enableFlorisUserDictionary isEqualTo true },
         )
+        Preference(
+            title = stringRes(R.string.akshar__dictionary__clear_learned__label),
+            summary = stringRes(R.string.akshar__dictionary__clear_learned__summary),
+            onClick = { showClearLearnedDialog = true },
+        )
+
+        if (showClearLearnedDialog) {
+            JetPrefAlertDialog(
+                title = stringRes(R.string.akshar__dictionary__clear_learned__label),
+                confirmLabel = stringRes(R.string.action__yes),
+                dismissLabel = stringRes(R.string.action__no),
+                onDismiss = { showClearLearnedDialog = false },
+                onConfirm = {
+                    AksharLinguisticsStore.clearLearnedTypingData()
+                    showClearLearnedDialog = false
+                    context.showShortToastSync(R.string.akshar__dictionary__clear_learned__toast)
+                },
+            ) {
+                Text(stringRes(R.string.akshar__dictionary__clear_learned__confirm))
+            }
+        }
     }
 }

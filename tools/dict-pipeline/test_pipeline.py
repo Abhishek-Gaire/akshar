@@ -27,6 +27,8 @@ if str(PIPELINE_DIR) not in sys.path:
     sys.path.insert(0, str(PIPELINE_DIR))
 
 import build_dictionaries as bd  # noqa: E402
+import akd_compiler as akd  # noqa: E402
+import process_vocabulary as pv  # noqa: E402
 
 
 def sha256_of(path: Path) -> str:
@@ -41,11 +43,12 @@ class DictionaryAssetsTest(unittest.TestCase):
     def test_nepali_dictionary_integrity_and_provenance(self) -> None:
         ne_dir = DICT_DIR / "ne_NP"
         tsv_path = ne_dir / "akshar_ne_v1.tsv"
+        akd_path = ne_dir / "akshar_ne_v1.akd"
         prov_path = ne_dir / "PROVENANCE.json"
         readme_path = ne_dir / "README_ne_NP.txt"
         license_path = ne_dir / "LICENSE_LGPL-2.1.txt"
 
-        for p in (tsv_path, prov_path, readme_path, license_path):
+        for p in (tsv_path, akd_path, prov_path, readme_path, license_path):
             self.assertTrue(p.exists(), f"Expected required file to exist: {p}")
 
         prov = json.loads(prov_path.read_text(encoding="utf-8"))
@@ -57,6 +60,11 @@ class DictionaryAssetsTest(unittest.TestCase):
             "akshar_ne_v1.tsv SHA-256 must match PROVENANCE.json",
         )
         self.assertEqual(
+            sha256_of(akd_path),
+            prov["outputs"]["akshar_ne_v1.akd"]["sha256"],
+            "akshar_ne_v1.akd SHA-256 must match PROVENANCE.json",
+        )
+        self.assertEqual(
             sha256_of(readme_path),
             prov["outputs"]["README_ne_NP.txt"]["sha256"],
         )
@@ -64,6 +72,20 @@ class DictionaryAssetsTest(unittest.TestCase):
             sha256_of(license_path),
             prov["outputs"]["LICENSE_LGPL-2.1.txt"]["sha256"],
         )
+
+        # Verify AKD1 binary lexicon integrity and parity with TSV
+        akd_info = akd.verify_akd(akd_path)
+        self.assertEqual(akd_info["word_count"], prov["counts"]["total_words"])
+        self.assertIn("LGPL-2.1", akd_info["provenance"])
+        reader = akd.AkdReader.from_path(akd_path)
+        nepal_hit = reader.lookup_word("नेपाल")
+        self.assertIsNotNone(nepal_hit)
+        assert nepal_hit is not None
+        self.assertGreater(nepal_hit[1], 900)
+        self.assertEqual(nepal_hit[2], 0)
+        self.assertTrue(any(w == "हुन्छ" for w, _, _ in reader.lookup_roman("hunxa")))
+        self.assertTrue(any(w == "क्षेत्र" for w, _, _ in reader.lookup_roman("xetra")))
+        self.assertTrue(any(w == "विचार" for w, _, _ in reader.lookup_deva_skeleton("बिचार")))
 
         lines = tsv_path.read_text(encoding="utf-8").splitlines()
         self.assertEqual(lines[0], "# akshar-dict-v1 locale=ne-NP license=LGPL-2.1-data")
@@ -179,12 +201,18 @@ class DictionaryAssetsTest(unittest.TestCase):
         rc = bd.main(["--output-dir", str(DICT_DIR), "--verify-only"])
         self.assertEqual(rc, 0)
 
-    def test_total_asset_size_under_4mb(self) -> None:
+    def test_total_asset_size_under_budget(self) -> None:
         total_bytes = sum(p.stat().st_size for p in DICT_DIR.rglob("*") if p.is_file())
         self.assertLess(
             total_bytes,
-            4 * 1024 * 1024,
-            f"Uncompressed dict assets should stay < 4 MB, got {total_bytes} bytes",
+            5 * 1024 * 1024,
+            f"Uncompressed dict assets (including both TSV + AKD1) should stay < 5 MB, got {total_bytes} bytes",
+        )
+        akd_info = akd.verify_akd(DICT_DIR / "ne_NP" / "akshar_ne_v1.akd")
+        self.assertLess(
+            akd_info["gzip_bytes"],
+            1 * 1024 * 1024,
+            f"Gzipped public akshar_ne_v1.akd should stay < 1 MB, got {akd_info['gzip_bytes']} bytes",
         )
 
     def test_aboutlibraries_configs_valid(self) -> None:
@@ -390,6 +418,315 @@ class DictionaryAssetsTest(unittest.TestCase):
 
             # --verify-only passes on the custom output dir
             self.assertEqual(bd.main(["--output-dir", str(out_dir), "--verify-only"]), 0)
+
+
+class VocabularyPipelineTest(unittest.TestCase):
+    def test_normalization_slash_expansion_and_validation_json(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            src = tmp_path / "sample_vocab.json"
+            out_dir = tmp_path / "out"
+
+            # Definitions are intentionally sensitive strings that must NEVER appear in any output
+            records = [
+                {"word": "नेपाल", "definitions": ["SECRET_DEFINITION_NEVER_COPY"]},
+                {"word": "नेपाल", "definitions": ["DUPLICATE_ENTRY"]},
+                {"word": "\ufeffअाकाश\u200b", "definitions": ["fake vowel + bom + zwsp"]},
+                {"word": "अ:", "definitions": ["colon to visarga"]},
+                {"word": "अन्त:करण", "definitions": ["medial colon to visarga"]},
+                {"word": "कानुनत:", "definitions": ["final colon to visarga"]},
+                {"word": "एक्स–रे", "definitions": ["en-dash to hyphen compound"]},
+                {"word": "इ-शासन", "definitions": ["hyphen compound"]},
+                {"word": "अठपरिया/अठपरी/अठपरे", "definitions": ["full-word 3-way slash"]},
+                {"word": "एवं/एवम्", "definitions": ["full-word 2-way slash"]},
+                {"word": "अरिङाल/अरिङ्गाल", "definitions": ["full-word 2-way slash"]},
+                {"word": "गलाइनु/नो", "definitions": ["truncated suffix fragment - must reject"]},
+                {"word": "प्रौढता/त्व", "definitions": ["truncated suffix fragment - must reject"]},
+                {"word": "झाँको/झ्याँको झार्नु", "definitions": ["phrase token alternation"]},
+                {"word": "श्री पाँच/श्री ५", "definitions": ["one valid MWE + one digit-rejected"]},
+                {"word": "अँगालो मार्नु", "definitions": ["2-word MWE"]},
+                {"word": "नयाँ  \u00a0 वर्ष", "definitions": ["nbsp + extra space collapse"]},
+                {"word": "अखट्\u200cटिनु", "definitions": ["valid ZWNJ after halant"]},
+                {"word": "अकर्\u200dया", "definitions": ["valid ZWJ after halant"]},
+                {"word": "उद्\u200d\u200dविकास", "definitions": ["duplicate ZWJ collapsed"]},
+                {"word": "इस्लामजगत्\u200c", "definitions": ["trailing ZWNJ stripped"]},
+                {"word": "लर्\u200dया\u200dङ", "definitions": ["stray ZWJ after matra stripped"]},
+                {"word": "कुँडि़या", "definitions": ["misordered matra+nukta canonicalized"]},
+                {"word": "चाअ्सोक", "definitions": ["Kirat/Limbu glottal stop अ् preserved"]},
+                {"word": "जोऽडा", "definitions": ["avagraha preserved"]},
+                {"word": "ॐ", "definitions": ["single-char OM preserved"]},
+                {"word": "म", "definitions": ["single-char pronoun preserved"]},
+                {"word": "अँ", "definitions": ["short particle preserved"]},
+                # Invalid entries to reject
+                {"word": "", "definitions": ["empty"]},
+                {"word": "hello", "definitions": ["latin"]},
+                {"word": "नेपाल123", "definitions": ["ascii digit"]},
+                {"word": "चानी१.", "definitions": ["nepali digit"]},
+                {"word": "ओडाइन [ओडो+आइन]", "definitions": ["brackets"]},
+                {"word": "बाबौ!", "definitions": ["punctuation"]},
+                {"word": "दागबत्ती।", "definitions": ["danda"]},
+                {"word": "ाक", "definitions": ["leading matra"]},
+                {"word": "क््क", "definitions": ["double halant"]},
+                {"word": "क्ा", "definitions": ["halant + matra"]},
+                {"word": "राख्नु्", "definitions": ["matra + halant"]},
+                {"word": "नेपाल😀", "definitions": ["non-BMP emoji"]},
+            ]
+            src_text = json.dumps(records, ensure_ascii=False)
+            src.write_text(src_text, encoding="utf-8")
+            orig_sha = sha256_of(src)
+
+            report = pv.process_vocabulary(src, out_dir)
+
+            # Original input file is completely untouched
+            self.assertEqual(sha256_of(src), orig_sha)
+            self.assertEqual(report["input_sha256"], orig_sha)
+            self.assertFalse(report["redistribution_confirmed"])
+            self.assertEqual(report["license_status"], "UNCONFIRMED_DO_NOT_DISTRIBUTE")
+
+            # Exact accounting invariant
+            self.assertEqual(
+                report["accepted_total"] + report["duplicate_count"] + report["rejected_total"],
+                report["total_candidates_evaluated"],
+            )
+            self.assertEqual(
+                report["single_words_count"] + report["compounds_count"] + report["multi_word_expressions_count"],
+                report["accepted_total"],
+            )
+
+            singles = set((out_dir / "single_words.txt").read_text(encoding="utf-8").splitlines())
+            compounds = set((out_dir / "compounds.txt").read_text(encoding="utf-8").splitlines())
+            mwes = set((out_dir / "multi_word_expressions.txt").read_text(encoding="utf-8").splitlines())
+
+            for expected_single in (
+                "नेपाल", "आकाश", "अः", "अन्तःकरण", "कानुनतः",
+                "अठपरिया", "अठपरी", "अठपरे", "एवं", "एवम्", "अरिङाल", "अरिङ्गाल",
+                "अखट्\u200cटिनु", "अकर्\u200dया", "उद्\u200dविकास", "इस्लामजगत्", "लर्\u200dयाङ",
+                "कुँड़िया", "चाअ्सोक", "जोऽडा", "ॐ", "म", "अँ",
+            ):
+                self.assertIn(expected_single, singles, f"Missing expected single word: {expected_single!r}")
+
+            self.assertNotIn("नो", singles)
+            self.assertNotIn("त्व", singles)
+            self.assertEqual(compounds, {"इ-शासन", "एक्स-रे"})
+            self.assertEqual(
+                mwes,
+                {"अँगालो मार्नु", "झाँको झार्नु", "झ्याँको झार्नु", "नयाँ वर्ष", "श्री पाँच"},
+            )
+
+            # Confirm definitions were NEVER copied into any output file
+            for out_file in out_dir.iterdir():
+                content = out_file.read_text(encoding="utf-8")
+                self.assertNotIn("SECRET_DEFINITION_NEVER_COPY", content)
+
+            # Verify PROVENANCE_TEMPLATE.json marks UNCONFIRMED_DO_NOT_DISTRIBUTE
+            prov_tpl = json.loads((out_dir / "PROVENANCE_TEMPLATE.json").read_text(encoding="utf-8"))
+            self.assertFalse(prov_tpl["redistribution_confirmed"])
+            self.assertEqual(prov_tpl["license_status"], "UNCONFIRMED_DO_NOT_DISTRIBUTE")
+            self.assertFalse(prov_tpl["source"]["definitions_copied"])
+            self.assertTrue((out_dir / "processing_report.md").exists())
+
+    def test_all_input_formats_supported(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            # .txt
+            txt_in = tmp_path / "words.txt"
+            txt_in.write_text("# comment\nनेपाल\nकाठमाडौं\n", encoding="utf-8")
+            rep_txt = pv.process_vocabulary(txt_in, tmp_path / "out_txt")
+            self.assertEqual(rep_txt["single_words_count"], 2)
+
+            # .jsonl
+            jsonl_in = tmp_path / "words.jsonl"
+            jsonl_in.write_text('{"word": "नेपाल"}\n"नमस्ते"\n', encoding="utf-8")
+            rep_jsonl = pv.process_vocabulary(jsonl_in, tmp_path / "out_jsonl")
+            self.assertEqual(rep_jsonl["single_words_count"], 2)
+
+            # .tsv
+            tsv_in = tmp_path / "words.tsv"
+            tsv_in.write_text("# header\nword\tfreq\nनेपाल\t250\nनमस्ते\t240\n", encoding="utf-8")
+            rep_tsv = pv.process_vocabulary(tsv_in, tmp_path / "out_tsv")
+            self.assertEqual(rep_tsv["single_words_count"], 2)
+
+            # .csv
+            csv_in = tmp_path / "words.csv"
+            csv_in.write_text("id,word,note\n1,नेपाल,country\n2,इ-शासन,compound\n", encoding="utf-8")
+            rep_csv = pv.process_vocabulary(csv_in, tmp_path / "out_csv")
+            self.assertEqual(rep_csv["single_words_count"], 1)
+            self.assertEqual(rep_csv["compounds_count"], 1)
+
+
+class AkdCompilerTest(unittest.TestCase):
+    def test_phonetics_and_devanagari_skeleton_parity(self) -> None:
+        # Exact NepaliPhonetics.kt parity vectors
+        self.assertEqual(akd.romanize("नमस्ते"), "namaste")
+        self.assertEqual(akd.romanize("काठमाडौं"), "kaathamaadaun")
+        self.assertEqual(akd.romanize("ज्ञान"), "gyaana")
+        self.assertEqual(akd.romanize("क्षेत्र"), "kshetra")
+        self.assertEqual(akd.romanize("गर्\u200dयो"), "garyo")
+
+        self.assertEqual(akd.loose_key("chha"), "c")
+        self.assertEqual(akd.loose_key("cha"), "c")
+        self.assertEqual(akd.loose_key("xa"), "c")
+        self.assertEqual(akd.loose_key("hunxa"), "hunc")
+        self.assertEqual(akd.loose_key("hunchha"), "hunc")
+        self.assertEqual(akd.loose_key("xetra", x_as_ksh=True), "ksetr")
+        self.assertEqual(akd.loose_key("kshetra"), "ksetr")
+        self.assertEqual(akd.loose_keys("xetra"), ["cetr", "ksetr"])
+        self.assertEqual(akd.skeleton("namaste"), "nmst")
+        self.assertEqual(akd.skeleton("aa"), "aa")
+
+        # Exact AksharBinaryLexicon.kt devanagariSkeleton parity vectors
+        self.assertEqual(akd.devanagari_skeleton("विचार"), "बचर")
+        self.assertEqual(akd.devanagari_skeleton("बिचार"), "बचर")
+        self.assertEqual(akd.devanagari_skeleton("सहर"), "सहर")
+        self.assertEqual(akd.devanagari_skeleton("शहर"), "सहर")
+        self.assertEqual(akd.devanagari_skeleton("तपाईं"), "तपइ")
+        self.assertEqual(akd.devanagari_skeleton("तपाई"), "तपइ")
+        self.assertEqual(akd.devanagari_skeleton("एक्स-रे"), "एकसर")
+        self.assertEqual(akd.devanagari_skeleton("छुट्\u200cटी"), "छत")
+        self.assertEqual(akd.devanagari_skeleton("उत्कृष्ट"), "उतकसत")
+
+    def test_akd_round_trip_no_invented_frequencies_and_crc(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            base_tsv = tmp_path / "base.tsv"
+            ext_words = tmp_path / "single_words.txt"
+            ext_compounds = tmp_path / "compounds.txt"
+            ext_mwes = tmp_path / "mwes.txt"
+            out_akd = tmp_path / "test.akd"
+
+            # Create > 20 words across multiple 16-entry blocks to exercise front-coding & block search
+            base_rows = [
+                ("नेपाल", 255, 0),
+                ("नमस्ते", 250, 0),
+                ("हुन्छ", 245, 0),
+                ("क्षेत्र", 200, 0),
+                ("विचार", 190, 0),
+                ("बिचार", 172, 2),
+                ("सहर", 185, 0),
+                ("शहर", 160, 0),
+                ("घर", 180, 0),
+                ("पानी", 175, 0),
+                ("खाना", 170, 0),
+                ("किताब", 165, 0),
+                ("भाषा", 160, 0),
+                ("अक्षर", 155, 0),
+                ("साहित्य", 150, 0),
+                ("संस्कृति", 145, 0),
+                ("हिमाल", 140, 0),
+                ("नदी", 135, 0),
+            ]
+            base_tsv.write_text(
+                "# akshar-dict-v1 locale=ne-NP license=LGPL-2.1-data\n"
+                + "\n".join(f"{w}\t{f}\t{fl}" for w, f, fl in base_rows)
+                + "\n",
+                encoding="utf-8",
+            )
+            # Overlapping base word + brand-new unranked words
+            ext_words.write_text("नेपाल\nअठपरिया\nझ्याल\n", encoding="utf-8")
+            ext_compounds.write_text("इ-शासन\nएक्स-रे\n", encoding="utf-8")
+            ext_mwes.write_text(
+                "अँगालो मार्नु\n"
+                "अँगालो हाल्नु\n"
+                "नेपाल प्रज्ञा प्रतिष्ठान\n",
+                encoding="utf-8",
+            )
+
+            stats = akd.compile_akd_from_files(
+                output_path=out_akd,
+                base_tsv=base_tsv,
+                extended_words=[ext_words],
+                extended_compounds=[ext_compounds],
+                extended_mwes=[ext_mwes],
+                provenance_tag="unit-test-akd1",
+            )
+            self.assertEqual(stats["word_count"], 22)
+            self.assertEqual(stats["base_word_count"], 18)
+            self.assertEqual(stats["extended_words_added"], 2)
+            self.assertEqual(stats["extended_compounds_added"], 2)
+
+            info = akd.verify_akd(out_akd)
+            self.assertTrue(info["valid"])
+            self.assertEqual(info["provenance"], "unit-test-akd1")
+            self.assertEqual(
+                info["header_flags"],
+                akd.HEADER_FLAG_ROMAN_INDEX
+                | akd.HEADER_FLAG_SKELETON_INDEX
+                | akd.HEADER_FLAG_MWE_TABLE
+                | akd.HEADER_FLAG_DEVA_SKELETON_INDEX,
+            )
+
+            reader = akd.AkdReader.from_path(out_akd)
+            # Base ranked word keeps base scaled freq (255 -> 1000) and clears FLAG_EXTENDED_VOCABULARY
+            nepal = reader.lookup_word("नेपाल")
+            self.assertIsNotNone(nepal)
+            assert nepal is not None
+            self.assertEqual(nepal[1], 1000)
+            self.assertEqual(nepal[2], 0)
+
+            # Unranked extended single words get exact fixed freq=35 and FLAG_EXTENDED_VOCABULARY (4)
+            w1 = reader.lookup_word("अठपरिया")
+            w2 = reader.lookup_word("झ्याल")
+            self.assertIsNotNone(w1)
+            self.assertIsNotNone(w2)
+            assert w1 is not None and w2 is not None
+            self.assertEqual(w1[1], akd.EXTENDED_BASE_FREQUENCY)
+            self.assertEqual(w2[1], akd.EXTENDED_BASE_FREQUENCY)
+            self.assertEqual(w1[2], akd.FLAG_EXTENDED_VOCABULARY)
+            self.assertEqual(w2[2], akd.FLAG_EXTENDED_VOCABULARY)
+
+            # Extended compounds get fixed freq=35 and FLAG_EXTENDED_VOCABULARY | FLAG_COMPOUND (12)
+            comp = reader.lookup_word("इ-शासन")
+            self.assertIsNotNone(comp)
+            assert comp is not None
+            self.assertEqual(comp[1], akd.EXTENDED_BASE_FREQUENCY)
+            self.assertEqual(comp[2], akd.FLAG_EXTENDED_VOCABULARY | akd.FLAG_COMPOUND)
+
+            # Prefix search, Roman lookup, Skeleton lookup, Deva skeleton lookup, MWE lookup
+            self.assertEqual(reader.prefix_search("नेपा", limit=5)[0][0], "नेपाल")
+            self.assertTrue(any(w == "हुन्छ" for w, _, _ in reader.lookup_roman("hunxa")))
+            self.assertTrue(any(w == "क्षेत्र" for w, _, _ in reader.lookup_roman("xetra")))
+            self.assertTrue(any(w == "नमस्ते" for w, _, _ in reader.lookup_skeleton("nmst")))
+            deva_hits = [w for w, _, _ in reader.lookup_deva_skeleton("बिचार")]
+            self.assertIn("विचार", deva_hits)
+            self.assertIn("बिचार", deva_hits)
+            self.assertEqual(reader.lookup_mwe("अँगालो"), [("मार्नु", 45), ("हाल्नु", 45)])
+            self.assertEqual(reader.lookup_mwe("नेपाल"), [("प्रज्ञा", 35)])
+            self.assertEqual(reader.lookup_mwe("प्रज्ञा"), [("प्रतिष्ठान", 35)])
+
+            # CRC32 corruption detection
+            corrupted = bytearray(out_akd.read_bytes())
+            corrupted[-1] ^= 0xFF
+            corrupt_path = tmp_path / "corrupt.akd"
+            corrupt_path.write_bytes(bytes(corrupted))
+            with self.assertRaises(ValueError):
+                akd.verify_akd(corrupt_path)
+
+    def test_posting_caps_and_non_bmp_filtering(self) -> None:
+        # Build >100 colliding Devanagari words (same skeleton "क") to verify 96-posting skeleton cap
+        # plus a non-BMP entry that must be dropped silently.
+        entries = {"नेपाल😀": (900, 0)}
+        matras = ["", "ा", "ि", "ी", "ु", "ू", "े", "ै", "ो", "ौ"]
+        signs = ["", "ँ", "ं", "ः"]
+        vowels = ["", "अ", "आ"]
+        idx = 0
+        for m in matras:
+            for s in signs:
+                for v in vowels:
+                    w = f"क{m}{s}{v}"
+                    idx += 1
+                    entries[w] = (min(1000, 100 + idx), 0)
+        # Ensure we generated >= 105 distinct words
+        self.assertGreaterEqual(len(entries), 105)
+
+        akd_bytes, stats = akd.compile_akd_bytes(entries, provenance_tag="cap-test")
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "caps.akd"
+            p.write_bytes(akd_bytes)
+            info = akd.verify_akd(p)
+            self.assertTrue(info["valid"])
+            reader = akd.AkdReader.from_path(p)
+            self.assertIsNone(reader.lookup_word("नेपाल😀"))
+            self.assertEqual(stats["word_count"], len(entries) - 1)
 
 
 if __name__ == "__main__":

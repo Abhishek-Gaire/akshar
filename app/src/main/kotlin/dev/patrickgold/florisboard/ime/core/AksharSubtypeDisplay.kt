@@ -23,6 +23,7 @@ import dev.patrickgold.florisboard.lib.FlorisLocale
  * subtype so users can immediately distinguish:
  * - Traditional Nepali Bakaman / Preeti (`🇳🇵`)
  * - Romanized Nepali (`🇺🇸→🇳🇵`)
+ * - Nepali Unicode Phonetic (`🇳🇵य`)
  * - Direct Nepali Alphabet (`🇳🇵अ`)
  * - English QWERTY (`🇺🇸` / country flag)
  */
@@ -30,6 +31,7 @@ object AksharSubtypeDisplay {
     const val FLAG_NEPAL = "\uD83C\uDDF3\uD83C\uDDF5"       // 🇳🇵
     const val FLAG_US = "\uD83C\uDDFA\uD83C\uDDF8"          // 🇺🇸
     const val BADGE_ROMANIZED = "$FLAG_US\u2192$FLAG_NEPAL" // 🇺🇸→🇳🇵
+    const val BADGE_UNICODE_PHONETIC = "${FLAG_NEPAL}य"     // 🇳🇵य
     const val BADGE_ALPHABET = "${FLAG_NEPAL}अ"             // 🇳🇵अ
 
     /**
@@ -41,6 +43,7 @@ object AksharSubtypeDisplay {
         return when (layoutId) {
             "nepali_bakaman", "nepali_bakaman_preeti" -> FLAG_NEPAL
             "nepali_romanized" -> BADGE_ROMANIZED
+            "nepali_unicode_phonetic" -> BADGE_UNICODE_PHONETIC
             "nepali_alphabet" -> BADGE_ALPHABET
             else -> flagForLocale(subtype.primaryLocale)
         }
@@ -65,6 +68,10 @@ object AksharSubtypeDisplay {
                 DisplayLanguageNamesIn.SYSTEM_LOCALE -> "नेपाली (Preeti/Bakaman)"
             }
             "nepali_romanized" -> "Romanized → नेपाली"
+            "nepali_unicode_phonetic" -> when (displayLanguageNamesIn) {
+                DisplayLanguageNamesIn.NATIVE_LOCALE -> "नेपाली · युनिकोड"
+                DisplayLanguageNamesIn.SYSTEM_LOCALE -> "नेपाली (Unicode Phonetic)"
+            }
             "nepali_alphabet" -> when (displayLanguageNamesIn) {
                 DisplayLanguageNamesIn.NATIVE_LOCALE -> "नेपाली · वर्णमाला"
                 DisplayLanguageNamesIn.SYSTEM_LOCALE -> "नेपाली (Alphabet)"
@@ -82,6 +89,7 @@ object AksharSubtypeDisplay {
             "nepali_bakaman" -> "$FLAG_NEPAL नेपाली - बकमान (Traditional Bakaman)"
             "nepali_bakaman_preeti" -> "$FLAG_NEPAL नेपाली - प्रीति/बकमान (Preeti Half-Shift)"
             "nepali_romanized" -> "$BADGE_ROMANIZED नेपाली - Romanized (English → Nepali)"
+            "nepali_unicode_phonetic" -> "$BADGE_UNICODE_PHONETIC नेपाली - युनिकोड ध्वन्यात्मक (Unicode Phonetic)"
             "nepali_alphabet" -> "$BADGE_ALPHABET नेपाली - वर्णमाला (Direct Alphabet)"
             else -> {
                 val badge = flagForLocale(subtype.primaryLocale)
@@ -102,6 +110,7 @@ object AksharSubtypeDisplay {
             "nepali_bakaman" -> "नेपाली बकमान (Nepali Traditional Bakaman)"
             "nepali_bakaman_preeti" -> "नेपाली प्रीति बकमान (Nepali Preeti Half-Shift)"
             "nepali_romanized" -> "रोमनाइज्ड नेपाली (Romanized Nepali, English to Nepali)"
+            "nepali_unicode_phonetic" -> "नेपाली युनिकोड ध्वन्यात्मक (Nepali Unicode Phonetic)"
             "nepali_alphabet" -> "नेपाली वर्णमाला (Direct Nepali Alphabet)"
             else -> subtype.primaryLocale.displayName().ifBlank { subtype.primaryLocale.localeTag() }
         }

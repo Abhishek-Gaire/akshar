@@ -29,7 +29,8 @@ Akshar is committed to being **100% open-source, F-Droid reproducible-build elig
 
 | Category | Asset / Source | Maintainer / Copyright | Exact License | Rights & Obligations (Redist. / Mod. / Attr. / Source) | Akshar Compatibility | Verification Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Lexicon** | **Nepali Hunspell (`ne_NP`, 50,000 words)** | Madan Puraskar Pustakalaya (MPP) / LibreOffice / Mozilla | **LGPL-2.1** | Redist: Yes · Mod: Yes · Attr: Required · Source: Corresponding `.dic/.aff` + `tools/dict-pipeline/` published | **Bundled as Separable Data Pack** (`app/src/main/assets/ime/dict/ne_NP/`, full `LICENSE_LGPL-2.1.txt` + `PROVENANCE.json` + AboutLibraries entry) | **Verified & Active (`v1`, provisional frequencies)** |
+| **Lexicon** | **Nepali Hunspell (`ne_NP`, 50,000 words -> `akshar_ne_v1.akd` + `.tsv`)** | Madan Puraskar Pustakalaya (MPP) / LibreOffice / Mozilla | **LGPL-2.1** | Redist: Yes · Mod: Yes · Attr: Required · Source: Corresponding `.dic/.aff` + `tools/dict-pipeline/` published | **Bundled as Separable Data Pack** (`app/src/main/assets/ime/dict/ne_NP/`, full `LICENSE_LGPL-2.1.txt` + `PROVENANCE.json` + AboutLibraries entry; compiled to compact `AKD1` v1 binary `akshar_ne_v1.akd`) | **Verified & Active (`v1`, provisional frequencies)** |
+| **Lexicon (External Eval)** | **Owner-Supplied Headword Collection (`sabdakosh.json`, 123,371 raw records -> 123,383 normalized headwords/MWEs)** | Unconfirmed third-party / institutional provenance (headword-only local evaluation) | **UNCONFIRMED_DO_NOT_DISTRIBUTE** | Redist: **NO** until owner confirms redistribution rights | **Strictly Excluded from Public Git & Public APKs** (processed locally only into gitignored `local-datasets/`; optional local-only Gradle overlay `-Pakshar.localNepaliAkd`) | **Pending Legal Redistribution Clearance (Blocked for Public Distribution)** |
 | **Corpus / Lexicon** | **Nepali Wikipedia & Wiktionary Dumps** (`newiki`, `newiktionary`) | Wikimedia Foundation Contributors | **CC BY-SA 4.0** | Redist: Yes · Mod: Yes · Attr: Required · ShareAlike: Derivative lexicons/packs must remain `CC BY-SA 4.0` | **Compatible as CC BY-SA 4.0 Data Pack** (or verify legal scope for pure aggregate statistics) | **Verified** (Wikimedia Terms / CC BY-SA 4.0) |
 | **Corpus** | **IndicCorp v1 / v2 (Nepali subset)** | AI4Bharat (IIT Madras) | **MIT License** | Redist: Yes · Mod: Yes · Attr: Copyright + MIT notice · Source: Not required; clean Common Crawl noise; ship aggregate stats only | **Compatible (Training Source Only)** - ship only derived aggregate unigrams/n-grams | **Verify exact HuggingFace dataset card prior to ingestion** |
 | **Corpus** | **Leipzig Corpora Collection (Nepali)** | University of Leipzig (ASV / Wortschatz) | **CC BY 4.0** | Redist: Yes · Mod: Yes · Attr: Required (cite Leipzig corpus release) · Source: Not required | **Compatible** (Core & Full with attribution; statistical word/co-occurrence lists) | **Verify per-release terms on download** |
@@ -135,7 +136,23 @@ Akshar's CI pipeline enforces an **asset allowlist check** (`assets_manifest.jso
 
 ## 5. Reproducible Dictionary Pipeline & Quality Governance
 
-All Akshar dictionaries (`.akd` binary bundles) MUST be built reproducibly from pinned upstream inputs using a deterministic script pipeline (`tools/lexicon-builder/`) so F-Droid and independent auditors can verify outputs byte-for-byte.
+All Akshar dictionaries (`.akd` binary bundles) MUST be built reproducibly from pinned upstream inputs using the deterministic Python 3 stdlib pipeline in `tools/dict-pipeline/` (`process_vocabulary.py`, `akd_compiler.py`, and `build_dictionaries.py`) so F-Droid and independent auditors can verify outputs byte-for-byte.
+
+### 5.0 Vocabulary Ingestion & `AKD1` v1 Binary Compilation Workflow
+
+Akshar separates **raw dataset validation** from **binary dictionary compilation** so future Nepali headword lists (`.txt`, `.json`, `.jsonl`, `.tsv`, `.csv`) can be audited, normalized, and imported without changing engine code:
+
+1. **Process & Validate Raw Headwords (`tools/dict-pipeline/process_vocabulary.py`):**
+   - Preserves the original source file untouched and logs its SHA-256 checksum.
+   - Extracts headwords only (never copies dictionary definitions or prose from JSON records).
+   - Applies Unicode NFC normalization, removes BOM/NBSP/ZWSP/soft-hyphens/control chars, canonicalizes legacy fake vowels (`अा -> आ`, `अो -> ओ`, etc.), preserves contextual `ZWJ`/`ZWNJ` adjacent to Halant (`्`), expands valid full-word slash variants while rejecting truncated suffix abbreviations, and keeps valid short particles as well as uncommon/literary/Sanskrit Nepali words.
+   - Separates output cleanly into `single_words.txt`, `compounds.txt`, `multi_word_expressions.txt`, `rejected.tsv`, `processing_report.json` / `.md`, and `PROVENANCE_TEMPLATE.json` (`"redistribution_confirmed": false` by default).
+2. **Compile Compact Binary Lexicon (`tools/dict-pipeline/akd_compiler.py`):**
+   - Compiles verified open TSV frequency lists (and optional verified/local headword overlays) into deterministic `AKD1` v1 `.akd` binaries with IEEE 802.3 CRC-32 verification, front-coded 16-entry word blocks, pre-sorted Romanized loose-key and consonant-skeleton posting lists, a Devanagari phonetic-skeleton index, and an MWE continuation table.
+   - Never invents frequencies for unranked headword lists: extended entries receive `FLAG_EXTENDED_VOCABULARY` (`bit 2 = 4`) at a uniform neutral baseline weight (`35`), keeping frequency-verified conversational words ranked above unranked literary vocabulary while preserving every valid word against false autocorrection.
+3. **Public Distribution Boundary & Optional Local Overlay:**
+   - Public Git and public APK releases (`build_dictionaries.py`) compile `app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.akd` **strictly from verified open LGPL-2.1 MPP data**.
+   - Unconfirmed external datasets (such as local `sabdakosh.json` evaluations) remain strictly inside gitignored `local-datasets/` and may only be tested in private local builds via `-Pakshar.localNepaliAkd=/path/to/local.akd` (packaged as `ime/dict/ne_NP/akshar_ne_local.akd`, absent in all public CI builds).
 
 ### 5.1 Deterministic 8-Step Build Pipeline
 

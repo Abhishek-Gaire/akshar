@@ -358,7 +358,15 @@ abstract class AbstractEditorInstance(context: Context) {
         }
         val ic = currentInputConnection() ?: return false
         val previous = content.textBeforeSelection.takeLast(composer.toRead.coerceAtLeast(if (deletePreviousSpace) 1 else 0))
-        val (tempRm, tempText) = composer.getActions(previous, char)
+        val (tempRm, tempText) = if (composer is DevanagariUnicodeComposer) {
+            composer.getActionsForLayout(
+                precedingText = previous,
+                toInsert = char,
+                charactersLayoutId = subtypeManager.activeSubtype.layoutMap.characters.componentId,
+            )
+        } else {
+            composer.getActions(previous, char)
+        }
         val rm = if (deletePreviousSpace && previous.isNotEmpty() && previous.last() == ' ') tempRm + 1 else tempRm
         val finalText = buildString(tempText.length + 2) {
             if (insertSpaceBeforeChar) append(' ')

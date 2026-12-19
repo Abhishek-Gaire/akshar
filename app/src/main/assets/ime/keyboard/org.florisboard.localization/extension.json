@@ -68,6 +68,7 @@
     { "id": "ne-alphabet", "authors": [ "Akshar Contributors" ] },
     { "id": "ne-bakaman", "authors": [ "Akshar Contributors" ] },
     { "id": "ne-romanized", "authors": [ "Akshar Contributors" ] },
+    { "id": "ne-unicode-phonetic", "authors": [ "Akshar Contributors" ] },
     { "id": "nn", "authors": [ "patrickgold" ] },
     { "id": "pl", "authors": [ "Mikołaj Biel" ] },
     { "id": "pt", "authors": [ "patrickgold" ] },
@@ -151,6 +152,24 @@
       "popupMapping": "org.florisboard.localization:ne-alphabet",
       "preferred": {
         "characters": "org.florisboard.layouts:nepali_alphabet",
+        "symbols": "org.florisboard.layouts:nepali",
+        "symbols2": "org.florisboard.layouts:nepali",
+        "numeric": "org.florisboard.layouts:nepali",
+        "numericAdvanced": "org.florisboard.layouts:nepali",
+        "numericRow": "org.florisboard.layouts:devanagari"
+      }
+    },
+    {
+      "languageTag": "ne-NP",
+      "composer": "org.florisboard.composers:devanagari-unicode",
+      "nlpProviders": {
+        "spelling": "org.akshar.nlp.providers.nepali.devanagari",
+        "suggestion": "org.akshar.nlp.providers.nepali.devanagari"
+      },
+      "currencySet": "org.florisboard.currencysets:nepalese_rupee",
+      "popupMapping": "org.florisboard.localization:ne-unicode-phonetic",
+      "preferred": {
+        "characters": "org.florisboard.layouts:nepali_unicode_phonetic",
         "symbols": "org.florisboard.layouts:nepali",
         "symbols2": "org.florisboard.layouts:nepali",
         "numeric": "org.florisboard.layouts:nepali",

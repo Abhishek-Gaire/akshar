@@ -10,8 +10,8 @@ It serves as the single source of truth for Devanagari Unicode composition, Baka
 
 1. **Zero Platform Lock-In (`commonMain`):** Zero `java.*`, Android SDK, or UIKit imports inside `commonMain`. The sole external runtime dependency beyond Kotlin stdlib is `kotlinx-serialization-json`.
 2. **100% Offline & Zero Network I/O:** No HTTP client, no analytics, no telemetry, and no network calls anywhere in the module.
-3. **Deterministic, Low-Latency Execution:** Sorted-array binary-search prefix indices (`O(log n + matches)`, measured at ~59 µs prefix lookup on the 50,000-word Nepali lexicon in JVM tests) and lazy Romanized phonetic index initialization so Bakaman-only sessions do not allocate phonetic hash tables.
-4. **Strict Private-Session Safety:** `UserLexiconOverlay.recordRejection(..., isPrivateSession = true)` is a guaranteed no-op; password and incognito contexts never persist personal words or rejections.
+3. **Compact `AKD1` v1 Binary Lexicon & Low-Latency Execution:** Build-time compiled front-coded binary lexicon (`AksharBinaryLexicon`, IEEE 802.3 CRC-32 verified) keeps 50,000 Nepali words + 4 pre-sorted lookup indexes in `1.30 MB` raw (`626.7 KB` gzip-9), cutting JVM heap RSS from `33.45 MB` to `9.39 MB` (-71.9%), cold-start from `2,640 ms` to `979 ms`, and Devanagari autocorrect p50 from `31.84 ms` to `1.55 ms` (20.5x faster).
+4. **Strict Private-Session Safety:** `UserLexiconOverlay.recordRejection(...)`, `recordCommittedWord(...)`, and `recordCommittedBigram(...)` are guaranteed no-ops when `isPrivateSession = true`; password, `flagNoPersonalizedLearning`, and incognito contexts never persist personal words, usage recency, or rejections. Users can clear learned typing history anytime from Settings while keeping explicit personal words intact.
 5. **Conservative Editing by Default:** Suggestions never aggressively overwrite valid Nepali proper nouns, cultural terms, or living orthographic variants (`FLAG_SECONDARY_VARIANT`).
 
 ---
@@ -37,10 +37,11 @@ Passing `-Pakshar.kmpOnly=true` to Gradle builds and tests `:core:nepali-linguis
 - **Module:** `:core:nepali-linguistics` ([`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts))
 - **JVM Target:** `JVM_11`
 - **Apple XCFramework:** `NepaliLinguisticsKit.xcframework` (`isStatic = true`), targets: `iosArm64`, `iosSimulatorArm64`, `iosX64`
-- **Public API Count:** 20 top-level declarations in `org.akshar.linguistics`
+- **Public API Count:** 21 top-level declarations in `org.akshar.linguistics`
 
 | Declaration | Kind | Source File | Summary |
 | :--- | :--- | :--- | :--- |
+| `AksharBinaryLexicon` | `class` | [`AksharBinaryLexicon.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/AksharBinaryLexicon.kt) | Compact, zero-materialization binary lexicon decoder and encoder for the Akshar `AKD1` v1 format. |
 | `DictionaryRow` | `data class` | [`AksharDictionaryLoader.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/AksharDictionaryLoader.kt) | One row of an Akshar dictionary file. |
 | `AksharDictionaryLoader` | `object` | [`AksharDictionaryLoader.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/AksharDictionaryLoader.kt) | Loads Akshar dictionary files (`akshar_ne_v1.tsv`, `akshar_en_v1.tsv`, owner or user word lists) and merges them into a [NepaliCoreLexicon]. |
 | `BakamanKeyMapper` | `object` | [`BakamanKeyMapper.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/BakamanKeyMapper.kt) | Hardware/ASCII key mapping for the traditional Nepali (Bakaman / MPP-LTK Unicode) layout. |
@@ -70,14 +71,14 @@ Passing `-Pakshar.kmpOnly=true` to Gradle builds and tests `:core:nepali-linguis
 > [!IMPORTANT]
 > **Provisional vs. Verified Data Boundary:**
 > - **Built-in Starter Fallback (`NepaliCoreLexicon.default()`):** Contains **1,575 unique Nepali words** and **110 bigrams** (`akshar-starter-lexicon-v1`, Apache-2.0). This starter lexicon is explicitly classified as **`generated` / provisional** and exists solely as a zero-asset fallback.
-> - **Runtime-Loaded Open Dictionaries (`AksharDictionaryLoader`):** Akshar Keyboard loads **50,000 Nepali words** (`ne_NP/akshar_ne_v1.tsv`, LibreOffice/MPP, `LGPL-2.1-only`) and **58,000 English words** (`en_US/akshar_en_v1.tsv`, SCOWL, permissive) as separable runtime TSV assets with **provisional frequency weights**.
-> - **No LGPL Data in Apache-2.0 Code:** Zero rows from `ne_NP.dic` are ever copied into Kotlin source files. See [Akshar Corpus](Akshar-Corpus) and [Licensing](Licensing).
+> - **Runtime-Loaded Open Dictionaries (`AksharDictionaryLoader` & `AksharBinaryLexicon`):** Akshar Keyboard loads the compiled **`AKD1` v1 binary lexicon** (`ne_NP/akshar_ne_v1.akd`, 50,000 Nepali words, LibreOffice/MPP, `LGPL-2.1-only`, with `akshar_ne_v1.tsv` fallback) and **58,000 English words** (`en_US/akshar_en_v1.tsv`, SCOWL, permissive) asynchronously on `Dispatchers.IO` with **provisional frequency weights**.
+> - **No LGPL or Unconfirmed Data in Apache-2.0 Code / Public Releases:** Zero rows from `ne_NP.dic` are ever copied into Kotlin source files, and unconfirmed third-party headword files remain strictly excluded from public Git and public APKs. See [Akshar Corpus](Akshar-Corpus) and [Licensing](Licensing).
 
 ---
 
-## Automated Verification (104 Unit Tests)
+## Automated Verification (129 Unit Tests)
 
-All 10 test suites in [`core/nepali-linguistics/src/commonTest/`](https://github.com/Rajsitaula/akshar/tree/main/core/nepali-linguistics/src/commonTest/kotlin/org/akshar/linguistics) execute identically on JVM and iOS Simulator:
+All test suites in [`core/nepali-linguistics/src/commonTest/`](https://github.com/Rajsitaula/akshar/tree/main/core/nepali-linguistics/src/commonTest/kotlin/org/akshar/linguistics) execute identically on JVM and iOS Simulator:
 
 ```bash
 # Run JVM tests on Linux/macOS/Windows

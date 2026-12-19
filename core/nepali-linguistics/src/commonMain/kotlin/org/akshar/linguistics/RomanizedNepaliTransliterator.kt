@@ -102,6 +102,8 @@ class RomanizedNepaliTransliterator(
         val typedExactly = HashSet<String>()
         for (m in lexicon.lookupRomanized(lower)) {
             var s = 4.0 * m.quality * m.quality + 1.2 * frequencyNorm(m.entry.frequency)
+            if (m.entry.isExtendedVocabulary) s -= EXTENDED_VOCAB_PENALTY
+            if (m.entry.isSecondaryVariant) s -= SECONDARY_VARIANT_PENALTY
             if (m.explicitAlias) {
                 s += 1.5
                 hasExplicitNepaliAlias = true
@@ -130,26 +132,39 @@ class RomanizedNepaliTransliterator(
             offer(inflected, 3.2 + 1.5 * q)
         }
 
-        // Phonetic syllable lattice for unseen words (and as extra evidence for known ones).
+        // Phonetic syllable lattice for unseen words (with dictionary validation for known words).
         val generated = PhoneticSyllableLattice.generate(lower, 8)
         if (generated.isNotEmpty()) {
             val best = generated[0].logScore
             for (g in generated) {
                 val rel = sqrt(exp(g.logScore - best))
                 val e = lexicon.entry(g.text)
-                offer(g.text, if (e != null) 2.8 * rel + 1.2 * frequencyNorm(e.frequency) else 2.4 * rel)
+                val score = if (e != null) {
+                    var verified = 2.8 * rel + 1.2 * frequencyNorm(e.frequency)
+                    if (e.isExtendedVocabulary) verified -= EXTENDED_VOCAB_LATTICE_PENALTY
+                    if (e.isSecondaryVariant) verified -= SECONDARY_VARIANT_PENALTY
+                    verified
+                } else {
+                    2.4 * rel
+                }
+                offer(g.text, score)
             }
         }
 
         // Prefix completions of longer known words (low weight, fills remaining slots).
         for (key in NepaliPhonetics.looseKeys(lower)) {
             if (key.length >= 3) {
-                for (e in lexicon.romanPrefixCompletions(key, 6)) offer(e.word, 1.0 + 0.8 * frequencyNorm(e.frequency))
+                for (e in lexicon.romanPrefixCompletions(key, 6)) {
+                    val penalty = if (e.isExtendedVocabulary) EXTENDED_VOCAB_PREFIX_PENALTY else 0.0
+                    offer(e.word, (1.0 + 0.8 * frequencyNorm(e.frequency) - penalty).coerceAtLeast(0.1))
+                }
             }
         }
 
-        // Contextual bigram, trigram and local user bigram boost.
+        // Contextual bigram, trigram, MWE, and local user bigram boost.
         if (previous != null) {
+            val mweList = lexicon.mweNextWords(previous, MWE_CONTEXT_LIMIT)
+            val mweWeights = if (mweList.isEmpty()) emptyMap() else mweList.toMap()
             for (w in scores.keys.toList()) {
                 var boost = 0.0
                 val bw = lexicon.bigramWeight(previous, w)
@@ -157,6 +172,11 @@ class RomanizedNepaliTransliterator(
                 if (prevPrev != null) {
                     val tw = lexicon.trigramWeight(prevPrev, previous, w)
                     if (tw > 0) boost += 1.5 + 0.8 * tw / 100.0
+                }
+                val mw = mweWeights[w] ?: 0
+                if (mw > 0) {
+                    val mweNorm = if (mw <= 100) mw / 100.0 else 1.0 + ((mw.coerceAtMost(255) - 100) / 155.0) * 0.25
+                    boost += 0.85 + 0.50 * mweNorm
                 }
                 if (overlay != null) {
                     val ubw = overlay.userBigramWeight(previous, w)
@@ -166,7 +186,7 @@ class RomanizedNepaliTransliterator(
             }
         }
 
-        // User overlay (blocked/personal words) and offensive-word filtering.
+        // User overlay (blocked/personal/usage history) and offensive-word filtering.
         val noAutoCommit = HashSet<String>()
         for (w in scores.keys.toList()) {
             if (overlay != null && overlay.isBlocked(w)) {
@@ -179,6 +199,8 @@ class RomanizedNepaliTransliterator(
             }
             if (overlay != null) {
                 if (overlay.isPersonalWord(w)) scores[w] = scores.getValue(w) + PERSONAL_BOOST
+                val usageBoost = overlay.wordUsageBoost(w)
+                if (usageBoost > 0.0) scores[w] = scores.getValue(w) + usageBoost
                 if (overlay.isCorrectionSuppressed(lower, w)) noAutoCommit.add(w)
             }
         }
@@ -231,6 +253,11 @@ class RomanizedNepaliTransliterator(
     private companion object {
         const val VERBATIM_SCORE = 0.5
         const val PERSONAL_BOOST = 1.0
+        const val EXTENDED_VOCAB_PENALTY = 0.75
+        const val EXTENDED_VOCAB_LATTICE_PENALTY = 0.45
+        const val EXTENDED_VOCAB_PREFIX_PENALTY = 0.40
+        const val SECONDARY_VARIANT_PENALTY = 0.25
+        const val MWE_CONTEXT_LIMIT = 16
         const val MIN_ENGINE_ENGLISH_LENGTH = 3
         val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
         val DOMAIN = Regex("^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+(/\\S*)?$")

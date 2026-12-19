@@ -8,7 +8,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-- Ongoing Wave 2 work: compact binary trie/FST dictionary loading, expanded human-verified Nepali benchmarks, and Akshar Corpus / Akshar Lab dataset ingestion.
+### Compact `AKD1` v1 Binary Lexicon, Vocabulary Pipeline & Engine Upgrades
+- **Reproducible Vocabulary Pipeline & `AKD1` v1 Compiler (`tools/dict-pipeline/`):**
+  - Added `process_vocabulary.py` supporting `.txt`, `.json` (headword-only extraction), `.jsonl`, `.tsv`, and `.csv` with NFC + canonical Devanagari hygiene, contextual `ZWJ`/`ZWNJ` preservation, safe slash-variant expansion, single/compound/MWE separation, rejection reports, and `PROVENANCE_TEMPLATE.json` (`redistribution_confirmed: false` by default).
+  - Added `akd_compiler.py` compiling deterministic, IEEE 802.3 CRC-32 verified `AKD1` v1 binary lexicons with front-coded 16-entry UTF-8 blocks, pre-sorted Roman loose-key, consonant-skeleton, Devanagari phonetic-skeleton, and MWE continuation tables; integrated into `build_dictionaries.py` to compile public LGPL-2.1 `app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.akd` (`50,000` words, `1,327.2 KB` raw / `626.7 KB` gzip-9).
+  - Added gitignored `local-datasets/` boundary and optional local-only `-Pakshar.localNepaliAkd` Gradle property so unconfirmed external headword datasets are never committed to Git or bundled into public APKs.
+- **Akshar Engine (`:core:nepali-linguistics`, 129 tests passing):**
+  - Implemented pure KMP `AksharBinaryLexicon` (`fromBytes`, `encode`, `devanagariSkeleton`, IEEE CRC-32) with zero per-word allocations on open, cutting JVM heap RSS from `33.45 MB` to `9.39 MB` (-71.9%), cold-start from `2,640 ms` to `979 ms` (2.7x faster), and Devanagari autocorrect p50 from `31.84 ms` to `1.55 ms` (20.5x faster).
+  - Added tiered core-vs-`FLAG_EXTENDED_VOCABULARY` ranking without invented frequencies, Romanized typo recovery + OOV fallback, `े↔ै` / `ो↔ौ` confusion rules, MWE next-word boosts, and privacy-gated `UserLexiconOverlay.recordCommittedWord` (LRU cap 1024) + `clearLearnedHistory()`.
+- **Android Binary Store & Privacy Controls (`app/`):**
+  - Wired `AksharLinguisticsStore` to load `akshar_ne_v1.akd` on `Dispatchers.IO` (with TSV fallback), hardened `notifySuggestionReverted` and `notifySuggestionAccepted` across `NepaliDevanagariProvider` / `NepaliRomanizedProvider` with `isPrivateOrSensitiveInput()`, and added **Settings -> Typing -> Dictionary -> Clear learned typing data**.
+
+### Community-Requested `Nepali - Unicode Phonetic` Layout (`nepali_unicode_phonetic`)
+- **Direct Nepali Unicode Phonetic Keyboard (`app/`, `website/`, `docs/`, `wiki/`):**
+  - Audited reference screenshots against MPP Traditional (Bakaman), MPP Nepali Unicode Romanized, and InScript; implemented the verified 30-key (11-11-8) mobile direct Devanagari layout (`ट ◌ौ ◌े र त य` / Shift `ठ औ ◌ै ◌ृ थ ञ`) independently as `nepali_unicode_phonetic` (`🇳🇵य` badge) with visual-only dotted circles (`U+25CC` never committed), rich long-press popups (`ne-unicode-phonetic.json`), direct `NepaliDevanagariProvider` predictions, layout-scoped Preeti `ि` isolation (`DevanagariUnicodeComposer.supportsPreetiIkarReorder`), swipe suppression (`AksharSwipeTypingPolicy`), and layout-invariant keyboard height (`FlorisImeSizing`).
+  - Added visual layout preview cards (with Normal/Shift & full 3-row interactive preview, one-tap toggles, Unicode clarification note, and atomic `SubtypeManager.addSubtypesIfMissing` / `setPresetEnabled`) in **Settings -> Languages & Layouts** (`LocalizationScreen`) and onboarding shortcut in `SetupScreen`, preserving existing default layouts and user preferences during upgrades.
+  - Added interactive Normal/Shift preview, guided beginner typing practice pad, and bilingual 6-layout comparison table on the official Website (`/features` and `/playground?tab=phonetic`).
+  - Added `NepaliUnicodePhoneticLayoutTest` verifying all 60 keys, zero `U+25CC` emission, and exact NFC Unicode composition across all 20 required Nepali words (`हाम्रो` through `चन्द्रबिन्दु`).
+
+### Branding
+- Added 1280x640 GitHub repository social preview graphic (`.github/social-preview.png`) and reproducible Cairo/Pango/HarfBuzz generator (`scripts/brand/generate_social_preview.py`).
 
 ---
 

@@ -190,6 +190,14 @@ Every Beta and Release Candidate MUST pass manual + scripted typing, Devanagari 
 | 14 | **Jetpack Compose `TextField` / `BasicTextField`** | `TextFieldState` / `TextInputService` Devanagari composing & grapheme deletion |
 | 15 | **Android `WebView`** | Hybrid web apps (e.g., Nepali government portals, Lok Sewa forms) Devanagari input fidelity |
 
+#### 11.1.1 Community-Requested `Nepali - Unicode Phonetic` (`nepali_unicode_phonetic`) Physical-Device QA Checklist
+Because headless CI verifies JSON mapping integrity, zero `U+25CC` emission, and exact NFC composition across all 20 reference words (`हाम्रो`, `नेपाली`, `अक्षर`, `काठमाडौं`, `संस्कृति`, `साहित्य`, `विद्यालय`, `श्रद्धा`, `दृष्टि`, `ज्ञान`, `क्षेत्र`, `राष्ट्र`, `कृष्ण`, `प्रज्ञा`, `स्वास्थ्य`, `सङ्गीत`, `संविधान`, `स्वाधीनता`, `विश्वविद्यालय`, `चन्द्रबिन्दु`), physical Android testing is still required to validate visual rendering and OEM IME integration:
+- [ ] Enable `Nepali - Unicode Phonetic` from **Settings -> Languages & Layouts** visual cards and verify existing Bakaman, Romanized, Alphabet, and English layouts remain intact.
+- [ ] Verify normal and Shift layers render cleanly without clipped diacritics or dotted-circle overlap across compact (360 dp), standard (412 dp), landscape, one-handed, floating, and small height settings.
+- [ ] Type `हाम्रो`, `काठमाडौं`, `संस्कृति`, `दृष्टि`, `राष्ट्र`, `विश्वविद्यालय`, and `चन्द्रबिन्दु` directly in **WhatsApp, Messenger, Facebook, Chrome, and Google Keep** and confirm zero `◌` (`U+25CC`) characters appear in committed text.
+- [ ] Confirm switching rapidly among Bakaman, Romanized, Unicode Phonetic, Alphabet, and English causes **zero keyboard height jump**.
+- [ ] Confirm offline Nepali suggestions appear, swipe typing stays disabled on Unicode Phonetic, password/Incognito fields block learning, and in-place APK upgrades preserve all settings and personal dictionary entries.
+
 #### 11.2 Device Tier Matrix
 - **Tier 1 (Affordable Nepal Mass-Market - Primary Performance Target)**: 3–4 GB RAM, entry-level MediaTek/Snapdragon SoC, Android 10–12 (API 29–31), 60 Hz display.
 - **Tier 2 (Mid-Range)**: 6–8 GB RAM, Android 13–14 (API 33–34), 90–120 Hz display.

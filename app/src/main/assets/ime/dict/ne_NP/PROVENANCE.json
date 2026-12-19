@@ -7,13 +7,15 @@
   "license": "LGPL-2.1",
   "license_spdx": "LGPL-2.1-only",
   "license_boundary": "Separable LGPL-2.1 linguistic data pack; kept strictly separate from Apache-2.0 application source code.",
-  "attribution": "Madan Puraskar Pustakalaya (MPP), Patan Dhoka, Lalitpur, Nepal — Contributors: Amar Gurung, Bal Krishna Bal, Basanta Karki, Basanta Shrestha, Ishwor Sharma, Laxmi Prasad Khatiwada, Paras Pradhan, Prajol Shrestha, Subir Pradhanang.",
+  "attribution": "Madan Puraskar Pustakalaya (MPP), Patan Dhoka, Lalitpur, Nepal - Contributors: Amar Gurung, Bal Krishna Bal, Basanta Karki, Basanta Shrestha, Ishwor Sharma, Laxmi Prasad Khatiwada, Paras Pradhan, Prajol Shrestha, Subir Pradhanang.",
   "provisional_frequencies": true,
   "frequency_note": "Quantized 1..255 provisional frequency weighting prioritizing everyday Nepali function words, core verbs/pronouns, and Akshar complex validation words pending future open corpus frequency calibration (IndicCorp/Leipzig).",
   "living_essentials_note": "Includes a small audited set of Akshar-contributed living Nepal Academy standard forms (e.g. तपाईं, र, लाई, मलाई, गर्नुहोस्, खान्छ, पिउनु) and secondary living variants (flags bit 1 / value 2) dedicated compatibly into this LGPL-2.1 data pack.",
   "flags_bitmask": {
     "1": "OFFENSIVE_OR_NOSUGGEST (suppress unsolicited suggestions; never censors explicit typing)",
-    "2": "LIVING_VARIANT (secondary living orthographic variant)"
+    "2": "LIVING_VARIANT (secondary living orthographic variant)",
+    "4": "EXTENDED_VOCABULARY (unranked extended headword in AKD1 binary lexicon)",
+    "8": "COMPOUND (hyphenated Devanagari compound in AKD1 binary lexicon)"
   },
   "sources": {
     "dic": {
@@ -62,6 +64,14 @@
     "LICENSE_LGPL-2.1.txt": {
       "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
       "bytes": 26419
+    },
+    "akshar_ne_v1.akd": {
+      "sha256": "6647405f17913759c29e8c745d868e86b0d0e2506f07201faa8bedf79375a4f5",
+      "bytes": 1359072,
+      "gzip_bytes": 641747,
+      "entries": 50000,
+      "format": "AKD1-v1",
+      "payload_crc32": "0x0b5f9062"
     }
   }
 }

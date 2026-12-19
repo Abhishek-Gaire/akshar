@@ -349,6 +349,13 @@
         "modifier": "org.florisboard.layouts:default"
       },
       {
+        "id": "nepali_unicode_phonetic",
+        "label": "Nepali Unicode Phonetic (ट ौ े र त य)",
+        "authors": [ "Akshar Contributors" ],
+        "direction": "ltr",
+        "modifier": "org.florisboard.layouts:nepali_bakaman"
+      },
+      {
         "id": "norwegian",
         "label": "Norwegian (QWERTY)",
         "authors": [ "patrickgold" ],

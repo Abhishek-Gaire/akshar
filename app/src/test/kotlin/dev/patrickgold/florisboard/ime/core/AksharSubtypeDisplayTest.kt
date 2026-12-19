@@ -33,6 +33,15 @@ class AksharSubtypeDisplayTest {
     }
 
     @Test
+    fun `flagBadge returns Nepal flag with य for Nepali Unicode Phonetic`() {
+        assertEquals("🇳🇵य", AksharSubtypeDisplay.flagBadge(AksharDefaultSubtypes.UNICODE_PHONETIC))
+        assertEquals(
+            AksharSubtypeDisplay.BADGE_UNICODE_PHONETIC,
+            AksharSubtypeDisplay.flagBadge(AksharDefaultSubtypes.UNICODE_PHONETIC),
+        )
+    }
+
+    @Test
     fun `flagBadge returns Nepal flag with अ for Direct Nepali Alphabet`() {
         assertEquals("🇳🇵अ", AksharSubtypeDisplay.flagBadge(AksharDefaultSubtypes.DIRECT_NEPALI_ALPHABET))
     }
@@ -52,22 +61,55 @@ class AksharSubtypeDisplayTest {
     }
 
     @Test
-    fun `spaceBarLabel distinguishes all three Nepali layouts`() {
-        val bakaman = AksharSubtypeDisplay.spaceBarLabel(
+    fun `spaceBarLabel distinguishes all five Nepali layouts in both native and system locales`() {
+        val nepaliPresets = listOf(
             AksharDefaultSubtypes.TRADITIONAL_BAKAMAN,
-            DisplayLanguageNamesIn.SYSTEM_LOCALE,
-            "Nepali (Nepal)",
-        )
-        val romanized = AksharSubtypeDisplay.spaceBarLabel(
+            AksharDefaultSubtypes.PREETI_HALF_SHIFT,
             AksharDefaultSubtypes.ROMANIZED_NEPALI,
-            DisplayLanguageNamesIn.SYSTEM_LOCALE,
-            "Nepali (Nepal)",
-        )
-        val alphabet = AksharSubtypeDisplay.spaceBarLabel(
+            AksharDefaultSubtypes.UNICODE_PHONETIC,
             AksharDefaultSubtypes.DIRECT_NEPALI_ALPHABET,
-            DisplayLanguageNamesIn.SYSTEM_LOCALE,
-            "Nepali (Nepal)",
         )
-        assertTrue(bakaman != romanized && romanized != alphabet && bakaman != alphabet)
+        for (mode in listOf(DisplayLanguageNamesIn.NATIVE_LOCALE, DisplayLanguageNamesIn.SYSTEM_LOCALE)) {
+            val labels = nepaliPresets.map {
+                AksharSubtypeDisplay.spaceBarLabel(it, mode, "Nepali (Nepal)")
+            }
+            assertEquals(
+                nepaliPresets.size,
+                labels.distinct().size,
+                "Expected distinct spacebar labels for $mode, got $labels",
+            )
+        }
+        assertEquals(
+            "नेपाली · युनिकोड",
+            AksharSubtypeDisplay.spaceBarLabel(
+                AksharDefaultSubtypes.UNICODE_PHONETIC,
+                DisplayLanguageNamesIn.NATIVE_LOCALE,
+                "Nepali (Nepal)",
+            ),
+        )
+        assertEquals(
+            "नेपाली (Unicode Phonetic)",
+            AksharSubtypeDisplay.spaceBarLabel(
+                AksharDefaultSubtypes.UNICODE_PHONETIC,
+                DisplayLanguageNamesIn.SYSTEM_LOCALE,
+                "Nepali (Nepal)",
+            ),
+        )
+    }
+
+    @Test
+    fun `pickerDisplayName and accessibilityLabel format Unicode Phonetic cleanly without TalkBack flags`() {
+        assertEquals(
+            "🇳🇵य नेपाली - युनिकोड ध्वन्यात्मक (Unicode Phonetic)",
+            AksharSubtypeDisplay.pickerDisplayName(AksharDefaultSubtypes.UNICODE_PHONETIC),
+        )
+        val a11y = AksharSubtypeDisplay.accessibilityLabel(AksharDefaultSubtypes.UNICODE_PHONETIC)
+        assertEquals("नेपाली युनिकोड ध्वन्यात्मक (Nepali Unicode Phonetic)", a11y)
+        for (preset in AksharDefaultSubtypes.ALL_KNOWN_PRESETS) {
+            val label = AksharSubtypeDisplay.accessibilityLabel(preset)
+            assertTrue(label.isNotBlank(), "Accessibility label must not be blank for $preset")
+            val hasRegionalIndicator = label.codePoints().anyMatch { it in 0x1F1E6..0x1F1FF }
+            assertTrue(!hasRegionalIndicator, "TalkBack label must not contain raw flag emojis: $label")
+        }
     }
 }

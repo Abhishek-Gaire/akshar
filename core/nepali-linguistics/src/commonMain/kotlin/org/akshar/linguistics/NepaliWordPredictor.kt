@@ -58,27 +58,45 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
         }
 
         // Only the most frequent matches, context successors and personal words can rank in the top
-        // [maxCandidates], so the candidate pool stays small even for a 50,000-word lexicon.
+        // [maxCandidates], so the candidate pool stays small even for a 50,000+ word lexicon.
         val pool = LinkedHashMap<String, Int>()
-        for (e in lexicon.wordsWithPrefix(prefix, maxCandidates + POOL_MARGIN)) pool[e.word] = e.frequency
+        val extendedWords = HashSet<String>()
+        for (e in lexicon.wordsWithPrefix(prefix, maxCandidates + POOL_MARGIN)) {
+            pool[e.word] = e.frequency
+            if (e.isExtendedVocabulary) extendedWords.add(e.word)
+        }
+        val mweWeights: Map<String, Int>
         if (previous != null) {
             for ((w, _) in lexicon.nextWordsForContext(prevPrev, previous)) {
                 if (w.startsWith(prefix)) pool[w] = maxOf(pool[w] ?: 0, lexicon.frequencyOf(w))
+            }
+            val mweNext = lexicon.mweNextWords(previous, POOL_MARGIN)
+            mweWeights = if (mweNext.isEmpty()) emptyMap() else mweNext.toMap()
+            for ((w, _) in mweNext) {
+                if (w.startsWith(prefix) && DevanagariUnicodeComposer.containsDevanagari(w)) {
+                    pool[w] = maxOf(pool[w] ?: 0, lexicon.frequencyOf(w))
+                }
             }
             overlay?.userNextWords(previous, POOL_MARGIN)?.forEach { (w, _) ->
                 if (w.startsWith(prefix) && DevanagariUnicodeComposer.containsDevanagari(w)) {
                     pool[w] = maxOf(pool[w] ?: 0, lexicon.frequencyOf(w))
                 }
             }
+        } else {
+            mweWeights = emptyMap()
         }
         overlay?.personalWordsWithPrefix(prefix)?.forEach { p ->
-            if (DevanagariUnicodeComposer.containsDevanagari(p.word)) pool[p.word] = maxOf(pool[p.word] ?: 0, p.frequency)
+            if (DevanagariUnicodeComposer.containsDevanagari(p.word)) {
+                pool[p.word] = maxOf(pool[p.word] ?: 0, p.frequency)
+                extendedWords.remove(p.word)
+            }
         }
 
         val scored = pool.entries.filter { (w, _) ->
             (allowPossiblyOffensive || !lexicon.isPossiblyOffensive(w)) && overlay?.isBlocked(w) != true
         }.map { (w, freq) ->
             var s = 2.0 * frequencyNorm(freq)
+            if (w in extendedWords) s -= EXTENDED_VOCAB_PENALTY
             if (w == prefix) s -= 0.5
             if (previous != null) {
                 val bw = lexicon.bigramWeight(previous, w)
@@ -87,12 +105,21 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
                     val tw = lexicon.trigramWeight(prevPrev, previous, w)
                     if (tw > 0) s += 2.0 + 1.2 * tw / 100.0
                 }
+                val mw = mweWeights[w] ?: 0
+                if (mw > 0) {
+                    val mweNorm = if (mw <= 100) mw / 100.0 else 1.0 + ((mw.coerceAtMost(255) - 100) / 155.0) * 0.25
+                    s += 1.0 + 0.65 * mweNorm
+                }
                 if (overlay != null) {
                     val ubw = overlay.userBigramWeight(previous, w)
                     if (ubw > 0) s += 1.2 + ubw / 100.0
                 }
             }
-            if (overlay != null && overlay.isPersonalWord(w)) s += PERSONAL_BOOST
+            if (overlay != null) {
+                if (overlay.isPersonalWord(w)) s += PERSONAL_BOOST
+                val usageBoost = overlay.wordUsageBoost(w)
+                if (usageBoost > 0.0) s += usageBoost
+            }
             w to s
         }.sortedWith(compareByDescending<Pair<String, Double>> { it.second }.thenBy { it.first })
             .take(if (expansion != null) maxCandidates - 1 else maxCandidates)
@@ -120,6 +147,17 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
         for ((w, weight) in lexicon.nextWordsForContext(prevPrev, previous)) {
             combined[w] = weight
         }
+        for ((w, mw) in lexicon.mweNextWords(previous, maxCandidates * 2)) {
+            // Calibrate MWE weight (typically 1..100 from AKD1 compiler, up to uint8 255) into
+            // 15..80 so strong explicit bigrams/trigrams lead while natural phrase continuations surface.
+            val clamped = mw.coerceIn(1, 255)
+            val scaled = if (clamped <= 100) {
+                15 + (clamped * 50) / 100
+            } else {
+                65 + ((clamped - 100) * 15) / 155
+            }
+            combined[w] = (combined[w] ?: 0) + scaled
+        }
         overlay?.userNextWords(previous, maxCandidates * 2)?.forEach { (w, ubw) ->
             combined[w] = (combined[w] ?: 0) + ubw
         }
@@ -144,5 +182,6 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
     private companion object {
         const val POOL_MARGIN = 32
         const val PERSONAL_BOOST = 1.0
+        const val EXTENDED_VOCAB_PENALTY = 0.55
     }
 }

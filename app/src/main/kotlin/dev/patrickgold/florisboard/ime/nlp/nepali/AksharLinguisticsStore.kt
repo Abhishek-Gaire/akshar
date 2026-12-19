@@ -36,15 +36,18 @@ import org.florisboard.lib.android.readText
 import kotlin.math.roundToInt
 
 /**
- * Shared process-wide holder for Akshar's offline linguistic engines so the 50,000-word Nepali
- * lexicon (LibreOffice/MPP LGPL-2.1) and 58,000-word English lexicon (SCOWL) are parsed once and
- * shared cleanly across Romanized Nepali, Devanagari (Bakaman/Alphabet), and English providers.
+ * Shared process-wide holder for Akshar's offline linguistic engines so the bundled Nepali
+ * compact binary lexicon (`akshar_ne_v1.akd`, LibreOffice/MPP LGPL-2.1, with TSV fallback) and
+ * 58,000-word English lexicon (SCOWL) are loaded once on [Dispatchers.IO] and shared cleanly
+ * across Romanized Nepali, Devanagari (Bakaman/Unicode Phonetic/Alphabet), and English providers.
  *
  * Also bridges [DictionaryManager] (Room personal dictionary + Android System User Dictionary)
- * into the pure-Kotlin [UserLexiconOverlay] while keeping rejection learning strictly disabled
- * during private/incognito sessions.
+ * into the pure-Kotlin [UserLexiconOverlay] while keeping rejection learning and usage history
+ * strictly disabled during private/incognito/password sessions.
  */
 object AksharLinguisticsStore {
+    private const val NEPALI_LOCAL_BINARY_DICT_ASSET = "ime/dict/ne_NP/akshar_ne_local.akd"
+    private const val NEPALI_BINARY_DICT_ASSET = "ime/dict/ne_NP/akshar_ne_v1.akd"
     private const val NEPALI_DICT_ASSET = "ime/dict/ne_NP/akshar_ne_v1.tsv"
     private const val ENGLISH_DICT_ASSET = "ime/dict/en_US/akshar_en_v1.tsv"
 
@@ -83,8 +86,9 @@ object AksharLinguisticsStore {
     private var lastSyncedShortcuts: Set<String> = emptySet()
 
     /**
-     * Lazily loads the bundled `ne_NP` and `en_US` TSV dictionaries from APK assets on
-     * [Dispatchers.IO]. Falls back safely to the built-in starter engines if an asset is missing.
+     * Lazily loads the bundled `ne_NP` compact binary lexicon (`AKD1` v1, falling back to TSV)
+     * and `en_US` TSV dictionary from APK assets on [Dispatchers.IO]. Falls back safely to the
+     * built-in starter engines if an asset is missing or corrupt.
      */
     suspend fun ensureLoaded(context: Context) {
         if (assetsLoaded) return
@@ -92,10 +96,7 @@ object AksharLinguisticsStore {
             if (assetsLoaded) return
             withContext(Dispatchers.IO) {
                 val appAssets = (context.applicationContext ?: context).assets
-                val loadedNepali = runCatching {
-                    val tsv = appAssets.readText(NEPALI_DICT_ASSET)
-                    AksharDictionaryLoader.loadNepaliLexicon(tsv, base = NepaliCoreLexicon.default())
-                }.getOrElse { NepaliCoreLexicon.default() }
+                val loadedNepali = loadNepaliFromAssets(appAssets)
 
                 val loadedEnglish = runCatching {
                     val tsv = appAssets.readText(ENGLISH_DICT_ASSET)
@@ -110,6 +111,27 @@ object AksharLinguisticsStore {
                 assetsLoaded = true
             }
         }
+    }
+
+    private fun loadNepaliFromAssets(assets: android.content.res.AssetManager): NepaliCoreLexicon {
+        val base = NepaliCoreLexicon.default()
+        for (binaryAsset in listOf(NEPALI_LOCAL_BINARY_DICT_ASSET, NEPALI_BINARY_DICT_ASSET)) {
+            val loaded = runCatching {
+                val bytes = assets.open(binaryAsset).use { it.readBytes() }
+                AksharDictionaryLoader.loadNepaliBinaryLexicon(
+                    bytes = bytes,
+                    base = base,
+                    verifyChecksum = true,
+                )
+            }.getOrNull()
+            if (loaded != null) {
+                return loaded
+            }
+        }
+        return runCatching {
+            val tsv = assets.readText(NEPALI_DICT_ASSET)
+            AksharDictionaryLoader.loadNepaliLexicon(tsv, base = base)
+        }.getOrElse { base }
     }
 
     /**
@@ -177,6 +199,14 @@ object AksharLinguisticsStore {
         )
     }
 
+    fun recordCommittedWord(word: String, isPrivateSession: Boolean) {
+        if (isPrivateSession) return
+        userOverlay.recordCommittedWord(
+            word = word,
+            isPrivateSession = false,
+        )
+    }
+
     fun recordCommittedBigram(previousWord: String, nextWord: String, isPrivateSession: Boolean) {
         if (isPrivateSession) return
         userOverlay.recordCommittedBigram(
@@ -184,6 +214,15 @@ object AksharLinguisticsStore {
             nextWord = nextWord,
             isPrivateSession = false,
         )
+    }
+
+    /**
+     * Clears locally learned typing history (recency/usage counts, learned bigrams, and
+     * autocorrect rejections) while keeping explicit personal dictionary words, text shortcuts,
+     * and blocked words intact.
+     */
+    fun clearLearnedTypingData() {
+        userOverlay.clearLearnedHistory()
     }
 
     fun blockSuggestion(word: String): Boolean {

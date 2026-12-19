@@ -187,9 +187,14 @@ class NepaliRomanizedProvider(
 
     override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
         if (isPrivateOrSensitiveInput()) return
-        val prev = lastContextWordForLearn ?: return
         val accepted = candidate.text.toString().trim()
-        if (accepted.isNotEmpty() && prev != accepted) {
+        if (accepted.isEmpty()) return
+        AksharLinguisticsStore.recordCommittedWord(
+            word = accepted,
+            isPrivateSession = false,
+        )
+        val prev = lastContextWordForLearn
+        if (prev != null && prev != accepted) {
             AksharLinguisticsStore.recordCommittedBigram(
                 previousWord = prev,
                 nextWord = accepted,
@@ -215,7 +220,7 @@ class NepaliRomanizedProvider(
     override suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {
         val rawTyped = candidate.secondaryText?.toString().orEmpty()
         val rejected = candidate.text.toString()
-        val isPrivate = keyboardManager.activeState.isIncognitoMode
+        val isPrivate = isPrivateOrSensitiveInput()
         if (rawTyped.isNotEmpty() && rejected.isNotEmpty()) {
             AksharLinguisticsStore.recordRejection(
                 rawTyped = rawTyped,

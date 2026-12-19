@@ -32,7 +32,8 @@ import org.akshar.linguistics.UserLexiconOverlay
 enum class GlideRoutingMode {
     /**
      * Swipe/glide detection and trail drawing are strictly suppressed (e.g. Traditional
-     * Nepali Bakaman, Preeti Half-Shift, and Direct Nepali Alphabet layouts).
+     * Nepali Bakaman, Preeti Half-Shift, Nepali Unicode Phonetic, and Direct Nepali Alphabet
+     * layouts).
      */
     DISABLED,
 
@@ -83,13 +84,15 @@ data class ResolvedGlideResult(
  *   (`nepali_romanized`), piping Romanized gesture outputs through [RomanizedNepaliTransliterator]
  *   so swiping Romanized Nepali produces ranked Devanagari candidates.
  * - Automatically suppresses glide detection and trails on Traditional Bakaman
- *   (`nepali_bakaman`, `nepali_bakaman_preeti`) and Direct Nepali Alphabet (`nepali_alphabet`)
+ *   (`nepali_bakaman`, `nepali_bakaman_preeti`), Nepali Unicode Phonetic
+ *   (`nepali_unicode_phonetic`), and Direct Nepali Alphabet (`nepali_alphabet`)
  *   so rapid multi-key tapping never misfires as an accidental swipe.
  */
 object AksharSwipeTypingPolicy {
     val SUPPRESSED_LAYOUT_IDS: Set<String> = setOf(
         "nepali_bakaman",
         "nepali_bakaman_preeti",
+        "nepali_unicode_phonetic",
         "nepali_alphabet",
     )
 

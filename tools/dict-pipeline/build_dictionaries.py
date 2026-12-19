@@ -23,6 +23,12 @@ import urllib.request
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
+_PIPELINE_DIR = Path(__file__).resolve().parent
+if str(_PIPELINE_DIR) not in sys.path:
+    sys.path.insert(0, str(_PIPELINE_DIR))
+
+import akd_compiler  # noqa: E402
+
 # Flag bitmask constants shared across Akshar TSV dictionaries
 FLAG_NONE = 0
 FLAG_OFFENSIVE = 1 << 0  # Bit 0 (value 1): suppress from unsolicited suggestions; never censors explicit typing
@@ -1234,6 +1240,20 @@ def verify_outputs(output_dir: Path) -> int:
                             break
                         t_prev = sk3
 
+            akd_path = locale_dir / "akshar_ne_v1.akd"
+            if not akd_path.exists():
+                errors.append(f"Missing required binary lexicon: {akd_path}")
+            else:
+                try:
+                    akd_info = akd_compiler.verify_akd(akd_path)
+                    expected_words = prov.get("counts", {}).get("total_words")
+                    if expected_words is not None and akd_info["word_count"] != expected_words:
+                        errors.append(
+                            f"{akd_path}: word_count {akd_info['word_count']} != provenance total_words {expected_words}"
+                        )
+                except Exception as exc:
+                    errors.append(f"AKD verification failed for {akd_path}: {exc}")
+
     data_json_path = output_dir / "data.json"
     if not data_json_path.exists():
         errors.append(f"Missing {data_json_path}")
@@ -1406,6 +1426,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         },
     }
 
+    bigram_path: Optional[Path] = None
     if args.extra_bigrams:
         bigram_rows = build_nepali_bigrams(args.extra_bigrams)
         bigram_path = ne_dir / "akshar_ne_bigrams_v1.tsv"
@@ -1419,6 +1440,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "bytes": bigram_path.stat().st_size,
             "entries": len(bigram_rows),
         }
+
+    # Compile AKD1 v1 compact binary lexicon strictly from verified LGPL-2.1 akshar_ne_v1.tsv
+    ne_akd_path = ne_dir / "akshar_ne_v1.akd"
+    akd_stats = akd_compiler.compile_akd_from_files(
+        output_path=ne_akd_path,
+        base_tsv=ne_tsv_path,
+        bigrams_tsvs=[bigram_path] if bigram_path is not None else (),
+        provenance_tag="akshar_ne_v1;license=LGPL-2.1-data;source=mpp-ne-np-v1",
+    )
+    akd_verify = akd_compiler.verify_akd(ne_akd_path)
+    ne_outputs_meta["akshar_ne_v1.akd"] = {
+        "sha256": sha256_file(ne_akd_path),
+        "bytes": ne_akd_path.stat().st_size,
+        "gzip_bytes": akd_stats["gzip_bytes"],
+        "entries": akd_stats["word_count"],
+        "format": "AKD1-v1",
+        "payload_crc32": akd_verify["payload_crc32"],
+    }
 
     if args.extra_trigrams:
         trigram_rows = build_nepali_trigrams(args.extra_trigrams)
@@ -1473,6 +1512,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "flags_bitmask": {
             "1": "OFFENSIVE_OR_NOSUGGEST (suppress unsolicited suggestions; never censors explicit typing)",
             "2": "LIVING_VARIANT (secondary living orthographic variant)",
+            "4": "EXTENDED_VOCABULARY (unranked extended headword in AKD1 binary lexicon)",
+            "8": "COMPOUND (hyphenated Devanagari compound in AKD1 binary lexicon)",
         },
         "sources": {
             key: {

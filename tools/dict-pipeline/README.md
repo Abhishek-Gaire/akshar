@@ -108,5 +108,37 @@ Akshar maintains strict license boundary separation between application source c
 ### `app/src/main/assets/ime/dict/data.json`
 - Compact UTF-8 JSON object `{ "word": freq_1_to_255 }` with lowercase keys derived 100% from SCOWL `en_US` (excluding `NOSUGGEST`-flagged words), preserving compatibility with FlorisBoard `LatinLanguageProvider` callers and tests with full provenance tracked in `en_US/PROVENANCE.json`.
 
+## 5. Vocabulary Processing Pipeline (`process_vocabulary.py`) & Compact Binary Lexicon (`akd_compiler.py`)
+
+### Processing Raw Headword Files (`.txt`, `.json`, `.jsonl`, `.tsv`, `.csv`)
+Use `process_vocabulary.py` to normalize, validate, deduplicate, and classify raw Nepali vocabulary files without modifying the original input:
+
+```bash
+python3 tools/dict-pipeline/process_vocabulary.py \
+  --input /path/to/nepali_headwords.txt \
+  --output-dir local-datasets/my-dataset
+```
+
+- Preserves the original source file untouched and records its SHA-256 hash.
+- For JSON dictionary arrays, extracts **headwords only** (never copies definitions or prose).
+- Normalizes to Unicode NFC, strips BOM/NBSP/ZWSP/control chars, fixes legacy fake vowels, preserves valid contextual `ZWJ`/`ZWNJ` adjacent to Halant (`्`), safely expands valid full-word slash variants while rejecting truncated suffix fragments, preserves short particles and uncommon/literary/Sanskrit words, and outputs:
+  - `single_words.txt`, `compounds.txt`, `multi_word_expressions.txt`, `rejected.tsv`, `processing_report.json`, `processing_report.md`, and `PROVENANCE_TEMPLATE.json` (`"redistribution_confirmed": false` by default).
+
+### Compiling & Verifying Compact `AKD1` v1 Binary Lexicons (`.akd`)
+`build_dictionaries.py` automatically compiles `app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.akd` strictly from verified LGPL-2.1 MPP data (`akshar_ne_v1.tsv`). To compile or verify a standalone/local evaluation `.akd` (kept strictly inside gitignored `local-datasets/` unless redistribution rights are confirmed):
+
+```bash
+python3 tools/dict-pipeline/akd_compiler.py \
+  --base-tsv app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.tsv \
+  --extra-words local-datasets/my-dataset/single_words.txt \
+  --extra-compounds local-datasets/my-dataset/compounds.txt \
+  --extra-mwes local-datasets/my-dataset/multi_word_expressions.txt \
+  --output local-datasets/my-dataset/akshar_ne_local.akd \
+  --verify
+```
+
+- **No invented frequencies:** Unranked extended headwords receive a uniform neutral baseline weight (`35`) with `FLAG_EXTENDED_VOCABULARY` (`bit 2 = 4`) and optional `FLAG_COMPOUND` (`bit 3 = 8`), while verified base frequency entries keep their calibrated weights.
+- **Local-only Android build overlay (optional):** Pass `-Pakshar.localNepaliAkd=/abs/path/to/local.akd` to Gradle to bundle a private local overlay (`ime/dict/ne_NP/akshar_ne_local.akd`) without modifying `src/main/assets/` or committing unconfirmed data to Git.
+
 ### `PROVENANCE.json` (in `ne_NP/` and `en_US/`)
-Records upstream URLs, raw input SHA-256 hashes, output SHA-256 hashes, byte sizes, word-count breakdowns (`unique_valid_roots`, `affix_expanded_words`, `total_words`), license metadata, attribution notices, and `"provisional_frequencies": true`.
+Records upstream URLs, raw input SHA-256 hashes, output SHA-256 hashes (including `akshar_ne_v1.akd` CRC-32 and byte sizes), word-count breakdowns (`unique_valid_roots`, `affix_expanded_words`, `total_words`), license metadata, attribution notices, and `"provisional_frequencies": true`.

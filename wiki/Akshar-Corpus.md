@@ -6,9 +6,8 @@ It exists to solve a core problem in Nepali language technology: growing high-qu
 
 > [!IMPORTANT]
 > **Epistemic Truth & Provenance Notice:**
-> - The project owner has **not** provided a personal Nepali dictionary yet.
-> - The Phase 1 starter lexicon inside `:core:nepali-linguistics` (**1,575 unique Nepali words + 110 bigrams**) is **provisional / auto-generated** (`generated` tier) and serves only as a code-level bootstrap fallback.
-> - The Phase 2 bundled **50,000-word Nepali** (`ne_NP`, LibreOffice/MPP, `LGPL-2.1-only`) and **58,000-word English** (`en_US`, SCOWL Size 60, `SCOWL-Permissive` / `MIT`) dictionaries are **imported** third-party datasets with **provisional frequency weights**.
+> - **Public releases contain ONLY license-verified open data:** the Phase 1 starter fallback (`1,575` Nepali words + `110` bigrams, `generated` / provisional), the bundled **50,000-word Nepali** binary lexicon (`ne_NP/akshar_ne_v1.akd` + `.tsv`, LibreOffice/MPP, `LGPL-2.1-only`, provisional frequencies), and the **58,000-word English** dictionary (`en_US/akshar_en_v1.tsv`, SCOWL Size 60, permissive).
+> - **External evaluation datasets with unconfirmed redistribution rights** (such as locally evaluated headword collections) are strictly gitignored under `local-datasets/` and are **never committed to Git or bundled into public releases** until redistribution rights are formally confirmed.
 > - Long-term community targets (`100k` Nepali words, `200k` Romanized pairs, `50k` sentences, `1M` n-grams, `5k` benchmarks) are **adjustable collection goals**, not completed counts.
 
 ---

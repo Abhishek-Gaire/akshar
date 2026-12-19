@@ -42,11 +42,49 @@ import kotlin.math.ln
  * - bigrams: `previous next weight`, e.g. `मेरो नाम 100`
  * - trigrams: `prevPrev previous next weight`, e.g. `म घर जान्छु 95`
  */
-class NepaliCoreLexicon internal constructor(
-    rawEntries: List<Entry>,
-    rawBigrams: List<Bigram>,
-    rawTrigrams: List<Trigram> = emptyList(),
+class NepaliCoreLexicon private constructor(
+    private val byWord: Map<String, Entry>,
+    /** All in-memory core entries, most frequent first. */
+    val entries: List<Entry>,
+    private val sortedWords: Array<String>,
+    private val bigramsByPrevious: Map<String, Map<String, Int>>,
+    private val trigramsByContext: Map<Pair<String, String>, Map<String, Int>>,
+    internal val binaryIndex: AksharBinaryLexicon?,
+    sharedRomanIndex: Lazy<RomanIndex>?,
 ) {
+
+    internal constructor(
+        rawEntries: List<Entry>,
+        rawBigrams: List<Bigram>,
+        rawTrigrams: List<Trigram> = emptyList(),
+        binaryIndex: AksharBinaryLexicon? = null,
+    ) : this(
+        prepared = prepare(rawEntries, rawBigrams, rawTrigrams),
+        binaryIndex = binaryIndex,
+        sharedRomanIndex = null,
+    )
+
+    private constructor(
+        prepared: Prepared,
+        binaryIndex: AksharBinaryLexicon?,
+        sharedRomanIndex: Lazy<RomanIndex>?,
+    ) : this(
+        byWord = prepared.byWord,
+        entries = prepared.entries,
+        sortedWords = prepared.sortedWords,
+        bigramsByPrevious = prepared.bigramsByPrevious,
+        trigramsByContext = prepared.trigramsByContext,
+        binaryIndex = binaryIndex,
+        sharedRomanIndex = sharedRomanIndex,
+    )
+
+    private class Prepared(
+        val byWord: Map<String, Entry>,
+        val entries: List<Entry>,
+        val sortedWords: Array<String>,
+        val bigramsByPrevious: Map<String, Map<String, Int>>,
+        val trigramsByContext: Map<Pair<String, String>, Map<String, Int>>,
+    )
 
     /**
      * A lexicon word. [flags] is a bit set of [AksharDictionaryLoader] flags, e.g.
@@ -55,6 +93,15 @@ class NepaliCoreLexicon internal constructor(
     data class Entry(val word: String, val frequency: Int, val aliases: List<String>, val flags: Int = 0) {
         /** `true` when the entry must not be offered unsolicited unless offensive words are allowed. */
         val isPossiblyOffensive: Boolean get() = (flags and DictionaryRow.FLAG_POSSIBLY_OFFENSIVE) != 0
+
+        /** `true` when the entry is a secondary living orthographic variant. */
+        val isSecondaryVariant: Boolean get() = (flags and DictionaryRow.FLAG_SECONDARY_VARIANT) != 0
+
+        /** `true` when the entry belongs to extended literary/technical/low-frequency vocabulary. */
+        val isExtendedVocabulary: Boolean get() = (flags and DictionaryRow.FLAG_EXTENDED_VOCABULARY) != 0
+
+        /** `true` when the entry is a compound or hyphenated word. */
+        val isCompound: Boolean get() = (flags and DictionaryRow.FLAG_COMPOUND) != 0
     }
 
     data class Bigram(val previous: String, val next: String, val weight: Int)
@@ -79,52 +126,21 @@ class NepaliCoreLexicon internal constructor(
         val sortedLooseKeyEntries: Array<Entry>,
     )
 
-    private val byWord: Map<String, Entry>
-    private val bigramsByPrevious: Map<String, Map<String, Int>>
-    private val trigramsByContext: Map<Pair<String, String>, Map<String, Int>>
+    /** Romanized phonetic indexes over core in-memory entries only, built lazily on first use. */
+    private val romanIndexLazy: Lazy<RomanIndex> = sharedRomanIndex ?: lazy { buildRomanIndex() }
 
-    /** Unique words in lexicographic (UTF-16) order, used for binary-search prefix lookups. */
-    private val sortedWords: Array<String>
+    private val romanIndex: RomanIndex get() = romanIndexLazy.value
 
-    /** All entries, most frequent first. */
-    val entries: List<Entry>
-
-    init {
-        val merged = LinkedHashMap<String, Entry>()
-        for (e in rawEntries) {
-            val old = merged[e.word]
-            merged[e.word] = if (old == null) {
-                e
-            } else {
-                Entry(
-                    e.word,
-                    maxOf(old.frequency, e.frequency),
-                    (old.aliases + e.aliases).distinct(),
-                    old.flags or e.flags,
-                )
-            }
-        }
-        byWord = merged
-        entries = merged.values.sortedWith(ENTRY_ORDER)
-        sortedWords = merged.keys.toTypedArray().also { it.sort() }
-
-        val bigrams = HashMap<String, MutableMap<String, Int>>()
-        for (b in rawBigrams) {
-            val m = bigrams.getOrPut(b.previous) { LinkedHashMap() }
-            m[b.next] = maxOf(m[b.next] ?: 0, b.weight)
-        }
-        bigramsByPrevious = bigrams
-
-        val trigrams = HashMap<Pair<String, String>, MutableMap<String, Int>>()
-        for (t in rawTrigrams) {
-            val m = trigrams.getOrPut(t.prevPrev to t.previous) { LinkedHashMap() }
-            m[t.next] = maxOf(m[t.next] ?: 0, t.weight)
-        }
-        trigramsByContext = trigrams
-    }
-
-    /** Romanized phonetic indexes, built on first use (Bakaman/Devanagari-only users never pay for them). */
-    private val romanIndex: RomanIndex by lazy { buildRomanIndex() }
+    internal fun withBinaryIndex(binary: AksharBinaryLexicon): NepaliCoreLexicon =
+        NepaliCoreLexicon(
+            byWord = byWord,
+            entries = entries,
+            sortedWords = sortedWords,
+            bigramsByPrevious = bigramsByPrevious,
+            trigramsByContext = trigramsByContext,
+            binaryIndex = binary,
+            sharedRomanIndex = romanIndexLazy,
+        )
 
     private fun buildRomanIndex(): RomanIndex {
         val roman = HashMap<String, String>(entries.size * 2)
@@ -160,37 +176,104 @@ class NepaliCoreLexicon internal constructor(
         )
     }
 
-    val size: Int get() = entries.size
+    val size: Int
+        get() = if (binaryIndex == null) entries.size else maxOf(entries.size, binaryIndex.wordCount)
 
     val bigramCount: Int get() = bigramsByPrevious.values.sumOf { it.size }
 
     val trigramCount: Int get() = trigramsByContext.values.sumOf { it.size }
 
-    operator fun contains(word: String): Boolean = byWord.containsKey(word)
+    operator fun contains(word: String): Boolean =
+        byWord.containsKey(word) || (binaryIndex?.contains(word) == true)
 
-    fun entry(word: String): Entry? = byWord[word]
+    fun entry(word: String): Entry? {
+        val core = byWord[word]
+        val bin = binaryIndex?.entry(word)
+        return mergeEntry(core, bin)
+    }
 
-    fun frequencyOf(word: String): Int = byWord[word]?.frequency ?: 0
+    fun frequencyOf(word: String): Int = entry(word)?.frequency ?: 0
 
     /** `true` when [word] is known and flagged as possibly offensive. */
-    fun isPossiblyOffensive(word: String): Boolean = byWord[word]?.isPossiblyOffensive == true
+    fun isPossiblyOffensive(word: String): Boolean = entry(word)?.isPossiblyOffensive == true
 
     /** Plain romanization of [word] as used for phonetic indexing, or `null` if unknown. */
-    fun romanizationOf(word: String): String? = romanIndex.romanization[word]
+    fun romanizationOf(word: String): String? =
+        romanIndex.romanization[word] ?: if (binaryIndex?.contains(word) == true) NepaliPhonetics.romanize(word) else null
 
     /**
-     * Entries starting with [prefix] (canonical Devanagari), most frequent first.
+     * Entries starting with [prefix] (canonical Devanagari), ranked by [ENTRY_ORDER].
      *
-     * Runs a binary search over the sorted word array and then selects the top [limit] matches by
-     * frequency, so a query against a 50,000-word lexicon touches only the matching range.
+     * Runs a binary search over the sorted core word array (and compact [binaryIndex] when present)
+     * and selects the top [limit] matches, keeping core conversational words ahead of extended
+     * vocabulary while surfacing specific uncommon/literary matches cleanly.
      */
     fun wordsWithPrefix(prefix: String, limit: Int = Int.MAX_VALUE): List<Entry> {
         if (prefix.isEmpty() || limit <= 0) return emptyList()
+        val bin = binaryIndex
         val from = lowerBound(sortedWords, prefix)
         var to = from
         while (to < sortedWords.size && sortedWords[to].startsWith(prefix)) to++
-        if (from == to) return emptyList()
-        return topEntries(to - from, limit) { byWord.getValue(sortedWords[from + it]) }
+
+        if (bin == null) {
+            if (from == to) return emptyList()
+            return topEntries(to - from, limit) { byWord.getValue(sortedWords[from + it]) }
+        }
+
+        val fetchLimit = if (limit > Int.MAX_VALUE - 16) Int.MAX_VALUE else limit + 16
+        val merged = LinkedHashMap<String, Entry>()
+        if (from < to) {
+            val coreTop = topEntries(to - from, fetchLimit) { byWord.getValue(sortedWords[from + it]) }
+            for (e in coreTop) {
+                merged[e.word] = mergeEntry(e, bin.entry(e.word)) ?: e
+            }
+        }
+        for (b in bin.wordsWithPrefix(prefix, fetchLimit)) {
+            if (b.word !in merged) {
+                merged[b.word] = mergeEntry(byWord[b.word], b) ?: b
+            }
+        }
+        if (merged.isEmpty()) return emptyList()
+        val list = merged.values.toList()
+        return topEntries(list.size, limit) { list[it] }
+    }
+
+    /** Multi-word expression (MWE) continuations following [previous] from the compact binary lexicon. */
+    fun mweNextWords(previous: String, limit: Int = 8): List<Pair<String, Int>> =
+        binaryIndex?.mweNextWords(previous, limit).orEmpty()
+
+    /**
+     * Fast Devanagari phonetic-skeleton candidate lookup across the compact binary lexicon
+     * (including single-character skeleton deletions when length >= 4 for nasal/conjunct recovery).
+     */
+    internal fun devaSkeletonCandidates(word: String, limit: Int = 96): List<Entry> {
+        val bin = binaryIndex ?: return emptyList()
+        if (limit <= 0 || word.isEmpty()) return emptyList()
+        val sk = AksharBinaryLexicon.devanagariSkeleton(word)
+        if (sk.isEmpty()) return emptyList()
+
+        val merged = LinkedHashMap<String, Entry>()
+        fun collect(key: String, cap: Int) {
+            for (e in bin.lookupDevanagariSkeleton(key, cap)) {
+                if (e.word !in merged) {
+                    merged[e.word] = mergeEntry(byWord[e.word], e) ?: e
+                }
+            }
+        }
+        collect(sk, limit)
+        if (sk.length >= 4) {
+            val perVariantCap = maxOf(16, limit / 2)
+            val seenVariants = HashSet<String>(sk.length)
+            for (i in sk.indices) {
+                val variant = sk.removeRange(i, i + 1)
+                if (variant.isNotEmpty() && seenVariants.add(variant)) {
+                    collect(variant, perVariantCap)
+                }
+            }
+        }
+        if (merged.isEmpty()) return emptyList()
+        val list = merged.values.toList()
+        return topEntries(list.size, limit) { list[it] }
     }
 
     fun bigramWeight(previous: String, next: String): Int = bigramsByPrevious[previous]?.get(next) ?: 0
@@ -249,58 +332,228 @@ class NepaliCoreLexicon internal constructor(
         return result
     }
 
-    /** Phonetic lookup of a lowercase Latin token against romanizations and aliases. */
+    /** Phonetic lookup of a lowercase Latin token against core romanizations, aliases, and binary index. */
     internal fun lookupRomanized(input: String): List<RomanMatch> {
         val lower = input.lowercase()
         val queryKeys = NepaliPhonetics.looseKeys(lower)
         if (queryKeys.isEmpty()) return emptyList()
         val index = romanIndex
-        val candidates = LinkedHashSet<Entry>()
-        for (qk in queryKeys) {
-            index.looseIndex[qk]?.let { candidates.addAll(it) }
-            index.skeletonIndex[NepaliPhonetics.skeleton(qk)]?.let { candidates.addAll(it) }
+        val bin = binaryIndex
+        val candidates = LinkedHashMap<String, Entry>()
+        var hasExactLooseHit = false
+
+        fun addCore(list: List<Entry>?, exactLoose: Boolean) {
+            if (list.isNullOrEmpty()) return
+            if (exactLoose) hasExactLooseHit = true
+            for (e in list) {
+                if (e.word !in candidates) {
+                    candidates[e.word] = mergeEntry(e, bin?.entry(e.word)) ?: e
+                }
+            }
         }
 
-        val result = ArrayList<RomanMatch>()
-        for (e in candidates) {
+        fun addBinary(list: List<Entry>, exactLoose: Boolean) {
+            if (list.isEmpty()) return
+            if (exactLoose) hasExactLooseHit = true
+            for (e in list) {
+                if (e.word !in candidates) {
+                    candidates[e.word] = mergeEntry(byWord[e.word], e) ?: e
+                }
+            }
+        }
+
+        for (qk in queryKeys) {
+            addCore(index.looseIndex[qk], exactLoose = true)
+            if (bin != null) {
+                addBinary(bin.lookupRomanLooseKey(qk, BINARY_ROMAN_LIMIT), exactLoose = true)
+            }
+            val sk = NepaliPhonetics.skeleton(qk)
+            addCore(index.skeletonIndex[sk], exactLoose = false)
+            if (bin != null) {
+                addBinary(bin.lookupRomanSkeleton(sk, BINARY_ROMAN_LIMIT), exactLoose = false)
+            }
+        }
+
+        // Romanized typo recovery when exact loose-key hits are empty on tokens >= 4 chars.
+        val typoQualityByWord = if (!hasExactLooseHit && lower.length >= 4) {
+            val map = HashMap<String, Double>()
+            fun probeTypo(variantKey: String, typoQuality: Double) {
+                index.looseIndex[variantKey]?.forEach { e ->
+                    if (e.word !in candidates) {
+                        candidates[e.word] = mergeEntry(e, bin?.entry(e.word)) ?: e
+                    }
+                    val old = map[e.word]
+                    if (old == null || typoQuality > old) map[e.word] = typoQuality
+                }
+                if (bin != null) {
+                    for (e in bin.lookupRomanLooseKey(variantKey, BINARY_TYPO_LIMIT)) {
+                        if (e.word !in candidates) {
+                            candidates[e.word] = mergeEntry(byWord[e.word], e) ?: e
+                        }
+                        val old = map[e.word]
+                        if (old == null || typoQuality > old) map[e.word] = typoQuality
+                    }
+                }
+            }
+
+            val seenVariants = HashSet<String>()
+            for (qk in queryKeys) {
+                if (qk.length >= 4) {
+                    val transQ = if (qk.length >= 5) TYPO_TRANSPOSITION_LONG_QUALITY else TYPO_TRANSPOSITION_SHORT_QUALITY
+                    val chars = qk.toCharArray()
+                    for (i in 0 until chars.size - 1) {
+                        if (chars[i] == chars[i + 1]) continue
+                        val tmp = chars[i]
+                        chars[i] = chars[i + 1]
+                        chars[i + 1] = tmp
+                        val swapped = chars.concatToString()
+                        chars[i + 1] = chars[i]
+                        chars[i] = tmp
+                        if (seenVariants.add(swapped)) probeTypo(swapped, transQ)
+                    }
+                }
+                if (qk.length >= 6) {
+                    for (i in qk.indices) {
+                        val deleted = qk.removeRange(i, i + 1)
+                        if (deleted.length >= 5 && seenVariants.add(deleted)) {
+                            probeTypo(deleted, TYPO_DELETION_QUALITY)
+                        }
+                    }
+                }
+            }
+            map
+        } else {
+            null
+        }
+
+        val result = ArrayList<RomanMatch>(candidates.size)
+        for (e in candidates.values) {
+            val r = index.romanization[e.word] ?: NepaliPhonetics.romanize(e.word)
+            val wordKeys = index.looseKeysByWord[e.word] ?: run {
+                val k = NepaliPhonetics.looseKey(r)
+                if (k.isEmpty()) emptyList() else listOf(k)
+            }
             var quality = 0.0
-            for (k in index.looseKeysByWord[e.word].orEmpty()) {
+            for (k in wordKeys) {
                 for (qk in queryKeys) {
                     val q = NepaliPhonetics.similarity(qk, k)
                     if (q > quality) quality = q
                 }
             }
+            val typoQ = typoQualityByWord?.get(e.word)
+            if (typoQ != null && typoQ > quality) quality = typoQ
             if (quality < MIN_MATCH_QUALITY) continue
-            val r = index.romanization[e.word].orEmpty()
             val autoExact = lower == r || (r.endsWith("a") && lower == r.dropLast(1))
             result.add(RomanMatch(e, quality, lower in e.aliases, autoExact))
         }
         return result
     }
 
-    /** Entries one of whose phonetic keys strictly extends [looseKey], most frequent first. */
+    /** Entries one of whose phonetic keys strictly extends [looseKey], ranked by [ENTRY_ORDER]. */
     internal fun romanPrefixCompletions(looseKey: String, limit: Int): List<Entry> {
         if (looseKey.isEmpty() || limit <= 0) return emptyList()
         val index = romanIndex
+        val bin = binaryIndex
         val keys = index.sortedLooseKeys
         val from = lowerBound(keys, looseKey)
-        val seen = LinkedHashSet<Entry>()
+        val merged = LinkedHashMap<String, Entry>()
         var i = from
         while (i < keys.size && keys[i].startsWith(looseKey)) {
-            if (keys[i].length > looseKey.length) seen.add(index.sortedLooseKeyEntries[i])
+            if (keys[i].length > looseKey.length) {
+                val e = index.sortedLooseKeyEntries[i]
+                if (e.word !in merged) {
+                    merged[e.word] = mergeEntry(e, bin?.entry(e.word)) ?: e
+                }
+            }
             i++
         }
-        if (seen.isEmpty()) return emptyList()
-        val list = seen.toList()
+        if (bin != null) {
+            val binLimit = if (limit > Int.MAX_VALUE - 8) Int.MAX_VALUE else limit + 8
+            for (e in bin.romanPrefixEntriesInternal(looseKey, binLimit, strictlyLonger = true)) {
+                if (e.word !in merged) {
+                    merged[e.word] = mergeEntry(byWord[e.word], e) ?: e
+                }
+            }
+        }
+        if (merged.isEmpty()) return emptyList()
+        val list = merged.values.toList()
         return topEntries(list.size, limit) { list[it] }
+    }
+
+    private fun mergeEntry(core: Entry?, bin: Entry?): Entry? {
+        if (core == null) return bin
+        if (bin == null) return core
+        val combinedFlags = core.flags or bin.flags
+        val mergedFlags = if (!core.isExtendedVocabulary) {
+            combinedFlags and DictionaryRow.FLAG_EXTENDED_VOCABULARY.inv()
+        } else {
+            combinedFlags
+        }
+        return Entry(
+            word = core.word,
+            frequency = maxOf(core.frequency, bin.frequency),
+            aliases = core.aliases,
+            flags = mergedFlags,
+        )
     }
 
     companion object {
         internal const val MIN_MATCH_QUALITY = 0.6
 
+        private const val BINARY_ROMAN_LIMIT = 64
+        private const val BINARY_TYPO_LIMIT = 16
+        private const val TYPO_TRANSPOSITION_LONG_QUALITY = 0.78
+        private const val TYPO_TRANSPOSITION_SHORT_QUALITY = 0.74
+        private const val TYPO_DELETION_QUALITY = 0.74
+
         private val WHITESPACE = Regex("\\s+")
 
-        private val ENTRY_ORDER: Comparator<Entry> = compareByDescending<Entry> { it.frequency }.thenBy { it.word }
+        internal val ENTRY_ORDER: Comparator<Entry> =
+            compareBy<Entry> { it.isExtendedVocabulary }
+                .thenByDescending { it.frequency }
+                .thenBy { it.word }
+
+        private fun prepare(
+            rawEntries: List<Entry>,
+            rawBigrams: List<Bigram>,
+            rawTrigrams: List<Trigram>,
+        ): Prepared {
+            val merged = LinkedHashMap<String, Entry>()
+            for (e in rawEntries) {
+                val old = merged[e.word]
+                merged[e.word] = if (old == null) {
+                    e
+                } else {
+                    val combinedFlags = old.flags or e.flags
+                    val resolvedFlags = if (!old.isExtendedVocabulary || !e.isExtendedVocabulary) {
+                        combinedFlags and DictionaryRow.FLAG_EXTENDED_VOCABULARY.inv()
+                    } else {
+                        combinedFlags
+                    }
+                    Entry(
+                        e.word,
+                        maxOf(old.frequency, e.frequency),
+                        (old.aliases + e.aliases).distinct(),
+                        resolvedFlags,
+                    )
+                }
+            }
+            val sortedEntries = merged.values.sortedWith(ENTRY_ORDER)
+            val sortedWordArray = merged.keys.toTypedArray().also { it.sort() }
+
+            val bigrams = HashMap<String, MutableMap<String, Int>>()
+            for (b in rawBigrams) {
+                val m = bigrams.getOrPut(b.previous) { LinkedHashMap() }
+                m[b.next] = maxOf(m[b.next] ?: 0, b.weight)
+            }
+
+            val trigrams = HashMap<Pair<String, String>, MutableMap<String, Int>>()
+            for (t in rawTrigrams) {
+                val m = trigrams.getOrPut(t.prevPrev to t.previous) { LinkedHashMap() }
+                m[t.next] = maxOf(m[t.next] ?: 0, t.weight)
+            }
+            return Prepared(merged, sortedEntries, sortedWordArray, bigrams, trigrams)
+        }
 
         private val DEFAULT: NepaliCoreLexicon by lazy {
             fromText(

@@ -1,4 +1,10 @@
+<!--
+  Copyright (C) 2026 The Akshar Contributors
+  Licensed under the Apache License, Version 2.0
+-->
 <script lang="ts">
+	import NepaliLayoutComparison from '$lib/components/NepaliLayoutComparison.svelte';
+	import NepaliUnicodePhoneticPreview from '$lib/components/NepaliUnicodePhoneticPreview.svelte';
 	import { pickText } from '$lib/i18n';
 	import { usePreferences } from '$lib/preferences.svelte';
 
@@ -21,9 +27,14 @@
 			desc: 'Hybrid phonetic syllable lattice + lexicon handling informal Nepali chat spellings (chha/cha/xa, hunchha/hunxa, ramro/raamro), English code-switching preservation, and URL/email/@handle bypass.'
 		},
 		{
+			badge: 'Community Requested',
+			title: 'Direct Nepali Unicode Phonetic (युनिकोड ध्वन्यात्मक)',
+			desc: 'MPP Nepali Unicode Romanized mobile 11-11-8 grid (nepali_unicode_phonetic) with 30 Normal + 30 Shift direct Devanagari keys mapped phonetically to QWERTY - emitting pure NFC Unicode with zero U+25CC.'
+		},
+		{
 			badge: 'Beginner Friendly',
 			title: 'Direct Nepali Alphabet & English QWERTY',
-			desc: 'Intuitive Direct Devanagari Alphabet layout for new typists alongside fast English QWERTY, one-tap globe switching, and dedicated Nepali (०–९) / English (0–9) numeral & symbol pads.'
+			desc: 'Intuitive Direct Devanagari Alphabet layout for new typists alongside fast English US QWERTY, one-tap globe switching, and dedicated Nepali (०-९) / English (0-9) numeral & symbol pads.'
 		},
 		{
 			badge: 'Devanagari Engineering',
@@ -37,8 +48,8 @@
 		},
 		{
 			badge: 'Nepali Utilities',
-			title: 'Bikram Sambat & Preeti ↔ Unicode Tools',
-			desc: 'Built-in Bikram Sambat (वि.सं.) calendar/date insertion utilities, Nepali formal greeting & administrative snippets, and dedicated Preeti ↔ Unicode text conversion tools in the shared core.'
+			title: 'Bikram Sambat & Preeti <-> Unicode Tools',
+			desc: 'Built-in Bikram Sambat (वि.सं.) calendar/date insertion utilities, Nepali formal greeting & administrative snippets, and dedicated Preeti <-> Unicode text conversion tools in the shared core.'
 		},
 		{
 			badge: 'Privacy Hardening',
@@ -59,7 +70,7 @@
 			full: 'Declared for optional connected tools'
 		},
 		{
-			capability: 'Traditional Bakaman, Preeti mode, Romanized, Alphabet, QWERTY',
+			capability: 'Bakaman, Preeti mode, Romanized, Unicode Phonetic, Alphabet, English US',
 			offline: '100% Included Offline',
 			full: '100% Included Offline'
 		},
@@ -69,7 +80,7 @@
 			full: '100% Included Offline'
 		},
 		{
-			capability: 'Bikram Sambat, Preeti ↔ Unicode, Clipboard Privacy, Snygg Themes',
+			capability: 'Bikram Sambat, Preeti <-> Unicode, Clipboard Privacy, Snygg Themes',
 			offline: '100% Included Offline',
 			full: '100% Included Offline'
 		},
@@ -102,32 +113,67 @@
 
 <section class="page-header">
 	<div class="container">
-		<span class="eyebrow">Capabilities &amp; Editions</span>
-		<h1>{pickText(prefs.locale, 'Designed for real Nepali typing', 'वास्तविक नेपाली टाइपिङका लागि निर्मित')}</h1>
+		<span class="eyebrow">
+			{pickText(prefs.locale, 'Capabilities, Layouts & Editions', 'सुविधा, लेआउट र संस्करणहरू')}
+		</span>
+		<h1>
+			{pickText(prefs.locale, 'Designed for real Nepali typing', 'वास्तविक नेपाली टाइपिङका लागि निर्मित')}
+		</h1>
 		<p class="lead">
-			From professional Bakaman and Preeti journalists to everyday bilingual Romanized Nepali
-			messaging, Akshar treats Devanagari as a first-class script - not an afterthought.
+			{pickText(
+				prefs.locale,
+				'From Traditional Bakaman and Preeti journalists to Direct Unicode Phonetic and smart bilingual Romanized Nepali messaging, Akshar treats Devanagari as a first-class script - not an afterthought.',
+				'परम्परागत बकमान र प्रीति प्रयोगकर्तादेखि प्रत्यक्ष युनिकोड ध्वन्यात्मक र स्मार्ट रोमनाइज्ड नेपाली सन्देशसम्म, अक्षरले देवनागरीलाई प्रथम श्रेणीको लिपिका रूपमा निर्माण गरेको छ।'
+			)}
 		</p>
 	</div>
 </section>
 
 <section class="container stack-lg">
-	<div class="grid-3">
-		{#each featureCards as card (card.title)}
-			<article class="card stack-sm">
-				<span class="badge badge-crimson" style="align-self: flex-start;">{card.badge}</span>
-				<h3>{card.title}</h3>
-				<p style="margin: 0; font-size: 0.93rem;">{card.desc}</p>
-			</article>
-		{/each}
+	<NepaliLayoutComparison showTryLinks={true} />
+
+	<div id="unicode-phonetic-preview" class="stack-md">
+		<NepaliUnicodePhoneticPreview showPlaygroundLink={true} />
 	</div>
 
 	<div class="stack-md">
 		<div>
-			<h2>Strict Offline Edition vs. Full Edition</h2>
+			<h2>{pickText(prefs.locale, 'Core Capabilities', 'मुख्य क्षमताहरू')}</h2>
 			<p>
-				Two Android builds from one open-source codebase - so privacy-first users get an OS-enforced
-				zero-network guarantee while mainstream users can opt into voice or handwriting tools.
+				{pickText(
+					prefs.locale,
+					'Every layout shares Akshar offline Devanagari composition, deletion, and privacy guarantees.',
+					'हरेक लेआउटले अक्षरको अफलाइन देवनागरी संयोजन, मेटाउने प्रणाली र गोपनीयता सुरक्षा साझा गर्छन्।'
+				)}
+			</p>
+		</div>
+
+		<div class="grid-3">
+			{#each featureCards as card (card.title)}
+				<article class="card stack-sm">
+					<span class="badge badge-crimson" style="align-self: flex-start;">{card.badge}</span>
+					<h3>{card.title}</h3>
+					<p style="margin: 0; font-size: 0.93rem;">{card.desc}</p>
+				</article>
+			{/each}
+		</div>
+	</div>
+
+	<div class="stack-md">
+		<div>
+			<h2>
+				{pickText(
+					prefs.locale,
+					'Strict Offline Edition vs. Full Edition',
+					'पूर्ण अफलाइन संस्करण र पूर्ण संस्करणको तुलना'
+				)}
+			</h2>
+			<p>
+				{pickText(
+					prefs.locale,
+					'Two Android builds from one open-source codebase - so privacy-first users get an OS-enforced zero-network guarantee while mainstream users can opt into voice or handwriting tools.',
+					'एउटै खुला-स्रोत कोडबेसबाट दुई एन्ड्रोइड बिल्ड - ताकि गोपनीयता-प्रथम प्रयोगकर्ताले शून्य इन्टरनेट अनुमतिको सुनिश्चितता पाउन सकून्।'
+				)}
 			</p>
 		</div>
 
@@ -135,9 +181,9 @@
 			<table>
 				<thead>
 					<tr>
-						<th>Capability</th>
-						<th>Strict Offline Edition</th>
-						<th>Full Edition</th>
+						<th>{pickText(prefs.locale, 'Capability', 'सुविधा')}</th>
+						<th>{pickText(prefs.locale, 'Strict Offline Edition', 'पूर्ण अफलाइन संस्करण')}</th>
+						<th>{pickText(prefs.locale, 'Full Edition', 'पूर्ण संस्करण')}</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -154,8 +200,14 @@
 	</div>
 
 	<div class="row-wrap">
-		<a href="/download" class="btn btn-primary">Download Alpha APKs</a>
-		<a href="/playground" class="btn btn-secondary">Try Romanized Playground</a>
-		<a href="/privacy" class="btn btn-ghost">Read Privacy Guarantees</a>
+		<a href="/download" class="btn btn-primary">
+			{pickText(prefs.locale, 'Download Alpha APKs', 'अल्फा APK डाउनलोड गर्नुहोस्')}
+		</a>
+		<a href="/playground" class="btn btn-secondary">
+			{pickText(prefs.locale, 'Open Interactive Playground', 'प्रत्यक्ष प्रयोगशाला खोल्नुहोस्')}
+		</a>
+		<a href="/privacy" class="btn btn-ghost">
+			{pickText(prefs.locale, 'Read Privacy Guarantees', 'गोपनीयता प्रतिबद्धता पढ्नुहोस्')}
+		</a>
 	</div>
 </section>

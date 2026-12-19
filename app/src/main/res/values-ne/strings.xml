@@ -1195,7 +1195,7 @@
     <string name="akshar__translate__tap_notice">ट्याप गरेपछि मात्र अनुवाद - किस्ट्रोक कहिल्यै स्वतः पठाइँदैन।</string>
 
     <!-- Akshar keyboard height, layout controls & settings discoverability -->
-    <string name="akshar__home__localization__summary">नेपाली (बकमान, प्रीति, रोमनाइज्ड, वर्णमाला), अङ्ग्रेजी र लेआउट परिवर्तन</string>
+    <string name="akshar__home__localization__summary">नेपाली (बकमान, रोमनाइज्ड, युनिकोड ध्वन्यात्मक, वर्णमाला, प्रीति), अङ्ग्रेजी र लेआउट परिवर्तन</string>
     <string name="akshar__home__theme__summary">दिन र रातका थिम, अक्षर शैली, Material You र कुञ्जी किनारा</string>
     <string name="akshar__home__keyboard__summary">किबोर्ड उचाइ, चौडाइ, एक-हाते मोड, अङ्क पङ्क्ति, फन्ट आकार, ध्वनि र कम्पन</string>
     <string name="akshar__home__smartbar__summary">सुझाव पट्टी, १-ट्याप पूर्ववत चिप र द्रुत कार्य उपकरणपट्टी</string>
@@ -1214,7 +1214,7 @@
     <string name="akshar__keyboard__height__size_compact">सङ्कुचित</string>
     <string name="akshar__keyboard__height__size_normal">सामान्य</string>
     <string name="akshar__keyboard__height__size_tall">अग्लो</string>
-    <string name="akshar__keyboard__height__sync_hint">किबोर्डको प्रत्यक्ष आकार बदल्ने उपकरणसँग समक्रमण हुन्छ। बकमान, रोमनाइज्ड, वर्णमाला र अङ्ग्रेजी बदल्दा उचाइ स्थिर रहन्छ।</string>
+    <string name="akshar__keyboard__height__sync_hint">किबोर्डको प्रत्यक्ष आकार बदल्ने उपकरणसँग समक्रमण हुन्छ। बकमान, रोमनाइज्ड, युनिकोड ध्वन्यात्मक, वर्णमाला र अङ्ग्रेजी बदल्दा उचाइ स्थिर रहन्छ।</string>
     <string name="akshar__keyboard__width__label">किबोर्ड चौडाइ</string>
     <string name="akshar__keyboard__width__summary">ठाडो (Portrait): {portrait}% / तेर्सो (Landscape): {landscape}%</string>
     <string name="akshar__keyboard__width__dialog_title">किबोर्ड चौडाइ</string>
@@ -1237,7 +1237,7 @@
     <string name="akshar__state__on">सक्रिय</string>
     <string name="akshar__state__off">बन्द</string>
 
-    <string name="akshar__glide__info">स्वाइप टाइपिङ अङ्ग्रेजी QWERTY र रोमनाइज्ड नेपालीमा अफलाइन चल्छ (देवनागरी शब्दहरू दिन्छ)। बकमान, प्रीति र नेपाली वर्णमालामा गल्ती स्वाइप रोक्न स्वतः बन्द रहन्छ।</string>
+    <string name="akshar__glide__info">स्वाइप टाइपिङ अङ्ग्रेजी QWERTY र रोमनाइज्ड नेपालीमा अफलाइन चल्छ (देवनागरी शब्दहरू दिन्छ)। बकमान, प्रीति, नेपाली युनिकोड ध्वन्यात्मक र नेपाली वर्णमालामा गल्ती स्वाइप रोक्न स्वतः बन्द रहन्छ।</string>
     <string name="akshar__glide__show_preview__summary">यसका लागि टाइपिङ सेटिङमा शब्द सुझाव सक्रिय हुनुपर्छ</string>
     <string name="akshar__typing__swipe_shortcut__summary_enabled">अङ्ग्रेजी र रोमनाइज्ड नेपालीमा सक्रिय - मिलाउन ट्याप गर्नुहोस्</string>
     <string name="akshar__typing__swipe_shortcut__summary_disabled">बन्द - स्वाइप टाइपिङ सक्रिय गर्न ट्याप गर्नुहोस्</string>
@@ -1258,6 +1258,31 @@
     <string name="akshar__localization__restore_defaults__label">पूर्वनिर्धारित नेपाली र अङ्ग्रेजी लेआउट फर्काउनुहोस्</string>
     <string name="akshar__localization__restore_defaults__summary">बकमान, रोमनाइज्ड नेपाली, वर्णमाला र अङ्ग्रेजी (US) उपलब्ध छन् भनी सुनिश्चित गर्नुहोस्</string>
     <string name="akshar__localization__restore_defaults__toast">पूर्वनिर्धारित अक्षर लेआउटहरू फर्काइयो</string>
+    <string name="akshar__localization__layouts_group__title">नेपाली र अङ्ग्रेजी लेआउटहरू</string>
+    <string name="akshar__localization__unicode_note">सबै नेपाली लेआउटहरूले मानक युनिकोड देवनागरी पाठ तयार पार्छन्। तलबाट एक वा बढी व्यवस्था छान्नुहोस्।</string>
+    <string name="akshar__localization__community_requested_badge">समुदायको अनुरोध</string>
+    <string name="akshar__localization__layout_bakaman__title">नेपाली - बकमान</string>
+    <string name="akshar__localization__layout_bakaman__desc">परम्परागत बकमान व्यवस्था</string>
+    <string name="akshar__localization__layout_romanized__title">नेपाली - रोमनाइज्ड</string>
+    <string name="akshar__localization__layout_romanized__desc">अङ्ग्रेजी अक्षरबाट नेपाली टाइप गर्नुहोस्</string>
+    <string name="akshar__localization__layout_unicode_phonetic__title">नेपाली - युनिकोड ध्वन्यात्मक</string>
+    <string name="akshar__localization__layout_unicode_phonetic__desc">प्रत्यक्ष युनिकोड ध्वन्यात्मक व्यवस्था</string>
+    <string name="akshar__localization__layout_alphabet__title">नेपाली - वर्णमाला</string>
+    <string name="akshar__localization__layout_alphabet__desc">वर्णानुक्रममा राखिएका नेपाली अक्षरहरू</string>
+    <string name="akshar__localization__layout_preeti__title">नेपाली - प्रीति / बकमान</string>
+    <string name="akshar__localization__layout_preeti__desc">प्रीति आधा-व्यञ्जन Shift कुञ्जीसहितको बकमान</string>
+    <string name="akshar__localization__layout_english__title">अङ्ग्रेजी - US</string>
+    <string name="akshar__localization__layout_english__desc">मानक QWERTY किबोर्ड</string>
+    <string name="akshar__localization__preview_normal">सामान्य</string>
+    <string name="akshar__localization__preview_shift">Shift</string>
+    <string name="akshar__localization__preview_show_full">पूरा ३-पङ्क्ति पूर्वावलोकन</string>
+    <string name="akshar__localization__preview_hide_full">पूरा पूर्वावलोकन लुकाउनुहोस्</string>
+    <string name="akshar__localization__cannot_disable_last_layout">कम्तीमा एउटा किबोर्ड लेआउट सक्रिय रहनुपर्छ</string>
+    <string name="akshar__setup__choose_layouts_btn">नेपाली लेआउट छान्नुहोस् (बकमान, रोमनाइज्ड, युनिकोड ध्वन्यात्मक...)</string>
+    <string name="akshar__dictionary__clear_learned__label">सिकेको टाइपिङ डेटा मेटाउनुहोस्</string>
+    <string name="akshar__dictionary__clear_learned__summary">स्थानीय रूपमा सिकेको शब्द प्रयोग, सन्दर्भ र पूर्ववत इतिहास रिसेट गर्नुहोस् (व्यक्तिगत शब्दहरू सुरक्षित रहन्छन्)</string>
+    <string name="akshar__dictionary__clear_learned__confirm">स्थानीय रूपमा सिकेको शब्द प्रयोग, सन्दर्भ जोडी र स्वतः सुधार अस्वीकृति इतिहास मेटाउने हो? तपाईंले सुरक्षित गरेका व्यक्तिगत शब्दकोश र सर्टकटहरू हट्ने छैनन्।</string>
+    <string name="akshar__dictionary__clear_learned__toast">सिकेको टाइपिङ डेटा मेटाइयो</string>
     <string name="akshar__swipe_action__show_subtype_picker">अक्षर लेआउट छनोटकर्ता देखाउनुहोस्</string>
     <string name="akshar__media__pinned_emojis_name">पिन गरिएका इमोजीहरू</string>
     <string name="akshar__media__emoji_history_name">इमोजी इतिहास</string>
