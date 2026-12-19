@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -40,13 +40,13 @@ jobs:
           fi
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: 17
           distribution: temurin
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           validate-wrappers: true
 
@@ -68,12 +68,12 @@ jobs:
       - name: Run KMP & Android Unit Tests
         run: |
           ./gradlew :core:nepali-linguistics:jvmTest :lib:kotlin:test
-          ./gradlew :app:testOfflineDebugUnitTest
+          ./gradlew :app:testOfflineDebugUnitTest :app:testFullDebugUnitTest
 
       - name: Build Installable Strict Offline & Full Debug APKs
         run: ./gradlew assembleOfflineDebug assembleFullDebug
 
-      - name: Verify Strict Offline APK manifest has zero INTERNET permission
+      - name: Verify Strict Offline APK manifest has zero INTERNET & zero RECORD_AUDIO permission
         run: |
           MERGED=$(find app/build/intermediates/merged_manifests/offlineDebug -name AndroidManifest.xml | head -n 1)
           test -n "$MERGED"
@@ -81,7 +81,11 @@ jobs:
             echo "ERROR: Unexpected INTERNET permission in Strict Offline APK!"
             exit 1
           fi
-          echo "Verified: Strict Offline APK contains zero INTERNET permission."
+          if grep -q "android.permission.RECORD_AUDIO" "$MERGED"; then
+            echo "ERROR: Unexpected RECORD_AUDIO permission in Strict Offline APK!"
+            exit 1
+          fi
+          echo "Verified: Strict Offline APK contains zero INTERNET and zero RECORD_AUDIO permissions."
 
       - name: Stage Direct Installable APK Assets & Checksums
         run: |
