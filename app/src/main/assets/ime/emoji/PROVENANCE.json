@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "locale": "ne-NP",
+  "dataset_version": "akshar_emoji_ne_v1",
+  "generated_date_utc": "2026-12-19",
+  "license": "Unicode-3.0",
+  "license_spdx": "Unicode-3.0",
+  "attribution": "Unicode CLDR v48 Nepali emoji annotations (annotations/ne.xml), Copyright (C) 1991-2026 Unicode, Inc., licensed under Unicode License v3 (Unicode-3.0), augmented with Akshar-contributed Romanized Nepali search aliases and everyday English keywords (Apache-2.0 / Unicode-3.0 compatible).",
+  "sources": {
+    "cldr_ne_annotations": {
+      "dataset": "Unicode CLDR v48 annotations/ne.xml & annotationsDerived/ne.xml",
+      "url": "https://github.com/unicode-org/cldr/blob/release-48/common/annotations/ne.xml",
+      "license": "Unicode-3.0"
+    },
+    "akshar_romanized_aliases": {
+      "description": "Clean-room Romanized Nepali phonetic search aliases (e.g. khusi, mutu, namaste, nepal, chiya, himal, phul, jhanda, haso, maya, khana, momo, diyo, janmadin, ramro, dhanyabad) curated by The Akshar Contributors.",
+      "license": "Apache-2.0"
+    }
+  },
+  "format": {
+    "type": "tsv",
+    "encoding": "UTF-8 (NFC)",
+    "columns": [
+      "emoji",
+      "nepali_name",
+      "nepali_keywords (pipe-separated)",
+      "romanized_keywords (pipe-separated)",
+      "english_keywords (pipe-separated)"
+    ]
+  },
+  "counts": {
+    "total_entries": 267
+  },
+  "outputs": {
+    "akshar_emoji_ne.tsv": {
+      "sha256": "da44759fa8385bc5155737e794b7c184c56bc245f787b0e184b27e6aefa4f88a",
+      "bytes": 50614,
+      "entries": 267
+    }
+  }
+}

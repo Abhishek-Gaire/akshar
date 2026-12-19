@@ -1,0 +1,281 @@
+# Akshar Offline Nepali Emoji Search Index (v1)
+# Source: Unicode CLDR v48 annotations/ne.xml (Copyright (C) 1991-2026 Unicode, Inc., License: Unicode-3.0)
+# Augmented with clean Romanized Nepali search aliases and everyday English keywords.
+# Format (TSV): emoji<TAB>nepali_name<TAB>nepali_keywords<TAB>romanized_keywords<TAB>english_keywords
+#
+# === Faces & Emotions ===
+😀	हँसिलो अनुहार	खुसी|हाँसो|मुस्कान|हँसिलो|अनुहार|आनन्द	khusi|khushi|haso|hanso|muskan|hasilo|ramro|smile|happy	grinning face|happy|smile|cheerful|joy
+😃	ठूलो आँखा भएको हँसिलो अनुहार	खुसी|हाँसो|मुस्कान|हँसिलो|राम्रो	khusi|haso|muskan|ramro|smile|happy	grinning face with big eyes|happy|smile|yay
+😄	मुस्कुराउँदो आँखा भएको अनुहार	खुसी|हाँसो|मुस्कान|आनन्द|रमाइलो	khusi|haso|muskan|ramailo|happy|laugh	grinning face with smiling eyes|happy|smile|laugh
+😁	दाँत देखाएर हाँस्ने अनुहार	खुसी|हाँसो|दाँत|मुस्कान|उत्साह	khusi|haso|daat|muskan|happy|grin	beaming face with smiling eyes|beaming|grin|happy|smile
+😆	आँखा चिम्लेर हाँस्ने अनुहार	हाँसो|खुसी|रमाइलो|मजाक|हाहा	haso|khusi|ramailo|majak|haha|laugh	grinning squinting face|laugh|haha|happy|lol
+😅	पसिना सहित हाँस्ने अनुहार	हाँसो|पसिना|राहत|नर्भस|लाज	haso|pasina|rahat|laaj|sweat|relief	grinning face with sweat|sweat|nervous|relief|smile
+🤣	भूइँमा लडीबुडी हाँस्ने अनुहार	हाँसो|मजाक|अति हाँसो|रमाइलो|आँसु	haso|majak|ramailo|rofl|haha|laugh	rolling on the floor laughing|rofl|funny|laugh|hilarious
+😂	खुसीको आँसु सहित हाँस्ने अनुहार	हाँसो|खुसी|आँसु|मजाक|रमाइलो|हाहा	haso|hanso|khusi|aasu|majak|haha|laugh|funny	face with tears of joy|laugh|funny|joy|lol|tears
+🙂	हल्का मुस्कुराउने अनुहार	मुस्कान|खुसी|सामान्य|राम्रो	muskan|khusi|ramro|thik|smile|happy	slightly smiling face|smile|happy|okay
+🙃	उल्टो अनुहार	उल्टो|मजाक|रमाइलो|चञ्चल	ulto|majak|ramailo|silly	upside-down face|silly|sarcasm|upside-down
+😉	आँखा झिम्क्याउने अनुहार	आँखा झिम्क्याउने|इशारा|मजाक|चतुर	aakha|ishara|majak|wink	winking face|wink|flirt|joke
+😊	लजाएर मुस्कुराउने अनुहार	खुसी|मुस्कान|लजाउने|राम्रो|धन्यवाद|प्यारो	khusi|muskan|laj|ramro|dhanyabad|pyaro|blush|smile	smiling face with smiling eyes|blush|happy|smile|warm
+😇	देवदूत जस्तो हँसिलो अनुहार	देवदूत|असल|सोझो|पवित्र|आशीर्वाद|खुसी	debdut|asal|sojho|ashirbad|khusi|angel|innocent	smiling face with halo|angel|blessed|innocent|happy
+🥰	मायालु मुस्कान	माया|प्रेम|खुसी|प्यारो|मुटु|स्नेह	maya|prem|khusi|pyaro|mutu|sneh|love|adore	smiling face with hearts|love|hearts|adore|happy
+😍	मुटु आँखा भएको अनुहार	माया|प्रेम|मनपर्ने|सुन्दर|राम्रो|प्यारो	maya|prem|manparne|sundar|ramro|pyaro|love|heart	smiling face with heart-eyes|love|heart|crush|beautiful
+🤩	तारा आँखा भएको अनुहार	अद्भुत|वाह|उत्साहित|तारा|अति राम्रो	adbhut|wah|utsahit|tara|ramro|wow|star	star-struck|wow|excited|amazing|star
+😘	चुम्बन पठाउने अनुहार	चुम्बन|माया|प्रेम|प्यारो|मुटु	chumban|maya|prem|pyaro|kiss|love	face blowing a kiss|kiss|love|romance|heart
+😋	मिठो स्वाद लिने अनुहार	मिठो|स्वादिलो|खाना|भोक|स्वादिष्ट	mitho|swadilo|khana|bhok|tasty|yummy	face savoring food|yummy|delicious|tasty|food
+😛	जिब्रो निकाल्ने अनुहार	जिब्रो|मजाक|चञ्चल|रमाइलो	jibro|majak|ramailo|tongue|playful	face with tongue|tongue|playful|funny
+😜	आँखा झिम्क्याएर जिब्रो निकाल्ने अनुहार	मजाक|जिब्रो|पागल|रमाइलो	majak|jibro|pagal|ramailo|crazy|wink	winking face with tongue|crazy|wacky|wink|joke
+🤪	चञ्चल अनुहार	पागल|मजाक|उन्माद|रमाइलो	pagal|majak|ramailo|zany|crazy	zany face|zany|goofy|crazy
+🤗	अँगालो हाल्ने अनुहार	अँगालो|माया|स्वागत|खुसी|स्नेह	angalo|maya|swagat|khusi|hug	smiling face with open hands|hug|hugging|warm|welcome
+🤭	मुख छोप्ने अनुहार	लाज|अचम्म|ओहो|गोप्य|हाँसो	laaj|achamma|oho|gopya|oops	face with hand over mouth|oops|giggle|shy|surprise
+🤫	चुप लाग्ने अनुहार	चुप|शान्त|गोप्य|नबोल्नु	chup|shanta|gopya|quiet|shh	shushing face|shush|quiet|secret|silent
+🤔	सोचिरहेको अनुहार	सोच|विचार|प्रश्न|अन्योल|के हो	soch|bichar|prashna|keho|think	thinking face|thinking|hmm|wonder|consider
+🤐	मुख बन्द अनुहार	चुप|गोप्य|बन्द|नबोल्ने	chup|gopya|banda|zip	zipper-mouth face|secret|quiet|zip|silent
+🤨	आँखीभौँ उठाउने अनुहार	शङ्का|अचम्म|विश्वास नलाग्ने|प्रश्न	shanka|achamma|prashna|doubt	face with raised eyebrow|skeptical|suspicious|doubt
+😐	सामान्य अनुहार	सामान्य|तटस्थ|केही होइन|चुप	samanya|thik|chup|neutral	neutral face|neutral|meh|blank
+😑	भावविहीन अनुहार	भावविहीन|बोर|असन्तुष्ट|चुप	bor|chup|expressionless	expressionless face|expressionless|deadpan|blank
+😏	मुसुक्क हाँस्ने अनुहार	चतुर|मुसुक्क|घमण्ड|इशारा	chatur|musukka|smirk	smirking face|smirk|smug|sly
+🙄	आँखा घुमाउने अनुहार	बोर|झर्को|असन्तुष्ट|आँखा	bor|jharko|aakha|eyeroll	face with rolling eyes|eyeroll|annoyed|bored
+😌	शान्त र ढुक्क अनुहार	शान्त|राहत|ढुक्क|आराम|सन्तोष	shanta|rahat|dhukka|aaram|santosh|peace|calm	relieved face|relieved|calm|peaceful|zen
+😔	उदास अनुहार	उदास|दुःखी|निराश|माफ	udas|dukhi|nirash|maaf|sad|sorry	pensive face|sad|pensive|disappointed|sorry
+😴	सुतिरहेको अनुहार	निद्रा|सुत्ने|थकान|शुभ रात्रि|आराम	nidra|sutne|thakan|subharatri|aaram|sleep	sleeping face|sleep|tired|goodnight|zzz
+😷	मास्क लगाएको अनुहार	मास्क|बिरामी|डाक्टर|स्वास्थ्य|रुघा	mask|birami|daktar|swasthya|rugha|sick	face with medical mask|mask|sick|doctor|health
+🤒	ज्वरो आएको अनुहार	ज्वरो|बिरामी|तातो|थर्मोमिटर	jwaro|birami|tato|fever|sick	face with thermometer|fever|sick|ill
+🤕	पट्टी बाँधेको अनुहार	चोट|घाउ|दुखाइ|बिरामी|पट्टी	chot|ghau|dukhai|birami|patti|hurt	face with head-bandage|hurt|injury|bandage|pain
+🤢	वाकवाकी लाग्ने अनुहार	वाकवाकी|बिरामी|घिन|नराम्रो	wakwaki|birami|ghin|naramro|sick	nauseated face|nauseated|sick|gross
+🤧	हाच्छ्युँ गर्ने अनुहार	रुघा|हाच्छ्युँ|खोकी|बिरामी|चिसो	rugha|hachhyu|khoki|birami|chiso|sneeze	sneezing face|sneeze|cold|flu|sick
+🥵	गर्मीले रातो अनुहार	गर्मी|तातो|पसिना|धूप	garmi|tato|pasina|dhup|hot	hot face|hot|heat|sweating|summer
+🥶	जाडोले काँप्ने अनुहार	जाडो|चिसो|हिउँ|बरफ	jado|chiso|hiu|baraf|cold	cold face|cold|freezing|winter|ice
+🤯	छक्क पर्ने अनुहार	छक्क|अचम्म|दिमाग|विस्फोट|वाह	chakka|achamma|dimag|mindblown|shock	exploding head|mindblown|shocked|amazed
+🥳	उत्सव मनाउने अनुहार	उत्सव|पार्टी|जन्मदिन|बधाई|खुसी|शुभकामना	utsav|party|janmadin|badhai|khusi|subhakamana|celebrate	partying face|party|birthday|celebrate|congrats
+😎	चस्मा लगाएको अनुहार	चस्मा|कुल|स्टाइल|राम्रो|हिरो|आत्मविश्वास	chasma|cool|style|ramro|hero|smart	smiling face with sunglasses|cool|sunglasses|awesome|style
+🤓	चतुर विद्यार्थी अनुहार	पढाइ|विद्यार्थी|चतुर|चस्मा|ज्ञानी	padhai|bidyarthi|chatur|chasma|gyani|nerd	nerd face|nerd|smart|study|glasses
+😕	अन्योल अनुहार	अन्योल|दुविधा|नबुझेको|उदास	anyol|dubidha|udas|confused	confused face|confused|unsure|hmm
+😟	चिन्तित अनुहार	चिन्ता|डर|तनाव|उदास|दुःखी	chinta|dar|tanab|udas|dukhi|worried	worried face|worried|anxious|stressed|sad
+😮	अचम्मित अनुहार	अचम्म|ओहो|छक्क|आश्चर्य	achamma|oho|chakka|surprise|wow	face with open mouth|surprised|wow|shocked|omg
+😲	स्तब्ध अनुहार	स्तब्ध|अचम्म|आश्चर्य|छक्क	achamma|chakka|astonished|shock	astonished face|astonished|shocked|surprised
+😳	लाजले रातो अनुहार	लाज|अचम्म|लजाउने|तातो	laaj|achamma|lajaune|shy|blush	flushed face|flushed|embarrassed|shy|blush
+🥺	बिन्ती गर्ने अनुहार	बिन्ती|कृपया|माया|दुःखी|आँसु	binti|kripaya|maya|dukhi|please	pleading face|pleading|please|puppy eyes|sad
+😢	रुने अनुहार	रुनु|आँसु|दुःखी|उदास|पीडा	runu|aasu|dukhi|udas|pida|cry|sad	crying face|cry|sad|tear|unhappy
+😭	डाँको छोडेर रुने अनुहार	रुनु|आँसु|धेरै दुःखी|पीडा|शोक|उदास	runu|aasu|dukhi|pida|shok|udas|cry|sob|sad	loudly crying face|crying|sob|sad|tears|bawling
+😱	डरले चिच्याउने अनुहार	डर|भय|आतङ्क|अचम्म|चिच्याउने	dar|bhaya|achamma|scared|fear	face screaming in fear|scared|fear|scream|shock
+😤	रिसले फुलेको अनुहार	रिस|क्रोध|झोक|जित|गर्व	ris|krodh|jhok|garba|angry	face with steam from nose|angry|frustrated|triumph
+😡	रिसाएको रातो अनुहार	रिस|क्रोध|रिसाएको|झगडा|नराम्रो	ris|krodh|risaeko|jhagada|naramro|angry|mad	pouting face|angry|mad|rage|furious
+🤬	अति रिसाएको अनुहार	रिस|क्रोध|गाली|अति रिसाएको	ris|krodh|gali|angry|furious	face with symbols on mouth|cursing|angry|furious
+😈	बदमास मुस्कान	बदमास|शैतान|चतुर|मजाक	badmas|saitan|chatur|devil	smiling face with horns|devil|naughty|mischievous
+💀	खप्पर	खप्पर|मृत्यु|डर|खतरा|मजाक	khappar|mrityu|dar|khatara|skull	skull|skull|dead|danger|spooky
+👻	भूत	भूत|डर|मजाक|आत्मा	bhut|dar|majak|aatma|ghost	ghost|ghost|spooky|boo|halloween
+🤡	जोकर	जोकर|मजाक|हाँसो|नाटक	joker|majak|haso|clown	clown face|clown|funny|joke
+# === Hearts, Love & Expressive Symbols ===
+❤️	रातो मुटु	मुटु|माया|प्रेम|दिल|स्नेह|राम्रो|प्यारो	mutu|maya|prem|dil|sneh|pyaro|ramro|love|heart	red heart|heart|love|romance|red
+🧡	सुन्तला मुटु	मुटु|माया|मित्रता|सुन्तला	mutu|maya|mitrata|heart|orange	orange heart|heart|love|orange
+💛	पहेंलो मुटु	मुटु|माया|साथी|मित्रता|खुसी	mutu|maya|sathi|mitrata|khusi|heart|yellow	yellow heart|heart|friendship|yellow|love
+💚	हरियो मुटु	मुटु|माया|प्रकृति|हरियो|स्वास्थ्य	mutu|maya|prakriti|hariyo|heart|green	green heart|heart|green|nature|love
+💙	नीलो मुटु	मुटु|माया|विश्वास|नीलो|शान्ति	mutu|maya|biswas|nilo|shanti|heart|blue	blue heart|heart|blue|trust|love
+💜	बैजनी मुटु	मुटु|माया|बैजनी|प्यारो	mutu|maya|pyaro|heart|purple	purple heart|heart|purple|love
+🖤	कालो मुटु	मुटु|कालो|दुःख|शोक	mutu|kalo|dukha|shok|heart|black	black heart|heart|black|sad
+🤍	सेतो मुटु	मुटु|सेतो|पवित्र|शान्ति|माया	mutu|seto|pabitra|shanti|maya|heart|white	white heart|heart|white|pure|peace
+💔	टुटेको मुटु	टुटेको मुटु|दुःख|पीडा|विछोड|माया	tuteko|mutu|dukha|pida|bichhod|heartbreak|sad	broken heart|heartbreak|broken|sad|heart
+❤️‍🔥	जलिरहेको मुटु	माया|जोश|आगो|मुटु|प्रेम	maya|josh|aago|mutu|prem|fire|heart	heart on fire|passion|love|fire|heart
+💕	दुई मुटु	मुटु|माया|प्रेम|जोडी	mutu|maya|prem|jodi|love|hearts	two hearts|hearts|love|romance
+💖	चम्किलो मुटु	मुटु|माया|चम्किलो|प्यारो	mutu|maya|chamkilo|pyaro|sparkle|heart	sparkling heart|heart|sparkle|love
+🫶	मुटु बनाउने हात	माया|मुटु|धन्यवाद|स्नेह|हात	maya|mutu|dhanyabad|haat|love|heart	heart hands|love|heart|thanks|hands
+💯	सय प्रतिशत	सय|पूर्ण|उत्कृष्ट|सही|पक्का|राम्रो	saya|purna|sahi|pakka|ramro|hundred|perfect	hundred points|100|perfect|score|agree
+✨	चमक	चमक|तारा|सुन्दर|नयाँ|उज्यालो|जादु	chamak|tara|sundar|naya|ujyalo|jadu|sparkle	sparkles|sparkles|magic|shine|clean|stars
+🔥	आगो	आगो|तातो|जबरजस्त|उत्कृष्ट|धमाका|उर्जा	aago|tato|jabarjasta|dhamaka|urja|fire|hot|lit	fire|fire|hot|flame|lit|awesome
+💥	विस्फोट	विस्फोट|धमाका|आवाज|शक्ति	bisphot|dhamaka|shakti|boom	collision|boom|explosion|bang
+⚡	बिजुली	बिजुली|चट्याङ|छिटो|उर्जा|शक्ति	bijuli|chatyang|chito|urja|shakti|lightning	high voltage|lightning|electric|fast|power
+💤	निद्रा	निद्रा|सुत्ने|थकान|राति	nidra|sutne|thakan|rati|sleep|zzz	zzz|sleep|sleeping|tired|snore
+💬	सन्देश	सन्देश|कुराकानी|च्याट|बोली	sandesh|kurakani|chat|message	speech balloon|message|chat|talk|comment
+# === Gestures & People ===
+🙏	नमस्ते	नमस्ते|नमस्कार|प्रणाम|प्रार्थना|धन्यवाद|कृपया|बिन्ती|आभार	namaste|namaskar|pranam|prarthana|dhanyabad|dhanyawad|kripaya|binti|aabhar|thanks|please|pray	folded hands|namaste|prayer|thank you|please|bless
+👋	हात हल्लाउने	नमस्ते|बाइ|भेट|स्वागत|बिदाइ|हात	namaste|bye|swagat|bidai|haat|hello|wave	waving hand|wave|hello|hi|bye|goodbye
+✋	उठाएको हात	रोक|हात|पाँच|नमस्ते	rok|haat|panch|stop|hand	raised hand|stop|hand|high five
+👌	ठीक छ	ठीक|राम्रो|उत्कृष्ट|सही|पक्का	thik|ramro|sahi|pakka|ok|okay|good	OK hand|ok|okay|good|perfect
+✌️	विजय चिह्न	विजय|शान्ति|जित|दुई|खुसी	bijaya|shanti|jit|dui|peace|victory	victory hand|peace|victory|two|win
+🤞	औँला क्रस	आशा|शुभकामना|भाग्य|प्रार्थना	aasha|subhakamana|bhagya|luck|hope	crossed fingers|luck|hope|wish|fingers crossed
+👍	लाइक	राम्रो|ठीक|सहमति|लाइक|बधाई|हो	ramro|thik|sahamati|like|badhai|ho|good|yes|thumbsup	thumbs up|thumbs up|like|good|yes|approve|ok
+👎	मन नपरेको	नराम्रो|असहमति|होइन|बन्द	naramro|hoina|dislike|bad|no	thumbs down|thumbs down|dislike|bad|no
+👏	ताली	ताली|बधाई|स्याबास|राम्रो|प्रशंसा	tali|badhai|syabas|ramro|clap|bravo	clapping hands|clap|applause|congrats|bravo
+🙌	उत्साहले हात उठाउने	खुसी|उत्सव|जय|बधाई|धन्यवाद|वाह	khusi|utsav|jaya|badhai|dhanyabad|wah|hooray	raising hands|celebrate|hooray|praise|hands
+🤝	हात मिलाउने	मित्रता|सम्झौता|स्वागत|भेट|सहयोग	mitrata|samjhauta|swagat|bhet|sahayog|handshake|deal	handshake|handshake|deal|agreement|partner|meet
+💪	बलियो पाखुरा	शक्ति|बल|हिम्मत|मेहनत|बलियो|व्यायाम	shakti|bal|himmat|mehenat|baliyo|gym|strong	flexed biceps|strong|muscle|power|gym|fitness
+✍️	लेखिरहेको हात	लेख्नु|कलम|हस्ताक्षर|नोट|पत्र	lekhnu|kalam|hastakshar|note|patra|write	writing hand|writing|write|pen|note|sign
+👀	आँखा	आँखा|हेर्नु|ध्यान|खोज्नु	aakha|hernu|dhyan|eyes|look	eyes|eyes|look|watch|see
+🧠	दिमाग	दिमाग|बुद्धि|सोच|ज्ञान|चतुर	dimag|buddhi|soch|gyan|brain|smart	brain|brain|smart|think|mind|idea
+👶	शिशु	बच्चा|शिशु|नानी|बाबु|प्यारो	bachha|shishu|nani|babu|baby	baby|baby|child|infant|cute
+👦	केटा	केटा|छोरा|भाइ|बालक	keta|chora|bhai|balak|boy	boy|boy|son|kid|brother
+👧	केटी	केटी|छोरी|बहिनी|बालिका	keti|chori|bahini|balika|girl	girl|girl|daughter|kid|sister
+👨	पुरुष	मानिस|पुरुष|दाइ|बुबा|मान्छे	manis|purush|dai|buba|manche|man	man|man|male|father|brother
+👩	महिला	महिला|दिदी|आमा|मान्छे	mahila|didi|aama|manche|woman	woman|woman|female|mother|sister
+👴	वृद्ध पुरुष	बाजे|हजुरबुबा|बुढा|वृद्ध	baje|hajurbuba|budha|grandpa	old man|elder|grandfather|old man
+👵	वृद्ध महिला	बजै|हजुरआमा|बुढी|वृद्धा	bajai|hajuraama|budhi|grandma	old woman|elder|grandmother|old woman
+👪	परिवार	परिवार|घर|आमाबुबा|बच्चा|माया	pariwar|ghar|aamabuba|bachha|family	family|family|parents|home|children
+💃	नाचिरहेकी महिला	नाच|नृत्य|रमाइलो|उत्सव|सङ्गीत	nach|nritya|ramailo|utsav|sangeet|dance	woman dancing|dance|dancing|party|fun
+🕺	नाचिरहेको पुरुष	नाच|नृत्य|रमाइलो|पार्टी	nach|nritya|ramailo|party|dance	man dancing|dance|dancing|party|fun
+🧘	योग ध्यान	योग|ध्यान|शान्ति|स्वास्थ्य|आराम	yoga|dhyan|shanti|swasthya|aaram|meditate	person in lotus position|yoga|meditation|peace|calm
+# === Nepal Culture, Flags, Mountains, Festivals & Nature ===
+🇳🇵	नेपालको झण्डा	नेपाल|झण्डा|झन्डा|देश|राष्ट्रिय|नेपाली	nepal|jhanda|desh|rashtriya|nepali|flag	flag: Nepal|nepal|flag|country
+🇮🇳	भारतको झण्डा	भारत|झण्डा|झन्डा|देश	bharat|india|jhanda|flag	flag: India|india|flag
+🇺🇸	अमेरिकाको झण्डा	अमेरिका|झण्डा|झन्डा|अङ्ग्रेजी	america|usa|us|jhanda|flag	flag: United States|usa|us|america|flag
+🇬🇧	बेलायतको झण्डा	बेलायत|युके|झण्डा|झन्डा|अङ्ग्रेजी	belayat|uk|britain|jhanda|flag	flag: United Kingdom|uk|britain|flag
+🇦🇺	अष्ट्रेलियाको झण्डा	अष्ट्रेलिया|झण्डा|झन्डा	australia|jhanda|flag	flag: Australia|australia|flag
+🇯🇵	जापानको झण्डा	जापान|झण्डा|झन्डा	japan|jhanda|flag	flag: Japan|japan|flag
+🇰🇷	दक्षिण कोरियाको झण्डा	कोरिया|झण्डा|झन्डा	korea|jhanda|flag	flag: South Korea|korea|flag
+🇨🇳	चीनको झण्डा	चीन|झण्डा|झन्डा	chin|china|jhanda|flag	flag: China|china|flag
+🏔️	हिमाल	हिमाल|सगरमाथा|पर्वत|पहाड|हिउँ|नेपाल|अन्नपूर्ण	himal|himaal|himalaya|sagarmatha|everest|parbat|pahad|hiu|nepal|mountain	snow-capped mountain|mountain|everest|himalaya|snow
+⛰️	पहाड	पहाड|पर्वत|डाँडा|प्रकृति|यात्रा	pahad|parbat|dada|prakriti|yatra|mountain|hill	mountain|mountain|hill|nature|trek
+🗻	पर्वत शिखर	पर्वत|हिमाल|शिखर|यात्रा	parbat|himal|shikhar|mountain	mount fuji|mountain|peak|snow
+🏕️	शिविर	शिविर|ट्रेकिङ|पहाड|यात्रा|प्रकृति	shibir|trekking|camp|pahad|yatra	camping|camping|tent|trek|nature
+🌄	पहाडमा सूर्योदय	सूर्योदय|बिहान|पहाड|शुभ बिहानी|घाम	suryodaya|bihan|pahad|subhabihani|gham|sunrise|morning	sunrise over mountains|sunrise|morning|mountain|sun
+🌅	सूर्योदय	सूर्योदय|बिहान|शुभ बिहानी|घाम|उज्यालो	suryodaya|bihan|subhabihani|gham|ujyalo|sunrise|morning	sunrise|sunrise|morning|dawn|sun
+🪔	दियो	दियो|तिहार|दीपावली|बत्ती|उज्यालो|पूजा|शुभकामना	diyo|tihar|dipawali|diwali|batti|ujyalo|puja|lamp|light	diya lamp|diya|lamp|tihar|diwali|festival|light
+🕉️	ॐ	ॐ|ओम|हिन्दू|मन्दिर|पूजा|शान्ति|धर्म|मन्त्र	om|aum|hindu|mandir|puja|shanti|dharma|mantra	om|om|hindu|prayer|spiritual|peace
+☸️	धर्मचक्र	बौद्ध|बुद्ध|धर्मचक्र|शान्ति|लुम्बिनी|स्तूप	baudha|buddha|dharmachakra|shanti|lumbini|stupa|peace	wheel of dharma|buddha|dharma|buddhism|peace
+🛕	मन्दिर	मन्दिर|पशुपतिनाथ|पूजा|धर्म|भगवान|दर्शन	mandir|pashupatinath|puja|dharma|bhagawan|darshan|temple	hindu temple|temple|mandir|prayer|worship
+🕌	मस्जिद	मस्जिद|प्रार्थना|धर्म|ईद	masjid|prarthana|dharma|eid|mosque	mosque|mosque|islam|prayer
+⛪	चर्च	चर्च|प्रार्थना|क्रिसमस|धर्म	church|prarthana|christmas|dharma	church|church|prayer|christian
+🔔	घण्टी	घण्टी|मन्दिर|सूचना|आवाज|अलार्म	ghanti|mandir|suchana|aawaj|bell	bell|bell|temple|notification|ring
+🌸	फूल	फूल|पुष्प|लालीगुराँस|वसन्त|सुन्दर|माया	phul|phool|ful|pushpa|laligurans|basanta|sundar|flower	cherry blossom|flower|blossom|spring|pink
+🌺	गुराँस फूल	फूल|लालीगुराँस|गुराँस|रातो फूल|सुन्दर	phul|ful|laligurans|gurans|flower	hibiscus|flower|hibiscus|red flower|bloom
+🌻	सूर्यमुखी फूल	फूल|सूर्यमुखी|पहेंलो|घाम|खुसी	phul|ful|suryamukhi|gham|sunflower|flower	sunflower|sunflower|flower|yellow|sun
+🌹	गुलाब	गुलाब|फूल|माया|प्रेम|रातो	gulab|phul|ful|maya|prem|rose|flower	rose|rose|flower|love|romance
+🌷	ट्युलिप फूल	फूल|वसन्त|सुन्दर|उपहार	phul|ful|basanta|sundar|tulip|flower	tulip|tulip|flower|spring
+🪷	कमलको फूल	कमल|फूल|शान्ति|पवित्र|बुद्ध|पूजा	kamal|phul|ful|shanti|pabitra|buddha|lotus|flower	lotus|lotus|flower|peace|pure
+🌼	फूल माला	फूल|सयपत्री|तिहार|माला|बगैंचा	phul|ful|sayapatri|tihar|mala|flower	blossom|flower|marigold|tihar|bloom
+🌿	जडीबुटी पात	पात|हरियो|प्रकृति|जडीबुटी|तुलसी	paat|hariyo|prakriti|tulsi|herb|leaf	herb|herb|leaf|green|nature
+🌱	बिरुवा	बिरुवा|नयाँ|वृद्धि|प्रकृति|कृषि	biruwa|naya|prakriti|krishi|plant	seedling|plant|sprout|grow|nature
+🌲	सल्लाको रूख	रूख|जङ्गल|हरियो|प्रकृति|पहाड	rukh|jangal|hariyo|prakriti|pahad|tree	evergreen tree|tree|forest|pine|nature
+🌳	रूख	रूख|बोट|जङ्गल|प्रकृति|छाया	rukh|bot|jangal|prakriti|tree	deciduous tree|tree|nature|forest|green
+🍀	चार पाते पात	भाग्य|शुभ|हरियो|पात	bhagya|subha|hariyo|luck|clover	four leaf clover|clover|luck|lucky|green
+☀️	घाम	घाम|सूर्य|बिहान|उज्यालो|गर्मी|दिन	gham|surya|bihan|ujyalo|garmi|din|sun|sunny	sun|sun|sunny|bright|morning|warm
+🌙	चन्द्रमा	चन्द्रमा|जून|रात|शुभ रात्रि|आकाश	chandrama|jun|joon|raat|subharatri|aakash|moon|night	crescent moon|moon|night|goodnight|sky
+⭐	तारा	तारा|उत्कृष्ट|चमक|आकाश|रात	tara|chamak|aakash|raat|star	star|star|favorite|night|shine
+🌟	चम्किलो तारा	तारा|चम्किलो|उज्यालो|सफलता|राम्रो	tara|chamkilo|ujyalo|safalta|star|glow	glowing star|star|glow|shine|special
+☁️	बादल	बादल|आकाश|मौसम|चिसो	badal|aakash|mausam|cloud|weather	cloud|cloud|cloudy|sky|weather
+🌧️	वर्षा	पानी|वर्षा|झरी|मौसम|बादल|भिज्ने	pani|barsha|jhari|mausam|badal|rain|weather	cloud with rain|rain|rainy|weather|storm
+⛈️	हावाहुरी र वर्षा	वर्षा|बिजुली|चट्याङ|आँधी|मौसम	barsha|bijuli|chatyang|aandhi|storm|rain	cloud with lightning and rain|storm|thunder|rain|weather
+🌈	इन्द्रेणी	इन्द्रेणी|रङ्ग|आशा|वर्षा|सुन्दर	indreni|ranga|aasha|sundar|rainbow	rainbow|rainbow|colors|hope|sky
+❄️	हिउँ	हिउँ|जाडो|चिसो|हिमाल|बरफ	hiu|jado|chiso|himal|baraf|snow|cold	snowflake|snow|cold|winter|ice
+💧	पानीको थोपा	पानी|थोपा|पसिना|आँसु|सफा	pani|thopa|pasina|aasu|water|drop	droplet|water|drop|sweat|tear
+🌊	पानीको छाल	पानी|नदी|समुद्र|खोला|छाल	pani|nadi|samudra|khola|wave|water	water wave|wave|ocean|river|water
+🌍	पृथ्वी	पृथ्वी|संसार|विश्व|यात्रा|प्रकृति	prithvi|sansar|bishwa|yatra|earth|world	globe showing Europe-Africa|earth|world|globe|planet
+# === Animals ===
+🐶	कुकुर	कुकुर|तिहार|कुकुर तिहार|प्यारो|जनावर	kukur|tihar|pyaro|janawar|dog	dog face|dog|puppy|pet|tihar
+🐱	बिरालो	बिरालो|प्यारो|जनावर|घरपालुवा	biralo|pyaro|janawar|cat	cat face|cat|kitty|pet
+🐰	खरायो	खरायो|प्यारो|जनावर	kharayo|pyaro|rabbit	rabbit face|rabbit|bunny|cute
+🐼	पाण्डा	पाण्डा|भालु|प्यारो|जनावर	panda|bhalu|pyaro|animal	panda|panda|bear|cute
+🐯	बाघ	बाघ|जङ्गल|शक्ति|बर्दिया|चितवन|जनावर	bagh|jangal|shakti|bardiya|chitwan|tiger	tiger face|tiger|wild|strong|animal
+🦁	सिंह	सिंह|राजा|साहस|बलियो|जङ्गल	singha|raja|sahas|baliyo|lion	lion|lion|king|brave|strong
+🐮	गाई	गाई|तिहार|लक्ष्मी|दूध|राष्ट्रिय जनावर	gai|tihar|lakshmi|dudh|cow	cow face|cow|milk|tihar|animal
+🐵	बाँदर	बाँदर|स्वयम्भू|पशुपति|चञ्चल|मजाक	bandar|swayambhu|pashupati|monkey	monkey face|monkey|funny|playful
+🐔	कुखुरा	कुखुरा|भाले|चरा|मासु	kukhura|bhale|chara|chicken	chicken|chicken|bird|rooster
+🐦	चरा	चरा|पक्षी|आकाश|उड्ने|बिहान	chara|pakshi|aakash|bird	bird|bird|fly|nature|morning
+🦅	चील	चील|गरुड|पक्षी|आकाश|उचाइ	chil|garud|pakshi|eagle	eagle|eagle|bird|sky|freedom
+🐘	हात्ती	हात्ती|चितवन|ठूलो|जनावर|गणेश	hatti|chitwan|thulo|ganesh|elephant	elephant|elephant|chitwan|big|animal
+🦏	गैँडा	गैँडा|एक सिङ्गे|चितवन|नेपाल|जनावर	gaida|genda|chitwan|nepal|rhino	rhinoceros|rhino|chitwan|nepal|wildlife
+🐟	माछा	माछा|पानी|खोला|खाना	macha|machha|pani|khola|fish	fish|fish|water|seafood
+🦋	पुतली	पुतली|सुन्दर|फूल|प्रकृति	putali|sundar|phul|butterfly	butterfly|butterfly|nature|pretty
+🐝	मौरी	मौरी|मह|मेहनत|प्रकृति	mauri|maha|mehenat|bee	honeybee|bee|honey|nature
+# === Food & Drink ===
+🍚	भात	भात|खाना|दाल भात|चामल|भोजन	bhaat|bhat|khana|dalbhat|chamal|rice|food	cooked rice|rice|food|meal|dal bhat
+🍛	दाल भात तरकारी	दाल भात|खाना|तरकारी|भोजन|नेपाली खाना	dalbhat|khana|tarkari|bhojan|curry|food	curry rice|curry|rice|food|meal|dal bhat
+🥟	म:म	म:म|मम|मोमो|खाजा|खाना|नेपाली खाजा	momo|m:m|khaja|khana|dumpling|food	dumpling|momo|dumpling|snack|food
+🍜	चाउमिन र थुक्पा	चाउमिन|थुक्पा|नूडल्स|खाजा|खाना|तातो	chaumin|chowmein|thukpa|noodles|khaja|khana|food	steaming bowl|noodles|thukpa|chowmein|ramen|food
+🍲	झोल तरकारी	तरकारी|सुप|खाना|भोजन|तातो	tarkari|soup|khana|bhojan|food	pot of food|stew|soup|food|meal
+🥘	तावा खाना	खाना|तरकारी|भोजन|पकाउने	khana|tarkari|pakaune|food|pan	shallow pan of food|food|cooking|meal
+🫓	रोटी	रोटी|पराठा|नान|खाजा|खाना	roti|paratha|naan|khaja|khana|bread	flatbread|roti|flatbread|bread|food
+🍞	पाउरोटी	पाउरोटी|रोटी|खाजा|बिहानको खाजा	pauroti|roti|khaja|bread|breakfast	bread|bread|toast|breakfast|food
+🍔	बर्गर	बर्गर|खाजा|फास्ट फुड|खाना	burger|khaja|khana|fastfood	hamburger|burger|fast food|food
+🍕	पिज्जा	पिज्जा|खाजा|पार्टी|खाना	pizza|khaja|party|khana|food	pizza|pizza|food|party|snack
+🥪	स्यान्डविच	स्यान्डविच|खाजा|पाउरोटी|खाना	sandwich|khaja|khana|lunch	sandwich|sandwich|lunch|snack|food
+🍗	मासु	मासु|कुखुरा|सेकुवा|खाना|भोज	masu|kukhura|sekuwa|khana|bhoj|meat|chicken	poultry leg|chicken|meat|food|dinner
+🥚	अण्डा	अण्डा|फुल|बिहानको खाजा|खाना	anda|khaja|khana|egg	egg|egg|breakfast|food
+🥗	सलाद	सलाद|हरियो|तरकारी|स्वास्थ्य|खाना	salad|hariyo|tarkari|swasthya|healthy	green salad|salad|healthy|vegetables|food
+🍎	स्याउ	स्याउ|फल|फलफूल|मुस्ताङ|रातो	syau|fal|falfool|mustang|apple|fruit	red apple|apple|fruit|healthy
+🍌	केरा	केरा|फल|फलफूल|खाजा	kera|fal|falfool|banana|fruit	banana|banana|fruit|snack
+🥭	आँप	आँप|फल|फलफूल|गर्मी|मिठो	aap|aamp|fal|falfool|mitho|mango|fruit	mango|mango|fruit|summer|sweet
+🍊	सुन्तला	सुन्तला|फल|फलफूल|जाडो|मिठो	suntala|fal|falfool|jado|orange|fruit	tangerine|orange|tangerine|fruit
+🍋	कागती	कागती|अमिलो|फल|ताजा	kagati|amilo|fal|lemon	lemon|lemon|sour|citrus|fruit
+🍇	अङ्गुर	अङ्गुर|फल|फलफूल|मिठो	angur|fal|falfool|grapes|fruit	grapes|grapes|fruit|sweet
+🍉	तरबुजा	तरबुजा|फल|गर्मी|चिसो	tarbuja|fal|garmi|watermelon|fruit	watermelon|watermelon|fruit|summer
+🌶️	खुर्सानी	खुर्सानी|पिरो|अकबरे|मसला	khursani|piro|akabare|masala|chili|spicy	hot pepper|chili|spicy|pepper|hot
+☕	चिया	चिया|कफी|तातो|पेय|खाजा|बिहान	chiya|cha|chiyapaani|coffee|kafi|tato|tea|drink	hot beverage|tea|coffee|hot drink|morning
+🍵	ग्रिन टी	चिया|हरियो चिया|इलाम|तातो|स्वास्थ्य	chiya|hariyo|ilam|greentea|tea	teacup without handle|green tea|tea|matcha|drink
+🥛	दूध	दूध|पानी|स्वास्थ्य|ताजा|पेय	dudh|doodh|pani|swasthya|milk|drink	glass of milk|milk|drink|healthy
+🧃	जुस	जुस|फल|चिसो|पेय	juice|fal|chiso|drink	beverage box|juice|drink|box
+🍺	बियर	बियर|पार्टी|साथी|चिसो|पेय	beer|party|sathi|drink	beer mug|beer|drink|party|cheers
+🥂	चियर्स	बधाई|उत्सव|पार्टी|शुभकामना|चियर्स	badhai|utsav|party|subhakamana|cheers	clinking glasses|cheers|celebrate|toast|party
+🎂	जन्मदिनको केक	जन्मदिन|केक|शुभकामना|उत्सव|पार्टी|मिठाइ	janmadin|cake|subhakamana|utsav|party|mithai|birthday	birthday cake|cake|birthday|celebrate|party|sweet
+🍰	केक	केक|मिठाइ|मिठो|खाजा|जन्मदिन	cake|mithai|mitho|khaja|janmadin|dessert	shortcake|cake|dessert|sweet|pastry
+🍫	चकलेट	चकलेट|मिठाइ|मिठो|उपहार	chocolate|mithai|mitho|upahar|sweet	chocolate bar|chocolate|sweet|candy
+🍯	मह	मह|मिठो|स्वास्थ्य|प्राकृतिक	maha|mitho|swasthya|honey	honey pot|honey|sweet|natural
+🍦	आइसक्रिम	आइसक्रिम|चिसो|मिठो|गर्मी	icecream|chiso|mitho|garmi|sweet	soft ice cream|ice cream|cold|sweet|dessert
+# === Travel, Places & Transport ===
+🏠	घर	घर|निवास|परिवार|बसाइ|भवन	ghar|niwas|pariwar|home|house	house|house|home|family|building
+🏡	बगैंचा सहित घर	घर|बगैंचा|गाउँ|सुन्दर|शान्त	ghar|bagaicha|gau|gaun|home|garden	house with garden|home|house|garden|village
+🏢	कार्यालय भवन	अफिस|कार्यालय|भवन|काम|शहर	office|karyalaya|bhawan|kaam|sahar|building	office building|office|work|building|city
+🏫	विद्यालय	स्कुल|विद्यालय|कलेज|पढाइ|शिक्षा	school|bidyalaya|college|padhai|shiksha	school|school|education|study|class
+🏥	अस्पताल	अस्पताल|डाक्टर|स्वास्थ्य|औषधि|उपचार|आकस्मिक	aspatal|daktar|swasthya|aushadhi|upachar|hospital|medical	hospital|hospital|doctor|health|clinic|medical
+🏦	बैंक	बैंक|पैसा|खाता|ऋण|बचत	bank|paisa|khata|bachat|money	bank|bank|money|finance|account
+🏨	होटल	होटल|बसाइ|यात्रा|कोठा|खाना	hotel|yatra|kotha|khana|stay	hotel|hotel|travel|room|stay
+🚗	कार	कार|गाडी|सवारी|यात्रा|सडक	car|gadi|sawari|yatra|sadak|drive	automobile|car|vehicle|drive|travel
+🚕	ट्याक्सी	ट्याक्सी|गाडी|यात्रा|सवारी	taxi|gadi|yatra|cab	taxi|taxi|cab|ride|travel
+🚌	बस	बस|गाडी|यात्रा|बसपार्क|सवारी	bus|gadi|yatra|buspark|travel	bus|bus|transit|travel|commute
+🚑	एम्बुलेन्स	एम्बुलेन्स|अस्पताल|आकस्मिक|बिरामी	ambulance|aspatal|aakasmik|emergency	ambulance|ambulance|emergency|hospital|medical
+🏍️	मोटरसाइकल	बाइक|मोटरसाइकल|सवारी|यात्रा	bike|motorcycle|sawari|yatra	motorcycle|motorcycle|bike|ride
+🚲	साइकल	साइकल|सवारी|व्यायाम|यात्रा	cycle|bicycle|sawari|bike	bicycle|bicycle|bike|cycle|exercise
+✈️	हवाईजहाज	हवाईजहाज|प्लेन|उडान|विमानस्थल|यात्रा|विदेश	hawaijahaj|plane|udan|bimansthal|yatra|bidesh|flight|airplane	airplane|airplane|flight|travel|airport|fly
+🚁	हेलिकप्टर	हेलिकप्टर|उडान|हिमाल|यात्रा|उद्धार	helicopter|udan|himal|yatra|uddhar	helicopter|helicopter|fly|rescue|mountain
+🗺️	नक्सा	नक्सा|यात्रा|ठेगाना|ठाउँ|दिशा	naksa|yatra|thegana|thau|disha|map	world map|map|travel|location|world
+🧭	कम्पास	दिशा|यात्रा|ट्रेकिङ|खोज	disha|yatra|trekking|compass	compass|compass|direction|navigation|travel
+# === Celebrations, Sports & Entertainment ===
+🎉	उत्सव	उत्सव|बधाई|पार्टी|शुभकामना|खुसी|जन्मदिन|सफलता	utsav|badhai|party|subhakamana|khusi|janmadin|safalta|congrats|celebrate	party popper|party|celebration|congrats|birthday|festive
+🎊	रङ्गीन उत्सव	उत्सव|बधाई|खुसी|पार्टी|शुभकामना	utsav|badhai|khusi|party|confetti	confetti ball|confetti|celebrate|party|festive
+🎈	बेलुन	बेलुन|जन्मदिन|पार्टी|खुसी|उत्सव	belun|balloon|janmadin|party|khusi	balloon|balloon|birthday|party|celebrate
+🎁	उपहार	उपहार|गिफ्ट|जन्मदिन|सरप्राइज|माया|तिहार	upahar|gift|janmadin|surprise|maya|tihar	wrapped gift|gift|present|birthday|surprise
+🏆	ट्रफी	ट्रफी|जित|पुरस्कार|सफलता|खेल|विजय	trophy|jit|puraskar|safalta|khel|bijaya|win	trophy|trophy|winner|award|champion|prize
+🥇	स्वर्ण पदक	पदक|पहिलो|जित|सफलता|उत्कृष्ट	padak|pahilo|jit|safalta|gold|first	1st place medal|gold|medal|winner|first
+⚽	फुटबल	फुटबल|खेल|गोल|मैदान	football|khel|goal|soccer|sport	soccer ball|football|soccer|sport|game
+🏏	क्रिकेट	क्रिकेट|खेल|नेपाल|ब्याट|बल|जित	cricket|khel|nepal|bat|ball|sport	cricket game|cricket|sport|game|nepal
+🏀	बास्केटबल	बास्केटबल|खेल|बल	basketball|khel|sport	basketball|basketball|sport|game
+🏐	भलिबल	भलिबल|खेल|नेपाल|राष्ट्रिय खेल	volleyball|khel|nepal|sport	volleyball|volleyball|sport|game|nepal
+🎮	भिडियो गेम	गेम|खेल|मनोरञ्जन|रमाइलो	game|khel|manoranjan|gaming	video game|game|gaming|controller|play
+🎵	सङ्गीत	सङ्गीत|गीत|धुन|गाना|रमाइलो	sangeet|geet|dhun|gana|music|song	musical note|music|song|melody|tune
+🎶	गीत सङ्गीत	सङ्गीत|गीत|गाना|धुन|नाच	sangeet|geet|gana|dhun|nach|music	musical notes|music|songs|melody|dance
+🎸	गिटार	गिटार|सङ्गीत|बाजा|गीत	guitar|sangeet|baja|geet|music	guitar|guitar|music|instrument|band
+🥁	मादल र ढोल	मादल|ढोल|बाजा|सङ्गीत|उत्सव|तिहार	madal|dhol|baja|sangeet|utsav|tihar|drum	drum|drum|madal|music|festival
+🎤	माइक	माइक|गीत|भाषण|आवाज|गायक	mic|geet|bhashan|aawaj|sing	microphone|microphone|sing|karaoke|voice|speech
+🎧	हेडफोन	हेडफोन|सङ्गीत|गीत|सुन्ने	headphone|sangeet|geet|sunne|audio	headphone|headphones|music|listen|audio
+🎬	चलचित्र	फिल्म|चलचित्र|भिडियो|मनोरञ्जन	film|chalachitra|video|movie	clapper board|movie|film|cinema|video
+📷	क्यामेरा	क्यामेरा|फोटो|तस्बिर|याद	camera|photo|tasbir|yaad|picture	camera|camera|photo|picture|memory
+# === Devices, Work, Study, Health & Objects ===
+📱	मोबाइल फोन	मोबाइल|फोन|सन्देश|कल|स्मार्टफोन	mobile|phone|sandesh|call|smartphone	mobile phone|phone|mobile|smartphone|call
+💻	ल्यापटप	ल्यापटप|कम्प्युटर|काम|अफिस|पढाइ|कोड	laptop|computer|kaam|office|padhai|code|work	laptop|laptop|computer|work|tech|study
+🖥️	कम्प्युटर	कम्प्युटर|डेस्कटप|अफिस|काम	computer|desktop|office|kaam|tech	desktop computer|computer|desktop|pc|work
+⌨️	किबोर्ड	किबोर्ड|टाइप|अक्षर|नेपाली किबोर्ड	keyboard|type|akshar|typing	keyboard|keyboard|typing|computer
+📞	फोन कल	फोन|कल|सम्पर्क|कुराकानी	phone|call|samparka|kurakani	telephone receiver|phone|call|contact|ring
+💡	बत्ती र विचार	विचार|बत्ती|उज्यालो|ज्ञान|सुझाव|बिजुली	bichar|batti|ujyalo|gyan|sujhav|idea|light	light bulb|idea|bulb|light|bright|tip
+🔋	ब्याट्री	ब्याट्री|चार्ज|उर्जा|मोबाइल	battery|charge|urja|power	battery|battery|charge|power|energy
+📚	किताबहरू	किताब|पुस्तक|पढाइ|शिक्षा|अध्ययन|स्कुल|परीक्षा	kitab|pustak|padhai|shiksha|school|exam|books|study	books|books|study|education|read|library
+📖	खुला किताब	किताब|पुस्तक|पढ्नु|कथा|अध्ययन	kitab|pustak|padhnu|katha|book|read	open book|book|read|study|story
+📝	नोट	नोट|लेख्नु|सूची|काम|कागजात|परीक्षा	note|lekhnu|suchi|kaam|kagajat|memo|write	memo|note|write|list|document|memo
+✏️	पेन्सिल	पेन्सिल|लेख्नु|चित्र|पढाइ	pencil|lekhnu|chitra|padhai|draw	pencil|pencil|write|draw|edit
+📅	पात्रो	पात्रो|मिति|बिदा|समय|कार्यक्रम|वि.सं.	patro|miti|bida|samaya|calendar|date	calendar|calendar|date|schedule|event
+📌	पिन	पिन|महत्त्वपूर्ण|ठाउँ|सूचना	pin|mahattwapurna|thau|suchana	pushpin|pin|important|location|note
+💼	अफिस झोला	अफिस|काम|व्यापार|जागिर|बैठक|झोला	office|kaam|byapar|jagir|baithak|work|business|briefcase	briefcase|work|office|business|job|meeting
+💰	पैसाको थैली	पैसा|रुपैयाँ|धन|तलब|व्यापार|बचत	paisa|rupaiya|dhan|talab|byapar|bachat|money|cash	money bag|money|cash|wealth|salary|rich
+💵	रुपैयाँ नोट	पैसा|रुपैयाँ|नोट|खर्च|तिर्ने|बिल	paisa|rupaiya|note|kharcha|bill|money	dollar banknote|money|banknote|cash|pay
+💳	एटिएम कार्ड	कार्ड|बैंक|भुक्तानी|पैसा|किनमेल	card|bank|bhuktani|paisa|pay	credit card|card|payment|bank|shopping
+🔑	चाबी	चाबी|ताला|घर|समाधान|सुरक्षा	chabi|tala|ghar|samadhan|key	key|key|lock|unlock|solution|home
+🔒	ताला	ताला|सुरक्षा|गोपनीयता|बन्द|पासवर्ड	tala|suraksha|gopaniyata|banda|password|lock|privacy	locked|lock|privacy|security|private|safe
+💊	औषधि	औषधि|स्वास्थ्य|बिरामी|डाक्टर|उपचार	aushadhi|swasthya|birami|daktar|medicine	pill|medicine|pill|health|doctor|sick
+🩺	डाक्टर उपकरण	डाक्टर|स्वास्थ्य|अस्पताल|जाँच	daktar|swasthya|aspatal|doctor|health	stethoscope|doctor|medical|health|clinic
+⏰	अलार्म घडी	समय|घडी|बिहान|अलार्म|छिटो	samaya|ghadi|bihan|alarm|time|clock	alarm clock|clock|time|alarm|morning|wake
+⏳	समय	समय|पर्खाइ|ढिला|घडी	samaya|parkhai|dhila|time|wait	hourglass not done|time|wait|hourglass|loading
+☔	छाता र पानी	छाता|पानी|वर्षा|झरी|मौसम	chhata|chata|pani|barsha|jhari|umbrella|rain	umbrella with rain drops|umbrella|rain|weather
+🛍️	किनमेल झोला	किनमेल|बजार|पसल|उपहार|सामान	kinmel|bajar|pasal|upahar|shopping	shopping bags|shopping|bags|market|buy
+✉️	चिठी	चिठी|पत्र|इमेल|सन्देश|खबर	chithi|patra|email|sandesh|khabar|mail|letter	envelope|mail|email|letter|message
+✅	सही चिह्न	सही|पूरा|ठीक|सफल|हो	sahi|pura|thik|safal|ho|done|check|yes	check mark button|check|done|yes|correct|ok
+❌	गलत चिह्न	गलत|बन्द|होइन|रद्द|हटाउनु	galat|banda|hoina|radda|no|wrong|cancel	cross mark|no|wrong|cancel|close|error
+❓	प्रश्न चिह्न	प्रश्न|के|किन|कहाँ|सोध्नु	prashna|ke|kina|kaha|question	red question mark|question|help|why|what
+❗	महत्त्वपूर्ण चिह्न	महत्त्वपूर्ण|ध्यान|चेतावनी|जरुरी	mahattwapurna|dhyan|chetawani|jaruri|important|alert	red exclamation mark|important|alert|warning|urgent

@@ -58,13 +58,19 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import dev.patrickgold.florisboard.FlorisImeService
+import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.editorInstance
 import dev.patrickgold.florisboard.glideTypingManager
+import dev.patrickgold.florisboard.ime.core.AksharSubtypeDisplay
 import dev.patrickgold.florisboard.ime.editor.OperationScope
 import dev.patrickgold.florisboard.ime.editor.OperationUnit
 import dev.patrickgold.florisboard.ime.input.InputEventDispatcher
@@ -75,15 +81,16 @@ import dev.patrickgold.florisboard.ime.keyboard.SpaceBarMode
 import dev.patrickgold.florisboard.ime.popup.ExceptionsForKeyCodes
 import dev.patrickgold.florisboard.ime.popup.PopupUiController
 import dev.patrickgold.florisboard.ime.popup.rememberPopupUiController
+import dev.patrickgold.florisboard.ime.text.gestures.AksharSwipeTypingPolicy
 import dev.patrickgold.florisboard.ime.text.gestures.GlideTypingGesture
 import dev.patrickgold.florisboard.ime.text.gestures.SwipeAction
 import dev.patrickgold.florisboard.ime.text.gestures.SwipeGesture
 import dev.patrickgold.florisboard.ime.text.key.KeyCode
 import dev.patrickgold.florisboard.ime.text.key.KeyType
-import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
 import dev.patrickgold.florisboard.ime.window.LocalWindowController
 import dev.patrickgold.florisboard.keyboardManager
+import dev.patrickgold.florisboard.subtypeManager
 import dev.patrickgold.florisboard.lib.FlorisRect
 import dev.patrickgold.florisboard.lib.Pointer
 import dev.patrickgold.florisboard.lib.PointerMap
@@ -96,6 +103,7 @@ import kotlinx.coroutines.channels.onFailure
 import kotlinx.coroutines.isActive
 import org.florisboard.lib.android.isOrientationLandscape
 import org.florisboard.lib.compose.DisposableLifecycleEffect
+import org.florisboard.lib.compose.stringRes
 import org.florisboard.lib.snygg.SnyggSelector
 import org.florisboard.lib.snygg.ui.SnyggBox
 import org.florisboard.lib.snygg.ui.SnyggIcon
@@ -118,17 +126,25 @@ fun TextKeyboardLayout(
 
     val keyboard = evaluator.keyboard as TextKeyboard
     val glideEnabledInternal by prefs.glide.enabled.collectAsState()
-    val glideEnabled = glideEnabledInternal && evaluator.editorInfo.isRichInputEditor &&
-        evaluator.state.keyVariation != KeyVariation.PASSWORD
+    val glideEnabled = AksharSwipeTypingPolicy.isGlideAllowed(
+        subtype = evaluator.subtype,
+        userGlideEnabled = glideEnabledInternal,
+        isRichInputEditor = evaluator.editorInfo.isRichInputEditor,
+        keyVariation = evaluator.state.keyVariation,
+        keyboardMode = keyboard.mode,
+    )
     val glideShowTrail by prefs.glide.showTrail.collectAsState()
     val glideTrailStyle = rememberSnyggThemeQuery(FlorisImeUi.GlideTrail.elementName)
     val glideTrailColor = glideTrailStyle.foreground(default = Color.Green)
 
     val controller = remember { TextKeyboardLayoutController(context) }.also {
         it.keyboard = keyboard
-        if (glideEnabled && keyboard.mode == KeyboardMode.CHARACTERS) {
+        if (glideEnabled) {
             val keys = keyboard.keys().asSequence().toList()
             glideTypingManager.setLayout(keys)
+        } else {
+            it.clearGlideVisuals()
+            glideTypingManager.onGlideCancelled()
         }
     }
     val touchEventChannel = remember { Channel<MotionEvent>(64) }
@@ -336,6 +352,14 @@ private fun TextKeyButton(
     val size = remember(key, desiredKey) {
         key.visibleBounds.size.toDpSize()
     }
+    val languageSwitchA11y = if (key.computedData.code == KeyCode.LANGUAGE_SWITCH) {
+        stringRes(
+            R.string.akshar__a11y__language_switch,
+            "layout" to AksharSubtypeDisplay.accessibilityLabel(evaluator.subtype),
+        )
+    } else {
+        null
+    }
     SnyggBox(
         FlorisImeUi.Key.elementName,
         attributes = attributes,
@@ -343,6 +367,14 @@ private fun TextKeyButton(
         modifier = Modifier
             .requiredSize(size)
             .absoluteOffset { key.visibleBounds.topLeft.toIntOffset() },
+        clickAndSemanticsModifier = if (languageSwitchA11y != null) {
+            Modifier.semantics(mergeDescendants = true) {
+                contentDescription = languageSwitchA11y
+                role = Role.Button
+            }
+        } else {
+            Modifier
+        },
     ) {
         val isTelPadKey = key.computedData.type == KeyType.NUMERIC && evaluator.keyboard.mode == KeyboardMode.PHONE
         key.label?.let { label ->
@@ -417,6 +449,7 @@ private class TextKeyboardLayoutController(
     private val prefs by FlorisPreferenceStore
     private val editorInstance by context.editorInstance()
     private val keyboardManager by context.keyboardManager()
+    private val subtypeManager by context.subtypeManager()
 
     private val inputEventDispatcher get() = keyboardManager.inputEventDispatcher
     private val inputFeedbackController get() = FlorisImeService.inputFeedbackController()
@@ -437,8 +470,21 @@ private class TextKeyboardLayoutController(
     lateinit var keyboard: TextKeyboard
     var size = Size.Zero
 
-    val isGlideEnabled: Boolean get() = prefs.glide.enabled.get() && editorInstance.activeInfo.isRichInputEditor &&
-        keyboardManager.activeState.keyVariation != KeyVariation.PASSWORD
+    val isGlideEnabled: Boolean
+        get() = AksharSwipeTypingPolicy.isGlideAllowed(
+            subtype = subtypeManager.activeSubtype,
+            userGlideEnabled = prefs.glide.enabled.get(),
+            isRichInputEditor = editorInstance.activeInfo.isRichInputEditor,
+            keyVariation = keyboardManager.activeState.keyVariation,
+            keyboardMode = keyboard.mode,
+        )
+
+    fun clearGlideVisuals() {
+        glideDataForDrawing.clear()
+        fadingGlide.clear()
+        fadingGlideRadius = 0.0f
+        isGliding = false
+    }
 
     fun onTouchEventInternal(event: MotionEvent) {
         flogDebug { "event=$event" }
@@ -952,7 +998,7 @@ private class TextKeyboardLayoutController(
     }
 
     override fun onGlideCancelled() {
-        if (prefs.glide.showTrail.get()) {
+        if (prefs.glide.showTrail.get() && glideDataForDrawing.isNotEmpty()) {
             fadingGlide.clear()
             fadingGlide.addAll(glideDataForDrawing)
 
@@ -963,10 +1009,9 @@ private class TextKeyboardLayoutController(
                 fadingGlideRadius = it.animatedValue as Float
             }
             animator.start()
-
-            glideDataForDrawing.clear()
-            isGliding = false
         }
+        glideDataForDrawing.clear()
+        isGliding = false
     }
 
     fun drawGlideTrail(

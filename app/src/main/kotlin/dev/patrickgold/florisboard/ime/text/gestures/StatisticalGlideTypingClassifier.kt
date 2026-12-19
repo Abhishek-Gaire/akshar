@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,6 +22,7 @@ import androidx.collection.LruCache
 import androidx.collection.SparseArrayCompat
 import androidx.collection.set
 import dev.patrickgold.florisboard.ime.core.Subtype
+import dev.patrickgold.florisboard.ime.keyboard.CaseSelector
 import dev.patrickgold.florisboard.ime.keyboard.KeyData
 import dev.patrickgold.florisboard.ime.text.key.KeyCode
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKey
@@ -37,7 +39,16 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 
 private fun TextKey.baseCode(): Int {
-    return (data as? KeyData)?.code ?: KeyCode.UNSPECIFIED
+    val direct = when (val keyData = data) {
+        is KeyData -> keyData.code
+        is CaseSelector -> (keyData.lower as? KeyData)?.code ?: KeyCode.UNSPECIFIED
+        else -> KeyCode.UNSPECIFIED
+    }
+    if (direct > KeyCode.SPACE) {
+        return Character.toLowerCase(direct)
+    }
+    val computed = computedData.code
+    return if (computed > KeyCode.SPACE) Character.toLowerCase(computed) else direct
 }
 
 /**
@@ -219,7 +230,7 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
                 val locationDistance = calcLocationDistance(wordGesture, userGesture)
                 val shapeProbability = calcGaussianProbability(shapeDistance, 0.0f, SHAPE_STD)
                 val locationProbability = calcGaussianProbability(locationDistance, 0.0f, LOCATION_STD * radius)
-                val frequency = 255f * nlpManager.getFrequencyForWord(currentSubtype!!, word).toFloat()
+                val frequency = max(255f * nlpManager.getFrequencyForWord(currentSubtype!!, word).toFloat(), 0.01f)
                 val confidence = 1.0f / (shapeProbability * locationProbability * frequency)
 
                 var candidateDistanceSortedIndex = 0
@@ -373,6 +384,7 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
                 word: String,
                 keysByCharacter: SparseArrayCompat<TextKey>,
             ): Pair<Int, Int>? {
+                if (word.isEmpty()) return null
                 val firstLetter = word[0]
                 val lastLetter = word[word.length - 1]
                 val firstBaseChar = Normalizer.normalize(firstLetter.toString(), Normalizer.Form.NFD)[0]

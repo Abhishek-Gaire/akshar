@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2024-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -42,14 +43,16 @@ class EmojiSuggestionProvider(private val context: Context) : SuggestionProvider
     override val providerId = "org.florisboard.nlp.providers.emoji"
 
     private val prefs by FlorisPreferenceStore
-    private val lettersRegex = "^[A-Za-z]*$".toRegex()
+    private val validQueryRegex = "^[A-Za-z\\u0900-\\u097F:]+$".toRegex()
 
     private val cachedEmojiMappings = Cache.Builder<FlorisLocale, EmojiDataBySkinTone>().build()
 
     override suspend fun create() {
+        AksharEmojiSearchStore.ensureLoaded(context)
     }
 
     override suspend fun preload(subtype: Subtype) {
+        AksharEmojiSearchStore.ensureLoaded(context)
         subtype.locales().forEach { locale ->
             cachedEmojiMappings.get(locale) {
                 EmojiData.get(context, locale).bySkinTone
@@ -67,27 +70,59 @@ class EmojiSuggestionProvider(private val context: Context) : SuggestionProvider
         val preferredSkinTone = prefs.emoji.preferredSkinTone.get()
         val showName = prefs.emoji.suggestionCandidateShowName.get()
         val query = validateInputQuery(content.composingText) ?: return emptyList()
+        val nepaliEngine = AksharEmojiSearchStore.ensureLoaded(context)
         val emojis = cachedEmojiMappings.get(subtype.primaryLocale)?.get(preferredSkinTone) ?: emptyList()
+        val isNepaliContext = subtype.primaryLocale.language.equals("ne", ignoreCase = true) ||
+            query.any { it in '\u0900'..'\u097F' }
+
         val candidates = withContext(Dispatchers.Default) {
-            emojis.parallelStream()
-                .map { emoji ->
-                    val nameWeight = emoji.name.containsWeighted(query, ignoreCase = true)
-                    val keywordWeight = emoji.keywords
-                        .any { it.contains(query, ignoreCase = true) }
-                        .let { if (it) 1.0 else 0.0 }
-                    emoji to (nameWeight * 0.7 + keywordWeight * 0.3)
+            val merged = LinkedHashMap<String, EmojiSuggestionCandidate>()
+
+            if (isNepaliContext || emojis.isEmpty()) {
+                val nepaliMatches = nepaliEngine.search(query, maxResults = maxCandidateCount)
+                for (match in nepaliMatches) {
+                    val emoji = match.entry.toEmoji()
+                    if (!merged.containsKey(emoji.value)) {
+                        merged[emoji.value] = EmojiSuggestionCandidate(
+                            emoji = emoji,
+                            showName = showName,
+                            confidence = (match.score / 110.0).coerceIn(0.1, 1.0),
+                            sourceProvider = this@EmojiSuggestionProvider,
+                        )
+                    }
+                    if (merged.size >= maxCandidateCount) break
                 }
-                .sorted { (_, a), (_, b) -> b.compareTo(a) }
-                .limit(maxCandidateCount.toLong())
-                .filter { (_, a) -> a > 0 }
-                .map { (emoji, _) ->
-                    EmojiSuggestionCandidate(
-                        emoji = emoji,
-                        showName = showName,
-                        sourceProvider = this@EmojiSuggestionProvider,
-                    )
+            }
+
+            if (merged.size < maxCandidateCount && emojis.isNotEmpty()) {
+                val localeMatches = emojis.parallelStream()
+                    .map { emoji ->
+                        val nameWeight = emoji.name.containsWeighted(query, ignoreCase = true)
+                        val keywordWeight = emoji.keywords
+                            .any { it.contains(query, ignoreCase = true) }
+                            .let { if (it) 1.0 else 0.0 }
+                        emoji to (nameWeight * 0.7 + keywordWeight * 0.3)
+                    }
+                    .sorted { (_, a), (_, b) -> b.compareTo(a) }
+                    .limit(maxCandidateCount.toLong())
+                    .filter { (_, a) -> a > 0 }
+                    .map { (emoji, _) ->
+                        EmojiSuggestionCandidate(
+                            emoji = emoji,
+                            showName = showName,
+                            sourceProvider = this@EmojiSuggestionProvider,
+                        )
+                    }
+                    .collect(Collectors.toList())
+                for (candidate in localeMatches) {
+                    if (!merged.containsKey(candidate.emoji.value)) {
+                        merged[candidate.emoji.value] = candidate
+                    }
+                    if (merged.size >= maxCandidateCount) break
                 }
-                .collect(Collectors.toList())
+            }
+
+            merged.values.take(maxCandidateCount)
         }
         return candidates
     }
@@ -127,7 +162,7 @@ class EmojiSuggestionProvider(private val context: Context) : SuggestionProvider
             return null
         }
         val emojiPartialName = composingText.substring(prefix.length)
-        if (!lettersRegex.matches(emojiPartialName)) {
+        if (!validQueryRegex.matches(emojiPartialName)) {
             return null
         }
         return emojiPartialName

@@ -1175,4 +1175,43 @@
         <item quantity="other">{v} candidates</item>
     </plurals>
 
+    <!-- Akshar typing UX, accessibility, emoji search, stylish text & offline translation -->
+    <string name="akshar__a11y__candidate_primary">Auto-commit suggestion: {text}</string>
+    <string name="akshar__a11y__candidate_primary_from">Auto-commit suggestion: {text}, from {raw}</string>
+    <string name="akshar__a11y__candidate_secondary">Suggestion: {text}</string>
+    <string name="akshar__a11y__candidate_verbatim">Keep typed text: {text}</string>
+    <string name="akshar__a11y__candidate_clipboard">Paste clipboard item: {text}</string>
+    <string name="akshar__a11y__candidate_emoji">Insert emoji: {text}</string>
+    <string name="akshar__a11y__undo_commit">Undo automatic change from {raw} to {committed}</string>
+    <string name="akshar__a11y__language_switch">Switch language, current layout: {layout}</string>
+    <string name="akshar__undo_chip__label">Undo: {committed} -> {raw}</string>
+    <string name="akshar__emoji_search__open">Search Nepali and English emoji</string>
+    <string name="akshar__emoji_search__close">Close emoji search</string>
+    <string name="akshar__emoji_search__clear">Clear emoji search query</string>
+    <string name="akshar__emoji_search__placeholder">Search emoji (नेपाली / Romanized / English)</string>
+    <string name="akshar__emoji_search__empty">No matching emoji found offline. Try नेपाली, Romanized (e.g. khusi, namaste, momo), or English.</string>
+    <string name="akshar__emoji_search__badge">100% Offline CLDR Nepali + English Search</string>
+    <string name="akshar__emoji_search__use_typed">Use typed: {word}</string>
+    <string name="akshar__utilities__tab_stylish">Style / शैली</string>
+    <string name="akshar__utilities__tab_translate">Translate / अनुवाद</string>
+    <string name="akshar__stylish__a11y_warning">Accessibility notice: Stylized mathematical Unicode letters may not read properly on screen readers (TalkBack/VoiceOver). Avoid for important or accessible text. - पहुँच सूचना: शैलीकृत युनिकोड अक्षरहरू स्क्रिन रिडर (TalkBack/VoiceOver) मा ठीकसँग नपढिन सक्छन्। महत्त्वपूर्ण पाठमा प्रयोग नगर्नुहोस्।</string>
+    <string name="akshar__stylish__devanagari_guard">Devanagari script, punctuation, and emoji stay untouched; only English A-Z and 0-9 are stylized.</string>
+    <string name="akshar__stylish__empty_hint">Select English text or copy it to preview live styles below (showing sample preview). Sensitive clipboard clips are never read.</string>
+    <string name="akshar__stylish__insert_action">Tap any style card to insert</string>
+    <string name="akshar__stylish__copied">Stylized text copied</string>
+    <string name="akshar__translate__offline_badge">100% Offline Phrase &amp; Word Lookup (Zero Network Permissions)</string>
+    <string name="akshar__translate__full_badge">Offline Phrasebook Active (Opt-in Provider Ready - Zero Network Permissions)</string>
+    <string name="akshar__translate__privacy_blocked">Translation is automatically disabled in password, PIN, sensitive, and Incognito fields for your privacy.</string>
+    <string name="akshar__translate__direction_auto">Auto (नेपाली ↔ EN)</string>
+    <string name="akshar__translate__direction_ne_en">नेपाली → EN</string>
+    <string name="akshar__translate__direction_en_ne">EN → नेपाली</string>
+    <string name="akshar__translate__tap_button">Translate / अनुवाद गर्नुहोस्</string>
+    <string name="akshar__translate__insert_button">Insert Translation</string>
+    <string name="akshar__translate__copy_button">Copy</string>
+    <string name="akshar__translate__copied">Translation copied</string>
+    <string name="akshar__translate__empty_hint">Select text, type a word, or copy a non-sensitive phrase, then tap Translate. Keystrokes are never sent automatically.</string>
+    <string name="akshar__translate__not_found">No exact offline phrase match for \"{query}\". Try a shorter phrase or pick a quick everyday phrase below.</string>
+    <string name="akshar__translate__quick_phrases">Quick Everyday Phrases (Tap to Translate)</string>
+    <string name="akshar__translate__tap_notice">Manual tap-to-translate only - keystrokes are never auto-transmitted.</string>
+
 </resources>

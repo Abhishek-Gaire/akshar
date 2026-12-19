@@ -413,6 +413,25 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     }
 
     /**
+     * Atomically reverts the most recently committed suggestion/transliteration back to the
+     * user's original typed text and records the rejection for suppression learning (outside
+     * private/incognito sessions). Used by both immediate Backspace and the Smartbar 1-tap Undo chip.
+     */
+    fun revertLastCommittedCandidate(): Boolean {
+        val reverted = editorInstance.tryRevertLastCommittedCandidate() ?: return false
+        nlpManager.markRawWordReverted(reverted.rawTypedText)
+        reverted.candidate.sourceProvider?.let { sourceProvider ->
+            scope.launch {
+                sourceProvider.notifySuggestionReverted(
+                    subtype = subtypeManager.activeSubtype,
+                    candidate = reverted.candidate,
+                )
+            }
+        }
+        return true
+    }
+
+    /**
      * Handles a [KeyCode.DELETE] event.
      */
     private fun handleBackwardDelete(unit: OperationUnit) {
@@ -424,20 +443,8 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             it.isManualSelectionModeStart = false
             it.isManualSelectionModeEnd = false
         }
-        if (unit == OperationUnit.CHARACTERS) {
-            val reverted = editorInstance.tryRevertLastCommittedCandidate()
-            if (reverted != null) {
-                nlpManager.markRawWordReverted(reverted.rawTypedText)
-                reverted.candidate.sourceProvider?.let { sourceProvider ->
-                    scope.launch {
-                        sourceProvider.notifySuggestionReverted(
-                            subtype = subtypeManager.activeSubtype,
-                            candidate = reverted.candidate,
-                        )
-                    }
-                }
-                return
-            }
+        if (unit == OperationUnit.CHARACTERS && revertLastCommittedCandidate()) {
+            return
         }
         revertPreviouslyAcceptedCandidate()
         editorInstance.deleteBackwards(unit)

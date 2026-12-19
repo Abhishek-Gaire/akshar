@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2024-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,15 +17,21 @@
 
 package dev.patrickgold.florisboard.ime.smartbar
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,8 +45,15 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
+import dev.patrickgold.florisboard.editorInstance
+import dev.patrickgold.florisboard.ime.editor.EditorInstance
 import dev.patrickgold.florisboard.ime.nlp.ClipboardSuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
@@ -49,6 +63,7 @@ import dev.patrickgold.florisboard.subtypeManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import org.florisboard.lib.compose.conditional
 import org.florisboard.lib.compose.florisHorizontalScroll
+import org.florisboard.lib.compose.stringRes
 import org.florisboard.lib.snygg.SnyggSelector
 import org.florisboard.lib.snygg.ui.SnyggBox
 import org.florisboard.lib.snygg.ui.SnyggColumn
@@ -63,12 +78,14 @@ val CandidatesRowScrollbarHeight = 2.dp
 fun CandidatesRow(modifier: Modifier = Modifier) {
     val prefs by FlorisPreferenceStore
     val context = LocalContext.current
+    val editorInstance by context.editorInstance()
     val keyboardManager by context.keyboardManager()
     val nlpManager by context.nlpManager()
     val subtypeManager by context.subtypeManager()
 
     val displayMode by prefs.suggestion.displayMode.collectAsState()
     val candidates by nlpManager.activeCandidatesFlow.collectAsState()
+    val lastCommitted by editorInstance.lastCommittedCandidateFlow.collectAsState()
 
     SnyggRow(
         elementName = FlorisImeUi.SmartbarCandidatesRow.elementName,
@@ -82,9 +99,14 @@ fun CandidatesRow(modifier: Modifier = Modifier) {
         } else {
             Arrangement.Center
         },
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         if (candidates.isNotEmpty()) {
-            val candidateModifier = if (candidates.size == 1) {
+            val list = when (displayMode) {
+                CandidatesDisplayMode.CLASSIC -> candidates.subList(0, 3.coerceAtMost(candidates.size))
+                else -> candidates
+            }
+            val candidateModifier = if (list.size == 1) {
                 Modifier
                     .fillMaxHeight()
                     .weight(1f, fill = false)
@@ -95,12 +117,8 @@ fun CandidatesRow(modifier: Modifier = Modifier) {
                         weight(1f)
                     }
                     .conditional(displayMode != CandidatesDisplayMode.CLASSIC) {
-                        wrapContentWidth().widthIn(max = 160.dp)
+                        wrapContentWidth().widthIn(min = 44.dp, max = 148.dp)
                     }
-            }
-            val list = when (displayMode) {
-                CandidatesDisplayMode.CLASSIC -> candidates.subList(0, 3.coerceAtMost(candidates.size))
-                else -> candidates
             }
             for ((n, candidate) in list.withIndex()) {
                 if (n > 0) {
@@ -108,7 +126,7 @@ fun CandidatesRow(modifier: Modifier = Modifier) {
                         elementName = FlorisImeUi.SmartbarCandidateSpacer.elementName,
                         modifier = Modifier
                             .width(1.dp)
-                            .fillMaxHeight(0.6f)
+                            .fillMaxHeight(0.55f)
                             .align(Alignment.CenterVertically),
                     )
                 }
@@ -116,14 +134,13 @@ fun CandidatesRow(modifier: Modifier = Modifier) {
                     modifier = candidateModifier,
                     candidate = candidate,
                     displayMode = displayMode,
+                    totalVisibleCandidates = list.size,
                     onClick = {
-                        // Can't use candidate directly
-                        keyboardManager.commitCandidate(candidates[n])
+                        candidates.getOrNull(n)?.let { keyboardManager.commitCandidate(it) }
                     },
                     onLongPress = {
-                        // Can't use candidate directly
-                        val candidateItem = candidates[n]
-                        if (candidateItem.isEligibleForUserRemoval) {
+                        val candidateItem = candidates.getOrNull(n)
+                        if (candidateItem != null && candidateItem.isEligibleForUserRemoval) {
                             nlpManager.removeSuggestion(subtypeManager.activeSubtype, candidateItem)
                         } else {
                             false
@@ -132,7 +149,62 @@ fun CandidatesRow(modifier: Modifier = Modifier) {
                     longPressDelay = prefs.keyboard.longPressDelay.get().toLong(),
                 )
             }
+        } else if (lastCommitted != null) {
+            UndoLastCommitChip(
+                lastCommitted = lastCommitted!!,
+                onUndoClick = { keyboardManager.revertLastCommittedCandidate() },
+            )
         }
+    }
+}
+
+@Composable
+private fun UndoLastCommitChip(
+    lastCommitted: EditorInstance.LastCommittedCandidate,
+    onUndoClick: () -> Unit,
+) {
+    val summary = remember(lastCommitted.committedText, lastCommitted.rawTypedText) {
+        AksharCandidatePresentation.formatUndoChipSummary(
+            committedText = lastCommitted.committedText,
+            rawTypedText = lastCommitted.rawTypedText,
+        )
+    }
+    val undoA11y = stringRes(
+        R.string.akshar__a11y__undo_commit,
+        "raw" to lastCommitted.rawTypedText,
+        "committed" to lastCommitted.committedText,
+    )
+    SnyggRow(
+        elementName = FlorisImeUi.SmartbarCandidateWord.elementName,
+        attributes = mapOf("auto-commit" to 1),
+        selector = SnyggSelector.NONE,
+        modifier = Modifier
+            .fillMaxHeight()
+            .wrapContentWidth()
+            .widthIn(min = 96.dp, max = 260.dp),
+        clickAndSemanticsModifier = Modifier
+            .semantics(mergeDescendants = true) {
+                contentDescription = undoA11y
+                role = Role.Button
+            }
+            .clickable(role = Role.Button, onClick = onUndoClick),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SnyggIcon(
+            modifier = Modifier
+                .padding(start = 2.dp)
+                .size(16.dp),
+            imageVector = Icons.AutoMirrored.Filled.Undo,
+            contentDescription = null,
+        )
+        Spacer(modifier = Modifier.width(5.dp))
+        SnyggText(
+            elementName = "${FlorisImeUi.SmartbarCandidateWord.elementName}-text",
+            attributes = mapOf("auto-commit" to 1),
+            selector = SnyggSelector.NONE,
+            text = summary,
+        )
     }
 }
 
@@ -140,12 +212,60 @@ fun CandidatesRow(modifier: Modifier = Modifier) {
 private fun CandidateItem(
     candidate: SuggestionCandidate,
     displayMode: CandidatesDisplayMode,
+    totalVisibleCandidates: Int,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = { },
     onLongPress: () -> Boolean = { false },
     longPressDelay: Long,
 ) = with(LocalDensity.current) {
     var isPressed by remember { mutableStateOf(false) }
+
+    val visualRole = remember(candidate) { AksharCandidatePresentation.classifyRole(candidate) }
+    val displayLabel = remember(candidate, visualRole) {
+        AksharCandidatePresentation.formatDisplayLabel(candidate, visualRole)
+    }
+    val showSecondary = remember(candidate, visualRole, displayMode, totalVisibleCandidates) {
+        AksharCandidatePresentation.shouldShowSecondaryText(
+            candidate = candidate,
+            role = visualRole,
+            displayMode = displayMode,
+            totalVisibleCandidates = totalVisibleCandidates,
+        )
+    }
+
+    val a11yDescription = when (visualRole) {
+        CandidateVisualRole.PRIMARY_AUTO_COMMIT -> {
+            val raw = candidate.secondaryText?.toString().orEmpty()
+            if (raw.isNotBlank() && raw != candidate.text.toString()) {
+                stringRes(
+                    R.string.akshar__a11y__candidate_primary_from,
+                    "text" to candidate.text.toString(),
+                    "raw" to raw,
+                )
+            } else {
+                stringRes(
+                    R.string.akshar__a11y__candidate_primary,
+                    "text" to candidate.text.toString(),
+                )
+            }
+        }
+        CandidateVisualRole.VERBATIM -> stringRes(
+            R.string.akshar__a11y__candidate_verbatim,
+            "text" to candidate.text.toString(),
+        )
+        CandidateVisualRole.CLIPBOARD -> stringRes(
+            R.string.akshar__a11y__candidate_clipboard,
+            "text" to candidate.text.toString(),
+        )
+        CandidateVisualRole.EMOJI -> stringRes(
+            R.string.akshar__a11y__candidate_emoji,
+            "text" to (candidate.secondaryText?.toString()?.takeIf { it.isNotBlank() } ?: candidate.text.toString()),
+        )
+        CandidateVisualRole.SECONDARY -> stringRes(
+            R.string.akshar__a11y__candidate_secondary,
+            "text" to candidate.text.toString(),
+        )
+    }
 
     val elementName = if (candidate is ClipboardSuggestionCandidate) {
         FlorisImeUi.SmartbarCandidateClip
@@ -159,8 +279,13 @@ private fun CandidateItem(
         elementName = elementName,
         attributes = attributes,
         selector = selector,
-        modifier = modifier
-            .pointerInput(Unit) {
+        modifier = modifier,
+        clickAndSemanticsModifier = Modifier
+            .semantics(mergeDescendants = true) {
+                contentDescription = a11yDescription
+                role = Role.Button
+            }
+            .pointerInput(candidate, longPressDelay) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     isPressed = true
@@ -184,6 +309,7 @@ private fun CandidateItem(
                     isPressed = false
                 }
             },
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (candidate.icon != null) {
@@ -192,11 +318,12 @@ private fun CandidateItem(
                 attributes = attributes,
                 selector = selector,
             ) {
-                SnyggIcon(imageVector = candidate.icon!!)
+                SnyggIcon(imageVector = candidate.icon!!, contentDescription = null)
             }
         }
         SnyggColumn(
-            modifier = if (displayMode == CandidatesDisplayMode.CLASSIC) Modifier.weight(1f) else Modifier,
+            modifier = (if (displayMode == CandidatesDisplayMode.CLASSIC) Modifier.weight(1f) else Modifier)
+                .padding(horizontal = 2.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -204,9 +331,9 @@ private fun CandidateItem(
                 elementName = "$elementName-text",
                 attributes = attributes,
                 selector = selector,
-                text = candidate.text.toString(),
+                text = displayLabel,
             )
-            if (candidate.secondaryText != null) {
+            if (showSecondary && candidate.secondaryText != null) {
                 SnyggText(
                     elementName = "$elementName-secondary-text",
                     attributes = attributes,

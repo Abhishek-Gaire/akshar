@@ -1,0 +1,248 @@
+/*
+ * Copyright (C) 2026 The Akshar Contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package dev.patrickgold.florisboard.ime.text.gestures
+
+import dev.patrickgold.florisboard.ime.core.AksharDefaultSubtypes
+import dev.patrickgold.florisboard.ime.keyboard.KeyboardMode
+import dev.patrickgold.florisboard.ime.keyboard.extCoreLayout
+import dev.patrickgold.florisboard.ime.nlp.nepali.NepaliDevanagariProvider
+import dev.patrickgold.florisboard.ime.nlp.nepali.NepaliRomanizedProvider
+import dev.patrickgold.florisboard.ime.text.key.KeyVariation
+import org.akshar.linguistics.EnglishWordEngine
+import org.akshar.linguistics.NepaliCoreLexicon
+import org.akshar.linguistics.RomanizedNepaliTransliterator
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class AksharSwipeTypingPolicyTest {
+
+    private val lexicon = NepaliCoreLexicon.default()
+    private val englishEngine = EnglishWordEngine.builtIn()
+    private val transliterator = RomanizedNepaliTransliterator(lexicon, englishEngine)
+
+    @Test
+    fun `routingMode enables English QWERTY and Romanized Nepali and suppresses Bakaman and Alphabet`() {
+        assertEquals(
+            GlideRoutingMode.LATIN_DIRECT,
+            AksharSwipeTypingPolicy.routingModeFor(AksharDefaultSubtypes.ENGLISH_QWERTY),
+        )
+        assertEquals(
+            GlideRoutingMode.ROMANIZED_NEPALI,
+            AksharSwipeTypingPolicy.routingModeFor(AksharDefaultSubtypes.ROMANIZED_NEPALI),
+        )
+        assertEquals(
+            GlideRoutingMode.DISABLED,
+            AksharSwipeTypingPolicy.routingModeFor(AksharDefaultSubtypes.TRADITIONAL_BAKAMAN),
+        )
+        assertEquals(
+            GlideRoutingMode.DISABLED,
+            AksharSwipeTypingPolicy.routingModeFor(AksharDefaultSubtypes.DIRECT_NEPALI_ALPHABET),
+        )
+        assertEquals(
+            GlideRoutingMode.DISABLED,
+            AksharSwipeTypingPolicy.routingModeForLayout("nepali_bakaman_preeti"),
+        )
+        assertEquals(
+            GlideRoutingMode.DISABLED,
+            AksharSwipeTypingPolicy.routingModeForLayout("custom_layout", NepaliDevanagariProvider.ProviderId),
+        )
+        assertEquals(
+            GlideRoutingMode.ROMANIZED_NEPALI,
+            AksharSwipeTypingPolicy.routingModeForLayout("qwerty", NepaliRomanizedProvider.ProviderId),
+        )
+    }
+
+    @Test
+    fun `isGlideAllowed suppresses Bakaman, Preeti, Alphabet, password fields, and non-character modes`() {
+        val preetiSubtype = AksharDefaultSubtypes.TRADITIONAL_BAKAMAN.copy(
+            layoutMap = AksharDefaultSubtypes.TRADITIONAL_BAKAMAN.layoutMap.copy(
+                characters = extCoreLayout("nepali_bakaman_preeti"),
+            ),
+        )
+
+        // Allowed for English QWERTY and Romanized Nepali when user enables glide typing
+        assertTrue(
+            AksharSwipeTypingPolicy.isGlideAllowed(
+                subtype = AksharDefaultSubtypes.ENGLISH_QWERTY,
+                userGlideEnabled = true,
+                isRichInputEditor = true,
+                keyVariation = KeyVariation.NORMAL,
+                keyboardMode = KeyboardMode.CHARACTERS,
+            )
+        )
+        assertTrue(
+            AksharSwipeTypingPolicy.isGlideAllowed(
+                subtype = AksharDefaultSubtypes.ROMANIZED_NEPALI,
+                userGlideEnabled = true,
+                isRichInputEditor = true,
+                keyVariation = KeyVariation.NORMAL,
+                keyboardMode = KeyboardMode.CHARACTERS,
+            )
+        )
+
+        // Automatically suppressed on Bakaman, Preeti Half-Shift, and Direct Alphabet even if enabled
+        assertFalse(
+            AksharSwipeTypingPolicy.isGlideAllowed(
+                subtype = AksharDefaultSubtypes.TRADITIONAL_BAKAMAN,
+                userGlideEnabled = true,
+                isRichInputEditor = true,
+                keyVariation = KeyVariation.NORMAL,
+                keyboardMode = KeyboardMode.CHARACTERS,
+            )
+        )
+        assertFalse(
+            AksharSwipeTypingPolicy.isGlideAllowed(
+                subtype = preetiSubtype,
+                userGlideEnabled = true,
+                isRichInputEditor = true,
+                keyVariation = KeyVariation.NORMAL,
+                keyboardMode = KeyboardMode.CHARACTERS,
+            )
+        )
+        assertFalse(
+            AksharSwipeTypingPolicy.isGlideAllowed(
+                subtype = AksharDefaultSubtypes.DIRECT_NEPALI_ALPHABET,
+                userGlideEnabled = true,
+                isRichInputEditor = true,
+                keyVariation = KeyVariation.NORMAL,
+                keyboardMode = KeyboardMode.CHARACTERS,
+            )
+        )
+
+        // Suppressed when preference disabled, password field, raw editor, or symbol/numeric mode
+        assertFalse(
+            AksharSwipeTypingPolicy.isGlideAllowed(
+                subtype = AksharDefaultSubtypes.ROMANIZED_NEPALI,
+                userGlideEnabled = false,
+                isRichInputEditor = true,
+                keyVariation = KeyVariation.NORMAL,
+                keyboardMode = KeyboardMode.CHARACTERS,
+            )
+        )
+        assertFalse(
+            AksharSwipeTypingPolicy.isGlideAllowed(
+                subtype = AksharDefaultSubtypes.ENGLISH_QWERTY,
+                userGlideEnabled = true,
+                isRichInputEditor = true,
+                keyVariation = KeyVariation.PASSWORD,
+                keyboardMode = KeyboardMode.CHARACTERS,
+            )
+        )
+        assertFalse(
+            AksharSwipeTypingPolicy.isGlideAllowed(
+                subtype = AksharDefaultSubtypes.ENGLISH_QWERTY,
+                userGlideEnabled = true,
+                isRichInputEditor = false,
+                keyVariation = KeyVariation.NORMAL,
+                keyboardMode = KeyboardMode.CHARACTERS,
+            )
+        )
+        assertFalse(
+            AksharSwipeTypingPolicy.isGlideAllowed(
+                subtype = AksharDefaultSubtypes.ROMANIZED_NEPALI,
+                userGlideEnabled = true,
+                isRichInputEditor = true,
+                keyVariation = KeyVariation.NORMAL,
+                keyboardMode = KeyboardMode.SYMBOLS,
+            )
+        )
+    }
+
+    @Test
+    fun `buildRomanizedGlideVocabulary populates common Romanized Nepali and code-switch words`() {
+        val vocab = AksharSwipeTypingPolicy.buildRomanizedGlideVocabulary(lexicon)
+        assertTrue(vocab.size >= 500, "Expected rich Romanized glide vocabulary, got ${vocab.size}")
+        assertTrue("namaste" in vocab, "Expected 'namaste' in Romanized glide vocabulary")
+        assertTrue("nepal" in vocab, "Expected 'nepal' in Romanized glide vocabulary")
+        assertTrue("dhanyabad" in vocab, "Expected 'dhanyabad' in Romanized glide vocabulary")
+        assertTrue("office" in vocab, "Expected bilingual code-switch word 'office'")
+        assertTrue(vocab.keys.all { token -> token.length in 2..20 && token.all { it in 'a'..'z' } })
+        assertTrue(vocab.values.all { weight -> weight in 0.05..1.0 })
+    }
+
+    @Test
+    fun `resolveGlideSuggestions pipes Romanized Nepali swipe outputs into ranked Devanagari candidates`() {
+        val namasteResult = AksharSwipeTypingPolicy.resolveGlideSuggestions(
+            rawGlideWords = listOf("namaste", "namaskar", "name"),
+            routingMode = GlideRoutingMode.ROMANIZED_NEPALI,
+            transliterator = transliterator,
+            englishEngine = englishEngine,
+        )
+        assertEquals("नमस्ते", namasteResult.primaryCommitText)
+        assertEquals("namaste", namasteResult.rawSourceText)
+        assertTrue(namasteResult.candidates.any { it.text == "नमस्ते" && !it.isVerbatim })
+        assertTrue(namasteResult.candidates.any { it.text == "namaste" && it.isVerbatim })
+
+        val nepalResult = AksharSwipeTypingPolicy.resolveGlideSuggestions(
+            rawGlideWords = listOf("nepal"),
+            routingMode = GlideRoutingMode.ROMANIZED_NEPALI,
+            transliterator = transliterator,
+            englishEngine = englishEngine,
+        )
+        assertEquals("नेपाल", nepalResult.primaryCommitText)
+
+        // Contextual bigram boost: "मेरो" + swiped "naam" -> "नाम"
+        val contextResult = AksharSwipeTypingPolicy.resolveGlideSuggestions(
+            rawGlideWords = listOf("naam"),
+            routingMode = GlideRoutingMode.ROMANIZED_NEPALI,
+            transliterator = transliterator,
+            previousNepaliWord = "मेरो",
+            englishEngine = englishEngine,
+        )
+        assertEquals("नाम", contextResult.primaryCommitText)
+    }
+
+    @Test
+    fun `resolveGlideSuggestions preserves English code-switching, direct Latin, and blocks disabled layouts`() {
+        val codeSwitchResult = AksharSwipeTypingPolicy.resolveGlideSuggestions(
+            rawGlideWords = listOf("office"),
+            routingMode = GlideRoutingMode.ROMANIZED_NEPALI,
+            transliterator = transliterator,
+            englishEngine = englishEngine,
+        )
+        assertEquals("office", codeSwitchResult.primaryCommitText)
+
+        val latinResult = AksharSwipeTypingPolicy.resolveGlideSuggestions(
+            rawGlideWords = listOf("hello", "help", "hello"),
+            routingMode = GlideRoutingMode.LATIN_DIRECT,
+            transliterator = transliterator,
+        )
+        assertEquals("hello", latinResult.primaryCommitText)
+        assertEquals(listOf("hello", "help"), latinResult.candidates.map { it.text })
+
+        val disabledResult = AksharSwipeTypingPolicy.resolveGlideSuggestions(
+            rawGlideWords = listOf("namaste"),
+            routingMode = GlideRoutingMode.DISABLED,
+            transliterator = transliterator,
+        )
+        assertNull(disabledResult.primaryCommitText)
+        assertTrue(disabledResult.candidates.isEmpty())
+
+        val emptyResult = AksharSwipeTypingPolicy.resolveGlideSuggestions(
+            rawGlideWords = emptyList(),
+            routingMode = GlideRoutingMode.ROMANIZED_NEPALI,
+            transliterator = transliterator,
+        )
+        assertNull(emptyResult.primaryCommitText)
+        assertNotNull(emptyResult.candidates)
+        assertTrue(emptyResult.candidates.isEmpty())
+    }
+}

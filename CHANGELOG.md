@@ -8,6 +8,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Core Engineering Wave 1 - Offline Romanized Nepali, Android Typing UX, Corpus & Lab
+- **Akshar Engine (`:core:nepali-linguistics`, refs #12, #13, #14):**
+  - Added dual-path `x -> छ` Nepali chat vs Sanskrit `क्ष` phonetic lookup and context-sensitive `PhoneticSyllableLattice` (including `ae`/`ao`/`ia`/`iu`/`ui`/`eo`/`oe` digraphs and Nepali nasalized vowel endings).
+  - Implemented `NepaliMorphologyEngine` for single/chained nominal vibhakti (`-ko`, `-le`, `-lai`, `-ma`, `-bata`, `-sanga`, `-haru`, `-harulai`, etc.) and productive verb inflections, wired into both `RomanizedNepaliTransliterator` and `NepaliAutocorrectEngine.isValidWord()` to protect valid inflected words from false autocorrection.
+  - Added `LexiconTrigrams` (171 trigrams), expanded `LexiconBigrams` (239 bigrams), 2-word trigram context support across transliteration/prediction/autocorrection, and private-session-safe local user bigram learning (`UserLexiconOverlay.recordCommittedBigram`).
+  - Improved `NepaliAutocorrectEngine` typo recall with lower Devanagari virama (`0.45`) and nasal (`0.55`) edit costs plus single-step visual/phonetic conjunct rewrites (`ध↔द्य`, `द↔द्व`, `त↔त्त`, `क↔क्क`, `छ↔क्ष`, `ग्य↔ज्ञ`) while preserving `0.00%` False Autocorrection Rate.
+- **Akshar Benchmark (`:core:nepali-linguistics:runBenchmark`, `benchmarks/`, refs #26):**
+  - Implemented JVM benchmark CLI executing `:core:nepali-linguistics` directly against `benchmarks/datasets/` with real 50k Nepali + 58k English dictionaries, cold-start/latency/heap metrics, Top-5 accuracy, and automated CI summary reporting.
+- **Android Keyboard UX & Expressive Features (`app/`, refs #16, #17, #19, #20, #21):**
+  - Polished candidate strip visual hierarchy, narrow-screen clipping protection, interactive Smartbar 1-tap Undo chip, and bilingual TalkBack accessibility labels.
+  - Enabled English + Romanized Nepali swipe/gesture typing routing (`AksharSwipeTypingPolicy`) with automatic swipe suppression on Traditional Bakaman, Preeti Half-Shift, and Direct Alphabet layouts.
+  - Added 100% offline Unicode CLDR v48 Nepali emoji search (`akshar_emoji_ne.tsv`, 267 emojis, Devanagari + Romanized + English search) directly inside the Emoji palette and inline emoji suggestions.
+  - Added Stylish English Unicode Text converter (8 styles, explicit TalkBack warning, strict Devanagari pass-through guard) and Strict-Offline-safe pluggable Translation panel (146-phrase offline Nepali-English lookup, password/Incognito privacy gate).
+- **Akshar Corpus & Dictionary Pipeline (`corpus/`, `tools/`, refs #15):**
+  - Added `nepali_morphology.schema.json` and `contextual_ngrams.schema.json` (10 Draft 2020-12 schemas total), `import-variants` multi-alias ingestion with conflict detection, `compile-bundle` versioned offline package compiler with tier gating & rollback metadata, and `--extra-romanized` / `--extra-trigrams` dictionary hooks.
+- **Official Website & Akshar Lab (`website/`, refs #24, #25):**
+  - Upgraded `/playground` browser engine parity (`x -> छ`, vibhakti, contextual disambiguation, mixed Nepali-English), added 1-click "Report Incorrect Transliteration" pre-fill into `/lab/transliteration`, chip-based alternative spellings, Devanagari helper strip, and side-by-side `/lab/verify` moderation cards.
+- **Priority Revision:** Deferred active native iOS implementation (`#6`, `#30`, `#31`, `#32`) until Android v1.0 and ecosystem maturity while preserving `ios/` scaffolds and KMP compatibility.
+
 ### Akshar Ecosystem Expansion & Phase 2 / Phase 3 Implementation
 
 #### Added - Akshar Engine (`:core:nepali-linguistics`, 104 tests) & Verified Dictionaries

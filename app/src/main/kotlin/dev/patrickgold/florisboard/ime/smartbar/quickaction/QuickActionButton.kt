@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2022-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,13 +35,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import dev.patrickgold.compose.tooltip.PlainTooltip
+import dev.patrickgold.florisboard.R
+import dev.patrickgold.florisboard.ime.core.AksharSubtypeDisplay
 import dev.patrickgold.florisboard.ime.input.LocalInputFeedbackController
 import dev.patrickgold.florisboard.ime.keyboard.ComputingEvaluator
 import dev.patrickgold.florisboard.ime.keyboard.computeImageVector
 import dev.patrickgold.florisboard.ime.keyboard.computeLabel
+import dev.patrickgold.florisboard.ime.text.key.KeyCode
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
+import org.florisboard.lib.compose.stringRes
 import org.florisboard.lib.snygg.SnyggSelector
 import org.florisboard.lib.snygg.ui.SnyggBox
 import org.florisboard.lib.snygg.ui.SnyggIcon
@@ -86,7 +95,17 @@ fun QuickActionButton(
         }
     }
 
-    PlainTooltip(action.computeTooltip(evaluator), enabled = type == QuickActionBarType.INTERACTIVE_BUTTON) {
+    val tooltipText = action.computeTooltip(evaluator)
+    val a11yDescription = if (action.keyData().code == KeyCode.LANGUAGE_SWITCH) {
+        stringRes(
+            R.string.akshar__a11y__language_switch,
+            "layout" to AksharSubtypeDisplay.accessibilityLabel(evaluator.subtype),
+        )
+    } else {
+        tooltipText.ifBlank { action.computeDisplayName(evaluator) }
+    }
+
+    PlainTooltip(tooltipText, enabled = type == QuickActionBarType.INTERACTIVE_BUTTON) {
         SnyggBox(
             elementName = elementName,
             attributes = attributes,
@@ -94,6 +113,10 @@ fun QuickActionButton(
             modifier = modifier,
             clickAndSemanticsModifier = Modifier
                 .aspectRatio(1f)
+                .semantics(mergeDescendants = true) {
+                    contentDescription = a11yDescription
+                    role = Role.Button
+                }
                 .indication(interactionSource, LocalIndication.current)
                 .pointerInput(action, isEnabled) {
                     awaitEachGesture {

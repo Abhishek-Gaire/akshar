@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,7 +19,9 @@ package dev.patrickgold.florisboard.ime.text.gestures
 
 import android.content.Context
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
+import dev.patrickgold.florisboard.editorInstance
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
+import dev.patrickgold.florisboard.ime.nlp.nepali.AksharLinguisticsStore
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKey
 import dev.patrickgold.florisboard.keyboardManager
 import dev.patrickgold.florisboard.nlpManager
@@ -28,18 +31,20 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.math.min
 
 /**
- * Handles the [GlideTypingClassifier]. Basically responsible for linking [GlideTypingGesture.Detector]
- * with [GlideTypingClassifier].
+ * Handles the [GlideTypingClassifier]. Responsible for linking [GlideTypingGesture.Detector]
+ * with [GlideTypingClassifier] while enforcing [AksharSwipeTypingPolicy] layout gating and
+ * routing Romanized Nepali glide outputs through Akshar's offline transliterator.
  */
 class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
     companion object {
         private const val MAX_SUGGESTION_COUNT = 8
     }
 
+    private val appContext = context.applicationContext ?: context
     private val prefs by FlorisPreferenceStore
+    private val editorInstance by context.editorInstance()
     private val keyboardManager by context.keyboardManager()
     private val nlpManager by context.nlpManager()
     private val subtypeManager by context.subtypeManager()
@@ -49,6 +54,10 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
     private var lastTime = System.currentTimeMillis()
 
     override fun onGlideComplete(data: GlideTypingGesture.Detector.PointerData) {
+        if (AksharSwipeTypingPolicy.routingModeFor(subtypeManager.activeSubtype) == GlideRoutingMode.DISABLED) {
+            glideTypingClassifier.clear()
+            return
+        }
         updateSuggestionsAsync(MAX_SUGGESTION_COUNT, true) {
             glideTypingClassifier.clear()
         }
@@ -59,59 +68,110 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
     }
 
     override fun onGlideAddPoint(point: GlideTypingGesture.Detector.Position) {
+        if (AksharSwipeTypingPolicy.routingModeFor(subtypeManager.activeSubtype) == GlideRoutingMode.DISABLED) {
+            glideTypingClassifier.clear()
+            return
+        }
         val normalized = GlideTypingGesture.Detector.Position(point.x, point.y)
 
         this.glideTypingClassifier.addGesturePoint(normalized)
 
         val time = System.currentTimeMillis()
         if (prefs.glide.showPreview.get() && time - lastTime > prefs.glide.previewRefreshDelay.get()) {
-            updateSuggestionsAsync(1, false) {}
+            updateSuggestionsAsync(3, false) {}
             lastTime = time
         }
     }
 
     /**
-     * Change the layout of the internal gesture classifier
+     * Change the layout of the internal gesture classifier when glide typing is allowed for the
+     * active subtype. Clears any pending gesture state on suppressed layouts (Bakaman / Alphabet).
      */
     fun setLayout(keys: List<TextKey>) {
+        val activeSubtype = subtypeManager.activeSubtype
+        if (AksharSwipeTypingPolicy.routingModeFor(activeSubtype) == GlideRoutingMode.DISABLED) {
+            glideTypingClassifier.clear()
+            return
+        }
         if (keys.isNotEmpty()) {
-            glideTypingClassifier.setLayout(keys, subtypeManager.activeSubtype)
+            glideTypingClassifier.setLayout(keys, activeSubtype)
         }
     }
 
     /**
-     * Asks gesture classifier for suggestions and then passes that on to the smartbar.
-     * Also commits the most confident suggestion if [commit] is set. All happens on an async executor.
-     * NB: only fetches [MAX_SUGGESTION_COUNT] suggestions.
-     *
-     * @param callback Called when this function completes. Takes a boolean, which indicates if suggestions
-     * were successfully set.
+     * Asks gesture classifier for suggestions, routes Romanized Nepali outputs through
+     * [AksharSwipeTypingPolicy.resolveGlideSuggestions], and updates the smartbar.
+     * Also commits the top candidate if [commit] is set.
      */
     private fun updateSuggestionsAsync(maxSuggestionsToShow: Int, commit: Boolean, callback: (Boolean) -> Unit) {
-        if (!glideTypingClassifier.ready) {
+        val activeSubtype = subtypeManager.activeSubtype
+        val routingMode = AksharSwipeTypingPolicy.routingModeFor(activeSubtype)
+        if (routingMode == GlideRoutingMode.DISABLED || !glideTypingClassifier.ready) {
             callback.invoke(false)
             return
         }
 
+        val previousWord = extractPreviousWord(editorInstance.activeContent.textBeforeSelection)
+        val allowPossiblyOffensive = !prefs.suggestion.blockPossiblyOffensive.get()
+
         scope.launch(Dispatchers.Default) {
-            val suggestions = glideTypingClassifier.getSuggestions(MAX_SUGGESTION_COUNT, true)
+            if (routingMode == GlideRoutingMode.ROMANIZED_NEPALI) {
+                AksharLinguisticsStore.ensureLoaded(appContext)
+            }
+            val rawSuggestions = glideTypingClassifier.getSuggestions(MAX_SUGGESTION_COUNT, true)
+            val resolved = AksharSwipeTypingPolicy.resolveGlideSuggestions(
+                rawGlideWords = rawSuggestions,
+                routingMode = routingMode,
+                transliterator = AksharLinguisticsStore.romanizedTransliterator,
+                previousNepaliWord = previousWord,
+                maxCandidates = MAX_SUGGESTION_COUNT,
+                overlay = AksharLinguisticsStore.syncedOverlay(activeSubtype.primaryLocale),
+                allowPossiblyOffensive = allowPossiblyOffensive,
+                englishEngine = AksharLinguisticsStore.englishEngine,
+            )
 
             withContext(Dispatchers.Main) {
-                val suggestionList = buildList {
-                    suggestions.subList(
-                        1.coerceAtMost(min(commit.compareTo(false), suggestions.size)),
-                        maxSuggestionsToShow.coerceAtMost(suggestions.size)
-                    ).map { keyboardManager.fixCase(it) }.forEach {
-                        add(WordSuggestionCandidate(it, confidence = 1.0))
+                val allCandidates = resolved.candidates
+                val startIndex = if (commit && allCandidates.isNotEmpty()) 1 else 0
+                val endIndex = maxSuggestionsToShow.coerceAtMost(allCandidates.size)
+                val suggestionList = if (startIndex < endIndex) {
+                    allCandidates.subList(startIndex, endIndex).map { item ->
+                        val displayText = if (routingMode == GlideRoutingMode.LATIN_DIRECT) {
+                            keyboardManager.fixCase(item.text)
+                        } else {
+                            item.text
+                        }
+                        WordSuggestionCandidate(
+                            text = displayText,
+                            secondaryText = item.secondaryText,
+                            confidence = item.confidence,
+                            isEligibleForAutoCommit = !commit && item.isAutoCommit,
+                            isEligibleForUserRemoval = !item.isVerbatim,
+                        )
                     }
+                } else {
+                    emptyList()
                 }
 
                 nlpManager.suggestDirectly(suggestionList)
-                if (commit && suggestions.isNotEmpty()) {
-                    keyboardManager.commitGesture(suggestions.first())
+                val primaryCommit = resolved.primaryCommitText
+                if (commit && !primaryCommit.isNullOrEmpty()) {
+                    if (routingMode == GlideRoutingMode.ROMANIZED_NEPALI) {
+                        editorInstance.commitGesture(primaryCommit)
+                    } else {
+                        keyboardManager.commitGesture(primaryCommit)
+                    }
                 }
                 callback.invoke(true)
             }
         }
+    }
+
+    private fun extractPreviousWord(textBeforeSelection: String): String? {
+        val trimmed = textBeforeSelection.trimEnd()
+        if (trimmed.isEmpty()) return null
+        val lastBreak = trimmed.lastIndexOfAny(charArrayOf(' ', '\n', '\t', '।', ',', '?', '!'))
+        val token = if (lastBreak >= 0) trimmed.substring(lastBreak + 1) else trimmed
+        return token.takeIf { it.isNotBlank() }
     }
 }

@@ -21,12 +21,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -37,11 +39,16 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.FormatQuote
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Numbers
 import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -52,14 +59,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.patrickgold.florisboard.BuildConfig
+import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.clipboardManager
 import dev.patrickgold.florisboard.editorInstance
 import dev.patrickgold.florisboard.ime.ImeUiMode
+import dev.patrickgold.florisboard.ime.editor.InputAttributes
 import dev.patrickgold.florisboard.ime.keyboard.FlorisImeSizing
+import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
 import dev.patrickgold.florisboard.keyboardManager
 import org.akshar.linguistics.BikramSambatCalendar
@@ -69,6 +83,7 @@ import org.akshar.linguistics.PreetiUnicodeConverter
 import org.florisboard.lib.android.showShortToastSync
 import org.florisboard.lib.compose.florisHorizontalScroll
 import org.florisboard.lib.compose.florisVerticalScroll
+import org.florisboard.lib.compose.stringRes
 import org.florisboard.lib.snygg.ui.SnyggBox
 import org.florisboard.lib.snygg.ui.SnyggButton
 import org.florisboard.lib.snygg.ui.SnyggChip
@@ -84,6 +99,8 @@ private enum class NepaliUtilityTab(val label: String) {
     SNIPPETS("वाक्यांश"),
     NUMERALS("१२३ ↔ 123"),
     PREETI("Preeti ↔ यूनिकोड"),
+    STYLISH("Style / शैली"),
+    TRANSLATE("अनुवाद / Translate"),
 }
 
 private enum class PreetiDirection(val label: String) {
@@ -91,13 +108,32 @@ private enum class PreetiDirection(val label: String) {
     UNICODE_TO_PREETI("Unicode → Preeti"),
 }
 
+private val QuickTranslatePhrases = listOf(
+    "नमस्ते",
+    "धन्यवाद",
+    "तपाईंलाई कस्तो छ",
+    "सञ्चै छु",
+    "शुभ बिहानी",
+    "जन्मदिनको शुभकामना",
+    "बाटोमा छु",
+    "एकछिन पर्खनुहोस्",
+    "Thank you",
+    "Good morning",
+    "See you again",
+    "I need help",
+    "Please call me",
+    "How much does this cost",
+)
+
 /**
  * Dedicated Nepali-specific utilities panel powered by the shared KMP `:core:nepali-linguistics`
- * module:
- * - Bikram Sambat (1970–2100 BS) & Gregorian date insertion with day stepper;
+ * module and offline Akshar helpers:
+ * - Bikram Sambat (1970-2100 BS) & Gregorian date insertion with day stepper;
  * - Categorized Nepali greetings, honorifics, formal letter, administrative & symbol snippets;
- * - Nepali (`०–९`) ↔ ASCII (`0–9`) numeral conversion on selected or non-sensitive clipboard text;
- * - Clean-room Preeti ↔ Unicode legacy text conversion (strictly separate from normal typing).
+ * - Nepali (`०-९`) <-> ASCII (`0-9`) numeral conversion on selected or non-sensitive clipboard text;
+ * - Clean-room Preeti <-> Unicode legacy text conversion (strictly separate from normal typing);
+ * - Stylish English Unicode text converter with Devanagari script guard & accessibility warning;
+ * - Pluggable opt-in offline Nepali <-> English phrasebook & word lookup with privacy blocking.
  */
 @Composable
 fun NepaliUtilitiesPanel(
@@ -110,17 +146,55 @@ fun NepaliUtilitiesPanel(
 
     val primaryClip by clipboardManager.primaryClipFlow.collectAsState()
     val activeContent by editorInstance.activeContentFlow.collectAsState()
+    val activeInfo by editorInstance.activeInfoFlow.collectAsState()
+    val activeState by keyboardManager.activeState.collectAsState()
 
     var activeTab by remember { mutableStateOf(NepaliUtilityTab.DATE) }
 
-    // Safe source text for numeral / Preeti conversion: prefers selected text, falls back to
-    // non-sensitive primary clipboard text (never exposes sensitive/password clips).
-    val safeSourceText = remember(activeContent.selectedText, primaryClip) {
-        val selected = activeContent.selectedText
-        when {
-            selected.isNotBlank() -> selected
-            primaryClip != null && !primaryClip!!.isSensitive -> primaryClip!!.text?.toString().orEmpty()
-            else -> ""
+    val isPasswordField = remember(activeInfo, activeState.keyVariation) {
+        activeState.keyVariation == KeyVariation.PASSWORD ||
+            when (activeInfo.inputAttributes.variation) {
+                InputAttributes.Variation.PASSWORD,
+                InputAttributes.Variation.VISIBLE_PASSWORD,
+                InputAttributes.Variation.WEB_PASSWORD,
+                -> true
+                else -> false
+            }
+    }
+    val isIncognito = activeState.isIncognitoMode
+    val isPrivacyBlocked = isPasswordField || isIncognito
+
+    // Safe source text for numeral / Preeti / Stylish conversion: prefers selected text, falls back
+    // to non-sensitive primary clipboard text (never exposes sensitive/password clips).
+    val safeSourceText = remember(activeContent.selectedText, primaryClip, isPasswordField) {
+        if (isPasswordField) {
+            ""
+        } else {
+            val selected = activeContent.selectedText
+            when {
+                selected.isNotBlank() -> selected
+                primaryClip != null && !primaryClip!!.isSensitive -> primaryClip!!.text?.toString().orEmpty()
+                else -> ""
+            }
+        }
+    }
+
+    // Safe candidate text for manual tap-to-translate: selected text, composing text, or non-sensitive clip.
+    val safeTranslateSourceText = remember(
+        activeContent.selectedText,
+        activeContent.composingText,
+        primaryClip,
+        isPrivacyBlocked,
+    ) {
+        if (isPrivacyBlocked) {
+            ""
+        } else {
+            when {
+                activeContent.selectedText.isNotBlank() -> activeContent.selectedText
+                activeContent.composingText.isNotBlank() -> activeContent.composingText
+                primaryClip != null && !primaryClip!!.isSensitive -> primaryClip!!.text?.toString().orEmpty()
+                else -> ""
+            }
         }
     }
 
@@ -164,13 +238,20 @@ fun NepaliUtilitiesPanel(
                         NepaliUtilityTab.SNIPPETS -> Icons.Default.FormatQuote
                         NepaliUtilityTab.NUMERALS -> Icons.Default.Numbers
                         NepaliUtilityTab.PREETI -> Icons.AutoMirrored.Filled.CompareArrows
+                        NepaliUtilityTab.STYLISH -> Icons.Default.TextFields
+                        NepaliUtilityTab.TRANSLATE -> Icons.Default.Translate
+                    }
+                    val tabLabel = when (tab) {
+                        NepaliUtilityTab.STYLISH -> stringRes(R.string.akshar__utilities__tab_stylish)
+                        NepaliUtilityTab.TRANSLATE -> stringRes(R.string.akshar__utilities__tab_translate)
+                        else -> tab.label
                     }
                     SnyggChip(
                         elementName = FlorisImeUi.ClipboardFilterChip.elementName,
                         attributes = mapOf("state" to if (activeTab == tab) "active" else "inactive"),
                         onClick = { activeTab = tab },
                         imageVector = icon,
-                        text = tab.label,
+                        text = tabLabel,
                     )
                 }
             }
@@ -206,6 +287,34 @@ fun NepaliUtilitiesPanel(
                         }
                     },
                 )
+                NepaliUtilityTab.STYLISH -> {
+                    val copiedToast = stringRes(R.string.akshar__stylish__copied)
+                    StylishTextSection(
+                        sourceText = safeSourceText,
+                        onInsert = { text -> runCatching { editorInstance.commitText(text) } },
+                        onCopy = { text ->
+                            runCatching {
+                                clipboardManager.addNewPlaintext(text)
+                                context.showShortToastSync(copiedToast)
+                            }
+                        },
+                    )
+                }
+                NepaliUtilityTab.TRANSLATE -> {
+                    val copiedToast = stringRes(R.string.akshar__translate__copied)
+                    TranslationSection(
+                        sourceText = safeTranslateSourceText,
+                        isSensitiveField = isPasswordField,
+                        isIncognitoSession = isIncognito,
+                        onInsert = { text -> runCatching { editorInstance.commitText(text) } },
+                        onCopy = { text ->
+                            runCatching {
+                                clipboardManager.addNewPlaintext(text)
+                                context.showShortToastSync(copiedToast)
+                            }
+                        },
+                    )
+                }
             }
         }
     }
@@ -357,7 +466,7 @@ private fun NumeralConverterSection(
         ) {
             SnyggText(
                 modifier = Modifier.padding(8.dp),
-                text = "Select text or copy numbers to convert between नेपाली (०–९) and English (0–9) digits.",
+                text = "Select text or copy numbers to convert between नेपाली (०-९) and English (0-9) digits.",
             )
         }
     } else {
@@ -474,6 +583,372 @@ private fun PreetiConverterSection(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StylishTextSection(
+    sourceText: String,
+    onInsert: (String) -> Unit,
+    onCopy: (String) -> Unit,
+) {
+    val effectiveInput = if (sourceText.isNotBlank()) sourceText else StylishTextConverter.DEFAULT_PREVIEW_SAMPLE
+    var selectedStyle by remember { mutableStateOf(StylishTextStyle.BOLD) }
+    val previews = remember(effectiveInput) { StylishTextConverter.convertAll(effectiveInput) }
+
+    // Mandatory bilingual accessibility warning for screen readers (TalkBack / VoiceOver)
+    SnyggBox(
+        elementName = FlorisImeUi.ClipboardItem.elementName,
+        attributes = mapOf("type" to "text"),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            SnyggIcon(
+                modifier = Modifier.size(16.dp),
+                imageVector = Icons.Default.Warning,
+                contentDescription = null,
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = stringRes(R.string.akshar__stylish__a11y_warning),
+                    color = LocalContentColor.current,
+                    fontSize = 11.sp,
+                )
+                Text(
+                    text = stringRes(R.string.akshar__stylish__devanagari_guard),
+                    color = LocalContentColor.current.copy(alpha = 0.72f),
+                    fontSize = 10.sp,
+                )
+            }
+        }
+    }
+
+    if (sourceText.isBlank()) {
+        Text(
+            modifier = Modifier.padding(horizontal = 2.dp),
+            text = stringRes(R.string.akshar__stylish__empty_hint),
+            color = LocalContentColor.current.copy(alpha = 0.75f),
+            fontSize = 11.sp,
+        )
+    }
+
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        for ((style, converted) in previews) {
+            UtilityInsertCard(
+                label = "${style.displayName} (${style.sampleGlyphs})",
+                value = converted.take(120),
+                onClick = {
+                    selectedStyle = style
+                    onInsert(converted)
+                },
+            )
+        }
+    }
+
+    val selectedConverted = remember(effectiveInput, selectedStyle) {
+        StylishTextConverter.convert(effectiveInput, selectedStyle)
+    }
+    SnyggRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SnyggButton(
+            elementName = FlorisImeUi.ClipboardHistoryDisabledButton.elementName,
+            onClick = { onCopy(selectedConverted) },
+        ) {
+            SnyggIcon(
+                imageVector = Icons.Default.ContentCopy,
+                contentDescription = null,
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            SnyggText(text = "Copy ${selectedStyle.displayName}")
+        }
+        Text(
+            text = stringRes(R.string.akshar__stylish__insert_action),
+            color = LocalContentColor.current.copy(alpha = 0.7f),
+            fontSize = 10.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TranslationSection(
+    sourceText: String,
+    isSensitiveField: Boolean,
+    isIncognitoSession: Boolean,
+    onInsert: (String) -> Unit,
+    onCopy: (String) -> Unit,
+) {
+    val engine = AksharTranslationRegistry.defaultEngine
+    val isPrivacyBlocked = isSensitiveField || isIncognitoSession
+    var direction by remember { mutableStateOf(TranslationDirection.AUTO) }
+    var lastResult by remember { mutableStateOf<TranslationResult?>(null) }
+
+    // Clear any prior translation immediately if user focuses a password/PIN field or toggles Incognito.
+    LaunchedEffect(isPrivacyBlocked) {
+        if (isPrivacyBlocked) {
+            lastResult = null
+        }
+    }
+
+    // Edition isolation badge (Strict Offline vs Full)
+    SnyggBox(
+        elementName = FlorisImeUi.ClipboardItem.elementName,
+        attributes = mapOf("type" to "text"),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+            text = if (BuildConfig.IS_OFFLINE_EDITION) {
+                stringRes(R.string.akshar__translate__offline_badge)
+            } else {
+                stringRes(R.string.akshar__translate__full_badge)
+            },
+            color = LocalContentColor.current,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+        )
+    }
+
+    if (isPrivacyBlocked) {
+        SnyggBox(
+            elementName = FlorisImeUi.ClipboardItem.elementName,
+            attributes = mapOf("type" to "text"),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SnyggIcon(
+                    imageVector = Icons.Default.Lock,
+                    contentDescription = null,
+                )
+                SnyggText(text = stringRes(R.string.akshar__translate__privacy_blocked))
+            }
+        }
+        return
+    }
+
+    // Direction selector chips
+    SnyggRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .florisHorizontalScroll(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val dirLabels = listOf(
+            TranslationDirection.AUTO to stringRes(R.string.akshar__translate__direction_auto),
+            TranslationDirection.NEPALI_TO_ENGLISH to stringRes(R.string.akshar__translate__direction_ne_en),
+            TranslationDirection.ENGLISH_TO_NEPALI to stringRes(R.string.akshar__translate__direction_en_ne),
+        )
+        for ((dir, label) in dirLabels) {
+            SnyggChip(
+                elementName = FlorisImeUi.ClipboardFilterChip.elementName,
+                attributes = mapOf("state" to if (direction == dir) "active" else "inactive"),
+                onClick = { direction = dir },
+                text = label,
+            )
+        }
+    }
+
+    // Explicit manual Tap-to-Translate action bar (NEVER auto-sends keystrokes)
+    if (sourceText.isBlank()) {
+        SnyggBox(
+            elementName = FlorisImeUi.ClipboardItem.elementName,
+            attributes = mapOf("type" to "text"),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            SnyggText(
+                modifier = Modifier.padding(8.dp),
+                text = stringRes(R.string.akshar__translate__empty_hint),
+            )
+        }
+    } else {
+        SnyggBox(
+            elementName = FlorisImeUi.ClipboardItem.elementName,
+            attributes = mapOf("type" to "text"),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = sourceText.take(160),
+                    color = LocalContentColor.current,
+                    fontSize = 13.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                SnyggRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SnyggButton(
+                        elementName = FlorisImeUi.ClipboardHistoryDisabledButton.elementName,
+                        onClick = {
+                            lastResult = engine.translateOnDemand(
+                                TranslationRequest(
+                                    text = sourceText,
+                                    direction = direction,
+                                    isSensitiveField = isSensitiveField,
+                                    isIncognitoSession = isIncognitoSession,
+                                )
+                            )
+                        },
+                    ) {
+                        SnyggIcon(
+                            imageVector = Icons.Default.Translate,
+                            contentDescription = null,
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        SnyggText(text = stringRes(R.string.akshar__translate__tap_button))
+                    }
+                }
+                Text(
+                    text = stringRes(R.string.akshar__translate__tap_notice),
+                    color = LocalContentColor.current.copy(alpha = 0.68f),
+                    fontSize = 10.sp,
+                )
+            }
+        }
+    }
+
+    // Explicit translation result display (only populated after user taps Translate or a phrase chip)
+    val result = lastResult
+    if (result != null) {
+        SnyggBox(
+            elementName = FlorisImeUi.ClipboardItem.elementName,
+            attributes = mapOf("type" to "text"),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                when (result.matchType) {
+                    TranslationMatchType.BLOCKED_PRIVACY -> {
+                        SnyggText(text = stringRes(R.string.akshar__translate__privacy_blocked))
+                    }
+                    TranslationMatchType.NOT_FOUND -> {
+                        SnyggText(
+                            text = stringRes(
+                                R.string.akshar__translate__not_found,
+                                "query" to result.sourceText.take(40),
+                            ),
+                        )
+                    }
+                    else -> {
+                        Text(
+                            text = "${result.sourceText} ->",
+                            color = LocalContentColor.current.copy(alpha = 0.7f),
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = result.translatedText,
+                            color = LocalContentColor.current,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        SnyggRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            SnyggButton(
+                                elementName = FlorisImeUi.ClipboardHistoryDisabledButton.elementName,
+                                onClick = { onInsert(result.translatedText) },
+                            ) {
+                                SnyggText(text = stringRes(R.string.akshar__translate__insert_button))
+                            }
+                            SnyggButton(
+                                elementName = FlorisImeUi.ClipboardHistoryDisabledButton.elementName,
+                                onClick = { onCopy(result.translatedText) },
+                            ) {
+                                SnyggIcon(
+                                    imageVector = Icons.Default.ContentCopy,
+                                    contentDescription = null,
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                SnyggText(text = stringRes(R.string.akshar__translate__copy_button))
+                            }
+                        }
+                        if (result.alternatives.isNotEmpty()) {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                for (alt in result.alternatives) {
+                                    SnyggChip(
+                                        elementName = FlorisImeUi.ClipboardFilterChip.elementName,
+                                        onClick = { onInsert(alt) },
+                                        text = alt,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Quick everyday phrases (explicit tap-to-translate)
+    Text(
+        modifier = Modifier.padding(top = 2.dp),
+        text = stringRes(R.string.akshar__translate__quick_phrases),
+        color = LocalContentColor.current.copy(alpha = 0.75f),
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Medium,
+    )
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        for (phrase in QuickTranslatePhrases) {
+            SnyggChip(
+                elementName = FlorisImeUi.ClipboardFilterChip.elementName,
+                onClick = {
+                    lastResult = engine.translateOnDemand(
+                        TranslationRequest(
+                            text = phrase,
+                            direction = TranslationDirection.AUTO,
+                            isSensitiveField = isSensitiveField,
+                            isIncognitoSession = isIncognitoSession,
+                        )
+                    )
+                },
+                text = phrase,
+            )
+        }
+    }
+}
+
 @Composable
 private fun UtilityInsertCard(
     label: String,
@@ -481,10 +956,16 @@ private fun UtilityInsertCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
+    val cardA11y = "$label: $value"
     SnyggBox(
         elementName = FlorisImeUi.Key.elementName,
         modifier = modifier,
-        clickAndSemanticsModifier = Modifier.clickable(role = Role.Button, onClick = onClick),
+        clickAndSemanticsModifier = Modifier
+            .semantics(mergeDescendants = true) {
+                contentDescription = cardA11y
+                role = Role.Button
+            }
+            .clickable(role = Role.Button, onClick = onClick),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),

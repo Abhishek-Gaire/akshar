@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2022-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,10 +22,13 @@ import android.graphics.Typeface
 import android.util.TypedValue
 import android.widget.TextView
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,21 +36,29 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.Backspace
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
@@ -71,7 +83,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
@@ -94,12 +112,16 @@ import kotlinx.coroutines.launch
 import org.florisboard.lib.android.AndroidKeyguardManager
 import org.florisboard.lib.android.showShortToast
 import org.florisboard.lib.android.systemService
+import org.florisboard.lib.compose.florisHorizontalScroll
 import org.florisboard.lib.compose.florisScrollbar
 import org.florisboard.lib.compose.header
 import org.florisboard.lib.compose.stringRes
 import org.florisboard.lib.snygg.SnyggSelector
 import org.florisboard.lib.snygg.ui.SnyggBox
+import org.florisboard.lib.snygg.ui.SnyggChip
+import org.florisboard.lib.snygg.ui.SnyggColumn
 import org.florisboard.lib.snygg.ui.SnyggIcon
+import org.florisboard.lib.snygg.ui.SnyggIconButton
 import org.florisboard.lib.snygg.ui.SnyggRow
 import org.florisboard.lib.snygg.ui.SnyggText
 import org.florisboard.lib.snygg.ui.rememberSnyggThemeQuery
@@ -171,7 +193,15 @@ fun EmojiPaletteView(
         }
     }
     var recentlyUsedVersion by remember { mutableIntStateOf(0) }
+    var isSearchOpen by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+    var nepaliSearchEngine by remember { mutableStateOf(AksharEmojiSearchStore.engine) }
+    val activeContent by editorInstance.activeContentFlow.collectAsState()
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        nepaliSearchEngine = AksharEmojiSearchStore.ensureLoaded(context)
+    }
 
     @Composable
     fun GridHeader(text: String) {
@@ -279,117 +309,470 @@ fun EmojiPaletteView(
     Column(
         modifier = modifier
     ) {
-        val pagerState = rememberPagerState(
-            pageCount = { calculatePageNumbers() }
-        )
-
-        // Reset the pager to the first page when emojiHistory is enabled
-        LaunchedEffect(emojiHistoryEnabled) {
-            pagerState.animateScrollToPage(0)
-        }
-
-        EmojiCategoriesTabRow(
-            activeCategory = activeCategory,
-            onCategoryChange = { category ->
-                activeCategory = category
-                scope.launch { pagerState.animateScrollToPage(categoryToPageNumber(activeCategory)) }
-            },
-        )
-        HorizontalPager(pagerState, beyondViewportPageCount = 1) { page ->
-            // Every page needs its own lazyGridState in order to scroll correctly
-            val lazyGridState = rememberLazyGridState()
-
-            // Update the lazyGridState and active category on scroll
-            LaunchedEffect(pagerState) {
-                snapshotFlow { pagerState.currentPage }.collect { page ->
-                    lazyGridState.scrollToItem(0)
-                    activeCategory = pageNumberToCategory(page)
+        if (isSearchOpen) {
+            OfflineNepaliEmojiSearchView(
+                engine = nepaliSearchEngine,
+                query = searchQuery,
+                composingHint = activeContent.composingText,
+                emojiCompatInstance = emojiCompatInstance,
+                onQueryChange = { searchQuery = it },
+                onClose = {
+                    isSearchOpen = false
+                    searchQuery = ""
+                },
+                onEmojiSelect = { emoji ->
+                    keyboardManager.inputEventDispatcher.sendDownUp(emoji)
+                    scope.launch {
+                        EmojiHistoryHelper.markEmojiUsed(prefs, emoji)
+                    }
                     recentlyUsedVersion++
-                }
+                },
+            )
+        } else {
+            val pagerState = rememberPagerState(
+                pageCount = { calculatePageNumbers() }
+            )
+
+            // Reset the pager to the first page when emojiHistory is enabled
+            LaunchedEffect(emojiHistoryEnabled) {
+                pagerState.animateScrollToPage(0)
             }
 
-            val category = pageNumberToCategory(page)
-            val emojiMapping = if (category == EmojiCategory.RECENTLY_USED) {
-                // Purposely using remember here to prevent recomposition, as this would cause rapid
-                // emoji changes for the user when in recently used category.
-                remember(recentlyUsedVersion) {
-                    val data = prefs.emoji.historyData.get()
-                    EmojiMappingForView(
-                        pinned = data.pinned.map { EmojiSet(listOf(it)) },
-                        recent = data.recent.map { EmojiSet(listOf(it)) },
-                        simple = emptyList(),
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(FlorisImeSizing.smartbarHeight),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val searchOpenA11y = stringRes(R.string.akshar__emoji_search__open)
+                SnyggIconButton(
+                    elementName = FlorisImeUi.MediaEmojiTab.elementName,
+                    onClick = { isSearchOpen = true },
+                    modifier = Modifier
+                        .sizeIn(maxHeight = FlorisImeSizing.smartbarHeight)
+                        .aspectRatio(1f)
+                        .semantics {
+                            contentDescription = searchOpenA11y
+                            role = Role.Button
+                        },
+                ) {
+                    SnyggIcon(
+                        elementName = FlorisImeUi.MediaEmojiTab.elementName,
+                        modifier = Modifier.size(ButtonDefaults.IconSize),
+                        imageVector = Icons.Default.Search,
+                        contentDescription = null,
                     )
                 }
-            } else {
-                EmojiMappingForView(
-                    pinned = emptyList(),
-                    recent = emptyList(),
-                    simple = emojiMappings[category]!!,
-                )
+                Box(modifier = Modifier.weight(1f)) {
+                    EmojiCategoriesTabRow(
+                        activeCategory = activeCategory,
+                        onCategoryChange = { category ->
+                            activeCategory = category
+                            scope.launch { pagerState.animateScrollToPage(categoryToPageNumber(activeCategory)) }
+                        },
+                    )
+                }
             }
+            HorizontalPager(pagerState, beyondViewportPageCount = 1) { page ->
+                // Every page needs its own lazyGridState in order to scroll correctly
+                val lazyGridState = rememberLazyGridState()
 
-            val isEmojiHistoryEmpty = emojiMapping.pinned.isEmpty() && emojiMapping.recent.isEmpty()
-            when (category) {
-                EmojiCategory.RECENTLY_USED if deviceLocked -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(all = 8.dp),
-                    ) {
-                        Text(
-                            text = stringRes(R.string.emoji__history__phone_locked_message),
-                        )
+                // Update the lazyGridState and active category on scroll
+                LaunchedEffect(pagerState) {
+                    snapshotFlow { pagerState.currentPage }.collect { page ->
+                        lazyGridState.scrollToItem(0)
+                        activeCategory = pageNumberToCategory(page)
+                        recentlyUsedVersion++
                     }
                 }
-                EmojiCategory.RECENTLY_USED if isEmojiHistoryEmpty -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(all = 8.dp),
-                    ) {
-                        Text(
-                            text = stringRes(R.string.emoji__history__empty_message),
-                        )
-                        Text(
-                            modifier = Modifier.padding(top = 8.dp),
-                            text = stringRes(R.string.emoji__history__usage_tip),
-                            fontStyle = FontStyle.Italic,
+
+                val category = pageNumberToCategory(page)
+                val emojiMapping = if (category == EmojiCategory.RECENTLY_USED) {
+                    // Purposely using remember here to prevent recomposition, as this would cause rapid
+                    // emoji changes for the user when in recently used category.
+                    remember(recentlyUsedVersion) {
+                        val data = prefs.emoji.historyData.get()
+                        EmojiMappingForView(
+                            pinned = data.pinned.map { EmojiSet(listOf(it)) },
+                            recent = data.recent.map { EmojiSet(listOf(it)) },
+                            simple = emptyList(),
                         )
                     }
+                } else {
+                    EmojiMappingForView(
+                        pinned = emptyList(),
+                        recent = emptyList(),
+                        simple = emojiMappings[category]!!,
+                    )
                 }
-                else -> key(emojiMapping) {
-                    LazyVerticalGrid(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .florisScrollbar(lazyGridState),
-                        columns = GridCells.Adaptive(minSize = EmojiBaseWidth),
-                        state = lazyGridState,
-                    ) {
-                        if (emojiMapping.pinned.isNotEmpty()) {
-                            header("header_pinned") {
-                                GridHeader(text = stringRes(R.string.emoji__history__pinned))
-                            }
-                            items(emojiMapping.pinned) { emojiSet ->
-                                EmojiKeyWrapper(emojiSet, isPinned = true)
-                            }
+
+                val isEmojiHistoryEmpty = emojiMapping.pinned.isEmpty() && emojiMapping.recent.isEmpty()
+                when (category) {
+                    EmojiCategory.RECENTLY_USED if deviceLocked -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(all = 8.dp),
+                        ) {
+                            Text(
+                                text = stringRes(R.string.emoji__history__phone_locked_message),
+                            )
                         }
-                        if (emojiMapping.recent.isNotEmpty()) {
-                            header("header_recent") {
-                                GridHeader(text = stringRes(R.string.emoji__history__recent))
-                            }
-                            items(emojiMapping.recent) { emojiSet ->
-                                EmojiKeyWrapper(emojiSet, isRecent = true)
-                            }
+                    }
+                    EmojiCategory.RECENTLY_USED if isEmojiHistoryEmpty -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(all = 8.dp),
+                        ) {
+                            Text(
+                                text = stringRes(R.string.emoji__history__empty_message),
+                            )
+                            Text(
+                                modifier = Modifier.padding(top = 8.dp),
+                                text = stringRes(R.string.emoji__history__usage_tip),
+                                fontStyle = FontStyle.Italic,
+                            )
                         }
-                        if (emojiMapping.simple.isNotEmpty()) {
-                            items(emojiMapping.simple) { emojiSet ->
-                                EmojiKeyWrapper(emojiSet)
+                    }
+                    else -> key(emojiMapping) {
+                        LazyVerticalGrid(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .florisScrollbar(lazyGridState),
+                            columns = GridCells.Adaptive(minSize = EmojiBaseWidth),
+                            state = lazyGridState,
+                        ) {
+                            if (emojiMapping.pinned.isNotEmpty()) {
+                                header("header_pinned") {
+                                    GridHeader(text = stringRes(R.string.emoji__history__pinned))
+                                }
+                                items(emojiMapping.pinned) { emojiSet ->
+                                    EmojiKeyWrapper(emojiSet, isPinned = true)
+                                }
+                            }
+                            if (emojiMapping.recent.isNotEmpty()) {
+                                header("header_recent") {
+                                    GridHeader(text = stringRes(R.string.emoji__history__recent))
+                                }
+                                items(emojiMapping.recent) { emojiSet ->
+                                    EmojiKeyWrapper(emojiSet, isRecent = true)
+                                }
+                            }
+                            if (emojiMapping.simple.isNotEmpty()) {
+                                items(emojiMapping.simple) { emojiSet ->
+                                    EmojiKeyWrapper(emojiSet)
+                                }
                             }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+private val QuickEmojiSearchTopics = listOf(
+    "खुसी",
+    "मुटु",
+    "नमस्ते",
+    "नेपाल",
+    "चिया",
+    "हिमाल",
+    "म:म",
+    "दियो",
+    "फूल",
+    "जन्मदिन",
+    "हाँसो",
+    "खाना",
+    "fire",
+    "cake",
+)
+
+private val RomanSearchKeypadRows = listOf(
+    listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"),
+    listOf("a", "s", "d", "f", "g", "h", "j", "k", "l"),
+    listOf("z", "x", "c", "v", "b", "n", "m"),
+)
+
+private val DevanagariSearchKeypadRows = listOf(
+    listOf("क", "ख", "ग", "च", "ज", "त", "द", "न", "प", "फ"),
+    listOf("ब", "भ", "म", "य", "र", "ल", "व", "स", "ह", "अ"),
+    listOf("ा", "ि", "ी", "ु", "ू", "े", "ो", "ँ", "्", ":"),
+)
+
+@Composable
+private fun OfflineNepaliEmojiSearchView(
+    engine: NepaliEmojiSearchEngine,
+    query: String,
+    composingHint: String,
+    emojiCompatInstance: EmojiCompat?,
+    onQueryChange: (String) -> Unit,
+    onClose: () -> Unit,
+    onEmojiSelect: (Emoji) -> Unit,
+) {
+    val inputFeedbackController = LocalInputFeedbackController.current
+    var useDevanagariKeypad by remember { mutableStateOf(false) }
+
+    val results = remember(engine, query) {
+        if (query.isBlank()) {
+            engine.entries.take(24).map { NepaliEmojiSearchMatch(it, 1.0) }
+        } else {
+            engine.search(query, maxResults = 36)
+        }
+    }
+
+    SnyggColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        // Header search bar
+        SnyggRow(
+            elementName = FlorisImeUi.ClipboardHeader.elementName,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(FlorisImeSizing.smartbarHeight),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val closeA11y = stringRes(R.string.akshar__emoji_search__close)
+            SnyggIconButton(
+                elementName = FlorisImeUi.ClipboardHeaderButton.elementName,
+                onClick = onClose,
+                modifier = Modifier
+                    .sizeIn(maxHeight = FlorisImeSizing.smartbarHeight)
+                    .aspectRatio(1f)
+                    .semantics {
+                        contentDescription = closeA11y
+                        role = Role.Button
+                    },
+            ) {
+                SnyggIcon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = null,
+                )
+            }
+            SnyggBox(
+                elementName = FlorisImeUi.ClipboardItem.elementName,
+                attributes = mapOf("type" to "text"),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Text(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                    text = if (query.isEmpty()) {
+                        stringRes(R.string.akshar__emoji_search__placeholder)
+                    } else {
+                        query
+                    },
+                    color = if (query.isEmpty()) {
+                        LocalContentColor.current.copy(alpha = 0.6f)
+                    } else {
+                        LocalContentColor.current
+                    },
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (query.isNotEmpty()) {
+                val clearA11y = stringRes(R.string.akshar__emoji_search__clear)
+                SnyggIconButton(
+                    elementName = FlorisImeUi.ClipboardHeaderButton.elementName,
+                    onClick = { onQueryChange("") },
+                    modifier = Modifier
+                        .sizeIn(maxHeight = FlorisImeSizing.smartbarHeight)
+                        .aspectRatio(1f)
+                        .semantics {
+                            contentDescription = clearA11y
+                            role = Role.Button
+                        },
+                ) {
+                    SnyggIcon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = null,
+                    )
+                }
+            }
+        }
+
+        // Quick topic chips (shown when query is blank) or active composing word shortcut
+        val trimmedComposing = composingHint.trim()
+        if (query.isBlank() || (trimmedComposing.isNotEmpty() && trimmedComposing != query)) {
+            SnyggRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 6.dp)
+                    .florisHorizontalScroll(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (trimmedComposing.isNotEmpty() && trimmedComposing != query) {
+                    SnyggChip(
+                        elementName = FlorisImeUi.ClipboardFilterChip.elementName,
+                        attributes = mapOf("state" to "active"),
+                        onClick = { onQueryChange(trimmedComposing) },
+                        text = stringRes(R.string.akshar__emoji_search__use_typed, "word" to trimmedComposing),
+                    )
+                }
+                if (query.isBlank()) {
+                    for (topic in QuickEmojiSearchTopics) {
+                        SnyggChip(
+                            elementName = FlorisImeUi.ClipboardFilterChip.elementName,
+                            attributes = mapOf("state" to "inactive"),
+                            onClick = { onQueryChange(topic) },
+                            text = topic,
+                        )
+                    }
+                }
+            }
+        }
+
+        // Live emoji search results strip
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(horizontal = 4.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            if (results.isEmpty()) {
+                SnyggText(
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                    text = stringRes(R.string.akshar__emoji_search__empty),
+                )
+            } else {
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    items(results, key = { it.entry.emoji }) { match ->
+                        val emojiObj = remember(match.entry) { match.entry.toEmoji() }
+                        val emojiA11y = "${match.entry.nepaliName} ${match.entry.emoji}"
+                        SnyggBox(
+                            elementName = FlorisImeUi.MediaEmojiKey.elementName,
+                            modifier = Modifier.widthIn(min = 48.dp, max = 74.dp),
+                            clickAndSemanticsModifier = Modifier
+                                .semantics(mergeDescendants = true) {
+                                    contentDescription = emojiA11y
+                                    role = Role.Button
+                                }
+                                .clickable(role = Role.Button) {
+                                    inputFeedbackController.keyPress(TextKeyData.UNSPECIFIED)
+                                    onEmojiSelect(emojiObj)
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                            ) {
+                                EmojiText(
+                                    text = match.entry.emoji,
+                                    emojiCompatInstance = emojiCompatInstance,
+                                )
+                                Text(
+                                    text = match.entry.nepaliName,
+                                    color = LocalContentColor.current.copy(alpha = 0.72f),
+                                    fontSize = 9.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Compact offline bilingual search keypad (Romanized/English <-> Devanagari)
+        val rows = if (useDevanagariKeypad) DevanagariSearchKeypadRows else RomanSearchKeypadRows
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 3.dp, vertical = 2.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            for ((rowIdx, keys) in rows.withIndex()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(32.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (rowIdx == 2) {
+                        SearchKeypadButton(
+                            label = if (useDevanagariKeypad) "ABC" else "नेपाली",
+                            modifier = Modifier.weight(1.6f),
+                            onClick = { useDevanagariKeypad = !useDevanagariKeypad },
+                        )
+                    }
+                    for (keyLabel in keys) {
+                        SearchKeypadButton(
+                            label = keyLabel,
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                inputFeedbackController.keyPress(TextKeyData.UNSPECIFIED)
+                                onQueryChange(query + keyLabel)
+                            },
+                        )
+                    }
+                    if (rowIdx == 2) {
+                        SnyggBox(
+                            elementName = FlorisImeUi.Key.elementName,
+                            modifier = Modifier
+                                .weight(1.4f)
+                                .height(32.dp),
+                            clickAndSemanticsModifier = Modifier
+                                .semantics {
+                                    contentDescription = "Backspace"
+                                    role = Role.Button
+                                }
+                                .clickable(role = Role.Button) {
+                                    if (query.isNotEmpty()) {
+                                        inputFeedbackController.keyPress(TextKeyData.DELETE)
+                                        onQueryChange(query.dropLast(1))
+                                    }
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            SnyggIcon(
+                                modifier = Modifier.size(16.dp),
+                                imageVector = Icons.AutoMirrored.Outlined.Backspace,
+                                contentDescription = null,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SearchKeypadButton(
+    label: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    SnyggBox(
+        elementName = FlorisImeUi.Key.elementName,
+        modifier = modifier.height(32.dp),
+        clickAndSemanticsModifier = Modifier.clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            color = LocalContentColor.current,
+            fontSize = if (label.length > 2) 10.sp else 13.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            softWrap = false,
+        )
     }
 }
 

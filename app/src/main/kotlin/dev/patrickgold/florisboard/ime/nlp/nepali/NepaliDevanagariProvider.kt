@@ -17,9 +17,12 @@
 package dev.patrickgold.florisboard.ime.nlp.nepali
 
 import android.content.Context
+import dev.patrickgold.florisboard.editorInstance
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.editor.EditorContent
 import dev.patrickgold.florisboard.ime.editor.EditorRange
+import dev.patrickgold.florisboard.ime.editor.InputAttributes
+import dev.patrickgold.florisboard.ime.keyboard.KeyVariation
 import dev.patrickgold.florisboard.ime.nlp.BreakIteratorGroup
 import dev.patrickgold.florisboard.ime.nlp.SpellingProvider
 import dev.patrickgold.florisboard.ime.nlp.SpellingResult
@@ -45,7 +48,10 @@ class NepaliDevanagariProvider(
         const val ProviderId = "org.akshar.nlp.providers.nepali.devanagari"
     }
 
+    private val editorInstance by context.editorInstance()
     private val keyboardManager by context.keyboardManager()
+    @Volatile
+    private var lastContextWordForLearn: String? = null
 
     override val providerId: String = ProviderId
     override val forcesSuggestionOn: Boolean get() = false
@@ -102,13 +108,15 @@ class NepaliDevanagariProvider(
         val composing = content.composingText
         val overlay = AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
         val results: List<TransliterationCandidate> = if (composing.isNotBlank()) {
-            val prevWord = extractPreviousWord(content.textBeforeSelection, composing)
+            val (prevWord, prevPrevWord) = extractPreviousTwoWords(content.textBeforeSelection, composing)
+            lastContextWordForLearn = if (isPrivateSession) null else prevWord
             val completions = AksharLinguisticsStore.nepaliPredictor.predictCompletions(
                 devanagariPrefix = composing,
                 previousNepaliWord = prevWord,
                 maxCandidates = limit,
                 overlay = overlay,
                 allowPossiblyOffensive = allowPossiblyOffensive,
+                previousPreviousNepaliWord = prevPrevWord,
             )
             // Offer conservative Devanagari spelling suggestions (e.g., बिकाश -> विकास) alongside
             // completions when the typed word is not yet in the lexicon, without auto-committing.
@@ -124,6 +132,7 @@ class NepaliDevanagariProvider(
                     conservativeAutocorrectOptIn = false,
                     allowPossiblyOffensive = allowPossiblyOffensive,
                     overlay = overlay,
+                    previousPreviousWord = prevPrevWord,
                 )
                 for (c in autocorrectSuggestions) {
                     if (c.text != composing && !combined.containsKey(c.text)) {
@@ -135,13 +144,15 @@ class NepaliDevanagariProvider(
         } else {
             val textBefore = content.textBeforeSelection
             if (textBefore.endsWith(' ')) {
-                val prevWord = extractPreviousWord(textBefore, "")
+                val (prevWord, prevPrevWord) = extractPreviousTwoWords(textBefore, "")
+                lastContextWordForLearn = if (isPrivateSession) null else prevWord
                 if (prevWord != null) {
                     AksharLinguisticsStore.nepaliPredictor.predictNextWords(
                         previousNepaliWord = prevWord,
                         maxCandidates = limit,
                         overlay = overlay,
                         allowPossiblyOffensive = allowPossiblyOffensive,
+                        previousPreviousNepaliWord = prevPrevWord,
                     )
                 } else {
                     emptyList()
@@ -185,7 +196,30 @@ class NepaliDevanagariProvider(
     }
 
     override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
-        // Explicit user additions go through Personal Dictionary; no silent background collection.
+        if (isPrivateOrSensitiveInput()) return
+        val prev = lastContextWordForLearn ?: return
+        val accepted = candidate.text.toString().trim()
+        if (accepted.isNotEmpty() && prev != accepted) {
+            AksharLinguisticsStore.recordCommittedBigram(
+                previousWord = prev,
+                nextWord = accepted,
+                isPrivateSession = false,
+            )
+        }
+    }
+
+    private fun isPrivateOrSensitiveInput(): Boolean {
+        val activeState = keyboardManager.activeState
+        val activeInfo = editorInstance.activeInfo
+        if (activeState.isIncognitoMode) return true
+        if (activeInfo.imeOptions.flagNoPersonalizedLearning) return true
+        if (activeState.keyVariation == KeyVariation.PASSWORD) return true
+        return when (activeInfo.inputAttributes.variation) {
+            InputAttributes.Variation.PASSWORD,
+            InputAttributes.Variation.VISIBLE_PASSWORD,
+            InputAttributes.Variation.WEB_PASSWORD -> true
+            else -> false
+        }
     }
 
     override suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {
@@ -209,11 +243,21 @@ class NepaliDevanagariProvider(
 
     override suspend fun getFrequencyForWord(subtype: Subtype, word: String): Double = 0.0
 
-    private fun extractPreviousWord(textBeforeSelection: String, currentComposing: String): String? {
+    private fun extractPreviousTwoWords(
+        textBeforeSelection: String,
+        currentComposing: String,
+    ): Pair<String?, String?> {
         val prefix = textBeforeSelection.removeSuffix(currentComposing).trimEnd()
-        if (prefix.isEmpty()) return null
-        val lastBreak = prefix.lastIndexOfAny(charArrayOf(' ', '\n', '\t', '।', '॥', ',', '?', '!'))
-        val token = if (lastBreak >= 0) prefix.substring(lastBreak + 1) else prefix
-        return token.takeIf { it.isNotBlank() }
+        if (prefix.isEmpty()) return null to null
+        val breakChars = charArrayOf(' ', '\n', '\t', '।', '॥', ',', '?', '!')
+        val lastBreak = prefix.lastIndexOfAny(breakChars)
+        val prev = (if (lastBreak >= 0) prefix.substring(lastBreak + 1) else prefix).takeIf { it.isNotBlank() }
+        if (prev == null || lastBreak <= 0) return prev to null
+        if (prefix[lastBreak] in charArrayOf('।', '॥', '?', '!', '\n')) return prev to null
+        val beforePrev = prefix.substring(0, lastBreak).trimEnd()
+        if (beforePrev.isEmpty()) return prev to null
+        val prevBreak = beforePrev.lastIndexOfAny(breakChars)
+        val prevPrev = (if (prevBreak >= 0) beforePrev.substring(prevBreak + 1) else beforePrev).takeIf { it.isNotBlank() }
+        return prev to prevPrev
     }
 }

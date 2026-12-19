@@ -17,16 +17,21 @@
 package dev.patrickgold.florisboard.ime.nlp.nepali
 
 import android.content.Context
+import dev.patrickgold.florisboard.editorInstance
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.editor.EditorContent
 import dev.patrickgold.florisboard.ime.editor.EditorRange
+import dev.patrickgold.florisboard.ime.editor.InputAttributes
+import dev.patrickgold.florisboard.ime.keyboard.KeyVariation
 import dev.patrickgold.florisboard.ime.nlp.BreakIteratorGroup
 import dev.patrickgold.florisboard.ime.nlp.SpellingProvider
 import dev.patrickgold.florisboard.ime.nlp.SpellingResult
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.SuggestionProvider
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
+import dev.patrickgold.florisboard.ime.text.gestures.AksharSwipeTypingPolicy
 import dev.patrickgold.florisboard.keyboardManager
+import org.akshar.linguistics.NepaliCoreLexicon
 
 /**
  * Offline Romanized Nepali transliteration and suggestion provider powered by the
@@ -45,7 +50,15 @@ class NepaliRomanizedProvider(
         const val ProviderId = "org.akshar.nlp.providers.nepali.romanized"
     }
 
+    private val editorInstance by context.editorInstance()
     private val keyboardManager by context.keyboardManager()
+    @Volatile
+    private var lastContextWordForLearn: String? = null
+    private val glideVocabLock = Any()
+    @Volatile
+    private var cachedGlideLexicon: NepaliCoreLexicon? = null
+    @Volatile
+    private var cachedGlideVocabulary: Map<String, Double> = emptyMap()
 
     override val providerId: String = ProviderId
     override val forcesSuggestionOn: Boolean get() = true
@@ -57,6 +70,7 @@ class NepaliRomanizedProvider(
     override suspend fun preload(subtype: Subtype) {
         AksharLinguisticsStore.ensureLoaded(context)
         AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
+        ensureGlideVocabulary()
     }
 
     override suspend fun destroy() {
@@ -100,17 +114,43 @@ class NepaliRomanizedProvider(
         isPrivateSession: Boolean,
     ): List<SuggestionCandidate> {
         AksharLinguisticsStore.ensureLoaded(context)
+        val limit = maxCandidateCount.coerceIn(1, 8)
         val raw = content.composingText
-        if (raw.isBlank()) return emptyList()
-        val prevWord = extractPreviousWord(content.textBeforeSelection, raw)
         val overlay = AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
+        if (raw.isBlank()) {
+            val textBefore = content.textBeforeSelection
+            if (!textBefore.endsWith(' ')) return emptyList()
+            val (prevWord, prevPrevWord) = extractPreviousTwoWords(textBefore, "")
+            lastContextWordForLearn = if (isPrivateSession) null else prevWord
+            if (prevWord == null) return emptyList()
+            val nextWords = AksharLinguisticsStore.nepaliPredictor.predictNextWords(
+                previousNepaliWord = prevWord,
+                maxCandidates = limit,
+                overlay = overlay,
+                allowPossiblyOffensive = allowPossiblyOffensive,
+                previousPreviousNepaliWord = prevPrevWord,
+            )
+            return nextWords.map { candidate ->
+                WordSuggestionCandidate(
+                    text = candidate.text,
+                    secondaryText = null,
+                    confidence = candidate.confidence.coerceIn(0.0, 1.0),
+                    isEligibleForAutoCommit = false,
+                    isEligibleForUserRemoval = !candidate.isVerbatim,
+                    sourceProvider = this,
+                )
+            }
+        }
+        val (prevWord, prevPrevWord) = extractPreviousTwoWords(content.textBeforeSelection, raw)
+        lastContextWordForLearn = if (isPrivateSession) null else prevWord
         val candidates = AksharLinguisticsStore.romanizedTransliterator.transliterate(
             romanizedWord = raw,
             previousNepaliWord = prevWord,
-            maxCandidates = maxCandidateCount.coerceIn(1, 8),
+            maxCandidates = limit,
             overlay = overlay,
             allowPossiblyOffensive = allowPossiblyOffensive,
             englishEngine = AksharLinguisticsStore.englishEngine,
+            previousPreviousNepaliWord = prevPrevWord,
         )
         return candidates.map { candidate ->
             WordSuggestionCandidate(
@@ -146,7 +186,30 @@ class NepaliRomanizedProvider(
     }
 
     override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
-        // Explicit user additions go through Personal Dictionary; no silent background collection.
+        if (isPrivateOrSensitiveInput()) return
+        val prev = lastContextWordForLearn ?: return
+        val accepted = candidate.text.toString().trim()
+        if (accepted.isNotEmpty() && prev != accepted) {
+            AksharLinguisticsStore.recordCommittedBigram(
+                previousWord = prev,
+                nextWord = accepted,
+                isPrivateSession = false,
+            )
+        }
+    }
+
+    private fun isPrivateOrSensitiveInput(): Boolean {
+        val activeState = keyboardManager.activeState
+        val activeInfo = editorInstance.activeInfo
+        if (activeState.isIncognitoMode) return true
+        if (activeInfo.imeOptions.flagNoPersonalizedLearning) return true
+        if (activeState.keyVariation == KeyVariation.PASSWORD) return true
+        return when (activeInfo.inputAttributes.variation) {
+            InputAttributes.Variation.PASSWORD,
+            InputAttributes.Variation.VISIBLE_PASSWORD,
+            InputAttributes.Variation.WEB_PASSWORD -> true
+            else -> false
+        }
     }
 
     override suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {
@@ -166,9 +229,32 @@ class NepaliRomanizedProvider(
         return AksharLinguisticsStore.blockSuggestion(candidate.text.toString())
     }
 
-    override suspend fun getListOfWords(subtype: Subtype): List<String> = emptyList()
+    override suspend fun getListOfWords(subtype: Subtype): List<String> {
+        AksharLinguisticsStore.ensureLoaded(context)
+        return ensureGlideVocabulary().keys.toList()
+    }
 
-    override suspend fun getFrequencyForWord(subtype: Subtype, word: String): Double = 0.0
+    override suspend fun getFrequencyForWord(subtype: Subtype, word: String): Double {
+        return ensureGlideVocabulary()[word.lowercase()] ?: 0.05
+    }
+
+    private fun ensureGlideVocabulary(): Map<String, Double> {
+        val currentLexicon = AksharLinguisticsStore.nepaliLexicon
+        if (cachedGlideLexicon === currentLexicon && cachedGlideVocabulary.isNotEmpty()) {
+            return cachedGlideVocabulary
+        }
+        return synchronized(glideVocabLock) {
+            val latestLexicon = AksharLinguisticsStore.nepaliLexicon
+            if (cachedGlideLexicon === latestLexicon && cachedGlideVocabulary.isNotEmpty()) {
+                cachedGlideVocabulary
+            } else {
+                val built = AksharSwipeTypingPolicy.buildRomanizedGlideVocabulary(latestLexicon)
+                cachedGlideLexicon = latestLexicon
+                cachedGlideVocabulary = built
+                built
+            }
+        }
+    }
 
     private fun isRomanizedTokenChar(ch: Char): Boolean {
         return (ch in 'a'..'z') ||
@@ -186,11 +272,22 @@ class NepaliRomanizedProvider(
             ch == '/'
     }
 
-    private fun extractPreviousWord(textBeforeSelection: String, currentComposing: String): String? {
+    private fun extractPreviousTwoWords(
+        textBeforeSelection: String,
+        currentComposing: String,
+    ): Pair<String?, String?> {
         val prefix = textBeforeSelection.removeSuffix(currentComposing).trimEnd()
-        if (prefix.isEmpty()) return null
-        val lastSpace = prefix.lastIndexOfAny(charArrayOf(' ', '\n', '\t', '।', ',', '?', '!'))
-        val token = if (lastSpace >= 0) prefix.substring(lastSpace + 1) else prefix
-        return token.takeIf { it.isNotBlank() }
+        if (prefix.isEmpty()) return null to null
+        val breakChars = charArrayOf(' ', '\n', '\t', '।', '॥', ',', '?', '!')
+        val lastBreak = prefix.lastIndexOfAny(breakChars)
+        val prev = (if (lastBreak >= 0) prefix.substring(lastBreak + 1) else prefix).takeIf { it.isNotBlank() }
+        if (prev == null || lastBreak <= 0) return prev to null
+        // Stop context across sentence-ending punctuation
+        if (prefix[lastBreak] in charArrayOf('।', '॥', '?', '!', '\n')) return prev to null
+        val beforePrev = prefix.substring(0, lastBreak).trimEnd()
+        if (beforePrev.isEmpty()) return prev to null
+        val prevBreak = beforePrev.lastIndexOfAny(breakChars)
+        val prevPrev = (if (prevBreak >= 0) beforePrev.substring(prevBreak + 1) else beforePrev).takeIf { it.isNotBlank() }
+        return prev to prevPrev
     }
 }

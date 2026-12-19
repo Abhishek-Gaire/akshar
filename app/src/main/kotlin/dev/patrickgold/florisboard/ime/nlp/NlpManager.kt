@@ -341,8 +341,9 @@ class NlpManager(context: Context) {
             return // We do not auto switch if a repeatable action key was last pressed or if the actions overflow
                    // menu is visible to prevent annoying UI changes
         }*/
+        val hasRevertableAutoCommit = editorInstance.lastCommittedCandidate?.isAutoCommitted == true
         val isSelection = editorInstance.activeContent.selection.isSelectionMode
-        val isExpanded = list1.isNullOrEmpty() && list2.isNullOrEmpty() || isSelection
+        val isExpanded = (list1.isNullOrEmpty() && list2.isNullOrEmpty() && !hasRevertableAutoCommit) || isSelection
         scope.launch {
             prefs.smartbar.sharedActionsExpandWithAnimation.set(false)
             prefs.smartbar.sharedActionsExpanded.set(isExpanded)

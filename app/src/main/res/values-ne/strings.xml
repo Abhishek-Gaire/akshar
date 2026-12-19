@@ -1155,4 +1155,43 @@
         <item quantity="other">{v} सुझावहरू</item>
     </plurals>
 
+    <!-- Akshar typing UX, accessibility, emoji search, stylish text & offline translation -->
+    <string name="akshar__a11y__candidate_primary">स्वतः राखिने सुझाव: {text}</string>
+    <string name="akshar__a11y__candidate_primary_from">स्वतः राखिने सुझाव: {text}, मूल टाइप: {raw}</string>
+    <string name="akshar__a11y__candidate_secondary">सुझाव: {text}</string>
+    <string name="akshar__a11y__candidate_verbatim">टाइप गरेकै राख्नुहोस्: {text}</string>
+    <string name="akshar__a11y__candidate_clipboard">क्लिपबोर्डबाट टाँस्नुहोस्: {text}</string>
+    <string name="akshar__a11y__candidate_emoji">इमोजी राख्नुहोस्: {text}</string>
+    <string name="akshar__a11y__undo_commit">{raw} बाट {committed} मा भएको स्वतः परिवर्तन पूर्ववत गर्नुहोस्</string>
+    <string name="akshar__a11y__language_switch">भाषा बदल्नुहोस्, हालको लेआउट: {layout}</string>
+    <string name="akshar__undo_chip__label">पूर्ववत: {committed} -> {raw}</string>
+    <string name="akshar__emoji_search__open">नेपाली र अङ्ग्रेजी इमोजी खोज्नुहोस्</string>
+    <string name="akshar__emoji_search__close">इमोजी खोज बन्द गर्नुहोस्</string>
+    <string name="akshar__emoji_search__clear">इमोजी खोज मेटाउनुहोस्</string>
+    <string name="akshar__emoji_search__placeholder">इमोजी खोज्नुहोस् (नेपाली / Romanized / English)</string>
+    <string name="akshar__emoji_search__empty">अफलाइनमा मिल्ने इमोजी भेटिएन। नेपाली (जस्तै खुसी, नमस्ते), Romanized (khusi, momo) वा अङ्ग्रेजी प्रयास गर्नुहोस्।</string>
+    <string name="akshar__emoji_search__badge">१००% अफलाइन CLDR नेपाली + अङ्ग्रेजी खोज</string>
+    <string name="akshar__emoji_search__use_typed">टाइप गरिएको प्रयोग: {word}</string>
+    <string name="akshar__utilities__tab_stylish">शैली / Style</string>
+    <string name="akshar__utilities__tab_translate">अनुवाद / Translate</string>
+    <string name="akshar__stylish__a11y_warning">पहुँच सूचना: शैलीकृत युनिकोड अक्षरहरू स्क्रिन रिडर (TalkBack/VoiceOver) मा ठीकसँग नपढिन सक्छन्। महत्त्वपूर्ण पाठमा प्रयोग नगर्नुहोस्। - Accessibility notice: Stylized mathematical Unicode letters may not read properly on screen readers.</string>
+    <string name="akshar__stylish__devanagari_guard">देवनागरी अक्षर, विराम चिह्न र इमोजी अपरिवर्तित रहन्छन्; केवल अङ्ग्रेजी A-Z र 0-9 मात्र रूपान्तरण हुन्छन्।</string>
+    <string name="akshar__stylish__empty_hint">शैली हेर्न अङ्ग्रेजी पाठ छान्नुहोस् वा कपी गर्नुहोस् (तल नमुना देखाइएको छ)। संवेदनशील क्लिपबोर्ड कहिल्यै पढिँदैन।</string>
+    <string name="akshar__stylish__insert_action">राख्न कुनै पनि शैलीमा ट्याप गर्नुहोस्</string>
+    <string name="akshar__stylish__copied">शैलीकृत पाठ कपी गरियो</string>
+    <string name="akshar__translate__offline_badge">१००% अफलाइन वाक्यांश र शब्द अनुवाद (शून्य इन्टरनेट अनुमति)</string>
+    <string name="akshar__translate__full_badge">अफलाइन वाक्यांश अनुवाद सक्रिय (वैकल्पिक प्रदायक तयार - शून्य इन्टरनेट अनुमति)</string>
+    <string name="akshar__translate__privacy_blocked">तपाईंको गोपनीयताका लागि पासवर्ड, PIN, संवेदनशील र इन्कग्निटो फिल्डमा अनुवाद स्वतः बन्द गरिएको छ।</string>
+    <string name="akshar__translate__direction_auto">स्वतः (नेपाली ↔ EN)</string>
+    <string name="akshar__translate__direction_ne_en">नेपाली → EN</string>
+    <string name="akshar__translate__direction_en_ne">EN → नेपाली</string>
+    <string name="akshar__translate__tap_button">अनुवाद गर्नुहोस् / Translate</string>
+    <string name="akshar__translate__insert_button">अनुवाद राख्नुहोस्</string>
+    <string name="akshar__translate__copy_button">कपी</string>
+    <string name="akshar__translate__copied">अनुवाद कपी गरियो</string>
+    <string name="akshar__translate__empty_hint">पाठ छान्नुहोस् वा गैर-संवेदनशील वाक्यांश कपी गरेर अनुवादमा ट्याप गर्नुहोस्। किस्ट्रोक कहिल्यै स्वतः पठाइँदैन।</string>
+    <string name="akshar__translate__not_found">\"{query}\" को सटीक अफलाइन अनुवाद भेटिएन। छोटो वाक्यांश वा तलको दैनिक वाक्यांश प्रयास गर्नुहोस्।</string>
+    <string name="akshar__translate__quick_phrases">दैनिक उपयोगी वाक्यांशहरू (अनुवाद गर्न ट्याप गर्नुहोस्)</string>
+    <string name="akshar__translate__tap_notice">ट्याप गरेपछि मात्र अनुवाद - किस्ट्रोक कहिल्यै स्वतः पठाइँदैन।</string>
+
 </resources>

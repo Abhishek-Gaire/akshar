@@ -43,6 +43,9 @@ import dev.patrickgold.florisboard.lib.ext.ExtensionComponentName
 import dev.patrickgold.florisboard.nlpManager
 import dev.patrickgold.florisboard.subtypeManager
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.runBlocking
 import org.florisboard.lib.android.showShortToastSync
 
@@ -77,9 +80,14 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         val isAutoCommitted: Boolean,
     )
 
-    @Volatile
-    var lastCommittedCandidate: LastCommittedCandidate? = null
-        private set
+    private val _lastCommittedCandidateFlow = MutableStateFlow<LastCommittedCandidate?>(null)
+    val lastCommittedCandidateFlow: StateFlow<LastCommittedCandidate?> = _lastCommittedCandidateFlow.asStateFlow()
+
+    var lastCommittedCandidate: LastCommittedCandidate?
+        get() = _lastCommittedCandidateFlow.value
+        private set(value) {
+            _lastCommittedCandidateFlow.value = value
+        }
 
     fun clearLastCommittedCandidate() {
         lastCommittedCandidate = null

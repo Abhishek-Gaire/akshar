@@ -92,6 +92,22 @@ object AksharSubtypeDisplay {
     }
 
     /**
+     * Human-readable screen reader label without raw flag emoji sequences so TalkBack announces
+     * the active Nepali or English keyboard layout clearly instead of reading regional indicator
+     * flag symbols aloud.
+     */
+    fun accessibilityLabel(subtype: Subtype): String {
+        val layoutId = subtype.layoutMap.characters.componentId
+        return when (layoutId) {
+            "nepali_bakaman" -> "नेपाली बकमान (Nepali Traditional Bakaman)"
+            "nepali_bakaman_preeti" -> "नेपाली प्रीति बकमान (Nepali Preeti Half-Shift)"
+            "nepali_romanized" -> "रोमनाइज्ड नेपाली (Romanized Nepali, English to Nepali)"
+            "nepali_alphabet" -> "नेपाली वर्णमाला (Direct Nepali Alphabet)"
+            else -> subtype.primaryLocale.displayName().ifBlank { subtype.primaryLocale.localeTag() }
+        }
+    }
+
+    /**
      * Converts a [FlorisLocale]'s 2-letter ISO-3166 country code into its Unicode Regional
      * Indicator flag emoji (defaulting `ne` → `🇳🇵` and `en` → `🇺🇸`).
      */

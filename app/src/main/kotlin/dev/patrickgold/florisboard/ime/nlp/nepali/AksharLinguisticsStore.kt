@@ -177,6 +177,15 @@ object AksharLinguisticsStore {
         )
     }
 
+    fun recordCommittedBigram(previousWord: String, nextWord: String, isPrivateSession: Boolean) {
+        if (isPrivateSession) return
+        userOverlay.recordCommittedBigram(
+            previousWord = previousWord,
+            nextWord = nextWord,
+            isPrivateSession = false,
+        )
+    }
+
     fun blockSuggestion(word: String): Boolean {
         val trimmed = word.trim()
         if (trimmed.isEmpty()) return false
