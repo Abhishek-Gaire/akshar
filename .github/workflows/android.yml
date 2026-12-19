@@ -167,6 +167,24 @@ jobs:
       - name: Run Shared KMP Akshar Engine & Kotlin Unit Tests
         run: ./gradlew :core:nepali-linguistics:jvmTest :lib:kotlin:test
 
+      - name: Run Akshar Engine Offline JVM Benchmark & Generate Report
+        run: |
+          mkdir -p build/benchmark
+          ./gradlew :core:nepali-linguistics:runBenchmark --args="--datasets-dir benchmarks/datasets --ne-dict app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.tsv --en-dict app/src/main/assets/ime/dict/en_US/akshar_en_v1.tsv --predictions-out build/benchmark/predictions.jsonl --device-info-out build/benchmark/device-info.json --engine-version 0.2.0-alpha.1 --git-sha ${GITHUB_SHA} --device-model GitHub-Actions-ubuntu-latest"
+          python3 benchmarks/tools/evaluate.py \
+            --predictions build/benchmark/predictions.jsonl \
+            --device-info build/benchmark/device-info.json \
+            --json-out build/benchmark/report.json \
+            --markdown-out build/benchmark/report.md
+          cat build/benchmark/report.md
+          cat build/benchmark/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Akshar Engine Benchmark Report
+        uses: actions/upload-artifact@v7
+        with:
+          name: akshar-engine-benchmark-report
+          path: build/benchmark/
+
       - name: Build Strict Offline & Full Debug APKs
         run: ./gradlew assembleOfflineDebug assembleFullDebug
 

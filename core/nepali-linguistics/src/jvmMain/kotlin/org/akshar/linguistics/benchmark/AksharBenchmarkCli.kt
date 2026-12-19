@@ -1,0 +1,418 @@
+/*
+ * Copyright (C) 2026 The Akshar Contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.akshar.linguistics.benchmark
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import org.akshar.linguistics.AksharDictionaryLoader
+import org.akshar.linguistics.DevanagariDeletionEngine
+import org.akshar.linguistics.DevanagariUnicodeComposer
+import org.akshar.linguistics.EnglishWordEngine
+import org.akshar.linguistics.NepaliAutocorrectEngine
+import org.akshar.linguistics.NepaliCoreLexicon
+import org.akshar.linguistics.NepaliWordPredictor
+import org.akshar.linguistics.RomanizedNepaliTransliterator
+import java.io.File
+import java.nio.charset.StandardCharsets
+import java.time.Instant
+import kotlin.math.roundToLong
+
+/**
+ * Reproducible JVM benchmark CLI executing the shared `:core:nepali-linguistics` engine directly
+ * against `benchmarks/datasets/` and emitting JSONL predictions + hardware/runtime metadata for
+ * `benchmarks/tools/evaluate.py`.
+ */
+object AksharBenchmarkCli {
+
+    private val json = Json { ignoreUnknownKeys = true }
+    private val leadingPunct = Regex("^[^A-Za-z0-9@#]+")
+    private val trailingPunct = Regex("[^A-Za-z0-9]+$")
+
+    @JvmStatic
+    fun main(args: Array<String>) {
+        val opts = parseArgs(args)
+        val datasetsDir = File(opts["datasets-dir"] ?: "benchmarks/datasets")
+        val predictionsOut = File(opts["predictions-out"] ?: "build/benchmark/predictions.jsonl")
+        val deviceInfoOut = File(opts["device-info-out"] ?: "build/benchmark/device-info.json")
+        val neDictFile = opts["ne-dict"]?.let { File(it) }?.takeIf { it.isFile }
+        val enDictFile = opts["en-dict"]?.let { File(it) }?.takeIf { it.isFile }
+        val engineVersion = opts["engine-version"] ?: "0.2.0-alpha.1"
+        val gitSha = opts["git-sha"] ?: "unknown"
+        val deviceLabel = opts["device-model"] ?: "JVM (${System.getProperty("os.arch")})"
+
+        require(datasetsDir.isDirectory) {
+            "Benchmark datasets directory not found: ${datasetsDir.absolutePath}"
+        }
+
+        // Measure cold-start dictionary loading + lazy phonetic index initialization + heap delta.
+        val heapBeforeMb = measureUsedHeapMb()
+        val coldStartNs = System.nanoTime()
+
+        var dictBytes = 0L
+        val lexicon = if (neDictFile != null) {
+            dictBytes += neDictFile.length()
+            AksharDictionaryLoader.loadNepaliLexicon(
+                content = neDictFile.readText(StandardCharsets.UTF_8),
+                base = NepaliCoreLexicon.default(),
+            )
+        } else {
+            NepaliCoreLexicon.default()
+        }
+
+        val englishEngine = if (enDictFile != null) {
+            dictBytes += enDictFile.length()
+            EnglishWordEngine.fromTsv(enDictFile.readText(StandardCharsets.UTF_8))
+        } else {
+            EnglishWordEngine.builtIn()
+        }
+
+        val transliterator = RomanizedNepaliTransliterator(lexicon = lexicon, englishEngine = englishEngine)
+        val autocorrect = NepaliAutocorrectEngine(lexicon = lexicon)
+        val predictor = NepaliWordPredictor(lexicon = lexicon)
+
+        // Trigger lazy Romanized index build and autocorrect length buckets inside cold-start window.
+        transliterator.transliterate("namaste", maxCandidates = 5)
+        autocorrect.suggest("नमसते", maxCandidates = 5, conservativeAutocorrectOptIn = true)
+
+        val coldStartMs = (System.nanoTime() - coldStartNs) / 1_000_000.0
+        val heapAfterMb = measureUsedHeapMb()
+        val heapUsedMb = maxOf(heapAfterMb, heapAfterMb - heapBeforeMb)
+
+        // Warm-up passes so JIT compilation does not distort steady-state per-token latency.
+        repeat(50) {
+            transliterator.transliterate("kathmandu", maxCandidates = 5)
+            transliterator.transliterate("hunchha", previousNepaliWord = "राम्रो", maxCandidates = 5)
+            autocorrect.suggest("नमसते", maxCandidates = 5, conservativeAutocorrectOptIn = true)
+        }
+
+        val predictionLines = ArrayList<String>(256)
+
+        // 1. romanized_words.jsonl
+        val rwFile = File(datasetsDir, "romanized_words.jsonl")
+        if (rwFile.isFile) {
+            for (rec in readJsonl(rwFile)) {
+                val id = rec.str("id")
+                val input = rec.str("input")
+                val t0 = System.nanoTime()
+                val candidates = transliterator.transliterate(input, maxCandidates = 5)
+                val latencyMs = (System.nanoTime() - t0) / 1_000_000.0
+                val autoCommit = candidates.firstOrNull { it.isAutoCommit }?.text
+                predictionLines.add(
+                    formatPredictionLine(
+                        id = id,
+                        candidates = candidates.map { it.text },
+                        autoCommit = autoCommit,
+                        latencyMs = latencyMs,
+                    )
+                )
+            }
+        }
+
+        // 2. romanized_sentences.jsonl (+ contextual next-word accuracy probe on aligned Devanagari pairs)
+        var nextWordTotal = 0
+        var nextWordTop1 = 0
+        var nextWordTop3 = 0
+
+        val rsFile = File(datasetsDir, "romanized_sentences.jsonl")
+        if (rsFile.isFile) {
+            for (rec in readJsonl(rsFile)) {
+                val id = rec.str("id")
+                val input = rec.str("input")
+                val t0 = System.nanoTime()
+                val sentenceCandidates = transliterateSentence(transliterator, input)
+                val latencyMs = (System.nanoTime() - t0) / 1_000_000.0
+                predictionLines.add(
+                    formatPredictionLine(
+                        id = id,
+                        candidates = sentenceCandidates,
+                        autoCommit = sentenceCandidates.firstOrNull(),
+                        latencyMs = latencyMs,
+                    )
+                )
+
+                // Contextual next-word prediction probe over consecutive Devanagari reference words.
+                val alignments = rec["word_alignments"]?.jsonArray
+                if (alignments != null) {
+                    val devWords = alignments.mapNotNull { elem ->
+                        val obj = elem.jsonObject
+                        val expected = obj.str("expected")
+                        if (DevanagariUnicodeComposer.containsDevanagari(expected)) expected else null
+                    }
+                    for (i in 0 until devWords.size - 1) {
+                        val prev = devWords[i]
+                        val target = devWords[i + 1]
+                        val preds = predictor.predictNextWords(prev, maxCandidates = 3).map { it.text }
+                        nextWordTotal++
+                        if (preds.firstOrNull() == target) nextWordTop1++
+                        if (target in preds.take(3)) nextWordTop3++
+                    }
+                }
+            }
+        }
+
+        // 3. spelling_correction.jsonl
+        val scFile = File(datasetsDir, "spelling_correction.jsonl")
+        if (scFile.isFile) {
+            for (rec in readJsonl(scFile)) {
+                val id = rec.str("id")
+                val input = rec.str("input")
+                val t0 = System.nanoTime()
+                val suggestions = autocorrect.suggest(
+                    typed = input,
+                    maxCandidates = 5,
+                    conservativeAutocorrectOptIn = true,
+                )
+                val latencyMs = (System.nanoTime() - t0) / 1_000_000.0
+                val autoCommit = suggestions.firstOrNull { it.isAutoCommit }?.text
+                predictionLines.add(
+                    formatPredictionLine(
+                        id = id,
+                        candidates = suggestions.map { it.text },
+                        autoCommit = autoCommit,
+                        latencyMs = latencyMs,
+                    )
+                )
+            }
+        }
+
+        // 4. unicode_composition.jsonl
+        val ucFile = File(datasetsDir, "unicode_composition.jsonl")
+        if (ucFile.isFile) {
+            for (rec in readJsonl(ucFile)) {
+                val id = rec.str("id")
+                val operation = rec.str("operation")
+                val sequence = rec["input_sequence"]?.jsonArray
+                    ?.map { it.jsonPrimitive.content }
+                    .orEmpty()
+                val t0 = System.nanoTime()
+                val actual = executeUnicodeCase(operation, sequence)
+                val latencyMs = (System.nanoTime() - t0) / 1_000_000.0
+                predictionLines.add(
+                    formatPredictionLine(
+                        id = id,
+                        candidates = listOf(actual),
+                        autoCommit = actual,
+                        latencyMs = latencyMs,
+                    )
+                )
+            }
+        }
+
+        predictionsOut.parentFile?.mkdirs()
+        predictionsOut.writeText(predictionLines.joinToString("\n") + "\n", StandardCharsets.UTF_8)
+
+        val deviceInfo = buildJsonObject {
+            put("engine_name", "Akshar Engine (KMP JVM)")
+            put("engine_version", engineVersion)
+            put("git_commit_sha", gitSha)
+            put("network_mode", "offline")
+            put("input_mode", "programmatic_jvm_cli")
+            put("device_model", deviceLabel)
+            put(
+                "os_version",
+                "${System.getProperty("os.name")} ${System.getProperty("os.version")} / Java ${System.getProperty("java.version")}",
+            )
+            put("keyboard_package", "org.akshar.linguistics")
+            put("personalization_state", "clean_no_user_overlay")
+            put("measured_at_utc", Instant.now().toString())
+            put(
+                "hardware_metrics",
+                buildJsonObject {
+                    put("memory_rss_mb", round2(heapUsedMb))
+                    put("dictionary_size_bytes", dictBytes)
+                    put("cold_start_p50_ms", round2(coldStartMs))
+                    if (nextWordTotal > 0) {
+                        put("contextual_next_word_top1", round6(nextWordTop1.toDouble() / nextWordTotal))
+                        put("contextual_next_word_top3", round6(nextWordTop3.toDouble() / nextWordTotal))
+                    }
+                },
+            )
+        }
+        deviceInfoOut.parentFile?.mkdirs()
+        deviceInfoOut.writeText(deviceInfo.toString() + "\n", StandardCharsets.UTF_8)
+
+        println(
+            "AksharBenchmarkCli: evaluated ${predictionLines.size} items " +
+                "(lexicon=${lexicon.size} ne words, dict_bytes=$dictBytes, " +
+                "cold_start=${round2(coldStartMs)} ms, heap=${round2(heapUsedMb)} MB) -> ${predictionsOut.path}",
+        )
+    }
+
+    private fun transliterateSentence(
+        transliterator: RomanizedNepaliTransliterator,
+        sentence: String,
+    ): List<String> {
+        val rawTokens = sentence.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        if (rawTokens.isEmpty()) return listOf("")
+
+        val committedTokens = ArrayList<String>(rawTokens.size)
+        val perTokenAlts = ArrayList<List<String>>(rawTokens.size)
+        var prevNepali: String? = null
+
+        for (rawToken in rawTokens) {
+            val lead = leadingPunct.find(rawToken)?.value.orEmpty()
+            val withoutLead = rawToken.removePrefix(lead)
+            val trail = trailingPunct.find(withoutLead)?.value.orEmpty()
+            val core = withoutLead.removeSuffix(trail)
+
+            if (core.isEmpty()) {
+                committedTokens.add(rawToken)
+                perTokenAlts.add(listOf(rawToken))
+                prevNepali = null
+                continue
+            }
+
+            val cands = transliterator.transliterate(
+                romanizedWord = core,
+                previousNepaliWord = prevNepali,
+                maxCandidates = 5,
+            )
+            val wrapped = if (cands.isEmpty()) {
+                listOf(rawToken)
+            } else {
+                cands.map { lead + it.text + trail }
+            }
+            val topText = cands.firstOrNull()?.text ?: core
+            committedTokens.add(wrapped.first())
+            perTokenAlts.add(wrapped)
+            prevNepali = if (DevanagariUnicodeComposer.containsDevanagari(topText)) topText else null
+        }
+
+        val results = LinkedHashSet<String>()
+        results.add(committedTokens.joinToString(" "))
+        // Generate top-3/top-5 alternative sentences by substituting the highest-impact alternative tokens.
+        for (idx in rawTokens.indices.reversed()) {
+            val alts = perTokenAlts[idx]
+            for (altIdx in 1 until alts.size) {
+                if (results.size >= 5) break
+                val copy = committedTokens.toMutableList()
+                copy[idx] = alts[altIdx]
+                results.add(copy.joinToString(" "))
+            }
+            if (results.size >= 5) break
+        }
+        return results.toList()
+    }
+
+    private fun executeUnicodeCase(operation: String, sequence: List<String>): String {
+        if (sequence.isEmpty()) return ""
+        return when (operation) {
+            "backspace_delete" -> {
+                var buf = sequence[0]
+                for (step in sequence.drop(1)) {
+                    if (step == "<BACKSPACE>") {
+                        val del = DevanagariDeletionEngine.charsToDeleteBeforeCursor(buf) ?: 1
+                        if (del > 0 && buf.isNotEmpty()) {
+                            buf = buf.dropLast(minOf(del, buf.length))
+                        }
+                    } else {
+                        val action = DevanagariUnicodeComposer.compose(buf, step, preetiIkarReorder = false)
+                        buf = buf.dropLast(minOf(action.deleteCharsBeforeCursor, buf.length)) + action.insertText
+                    }
+                }
+                buf
+            }
+
+            "preeti_ikar_reorder" -> {
+                var buf = ""
+                for (step in sequence) {
+                    val action = DevanagariUnicodeComposer.compose(buf, step, preetiIkarReorder = true)
+                    buf = buf.dropLast(minOf(action.deleteCharsBeforeCursor, buf.length)) + action.insertText
+                }
+                buf
+            }
+
+            else -> {
+                var buf = ""
+                for (step in sequence) {
+                    val action = DevanagariUnicodeComposer.compose(buf, step, preetiIkarReorder = false)
+                    buf = buf.dropLast(minOf(action.deleteCharsBeforeCursor, buf.length)) + action.insertText
+                }
+                buf
+            }
+        }
+    }
+
+    private fun formatPredictionLine(
+        id: String,
+        candidates: List<String>,
+        autoCommit: String?,
+        latencyMs: Double,
+    ): String {
+        val obj = buildJsonObject {
+            put("id", id)
+            put(
+                "candidates",
+                buildJsonArray {
+                    for (c in candidates) add(JsonPrimitive(c))
+                },
+            )
+            if (autoCommit != null) put("auto_commit", autoCommit)
+            put("latency_ms", round6(latencyMs))
+        }
+        return obj.toString()
+    }
+
+    private fun readJsonl(file: File): List<JsonObject> =
+        file.readLines(StandardCharsets.UTF_8)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .map { json.parseToJsonElement(it).jsonObject }
+
+    private fun JsonObject.str(key: String): String =
+        this[key]?.jsonPrimitive?.contentOrNull.orEmpty()
+
+    private fun measureUsedHeapMb(): Double {
+        System.gc()
+        val rt = Runtime.getRuntime()
+        return (rt.totalMemory() - rt.freeMemory()).toDouble() / (1024.0 * 1024.0)
+    }
+
+    private fun round2(v: Double): Double = (v * 100.0).roundToLong() / 100.0
+    private fun round6(v: Double): Double = (v * 1_000_000.0).roundToLong() / 1_000_000.0
+
+    private fun parseArgs(args: Array<String>): Map<String, String> {
+        val out = LinkedHashMap<String, String>()
+        var i = 0
+        while (i < args.size) {
+            val a = args[i]
+            if (a.startsWith("--")) {
+                val key = a.removePrefix("--")
+                val eq = key.indexOf('=')
+                if (eq >= 0) {
+                    out[key.substring(0, eq)] = key.substring(eq + 1)
+                } else if (i + 1 < args.size && !args[i + 1].startsWith("--")) {
+                    out[key] = args[i + 1]
+                    i++
+                } else {
+                    out[key] = "true"
+                }
+            }
+            i++
+        }
+        return out
+    }
+}

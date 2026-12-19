@@ -3,9 +3,10 @@
 Akshar's iOS architecture pairs a planned **native Swift UIKit keyboard extension (`UIInputViewController`) + SwiftUI companion app** with Akshar's shared Kotlin Multiplatform engine compiled as static **`NepaliLinguisticsKit.xcframework`** - reusing 100% of Akshar's Nepali linguistic logic without embedding Compose Multiplatform inside Apple's memory-constrained keyboard extension process.
 
 > [!IMPORTANT]
-> **Honest Implementation Status:**
-> - **Implemented & CI-Verified Today:** The shared KMP engine [`:core:nepali-linguistics`](Akshar-Engine) configures Apple targets (`iosArm64`, `iosSimulatorArm64`, `iosX64`), packages static `NepaliLinguisticsKit.xcframework`, and is compiled, linked, and tested on `macos-latest` GitHub Actions CI (`iosArm64` compilation + 104 tests on `iosSimulatorArm64Test`). The `ios/` directory contains the Swift bridge & state-coordinator scaffold ([`AksharLinguisticsBridge.swift`](https://github.com/Rajsitaula/akshar/blob/main/ios/AksharKeyboard/Sources/AksharLinguisticsBridge.swift) and [`AksharKeyboardViewModel.swift`](https://github.com/Rajsitaula/akshar/blob/main/ios/AksharKeyboard/Sources/AksharKeyboardViewModel.swift)).
-> - **Not Implemented Yet:** There is **no Xcode project (`.xcodeproj`/`.xcworkspace`), UIKit keyboard view renderer, SwiftUI companion app UI, TestFlight beta, or App Store build yet.** Those are scheduled for Phases 6–8 on the [Roadmap](Roadmap).
+> **Priority Revision - Deferred (Android-First, iOS-Last):**
+> Active native iOS implementation is **Deferred** until Akshar reaches a stable Android v1.0 release, mature offline Romanized Nepali accuracy/prediction, operational Akshar Corpus/Lab/Website, and explicit project-owner authorization.
+> - **Preserved Today:** The shared KMP engine [`:core:nepali-linguistics`](Akshar-Engine) retains KMP compatibility (`iosArm64`, `iosSimulatorArm64`, `iosX64`, static `NepaliLinguisticsKit.xcframework`), and existing `ios/` Swift bridge scaffolds ([`AksharLinguisticsBridge.swift`](https://github.com/Rajsitaula/akshar/blob/main/ios/AksharKeyboard/Sources/AksharLinguisticsBridge.swift), [`AksharKeyboardViewModel.swift`](https://github.com/Rajsitaula/akshar/blob/main/ios/AksharKeyboard/Sources/AksharKeyboardViewModel.swift)) and milestones (`Milestone 7`, `Milestone 8`) remain preserved for future reactivation.
+> - **Not In Active Development:** Zero active engineering resources are allocated to Xcode, UIKit keyboard UI, SwiftUI companion app, TestFlight, or App Store submission at this stage.
 
 ---
 

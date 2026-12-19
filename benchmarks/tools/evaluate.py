@@ -197,6 +197,7 @@ def _evaluate_romanized_words(
             "items": len(cat_pairs),
             "top1_accuracy": _round_metric(metrics.top_k_accuracy(cat_preds, cat_exp, cat_alts, k=1)),
             "top3_accuracy": _round_metric(metrics.top_k_accuracy(cat_preds, cat_exp, cat_alts, k=3)),
+            "top5_accuracy": _round_metric(metrics.top_k_accuracy(cat_preds, cat_exp, cat_alts, k=5)),
             "cer": _round_metric(metrics.corpus_character_error_rate(cat_exp, cat_top1, cat_alts)),
         }
 
@@ -217,6 +218,7 @@ def _evaluate_romanized_words(
         "coverage": _round_metric(len(matched) / total) if total else 0.0,
         "top1_accuracy": _round_metric(metrics.top_k_accuracy(preds_list, expected_list, alts_list, k=1)),
         "top3_accuracy": _round_metric(metrics.top_k_accuracy(preds_list, expected_list, alts_list, k=3)),
+        "top5_accuracy": _round_metric(metrics.top_k_accuracy(preds_list, expected_list, alts_list, k=5)),
         "cer": _round_metric(metrics.corpus_character_error_rate(expected_list, top1_outputs, alts_list)),
         "english_preservation_rate": eng_rate,
         "latency": _summarize_latency(latencies),
@@ -270,6 +272,7 @@ def _evaluate_romanized_sentences(
         "coverage": _round_metric(len(matched) / total) if total else 0.0,
         "top1_accuracy": _round_metric(metrics.top_k_accuracy(preds_list, expected_list, alts_list, k=1)),
         "top3_accuracy": _round_metric(metrics.top_k_accuracy(preds_list, expected_list, alts_list, k=3)),
+        "top5_accuracy": _round_metric(metrics.top_k_accuracy(preds_list, expected_list, alts_list, k=5)),
         "cer": _round_metric(metrics.corpus_character_error_rate(expected_list, top1_outputs, alts_list)),
         "wer": _round_metric(metrics.corpus_word_error_rate(expected_list, top1_outputs, alts_list)),
         "latency": _summarize_latency(latencies),
@@ -304,10 +307,12 @@ def _evaluate_spelling_correction(
         typo_top1 = [_top1_from_pred(m[1]) for m in typo_pairs]
         corr_top1: Any = _round_metric(metrics.top_k_accuracy(typo_preds, typo_exp, typo_alts, k=1))
         corr_top3: Any = _round_metric(metrics.top_k_accuracy(typo_preds, typo_exp, typo_alts, k=3))
+        corr_top5: Any = _round_metric(metrics.top_k_accuracy(typo_preds, typo_exp, typo_alts, k=5))
         corr_cer: Any = _round_metric(metrics.corpus_character_error_rate(typo_exp, typo_top1, typo_alts))
     else:
         corr_top1 = NOT_MEASURED
         corr_top3 = NOT_MEASURED
+        corr_top5 = NOT_MEASURED
         corr_cer = NOT_MEASURED
 
     if protected_pairs:
@@ -330,6 +335,7 @@ def _evaluate_spelling_correction(
         "typo_items_evaluated": len(typo_pairs),
         "correction_top1_accuracy": corr_top1,
         "correction_top3_accuracy": corr_top3,
+        "correction_top5_accuracy": corr_top5,
         "correction_cer": corr_cer,
         "protected_items_evaluated": len(protected_pairs),
         "false_autocorrection_count": false_count,
@@ -506,6 +512,7 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         rw_metrics = (
             f"Top-1: {_fmt(rw['top1_accuracy'], pct=True)}, "
             f"Top-3: {_fmt(rw['top3_accuracy'], pct=True)}, "
+            f"Top-5: {_fmt(rw.get('top5_accuracy'), pct=True)}, "
             f"CER: {_fmt(rw['cer'])}, "
             f"English Pres.: {_fmt(rw['english_preservation_rate'], pct=True)}"
         )

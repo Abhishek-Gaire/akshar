@@ -254,28 +254,94 @@
     }
   ],
   "label_to_workstream": [
-    { "label": "area:security", "workstream": "Security & Privacy" },
-    { "label": "area:engine", "workstream": "Akshar Engine" },
-    { "label": "area:android", "workstream": "Android Keyboard" },
-    { "label": "area:ios", "workstream": "iOS Keyboard" },
-    { "label": "area:corpus", "workstream": "Akshar Corpus" },
-    { "label": "area:lab", "workstream": "Akshar Lab" },
-    { "label": "area:benchmark", "workstream": "Akshar Benchmark" },
-    { "label": "area:sdk", "workstream": "Akshar SDK" },
-    { "label": "area:website", "workstream": "Website" },
-    { "label": "area:infra", "workstream": "Infrastructure" },
-    { "label": "area:docs", "workstream": "Documentation" },
-    { "label": "area:community", "workstream": "Community & Governance" },
-    { "label": "security", "workstream": "Security & Privacy" },
-    { "label": "privacy", "workstream": "Security & Privacy" },
-    { "label": "documentation", "workstream": "Documentation" },
-    { "label": "transliteration", "workstream": "Akshar Engine" },
-    { "label": "prediction", "workstream": "Akshar Engine" },
-    { "label": "autocorrection", "workstream": "Akshar Engine" },
-    { "label": "dictionary", "workstream": "Akshar Corpus" },
-    { "label": "bakaman", "workstream": "Android Keyboard" },
-    { "label": "nepali-language", "workstream": "Akshar Engine" },
-    { "label": "accessibility", "workstream": "Android Keyboard" }
+    {
+      "label": "area:security",
+      "workstream": "Security & Privacy"
+    },
+    {
+      "label": "area:engine",
+      "workstream": "Akshar Engine"
+    },
+    {
+      "label": "area:android",
+      "workstream": "Android Keyboard"
+    },
+    {
+      "label": "area:ios",
+      "workstream": "iOS Keyboard"
+    },
+    {
+      "label": "area:corpus",
+      "workstream": "Akshar Corpus"
+    },
+    {
+      "label": "area:lab",
+      "workstream": "Akshar Lab"
+    },
+    {
+      "label": "area:benchmark",
+      "workstream": "Akshar Benchmark"
+    },
+    {
+      "label": "area:sdk",
+      "workstream": "Akshar SDK"
+    },
+    {
+      "label": "area:website",
+      "workstream": "Website"
+    },
+    {
+      "label": "area:infra",
+      "workstream": "Infrastructure"
+    },
+    {
+      "label": "area:docs",
+      "workstream": "Documentation"
+    },
+    {
+      "label": "area:community",
+      "workstream": "Community & Governance"
+    },
+    {
+      "label": "security",
+      "workstream": "Security & Privacy"
+    },
+    {
+      "label": "privacy",
+      "workstream": "Security & Privacy"
+    },
+    {
+      "label": "documentation",
+      "workstream": "Documentation"
+    },
+    {
+      "label": "transliteration",
+      "workstream": "Akshar Engine"
+    },
+    {
+      "label": "prediction",
+      "workstream": "Akshar Engine"
+    },
+    {
+      "label": "autocorrection",
+      "workstream": "Akshar Engine"
+    },
+    {
+      "label": "dictionary",
+      "workstream": "Akshar Corpus"
+    },
+    {
+      "label": "bakaman",
+      "workstream": "Android Keyboard"
+    },
+    {
+      "label": "nepali-language",
+      "workstream": "Akshar Engine"
+    },
+    {
+      "label": "accessibility",
+      "workstream": "Android Keyboard"
+    }
   ],
   "views": [
     {
@@ -299,7 +365,10 @@
       "layout": "ROADMAP",
       "filter": "is:open -status:Deferred",
       "group_by": "Milestone",
-      "date_fields": ["Start Date", "Target Date"],
+      "date_fields": [
+        "Start Date",
+        "Target Date"
+      ],
       "description": "Milestone timeline view across Milestones 1–10 using Start Date and Target Date."
     },
     {
@@ -747,7 +816,13 @@
       "parent_key": null,
       "title": "[Epic] Android Physical-Device QA, Release Signing & Public Beta Readiness",
       "milestone": "Milestone 6 - Android Public Beta & Release Operations (v0.5.0)",
-      "labels": ["epic", "area:android", "qa-testing", "device-testing-needed", "release-blocker"],
+      "labels": [
+        "epic",
+        "area:android",
+        "qa-testing",
+        "device-testing-needed",
+        "release-blocker"
+      ],
       "workstream": "Android Keyboard",
       "priority": "P0 - Critical",
       "effort": "XL - Complex",
@@ -792,7 +867,12 @@
       "parent_key": "epic-android-qa-beta",
       "title": "Execute physical-device Android compatibility matrix across OEMs and target apps",
       "milestone": "Milestone 1 - Android Alpha Foundation (v0.1.0)",
-      "labels": ["area:android", "qa-testing", "device-testing-needed", "devanagari-unicode"],
+      "labels": [
+        "area:android",
+        "qa-testing",
+        "device-testing-needed",
+        "devanagari-unicode"
+      ],
       "workstream": "Android Keyboard",
       "priority": "P1 - High",
       "effort": "M - Medium",
@@ -832,7 +912,12 @@
       "parent_key": "epic-android-qa-beta",
       "title": "Validate Traditional Bakaman and Preeti-shift typing ergonomics on physical Android devices",
       "milestone": "Milestone 3 - Android Expressive & Keyboard Experience (v0.3.0)",
-      "labels": ["area:android", "bakaman", "device-testing-needed", "linguistic-review-needed"],
+      "labels": [
+        "area:android",
+        "bakaman",
+        "device-testing-needed",
+        "linguistic-review-needed"
+      ],
       "workstream": "Android Keyboard",
       "priority": "P1 - High",
       "effort": "M - Medium",
@@ -872,7 +957,11 @@
       "parent_key": "epic-android-qa-beta",
       "title": "Establish consistent Android release APK signing and in-place upgrade verification",
       "milestone": "Milestone 6 - Android Public Beta & Release Operations (v0.5.0)",
-      "labels": ["area:infra", "security", "release-blocker"],
+      "labels": [
+        "area:infra",
+        "security",
+        "release-blocker"
+      ],
       "workstream": "Infrastructure",
       "priority": "P0 - Critical",
       "effort": "M - Medium",
@@ -915,7 +1004,12 @@
       "parent_key": "epic-android-qa-beta",
       "title": "Profile Android keypress (<16.6 ms) and local suggestion (<30 ms) latency on low-end hardware",
       "milestone": "Milestone 6 - Android Public Beta & Release Operations (v0.5.0)",
-      "labels": ["area:android", "performance", "device-testing-needed", "release-blocker"],
+      "labels": [
+        "area:android",
+        "performance",
+        "device-testing-needed",
+        "release-blocker"
+      ],
       "workstream": "Android Keyboard",
       "priority": "P1 - High",
       "effort": "M - Medium",
@@ -955,13 +1049,19 @@
       "parent_key": null,
       "title": "[Epic] Elevate Romanized Nepali Accuracy & Contextual Prediction Toward Gboard Quality",
       "milestone": "Milestone 2 - Language Intelligence & Dictionaries (v0.2.0)",
-      "labels": ["epic", "area:engine", "transliteration", "prediction", "nepali-language"],
+      "labels": [
+        "epic",
+        "area:engine",
+        "transliteration",
+        "prediction",
+        "nepali-language"
+      ],
       "workstream": "Akshar Engine",
       "priority": "P0 - Critical",
       "effort": "XL - Complex",
       "verification": "Not Verified",
       "risk": "High",
-      "initial_status": "Ready",
+      "initial_status": "In Progress",
       "objective": "Close the primary accuracy gap between Akshar Engine and Google Gboard on real-world Romanized Nepali typing, natural spelling variations, contextual word prediction, and verified Nepali frequency data.",
       "background": "ROADMAP.md allocates ~65% of engineering attention to Romanized Nepali transliteration (~40%) and Nepali/bilingual prediction & conservative autocorrection (~25%). The KMP :core:nepali-linguistics architecture, 50k MPP dictionary, and 104 tests are in place, but provisional word frequencies and rule-only ranking need weighted phonetic tuning, contextual n-grams, morphological awareness, and verified datasets.",
       "scope_included": [
@@ -991,20 +1091,26 @@
         "sub-benchmark-jvm-runner for objective before/after accuracy measurement"
       ],
       "privacy_licensing": "100% offline processing; all linguistic datasets must satisfy docs/CORPUS_GOVERNANCE.md and docs/LICENSING.md with full provenance manifests.",
-      "completion_evidence": "Merged engine & corpus PRs, passing KMP multiplatform CI runs, and reproducible benchmark delta reports."
+      "completion_evidence": "Merged engine & corpus PRs, passing KMP multiplatform CI runs, and reproducible benchmark delta reports.",
+      "force_status": "In Progress"
     },
     {
       "key": "sub-engine-phonetic-variants",
       "parent_key": "epic-engine-romanized-accuracy",
       "title": "Tune weighted phonetic transliteration for natural Romanized Nepali variants (chha/cha/xa, hunchha/hunxa, janchhu/janxu)",
       "milestone": "Milestone 2 - Language Intelligence & Dictionaries (v0.2.0)",
-      "labels": ["area:engine", "transliteration", "nepali-language", "enhancement"],
+      "labels": [
+        "area:engine",
+        "transliteration",
+        "nepali-language",
+        "enhancement"
+      ],
       "workstream": "Akshar Engine",
       "priority": "P0 - Critical",
       "effort": "L - Large",
       "verification": "Not Verified",
       "risk": "High",
-      "initial_status": "Ready",
+      "initial_status": "In Progress",
       "objective": "Upgrade RomanizedNepaliTransliterator scoring and phonetic lattice weights so everyday Nepali chat spellings (chha/cha/xa, hunchha/huncha/hunxa, janchhu/janchu/janxu, garxau/garchau, kura, ramro, timi, Tapai) consistently rank the intended Devanagari word at Top-1.",
       "background": "Real Nepali users rarely type strict IAST or textbook transliteration; they mix x for छ, single a/aa, collapsed aspirates (cha/chha, thi/thii, garnu/grnu), nasalization (n/m/ng), and w/v/b substitutions. Weighted phonetic scoring combined with corpus frequency is essential to match Gboard ergonomics offline.",
       "scope_included": [
@@ -1032,20 +1138,26 @@
         "sub-benchmark-jvm-runner"
       ],
       "privacy_licensing": "Pure algorithmic/open-corpus rules under Apache-2.0; zero proprietary rule tables.",
-      "completion_evidence": "Merged PR, KMP multiplatform CI logs, and before/after benchmark accuracy table on transliteration categories."
+      "completion_evidence": "Merged PR, KMP multiplatform CI logs, and before/after benchmark accuracy table on transliteration categories.",
+      "force_status": "In Progress"
     },
     {
       "key": "sub-engine-contextual-ngrams",
       "parent_key": "epic-engine-romanized-accuracy",
       "title": "Implement contextual bigram and trigram disambiguation for Devanagari and Romanized candidates",
       "milestone": "Milestone 2 - Language Intelligence & Dictionaries (v0.2.0)",
-      "labels": ["area:engine", "prediction", "nepali-language", "feature"],
+      "labels": [
+        "area:engine",
+        "prediction",
+        "nepali-language",
+        "feature"
+      ],
       "workstream": "Akshar Engine",
       "priority": "P1 - High",
       "effort": "L - Large",
       "verification": "Not Verified",
       "risk": "Medium",
-      "initial_status": "Backlog",
+      "initial_status": "In Progress",
       "objective": "Use previous 1–2 committed words to disambiguate Romanized transliteration candidates and rank next-word predictions accurately in both Devanagari and Romanized Nepali.",
       "background": "Many Romanized Nepali tokens are ambiguous in isolation (e.g., mero/mero, k/ke, ma/maa, ko/koho, chha/chhan) and next-word prediction improves dramatically with compact offline bigram/trigram tables generated by tools/dict-pipeline/ (--extra-bigrams).",
       "scope_included": [
@@ -1072,20 +1184,26 @@
         "sub-corpus-verified-datasets"
       ],
       "privacy_licensing": "Only open-licensed corpus n-grams bundled in APK/XCFramework; personal user adaptation stays strictly on-device and excluded from backup.",
-      "completion_evidence": "Merged PR, dictionary pipeline manifest update, passing KMP CI tests, and contextual benchmark delta."
+      "completion_evidence": "Merged PR, dictionary pipeline manifest update, passing KMP CI tests, and contextual benchmark delta.",
+      "force_status": "In Progress"
     },
     {
       "key": "sub-engine-nepali-morphology",
       "parent_key": "epic-engine-romanized-accuracy",
       "title": "Add Nepali morphological suffix and inflection handling for prediction and conservative autocorrection",
       "milestone": "Milestone 2 - Language Intelligence & Dictionaries (v0.2.0)",
-      "labels": ["area:engine", "autocorrection", "nepali-language", "research"],
+      "labels": [
+        "area:engine",
+        "autocorrection",
+        "nepali-language",
+        "research"
+      ],
       "workstream": "Akshar Engine",
       "priority": "P1 - High",
       "effort": "L - Large",
       "verification": "Not Verified",
       "risk": "Medium",
-      "initial_status": "Backlog",
+      "initial_status": "In Progress",
       "objective": "Recognize productive Nepali case markers, postpositions, and verb inflections (-को, -मा, -ले, -लाई, -बाट, -सँग, -हरु, -छन्, -थियो, -गर्नु) so valid inflected words are neither rejected nor wrongly autocorrected.",
       "background": "Nepali is morphologically rich; even a 50k unigram dictionary cannot enumerate every valid noun+postposition and verb conjugation. Without morphological awareness, autocorrect risks falsely replacing valid inflected Nepali words or failing to predict common inflected forms.",
       "scope_included": [
@@ -1112,20 +1230,26 @@
         "sub-engine-phonetic-variants"
       ],
       "privacy_licensing": "Original Apache-2.0 linguistic rules grounded in public Nepali grammar references.",
-      "completion_evidence": "Merged PR, passing KMP test report, linguistic reviewer approval comment, and FAR benchmark metric."
+      "completion_evidence": "Merged PR, passing KMP test report, linguistic reviewer approval comment, and FAR benchmark metric.",
+      "force_status": "In Progress"
     },
     {
       "key": "sub-corpus-verified-datasets",
       "parent_key": "epic-engine-romanized-accuracy",
       "title": "Replace provisional Nepali frequency and Romanized mappings with owner-supplied and human-verified Akshar Corpus datasets",
       "milestone": "Milestone 2 - Language Intelligence & Dictionaries (v0.2.0)",
-      "labels": ["area:corpus", "dictionary", "corpus-governance", "linguistic-review-needed"],
+      "labels": [
+        "area:corpus",
+        "dictionary",
+        "corpus-governance",
+        "linguistic-review-needed"
+      ],
       "workstream": "Akshar Corpus",
       "priority": "P0 - Critical",
       "effort": "L - Large",
       "verification": "Not Verified",
       "risk": "High",
-      "initial_status": "Ready",
+      "initial_status": "In Progress",
       "objective": "Ingest, validate, license-audit, and package owner-supplied and human-verified Nepali word frequencies, Romanized mappings, and bigrams through tools/corpus/ and tools/dict-pipeline/, replacing provisional frequencies.",
       "background": "The current 50,000-word Nepali dictionary from LibreOffice/MPP (LGPL-2.1) provides clean lexical coverage, but frequency weights and Romanized pair tables still rely partially on provisional estimates. Akshar Corpus and dict-pipeline already provide --extra-nepali, --extra-bigrams, and --blocklist hooks with four-tier provenance separation.",
       "scope_included": [
@@ -1153,14 +1277,19 @@
         "Availability of owner-supplied or approved openly licensed Nepali frequency/Romanized datasets"
       ],
       "privacy_licensing": "Strict compliance with docs/CORPUS_GOVERNANCE.md, docs/LICENSING.md, and PII scrubbing; zero personal chat logs.",
-      "completion_evidence": "Merged dataset manifest PR, passing CI validation logs, leakage-check output, and updated THIRD_PARTY_NOTICES.md."
+      "completion_evidence": "Merged dataset manifest PR, passing CI validation logs, leakage-check output, and updated THIRD_PARTY_NOTICES.md.",
+      "force_status": "In Progress"
     },
     {
       "key": "epic-android-expressive-ux",
       "parent_key": null,
       "title": "[Epic] Phase 3/4 Keyboard Experience, Expressive Features & Accessibility",
       "milestone": "Milestone 3 - Android Expressive & Keyboard Experience (v0.3.0)",
-      "labels": ["epic", "area:android", "feature"],
+      "labels": [
+        "epic",
+        "area:android",
+        "feature"
+      ],
       "workstream": "Android Keyboard",
       "priority": "P1 - High",
       "effort": "XL - Complex",
@@ -1204,13 +1333,18 @@
       "parent_key": "epic-android-expressive-ux",
       "title": "Enable and tune gesture/swipe typing for English and Romanized Nepali without interfering with Bakaman taps",
       "milestone": "Milestone 3 - Android Expressive & Keyboard Experience (v0.3.0)",
-      "labels": ["area:android", "feature", "transliteration", "bakaman"],
+      "labels": [
+        "area:android",
+        "feature",
+        "transliteration",
+        "bakaman"
+      ],
       "workstream": "Android Keyboard",
       "priority": "P1 - High",
       "effort": "L - Large",
       "verification": "Not Verified",
       "risk": "High",
-      "initial_status": "Ready",
+      "initial_status": "In Progress",
       "objective": "Re-enable and tune offline gesture/swipe typing for English QWERTY and Romanized Nepali layouts while guaranteeing zero accidental glide interference on Traditional Bakaman and Preeti-shift tap typing.",
       "background": "FlorisBoard's baseline includes glide typing infrastructure, and English + Romanized Nepali users frequently swipe-type. However, Bakaman typing relies on rapid consecutive taps and shift/conjunct transitions where glide gestures would cause mis-inputs if not cleanly gated per layout.",
       "scope_included": [
@@ -1238,20 +1372,26 @@
         "sub-engine-phonetic-variants"
       ],
       "privacy_licensing": "100% offline gesture decoding with zero touch-trajectory logging or network transmission.",
-      "completion_evidence": "Merged PR, green offline/full Android CI runs, and physical-device swipe QA report."
+      "completion_evidence": "Merged PR, green offline/full Android CI runs, and physical-device swipe QA report.",
+      "force_status": "In Progress"
     },
     {
       "key": "sub-android-cldr-emoji",
       "parent_key": "epic-android-expressive-ux",
       "title": "Implement offline Nepali emoji search powered by Unicode CLDR v48 annotations/ne.xml",
       "milestone": "Milestone 3 - Android Expressive & Keyboard Experience (v0.3.0)",
-      "labels": ["area:android", "feature", "nepali-language", "licensing"],
+      "labels": [
+        "area:android",
+        "feature",
+        "nepali-language",
+        "licensing"
+      ],
       "workstream": "Android Keyboard",
       "priority": "P1 - High",
       "effort": "M - Medium",
       "verification": "Not Verified",
       "risk": "Low",
-      "initial_status": "Ready",
+      "initial_status": "In Progress",
       "objective": "Enable fast offline Nepali (Devanagari and Romanized query) emoji search in the Akshar emoji panel using Unicode CLDR v48 annotations/ne.xml.",
       "background": "Users typing in Nepali expect searching 'नमस्ते', 'namaste', 'खुसी', 'khusi', or 'नेपाल' to surface matching emojis (🙏, 😊, 🇳🇵) offline without relying on cloud search APIs.",
       "scope_included": [
@@ -1278,14 +1418,20 @@
         "None"
       ],
       "privacy_licensing": "Unicode-3.0 CLDR license attribution preserved in THIRD_PARTY_NOTICES.md; zero search query logging.",
-      "completion_evidence": "Merged PR, attribution diff, passing CI tests, and sample Nepali emoji search verification."
+      "completion_evidence": "Merged PR, attribution diff, passing CI tests, and sample Nepali emoji search verification.",
+      "force_status": "In Progress"
     },
     {
       "key": "sub-android-nepali-stickers",
       "parent_key": "epic-android-expressive-ux",
       "title": "Build original openly licensed Nepali cultural sticker packs and offline Devanagari text-to-sticker generator",
       "milestone": "Milestone 3 - Android Expressive & Keyboard Experience (v0.3.0)",
-      "labels": ["area:android", "feature", "licensing", "help wanted"],
+      "labels": [
+        "area:android",
+        "feature",
+        "licensing",
+        "help wanted"
+      ],
       "workstream": "Android Keyboard",
       "priority": "P2 - Medium",
       "effort": "L - Large",
@@ -1326,13 +1472,18 @@
       "parent_key": "epic-android-expressive-ux",
       "title": "Add stylish English Unicode text converter with accessibility warnings and Devanagari script guard",
       "milestone": "Milestone 3 - Android Expressive & Keyboard Experience (v0.3.0)",
-      "labels": ["area:android", "feature", "accessibility", "good first issue"],
+      "labels": [
+        "area:android",
+        "feature",
+        "accessibility",
+        "good first issue"
+      ],
       "workstream": "Android Keyboard",
       "priority": "P3 - Low",
       "effort": "S - Small",
       "verification": "Not Verified",
       "risk": "Low",
-      "initial_status": "Backlog",
+      "initial_status": "In Progress",
       "objective": "Provide an optional offline stylish English Unicode text converter inside the utilities/expressive panel that transparently warns about screen-reader impact and strictly leaves Devanagari script untouched.",
       "background": "ROADMAP.md includes a stylish English Unicode text converter as a Phase 4 expressive extra, while mandating accessibility transparency (Mathematical Alphanumeric Symbols degrade screen readers) and a strict Devanagari guard so Nepali script is never corrupted.",
       "scope_included": [
@@ -1359,20 +1510,26 @@
         "None"
       ],
       "privacy_licensing": "Pure Apache-2.0 offline transformation; zero telemetry.",
-      "completion_evidence": "Merged PR with passing unit tests and bilingual UI string verification."
+      "completion_evidence": "Merged PR with passing unit tests and bilingual UI string verification.",
+      "force_status": "In Progress"
     },
     {
       "key": "sub-android-translation-panel",
       "parent_key": "epic-android-expressive-ux",
       "title": "Implement pluggable opt-in translation panel preserving Strict Offline Edition isolation",
       "milestone": "Milestone 3 - Android Expressive & Keyboard Experience (v0.3.0)",
-      "labels": ["area:android", "feature", "strict-offline", "privacy"],
+      "labels": [
+        "area:android",
+        "feature",
+        "strict-offline",
+        "privacy"
+      ],
       "workstream": "Android Keyboard",
       "priority": "P2 - Medium",
       "effort": "L - Large",
       "verification": "Not Verified",
       "risk": "High",
-      "initial_status": "Backlog",
+      "initial_status": "In Progress",
       "objective": "Design and implement a pluggable Nepali↔English translation panel supporting opt-in local model providers (e.g., IndicTrans2 MIT / OPUS-MT CC-BY) or user-configured BYOK API endpoints in the Full flavor while keeping Strict Offline Edition completely network-free.",
       "background": "Many bilingual Nepali users want quick Nepali↔English translation directly inside the keyboard, yet Akshar must never silently send keystrokes to a cloud API or violate the Strict Offline Edition zero-INTERNET guarantee.",
       "scope_included": [
@@ -1400,20 +1557,25 @@
         "docs/EXTERNAL_SERVICES.md privacy compliance review"
       ],
       "privacy_licensing": "Zero keystrokes leave the device without explicit user action and opt-in configuration in Full flavor; compatible open licenses only (MIT/CC-BY/Apache-2.0).",
-      "completion_evidence": "Merged PR, flavor manifest audit logs, unit tests, and privacy review sign-off."
+      "completion_evidence": "Merged PR, flavor manifest audit logs, unit tests, and privacy review sign-off.",
+      "force_status": "In Progress"
     },
     {
       "key": "sub-android-candidate-polish",
       "parent_key": "epic-android-expressive-ux",
       "title": "Polish candidate strip layout, visual hierarchy, and one-tap Backspace undo ergonomics on small screens",
       "milestone": "Milestone 3 - Android Expressive & Keyboard Experience (v0.3.0)",
-      "labels": ["area:android", "enhancement", "device-testing-needed"],
+      "labels": [
+        "area:android",
+        "enhancement",
+        "device-testing-needed"
+      ],
       "workstream": "Android Keyboard",
       "priority": "P1 - High",
       "effort": "M - Medium",
       "verification": "Not Verified",
       "risk": "Low",
-      "initial_status": "Backlog",
+      "initial_status": "In Progress",
       "objective": "Refine the smartbar candidate strip typography, Devanagari ascender/descender clipping, candidate spacing, long-press blocklist/personal-word actions, and 1-tap Backspace undo affordances across compact and large Android screens.",
       "background": "Devanagari matras (ि, ी, ु, ू, े, ै, ं, ँ) require generous vertical line-height to avoid clipping inside compact keyboard toolbars, and users benefit from obvious visual hierarchy distinguishing the primary autocorrect/transliteration candidate from alternates.",
       "scope_included": [
@@ -1440,14 +1602,20 @@
         "None"
       ],
       "privacy_licensing": "Pure UI/UX polish under Apache-2.0; zero privacy surface changes.",
-      "completion_evidence": "Merged PR, before/after theme screenshots on compact screen, and passing Android CI."
+      "completion_evidence": "Merged PR, before/after theme screenshots on compact screen, and passing Android CI.",
+      "force_status": "In Progress"
     },
     {
       "key": "sub-android-talkback-audit",
       "parent_key": "epic-android-expressive-ux",
       "title": "Conduct full Nepali and English TalkBack screen-reader accessibility audit across keyboard and settings",
       "milestone": "Milestone 3 - Android Expressive & Keyboard Experience (v0.3.0)",
-      "labels": ["area:android", "accessibility", "qa-testing", "device-testing-needed"],
+      "labels": [
+        "area:android",
+        "accessibility",
+        "qa-testing",
+        "device-testing-needed"
+      ],
       "workstream": "Android Keyboard",
       "priority": "P1 - High",
       "effort": "M - Medium",
@@ -1487,7 +1655,10 @@
       "parent_key": null,
       "title": "[Epic] Akshar Website & Lab Production Deployment and First Linguistic Cohort",
       "milestone": "Milestone 4 - Community Ecosystem: Corpus, Lab & Website",
-      "labels": ["epic", "area:website"],
+      "labels": [
+        "epic",
+        "area:website"
+      ],
       "workstream": "Website",
       "priority": "P1 - High",
       "effort": "L - Large",
@@ -1529,7 +1700,11 @@
       "parent_key": "epic-community-lab-website",
       "title": "Finalize domain selection and deploy Akshar Website & Lab with live PostgreSQL and Cloudflare Turnstile",
       "milestone": "Milestone 4 - Community Ecosystem: Corpus, Lab & Website",
-      "labels": ["area:website", "blocked", "privacy"],
+      "labels": [
+        "area:website",
+        "blocked",
+        "privacy"
+      ],
       "workstream": "Website",
       "priority": "P1 - High",
       "effort": "M - Medium",
@@ -1569,7 +1744,12 @@
       "parent_key": "epic-community-lab-website",
       "title": "Launch first community Nepali linguistic review cohort and moderation workflow in Akshar Lab",
       "milestone": "Milestone 4 - Community Ecosystem: Corpus, Lab & Website",
-      "labels": ["area:lab", "community-submission", "linguistic-review-needed", "corpus-governance"],
+      "labels": [
+        "area:lab",
+        "community-submission",
+        "linguistic-review-needed",
+        "corpus-governance"
+      ],
       "workstream": "Akshar Lab",
       "priority": "P1 - High",
       "effort": "M - Medium",
@@ -1609,7 +1789,12 @@
       "parent_key": "epic-community-lab-website",
       "title": "Publish contributor triage workflow, bilingual onboarding templates, and linguistic reviewer guidelines",
       "milestone": "Milestone 4 - Community Ecosystem: Corpus, Lab & Website",
-      "labels": ["area:community", "documentation", "good first issue", "help wanted"],
+      "labels": [
+        "area:community",
+        "documentation",
+        "good first issue",
+        "help wanted"
+      ],
       "workstream": "Community & Governance",
       "priority": "P2 - Medium",
       "effort": "S - Small",
@@ -1648,7 +1833,11 @@
       "parent_key": null,
       "title": "[Epic] Automated Akshar Engine Benchmarking & Comparative Gboard Evaluation",
       "milestone": "Milestone 5 - Akshar Benchmark & Comparative Quality",
-      "labels": ["epic", "area:benchmark", "qa-testing"],
+      "labels": [
+        "epic",
+        "area:benchmark",
+        "qa-testing"
+      ],
       "workstream": "Akshar Benchmark",
       "priority": "P1 - High",
       "effort": "XL - Complex",
@@ -1690,13 +1879,17 @@
       "parent_key": "epic-benchmark-quality",
       "title": "Wire JVM CLI benchmark runner executing :core:nepali-linguistics against benchmarks/datasets in CI",
       "milestone": "Milestone 5 - Akshar Benchmark & Comparative Quality",
-      "labels": ["area:benchmark", "feature", "performance"],
+      "labels": [
+        "area:benchmark",
+        "feature",
+        "performance"
+      ],
       "workstream": "Akshar Benchmark",
       "priority": "P0 - Critical",
       "effort": "M - Medium",
       "verification": "Not Verified",
       "risk": "Low",
-      "initial_status": "Ready",
+      "initial_status": "In Progress",
       "objective": "Create a deterministic Gradle/JVM CLI runner that executes the real Akshar Engine (:core:nepali-linguistics) over benchmarks/datasets/ and outputs machine-readable JSON + Markdown CER/WER/Top-1/Top-3/FAR/latency reports.",
       "background": "benchmarks/ currently verifies schemas, leakage, and metric calculations in Python, while :core:nepali-linguistics runs unit tests in Gradle. Bridging them via a lightweight JVM CLI runner enables real, repeatable accuracy measurements on every engine change.",
       "scope_included": [
@@ -1723,14 +1916,20 @@
         "None"
       ],
       "privacy_licensing": "Uses only public synthetic benchmark items under Apache-2.0/CC0.",
-      "completion_evidence": "Merged PR, CI run artifact displaying real measured baseline scores, and passing unit tests."
+      "completion_evidence": "Merged PR, CI run artifact displaying real measured baseline scores, and passing unit tests.",
+      "force_status": "In Progress"
     },
     {
       "key": "sub-benchmark-expand-5k",
       "parent_key": "epic-benchmark-quality",
       "title": "Expand Akshar Benchmark human-verified ground truth from 215 seed items toward 5,000 examples",
       "milestone": "Milestone 5 - Akshar Benchmark & Comparative Quality",
-      "labels": ["area:benchmark", "nepali-language", "linguistic-review-needed", "help wanted"],
+      "labels": [
+        "area:benchmark",
+        "nepali-language",
+        "linguistic-review-needed",
+        "help wanted"
+      ],
       "workstream": "Akshar Benchmark",
       "priority": "P1 - High",
       "effort": "XL - Complex",
@@ -1771,7 +1970,12 @@
       "parent_key": "epic-benchmark-quality",
       "title": "Execute physical-device comparative benchmark protocol against Gboard (offline and online separately)",
       "milestone": "Milestone 5 - Akshar Benchmark & Comparative Quality",
-      "labels": ["area:benchmark", "qa-testing", "device-testing-needed", "research"],
+      "labels": [
+        "area:benchmark",
+        "qa-testing",
+        "device-testing-needed",
+        "research"
+      ],
       "workstream": "Akshar Benchmark",
       "priority": "P1 - High",
       "effort": "L - Large",
@@ -1813,13 +2017,17 @@
       "parent_key": "epic-benchmark-quality",
       "title": "Add CI accuracy and latency regression thresholds for Akshar Engine pull requests",
       "milestone": "Milestone 5 - Akshar Benchmark & Comparative Quality",
-      "labels": ["area:infra", "performance", "enhancement"],
+      "labels": [
+        "area:infra",
+        "performance",
+        "enhancement"
+      ],
       "workstream": "Infrastructure",
       "priority": "P1 - High",
       "effort": "S - Small",
       "verification": "Not Verified",
       "risk": "Low",
-      "initial_status": "Backlog",
+      "initial_status": "In Progress",
       "objective": "Integrate the JVM benchmark runner into GitHub Actions CI so PRs touching :core:nepali-linguistics or dictionaries automatically compare Top-1/Top-3/FAR/latency against the pinned baseline and surface regressions.",
       "background": "Once the JVM benchmark runner produces real baseline numbers, automated CI comparison protects against accidental regressions in transliteration accuracy, False Auto-Replacement Rate, or lookup speed.",
       "scope_included": [
@@ -1846,20 +2054,25 @@
         "sub-benchmark-jvm-runner"
       ],
       "privacy_licensing": "Read-only CI job running solely on public benchmark fixtures.",
-      "completion_evidence": "Merged workflow PR and green CI run showing live delta table in step summary."
+      "completion_evidence": "Merged workflow PR and green CI run showing live delta table in step summary.",
+      "force_status": "In Progress"
     },
     {
       "key": "epic-native-ios",
       "parent_key": null,
       "title": "[Epic] Native iOS Akshar Keyboard Alpha & TestFlight Public Beta",
       "milestone": "Milestone 7 - Native iOS Alpha (v0.6.0)",
-      "labels": ["epic", "area:ios", "feature"],
+      "labels": [
+        "epic",
+        "area:ios",
+        "feature"
+      ],
       "workstream": "iOS Keyboard",
       "priority": "P1 - High",
       "effort": "XL - Complex",
       "verification": "Not Verified",
       "risk": "High",
-      "initial_status": "Backlog",
+      "initial_status": "Deferred",
       "objective": "Deliver a native, privacy-first iOS Akshar Keyboard (UIInputViewController extension + SwiftUI companion app) powered by the CI-verified NepaliLinguisticsKit.xcframework, operating fully offline without Full Access and staying within iOS Jetsam memory limits.",
       "background": "Akshar already compiles and tests :core:nepali-linguistics for iosArm64 and iosSimulatorArm64 on macos-latest CI and includes the Swift bridge scaffold in ios/. Building the native iOS keyboard unlocks cross-platform Nepali typing sharing the exact same engine and Akshar Corpus packages as Android.",
       "scope_included": [
@@ -1888,20 +2101,25 @@
         "Apple Developer enrollment for physical device provisioning and TestFlight distribution"
       ],
       "privacy_licensing": "Zero Full Access required for offline typing; zero telemetry; Apache-2.0 Swift codebase preserving all dictionary attributions.",
-      "completion_evidence": "Merged iOS workspace PRs, Instruments Jetsam report, physical iPhone QA notes, and TestFlight build verification."
+      "completion_evidence": "Merged iOS workspace PRs, Instruments Jetsam report, physical iPhone QA notes, and TestFlight build verification.",
+      "force_status": "Deferred"
     },
     {
       "key": "sub-ios-keyboard-extension",
       "parent_key": "epic-native-ios",
       "title": "Build Xcode workspace, Swift UIInputViewController keyboard extension, and SwiftUI companion app over NepaliLinguisticsKit",
       "milestone": "Milestone 7 - Native iOS Alpha (v0.6.0)",
-      "labels": ["area:ios", "feature", "strict-offline"],
+      "labels": [
+        "area:ios",
+        "feature",
+        "strict-offline"
+      ],
       "workstream": "iOS Keyboard",
       "priority": "P1 - High",
       "effort": "XL - Complex",
       "verification": "Not Verified",
       "risk": "High",
-      "initial_status": "Backlog",
+      "initial_status": "Deferred",
       "objective": "Create the runnable Xcode workspace containing the native SwiftUI companion app and UIInputViewController keyboard extension wired to NepaliLinguisticsKit.xcframework for Bakaman, Romanized Nepali, Direct Alphabet, and English QWERTY.",
       "background": "ios/ currently houses the Swift bridge scaffold and architecture specification (docs/IOS.md), while :core:nepali-linguistics builds NepaliLinguisticsKit.xcframework on macos-latest CI. This issue turns the scaffold into an installable iOS alpha app and working system keyboard.",
       "scope_included": [
@@ -1928,20 +2146,26 @@
         "Existing NepaliLinguisticsKit.xcframework Gradle task"
       ],
       "privacy_licensing": "Zero NSAllowsArbitraryLoads, zero analytics SDKs, zero Full Access required for offline typing.",
-      "completion_evidence": "Merged iOS app PR, green macos-latest CI build, and simulator/device verification screenshots."
+      "completion_evidence": "Merged iOS app PR, green macos-latest CI build, and simulator/device verification screenshots.",
+      "force_status": "Deferred"
     },
     {
       "key": "sub-ios-app-group-dicts",
       "parent_key": "epic-native-ios",
       "title": "Implement App Group offline dictionary sharing and Jetsam memory profiling (<= 30–48 MB budget)",
       "milestone": "Milestone 7 - Native iOS Alpha (v0.6.0)",
-      "labels": ["area:ios", "performance", "privacy", "device-testing-needed"],
+      "labels": [
+        "area:ios",
+        "performance",
+        "privacy",
+        "device-testing-needed"
+      ],
       "workstream": "iOS Keyboard",
       "priority": "P0 - Critical",
       "effort": "L - Large",
       "verification": "Not Verified",
       "risk": "Critical",
-      "initial_status": "Backlog",
+      "initial_status": "Deferred",
       "objective": "Share compact offline Akshar dictionaries and local user lexicon safely between the SwiftUI companion app and keyboard extension via an iOS App Group while keeping peak extension memory strictly within <= 30–48 MB.",
       "background": "iOS aggressively terminates third-party keyboard extensions via Jetsam when memory exceeds ~48–60 MB (and even lower on older iPhones). Careful memory-mapped or lazily loaded dictionary storage is mandatory so 50k Nepali + 58k English dictionaries never crash the keyboard.",
       "scope_included": [
@@ -1968,20 +2192,26 @@
         "sub-ios-keyboard-extension"
       ],
       "privacy_licensing": "Local App Group data excluded from iCloud backup; zero network egress.",
-      "completion_evidence": "Merged PR, Instruments memory summary (device model, iOS version, peak MB), and stress-test log."
+      "completion_evidence": "Merged PR, Instruments memory summary (device model, iOS version, peak MB), and stress-test log.",
+      "force_status": "Deferred"
     },
     {
       "key": "sub-ios-testflight-beta",
       "parent_key": "epic-native-ios",
       "title": "Complete iOS VoiceOver audit, Bakaman/Romanized parity verification, and TestFlight public beta rollout",
       "milestone": "Milestone 8 - Native iOS Public Beta (v0.8.0)",
-      "labels": ["area:ios", "accessibility", "qa-testing", "device-testing-needed"],
+      "labels": [
+        "area:ios",
+        "accessibility",
+        "qa-testing",
+        "device-testing-needed"
+      ],
       "workstream": "iOS Keyboard",
       "priority": "P1 - High",
       "effort": "L - Large",
       "verification": "Not Verified",
       "risk": "Medium",
-      "initial_status": "Backlog",
+      "initial_status": "Deferred",
       "objective": "Verify functional and linguistic parity with Android across Bakaman and Romanized typing, complete a VoiceOver accessibility audit, and ship the first public TestFlight beta build.",
       "background": "Before inviting external iOS beta testers via TestFlight, Akshar's iOS extension must pass cross-platform regression parity against shared Akshar Corpus packages, support VoiceOver cleanly, and comply with App Store Review privacy nutrition labels.",
       "scope_included": [
@@ -2009,14 +2239,20 @@
         "Apple Developer Program account"
       ],
       "privacy_licensing": "PrivacyInfo.xcprivacy audited; zero third-party SDKs or telemetry.",
-      "completion_evidence": "Merged VoiceOver & PrivacyInfo.xcprivacy PR, parity test logs, and TestFlight release notes."
+      "completion_evidence": "Merged VoiceOver & PrivacyInfo.xcprivacy PR, parity test logs, and TestFlight release notes.",
+      "force_status": "Deferred"
     },
     {
       "key": "epic-sdk-release-governance",
       "parent_key": null,
       "title": "[Epic] Akshar SDK 1.0, Infrastructure Hardening & Akshar 1.0 Release Gates",
       "milestone": "Milestone 10 - Akshar 1.0 Release",
-      "labels": ["epic", "area:security", "release-blocker", "licensing"],
+      "labels": [
+        "epic",
+        "area:security",
+        "release-blocker",
+        "licensing"
+      ],
       "workstream": "Security & Privacy",
       "priority": "P0 - Critical",
       "effort": "XL - Complex",
@@ -2059,7 +2295,11 @@
       "parent_key": "epic-sdk-release-governance",
       "title": "Audit SemVer 1.0 public API and publish Akshar SDK Maven Central and XCFramework artifacts with integration tests",
       "milestone": "Milestone 9 - Akshar SDK v1.0 Distribution",
-      "labels": ["area:sdk", "feature", "licensing"],
+      "labels": [
+        "area:sdk",
+        "feature",
+        "licensing"
+      ],
       "workstream": "Akshar SDK",
       "priority": "P1 - High",
       "effort": "L - Large",
@@ -2101,7 +2341,13 @@
       "parent_key": "epic-sdk-release-governance",
       "title": "Execute pre-1.0 security, keystroke-privacy, and Strict Offline Edition invariant audit",
       "milestone": "Milestone 10 - Akshar 1.0 Release",
-      "labels": ["area:security", "security", "privacy", "strict-offline", "release-blocker"],
+      "labels": [
+        "area:security",
+        "security",
+        "privacy",
+        "strict-offline",
+        "release-blocker"
+      ],
       "workstream": "Security & Privacy",
       "priority": "P0 - Critical",
       "effort": "L - Large",
@@ -2142,7 +2388,13 @@
       "parent_key": "epic-sdk-release-governance",
       "title": "Generate CycloneDX SBOM and complete Apache-2.0, LGPL-2.1, FlorisBoard notice, and dataset provenance audit",
       "milestone": "Milestone 10 - Akshar 1.0 Release",
-      "labels": ["area:security", "licensing", "upstream-florisboard", "corpus-governance", "release-blocker"],
+      "labels": [
+        "area:security",
+        "licensing",
+        "upstream-florisboard",
+        "corpus-governance",
+        "release-blocker"
+      ],
       "workstream": "Security & Privacy",
       "priority": "P0 - Critical",
       "effort": "M - Medium",
@@ -2184,7 +2436,11 @@
       "parent_key": "epic-sdk-release-governance",
       "title": "Prepare reproducible Strict Offline build metadata and submit Akshar 1.0 to F-Droid and Google Play",
       "milestone": "Milestone 10 - Akshar 1.0 Release",
-      "labels": ["area:android", "strict-offline", "release-blocker"],
+      "labels": [
+        "area:android",
+        "strict-offline",
+        "release-blocker"
+      ],
       "workstream": "Android Keyboard",
       "priority": "P0 - Critical",
       "effort": "M - Medium",
@@ -2226,7 +2482,11 @@
       "parent_key": "epic-sdk-release-governance",
       "title": "Enable automated dependency security scanning (Dependabot, cargo-deny, npm audit) and backup/recovery runbook",
       "milestone": "Milestone 6 - Android Public Beta & Release Operations (v0.5.0)",
-      "labels": ["area:infra", "security", "enhancement"],
+      "labels": [
+        "area:infra",
+        "security",
+        "enhancement"
+      ],
       "workstream": "Infrastructure",
       "priority": "P1 - High",
       "effort": "M - Medium",
@@ -2266,7 +2526,11 @@
       "parent_key": "epic-sdk-release-governance",
       "title": "Initialize GitHub Wiki publishing and verify live GitHub Project v2 bootstrap and daily reconciliation",
       "milestone": "Milestone 6 - Android Public Beta & Release Operations (v0.5.0)",
-      "labels": ["area:docs", "documentation", "enhancement"],
+      "labels": [
+        "area:docs",
+        "documentation",
+        "enhancement"
+      ],
       "workstream": "Documentation",
       "priority": "P1 - High",
       "effort": "S - Small",

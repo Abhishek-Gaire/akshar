@@ -845,7 +845,10 @@ def run_setup_project(
         if resolved_ws and cur_values.get("Workstream") != resolved_ws:
             updates["Workstream"] = resolved_ws
 
-        if "Status" not in cur_values:
+        forced_status = spec.get("force_status") if spec else None
+        if forced_status and str(issue.get("state", "open")) == "open" and cur_values.get("Status") != forced_status:
+            updates["Status"] = str(forced_status)
+        elif "Status" not in cur_values:
             if str(issue.get("state", "open")) == "closed":
                 sr = str(issue.get("state_reason") or "completed").lower()
                 if sr in ("not_planned", "duplicate"):

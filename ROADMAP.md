@@ -10,13 +10,14 @@ This living roadmap tracks the complete **Akshar (अक्षर) Nepali Langua
 
 ---
 
-## Engineering Attention Allocation
+## Engineering Attention Allocation (Android-First, iOS-Last)
 
-- **~40%** - Romanized Nepali transliteration accuracy & natural spelling variation handling
-- **~25%** - Nepali & bilingual word prediction, spelling correction, and conservative autocorrection
-- **~15%** - Keyboard UI/UX, responsiveness, layouts, and physical-device polish
-- **~10%** - Akshar Corpus, Akshar Lab, and official bilingual website
-- **~10%** - Additional productivity, expressive features, SDK, and iOS preparation
+- **~40%** - Offline Romanized Nepali transliteration accuracy & phonetic intelligence
+- **~25%** - Nepali dictionary, contextual prediction, and conservative autocorrection
+- **~15%** - Android keyboard UI/UX, daily typing responsiveness, and advanced features
+- **~10%** - Linguistic benchmarks, regression testing, and performance
+- **~10%** - Akshar Corpus, Website, and Akshar Lab
+- **0%** - Active iOS development *(deferred until Android v1.0 & ecosystem maturity + owner authorization)*
 
 ---
 
@@ -80,7 +81,8 @@ This living roadmap tracks the complete **Akshar (अक्षर) Nepali Langua
 - [ ] Physical-device comparative benchmark runs against Gboard (offline & online separately) with published reproducible reports.
 - [ ] Public Android Beta, security/privacy/license audits, SBOM, Google Play, GitHub Release, and F-Droid Strict Offline submission → **Android v1.0**.
 
-### Phases 6–8 - Parallel Native iOS App & Stable v1.0
+### Phases 6–8 - Native iOS App & Stable v1.0 (`Deferred` - Android-First Priority)
+- *Active native iOS implementation is **Deferred** until Android reaches stable v1.0, offline Romanized Nepali and predictions are mature, Akshar Corpus/Lab/Website are operational, and the project owner explicitly authorizes starting iOS. Existing `ios/` scaffolds and KMP compatibility in `:core:nepali-linguistics` are preserved, and Milestones 7–8 remain open as future objectives without committed dates.*
 - [ ] Build native Swift `UIInputViewController` keyboard extension + SwiftUI companion app over the CI-verified `NepaliLinguisticsKit.xcframework` (zero Full Access required for offline typing, Jetsam <= 30–48 MB budget).
 - [ ] TestFlight beta, App Store compliance review, and **iOS v1.0** sharing the same Akshar Corpus packages and cross-platform regression tests.
 

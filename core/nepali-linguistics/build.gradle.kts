@@ -60,3 +60,13 @@ kotlin {
 tasks.withType<Test> {
     useJUnitPlatform()
 }
+
+tasks.register<JavaExec>("runBenchmark") {
+    group = "verification"
+    description = "Run Akshar Engine JVM benchmark CLI against benchmarks/datasets"
+    val jvmMain = kotlin.jvm().compilations.getByName("main")
+    dependsOn(jvmMain.compileTaskProvider)
+    classpath(jvmMain.output.allOutputs, jvmMain.runtimeDependencyFiles)
+    mainClass.set("org.akshar.linguistics.benchmark.AksharBenchmarkCli")
+    workingDir = rootProject.projectDir
+}
