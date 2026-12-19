@@ -14,29 +14,29 @@
   <img src="https://img.shields.io/badge/Platform-Android%208.0%2B%20%7C%20iOS%20(KMP%20Core)-3DDC84.svg" alt="Platform: Android 8.0+ | iOS (KMP Core)">
   <img src="https://img.shields.io/badge/Stack-Kotlin%20Multiplatform%20%7C%20SvelteKit%20%7C%20Python-7F52FF.svg" alt="Stack: Kotlin Multiplatform | SvelteKit | Python">
   <a href="https://github.com/Rajsitaula/akshar/actions/workflows/android.yml"><img src="https://github.com/Rajsitaula/akshar/actions/workflows/android.yml/badge.svg" alt="Akshar CI"></a>
-  <a href="https://github.com/Rajsitaula/akshar/releases/tag/v0.3.0-alpha.1"><img src="https://img.shields.io/badge/Pre--Release-v0.3.0--alpha.1-orange.svg" alt="Pre-Release: v0.3.0-alpha.1"></a>
+  <a href="https://github.com/Rajsitaula/akshar/releases/tag/v0.4.0-alpha.1"><img src="https://img.shields.io/badge/Pre--Release-v0.4.0--alpha.1-orange.svg" alt="Pre-Release: v0.4.0-alpha.1"></a>
   <a href="https://github.com/Rajsitaula/akshar/wiki"><img src="https://img.shields.io/badge/Docs-Akshar%20Wiki%20(EN%20%2B%20%E0%A4%A8%E0%A5%87%E0%A4%AA%E0%A4%BE%E0%A4%B2%E0%A5%80)-0969DA.svg" alt="Akshar Wiki"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/Rajsitaula/akshar/wiki"><strong>Akshar Wiki (English & नेपाली)</strong></a> &middot;
-  <a href="https://github.com/Rajsitaula/akshar/releases/tag/v0.3.0-alpha.1"><strong>Latest Alpha Release</strong></a> &middot;
+  <a href="https://github.com/Rajsitaula/akshar/releases/tag/v0.4.0-alpha.1"><strong>Latest Alpha Release</strong></a> &middot;
   <a href="https://github.com/users/Rajsitaula/projects/1"><strong>Project Board</strong></a> &middot;
   <a href="https://github.com/Rajsitaula/akshar/milestones"><strong>Milestones</strong></a> &middot;
   <a href="https://github.com/Rajsitaula/akshar/discussions"><strong>Discussions</strong></a>
 </p>
 
 > [!TIP]
-> ### Download Android Alpha (`v0.3.0-alpha.1` Pre-Release)
+> ### Download Android Alpha (`v0.4.0-alpha.1` Pre-Release)
 > Install Akshar directly on Android 8.0+ (`org.akshar.keyboard.debug` - installs cleanly side-by-side with FlorisBoard and Gboard):
-> - **[Download Strict Offline Edition APK (`akshar-v0.3.0-alpha.1-offline-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.3.0-alpha.1/akshar-v0.3.0-alpha.1-offline-debug.apk)** *(Recommended - zero `INTERNET` and zero `RECORD_AUDIO` permissions)*
-> - **[Download Full Edition APK (`akshar-v0.3.0-alpha.1-full-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.3.0-alpha.1/akshar-v0.3.0-alpha.1-full-debug.apk)** *(Adds optional in-IME Voice Typing)*
-> - **[View Release Notes, Benchmarks, Known Limitations & SHA-256 Checksums (`v0.3.0-alpha.1`)](https://github.com/Rajsitaula/akshar/releases/tag/v0.3.0-alpha.1)** | **[All Releases](https://github.com/Rajsitaula/akshar/releases)** | **[Installation Guide (Wiki)](https://github.com/Rajsitaula/akshar/wiki/Installation)**
+> - **[Download Strict Offline Edition APK (`akshar-v0.4.0-alpha.1-offline-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.4.0-alpha.1/akshar-v0.4.0-alpha.1-offline-debug.apk)** *(Recommended - zero `INTERNET` and zero `RECORD_AUDIO` permissions)*
+> - **[Download Full Edition APK (`akshar-v0.4.0-alpha.1-full-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.4.0-alpha.1/akshar-v0.4.0-alpha.1-full-debug.apk)** *(Adds optional in-IME Voice Typing)*
+> - **[View Release Notes, Benchmarks, Known Limitations & SHA-256 Checksums (`v0.4.0-alpha.1`)](https://github.com/Rajsitaula/akshar/releases/tag/v0.4.0-alpha.1)** | **[All Releases](https://github.com/Rajsitaula/akshar/releases)** | **[Installation Guide (Wiki)](https://github.com/Rajsitaula/akshar/wiki/Installation)**
 
 ---
 
 > [!NOTE]
-> **Project status:** Akshar is in **active early development (Alpha)**. The `v0.3.0-alpha.1` pre-release APKs are live on GitHub Releases with Wave 1 offline Nepali language intelligence (dual-path `x -> छ` / `क्ष`, Nepali morphology & participle handling, 2-word trigram context, local bigram learning, 95% seed spelling correction at 0.00% false autocorrection, CI-enforced benchmarks), consistent multi-layout keyboard height, **Settings -> Keyboard -> Layout & Sizing** (independent Portrait/Landscape height & width sliders, live preview, layout mode, interactive Resize sync), English & Romanized swipe typing, 100% offline CLDR v48 Nepali emoji search, 1-tap Smartbar Undo chip, stylish text & offline phrase translation, and comprehensive Settings discoverability improvements. Active native iOS development is deferred until Android v1.0 maturity while shared KMP compatibility remains green in CI. Akshar is **not yet production-ready**.
+> **Project status:** Akshar is in **active early development (Alpha)**. The `v0.4.0-alpha.1` pre-release APKs are live on GitHub Releases featuring the build-time compiled **`AKD1` v1 compact binary Nepali lexicon** (cutting CI JVM heap from `32.71 MB` to `10.12 MB` and cold-start to `604 ms`), the community-requested **`Nepali - Unicode Phonetic`** direct Devanagari layout (`ट ◌ौ ◌े र त य`) with visual layout preview cards in **Settings -> Languages & Layouts**, **Clear learned typing data** privacy control, consistent multi-layout keyboard height, **Settings -> Keyboard -> Layout & Sizing**, Wave 1 offline Romanized Nepali intelligence, swipe typing, 100% offline CLDR v48 Nepali emoji search, 1-tap Smartbar Undo chip, stylish text, and offline phrase translation. Active native iOS development is deferred until Android v1.0 maturity while shared KMP compatibility remains green in CI. Akshar is **not yet production-ready**.
 
 ## Table of Contents
 
@@ -188,8 +188,8 @@ Akshar's privacy guarantees are non-negotiable (see [PRIVACY.md](PRIVACY.md)):
 
 Install the latest Android Alpha pre-release directly from GitHub Releases (no CI login required):
 
-- **[`akshar-v0.3.0-alpha.1-offline-debug.apk`](https://github.com/Rajsitaula/akshar/releases/download/v0.3.0-alpha.1/akshar-v0.3.0-alpha.1-offline-debug.apk)** *(Strict Offline Edition - zero `INTERNET` and zero `RECORD_AUDIO`)*
-- **[`akshar-v0.3.0-alpha.1-full-debug.apk`](https://github.com/Rajsitaula/akshar/releases/download/v0.3.0-alpha.1/akshar-v0.3.0-alpha.1-full-debug.apk)** *(Full Edition)*
+- **[`akshar-v0.4.0-alpha.1-offline-debug.apk`](https://github.com/Rajsitaula/akshar/releases/download/v0.4.0-alpha.1/akshar-v0.4.0-alpha.1-offline-debug.apk)** *(Strict Offline Edition - zero `INTERNET` and zero `RECORD_AUDIO`)*
+- **[`akshar-v0.4.0-alpha.1-full-debug.apk`](https://github.com/Rajsitaula/akshar/releases/download/v0.4.0-alpha.1/akshar-v0.4.0-alpha.1-full-debug.apk)** *(Full Edition)*
 - **[All GitHub Releases & SHA-256 Checksums](https://github.com/Rajsitaula/akshar/releases)** | **[Bilingual Installation Guide (Wiki)](https://github.com/Rajsitaula/akshar/wiki/Installation)**
 
 After installing (`org.akshar.keyboard.debug`), open **Akshar (अक्षर)** and follow the setup wizard (or enable **Akshar Debug** in **Android Settings → System → Languages & input → On-screen keyboard**).

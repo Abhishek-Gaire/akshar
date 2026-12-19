@@ -24,13 +24,32 @@ This page provides an honest, auditable engineering snapshot of **Akshar (अक
 <!-- AKSHAR:GENERATED:START id="development-progress-snapshot" -->
 | Area | Current Verified State | Source |
 | :--- | :--- | :--- |
-| **App Version & Editions** | `0.3.0-alpha.1` (`offline` Strict Offline + `full` Full Edition, `minSdk` `26`) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
+| **App Version & Editions** | `0.4.0-alpha.1` (`offline` Strict Offline + `full` Full Edition, `minSdk` `26`) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **Default Keyboard Modes** | 6 default subtypes (` - `, ` - `, ` - `, ` - `, ` - `, ` - `) | [`AksharDefaultSubtypes.kt`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/kotlin/dev/patrickgold/florisboard/ime/core/AksharDefaultSubtypes.kt) |
 | **Shared KMP Engine** | 21 public APIs (`JVM` + `NepaliLinguisticsKit` Apple XCFramework) | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
 | **Bundled Dictionaries** | 50,000 Nepali (imported MPP, LGPL-2.1) + 58,000 English (SCOWL) - provisional frequencies | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
 | **Corpus Human-Verified Nepali Words** | 0 / 100,000 target (imported: 50,000) | [`corpus/manifests/catalog.json`](https://github.com/Rajsitaula/akshar/blob/main/corpus/manifests/catalog.json) |
 | **Benchmark Seed Dataset** | 215 / 5,000 target (`seed-v1`, provisional awaiting linguist review) | [`benchmarks/datasets/MANIFEST.json`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/datasets/MANIFEST.json) |
 | **Automated Tests** | 40 test files (363 test cases) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **Last Completed `Akshar CI` (`main`)** | [`success`](https://github.com/Rajsitaula/akshar/actions/runs/50492697360) at `0ec8ddf5` (2026-12-19) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **Tracked Open Issues** | 38 open (7 `release-blocker`, 2 `good first issue`, 3 `help wanted`) | [GitHub Issues](https://github.com/Rajsitaula/akshar/issues) |
+
+### GitHub Milestones Snapshot
+
+| Milestone | State | Open | Closed | Tracked Progress |
+| :--- | :--- | ---: | ---: | ---: |
+| [Milestone 1 - Android Alpha Foundation (v0.1.0)](https://github.com/Rajsitaula/akshar/milestone/1) | `open` | 1 | 0 | 0% |
+| [Milestone 2 - Language Intelligence & Dictionaries (v0.2.0)](https://github.com/Rajsitaula/akshar/milestone/2) | `open` | 5 | 0 | 0% |
+| [Milestone 3 - Android Expressive & Keyboard Experience (v0.3.0)](https://github.com/Rajsitaula/akshar/milestone/3) | `open` | 9 | 0 | 0% |
+| [Milestone 4 - Community Ecosystem: Corpus, Lab & Website](https://github.com/Rajsitaula/akshar/milestone/4) | `open` | 4 | 0 | 0% |
+| [Milestone 5 - Akshar Benchmark & Comparative Quality](https://github.com/Rajsitaula/akshar/milestone/5) | `open` | 5 | 0 | 0% |
+| [Milestone 6 - Android Public Beta & Release Operations (v0.5.0)](https://github.com/Rajsitaula/akshar/milestone/6) | `open` | 5 | 0 | 0% |
+| [Milestone 7 - Native iOS Alpha (v0.6.0)](https://github.com/Rajsitaula/akshar/milestone/7) | `open` | 3 | 0 | 0% |
+| [Milestone 8 - Native iOS Public Beta (v0.8.0)](https://github.com/Rajsitaula/akshar/milestone/8) | `open` | 1 | 0 | 0% |
+| [Milestone 9 - Akshar SDK v1.0 Distribution](https://github.com/Rajsitaula/akshar/milestone/9) | `open` | 1 | 0 | 0% |
+| [Milestone 10 - Akshar 1.0 Release](https://github.com/Rajsitaula/akshar/milestone/10) | `open` | 4 | 0 | 0% |
+
+*Note: Milestone issue completion percentages reflect tracked GitHub issue completion, not overall product quality or release readiness.*
 <!-- AKSHAR:GENERATED:END id="development-progress-snapshot" -->
 
 ---

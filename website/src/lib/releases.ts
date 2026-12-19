@@ -11,7 +11,7 @@ export interface ReleaseArtifact {
 	highlightsNe: string[];
 }
 
-export const CURRENT_RELEASE_TAG = 'v0.3.0-alpha.1';
+export const CURRENT_RELEASE_TAG = 'v0.4.0-alpha.1';
 
 export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 	{
@@ -20,20 +20,20 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 		nameNe: 'पूर्ण अफलाइन संस्करण (डिबग अल्फा)',
 		badgeEn: 'Zero INTERNET permission',
 		badgeNe: 'शून्य इन्टरनेट अनुमति',
-		filename: 'akshar-v0.3.0-alpha.1-offline-debug.apk',
-		sha256: 'fdaa9add2bd5ca6757a39d557041e3ff9ba2b304f831ef30a59db78297af4fcb',
+		filename: 'akshar-v0.4.0-alpha.1-offline-debug.apk',
+		sha256: '28c8edf85a0e477d3317b3e74fa4b1def3e6bdb0937cdcb4d676d34c359cd649',
 		internetPermission: false,
 		highlightsEn: [
 			'CI-verified absence of android.permission.INTERNET and RECORD_AUDIO in merged manifest',
-			'Wave 1 offline Nepali engine (x->छ/क्ष, morphology, trigrams, 95% seed spelling correction at 0% FAR)',
-			'Consistent multi-layout keyboard height + Settings Height/Width/Layout Mode controls synced with Resize',
-			'English & Romanized swipe typing, offline CLDR Nepali emoji search, handwriting, stylish text & offline phrase translation'
+			'Compact AKD1 v1 binary Nepali lexicon (69% lower engine heap, 604 ms cold start, O(1) phonetic autocorrect at 0% FAR)',
+			'Community-requested Nepali - Unicode Phonetic layout (ट ◌ौ ◌े र त य) + visual layout preview cards in Settings',
+			'Consistent multi-layout keyboard height, swipe typing, offline CLDR Nepali emoji search, handwriting & Clear learned typing data'
 		],
 		highlightsNe: [
 			'मर्ज गरिएको म्यानिफेस्टमा INTERNET र RECORD_AUDIO अनुमति पूर्णतः अनुपस्थित (CI प्रमाणित)',
-			'वेभ १ अफलाइन नेपाली इन्जिन (x->छ/क्ष, रूपविज्ञान, ट्राइग्राम र शून्य गलत अटोकरेक्ट)',
-			'लेआउट बदल्दा स्थिर किबोर्ड उचाइ तथा सेटिङमा उचाइ/चौडाइ/मोड नियन्त्रण',
-			'स्वाइप टाइपिङ, अफलाइन CLDR नेपाली इमोजी खोज, हस्तलेखन, शैलीकृत पाठ र अफलाइन वाक्यांश अनुवाद'
+			'कम्प्याक्ट AKD1 v1 बाइनरी नेपाली शब्दकोश (६९% कम मेमोरी, छिटो सुरुवात र शून्य गलत अटोकरेक्ट)',
+			'समुदाय अनुरोधित नेपाली - युनिकोड ध्वन्यात्मक लेआउट (ट ◌ौ ◌े र त य) र सेटिङमा दृश्य लेआउट पूर्वावलोकन',
+			'स्थिर किबोर्ड उचाइ, स्वाइप टाइपिङ, अफलाइन CLDR नेपाली इमोजी खोज र सिकेको डेटा मेटाउने नियन्त्रण'
 		]
 	},
 	{
@@ -42,8 +42,8 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 		nameNe: 'पूर्ण संस्करण (डिबग अल्फा)',
 		badgeEn: 'Optional connected features',
 		badgeNe: 'ऐच्छिक जडित सुविधाहरू',
-		filename: 'akshar-v0.3.0-alpha.1-full-debug.apk',
-		sha256: '3ae3788165619b9782b165c87b02e7dd70c52384c8da1cee99b929ae0a8b2bf0',
+		filename: 'akshar-v0.4.0-alpha.1-full-debug.apk',
+		sha256: '806d123e0706cbcad27d4c8b2d0e6565689c4ef72520e14f1292760ded4a2306',
 		internetPermission: true,
 		highlightsEn: [
 			'Includes everything in Strict Offline Edition plus optional connected capabilities',

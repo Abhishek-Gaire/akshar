@@ -7,7 +7,7 @@
 ## General & Project Status
 
 ### Is Akshar production-ready?
-**Not yet.** Akshar is currently in **active Alpha development**. The [`v0.3.0-alpha.1`](https://github.com/Rajsitaula/akshar/releases/tag/v0.3.0-alpha.1) pre-release is live for Android testing with Wave 1 offline Romanized Nepali intelligence, consistent multi-layout keyboard height, Settings -> Keyboard -> Layout & Sizing controls, 50k Nepali / 58k English dictionaries, Flag Language Switch UX, English & Romanized swipe typing, offline CLDR Nepali emoji search, stylish text & offline phrase translation, Nepali utilities, offline handwriting, and clipboard privacy hardening. Broad physical-device QA, original stickers, and published physical-device comparative benchmarks are tracked on our **[Roadmap](Roadmap)**.
+**Not yet.** Akshar is currently in **active Alpha development**. The [`v0.4.0-alpha.1`](https://github.com/Rajsitaula/akshar/releases/tag/v0.4.0-alpha.1) pre-release is live for Android testing with the compact `AKD1` v1 binary Nepali lexicon (69% lower engine heap, 604 ms CI cold start), community-requested `Nepali - Unicode Phonetic` direct layout with visual Settings preview cards, Clear learned typing data control, Wave 1 offline Romanized Nepali intelligence, consistent multi-layout keyboard height, Settings -> Keyboard -> Layout & Sizing controls, Flag Language Switch UX, English & Romanized swipe typing, offline CLDR Nepali emoji search, stylish text & offline phrase translation, Nepali utilities, offline handwriting, and clipboard privacy hardening. Broad physical-device QA, original stickers, and published physical-device comparative benchmarks are tracked on our **[Roadmap](Roadmap)**.
 
 ### Is Akshar completely free and ad-free?
 **Yes - permanently.** Under [`GOVERNANCE.md`](https://github.com/Rajsitaula/akshar/blob/main/GOVERNANCE.md), Akshar will never include advertisements, subscriptions, paywalls, sponsored suggestions, promotional notifications, or mandatory user accounts.
@@ -34,8 +34,8 @@ Both editions are built from the same codebase and run **100% offline** for all 
 See **[Offline & Privacy](Offline-Privacy)** for the full manifest permissions matrix.
 
 ### How do I switch between Nepali layouts and English - or back to another keyboard?
-Since `v0.2.0-alpha.1` (including `v0.3.0-alpha.1`):
-- **Tap the Flag Language Switch key** (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵अ`, `🇺🇸`) on the bottom row to cycle between Akshar layouts.
+Since `v0.2.0-alpha.1` (including `v0.4.0-alpha.1`):
+- **Tap the Flag Language Switch key** (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵य`, `🇳🇵अ`, `🇺🇸`) on the bottom row to cycle between Akshar layouts.
 - **Long-press the Flag key** to open the **Akshar Subtype Picker** with clear flag-labeled mode names.
 - **Long-press the Spacebar** to open the **Android System Keyboard Picker** and switch to Gboard or another installed keyboard anytime.
 

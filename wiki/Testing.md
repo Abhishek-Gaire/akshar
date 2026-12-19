@@ -21,6 +21,8 @@ A Nepali keyboard succeeds or fails on **Devanagari Unicode correctness, Bakaman
 | Wiki Automation Tests | [`scripts/wiki`](https://github.com/Rajsitaula/akshar/tree/main/scripts/wiki) | 1 | 26 | `python3 -B -m unittest -v scripts/wiki/test_wiki.py` |
 | Project Automation Tests | [`scripts/project`](https://github.com/Rajsitaula/akshar/tree/main/scripts/project) | 1 | 23 | `python3 -B -m unittest -v scripts/project/test_project_automation.py` |
 | **Total** | - | **40** | **363** | See [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+
+*Latest completed `Akshar CI` run on `main`: [`success`](https://github.com/Rajsitaula/akshar/actions/runs/50492697360) at commit `0ec8ddf5` (2026-12-19).*
 <!-- AKSHAR:GENERATED:END id="test-suites" -->
 
 ---

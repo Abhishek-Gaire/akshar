@@ -27,7 +27,7 @@
 <section class="container stack-lg">
 	<article class="card stack-sm">
 		<div class="row-wrap" style="justify-content: space-between;">
-			<h2 style="margin: 0;">{CURRENT_RELEASE_TAG} - Wave 1 Engine, Consistent Height &amp; Settings Overhaul</h2>
+			<h2 style="margin: 0;">{CURRENT_RELEASE_TAG} - Compact AKD1 Binary Lexicon &amp; Nepali Unicode Phonetic Layout</h2>
 			<div class="row-wrap">
 				<span class="badge badge-forest">Latest Pre-Release</span>
 				<a
@@ -39,6 +39,18 @@
 					GitHub Release ↗
 				</a>
 			</div>
+		</div>
+		<ul class="clean-list">
+			<li>Shipped the community-requested <strong>Nepali - Unicode Phonetic</strong> (<code>nepali_unicode_phonetic</code>, 30-key MPP mobile 11-11-8 grid <code>ट ◌ौ ◌े र त य</code>) with visual-only dotted circles (zero <code>U+25CC</code> committed), direct Devanagari suggestions, logical-order Preeti isolation, swipe suppression, Flag badge <code>🇳🇵य</code>, Settings visual preview cards, interactive Website preview &amp; practice pad, and 20-word NFC automated tests.</li>
+			<li>Implemented build-time <strong>AKD1 v1</strong> compact binary lexicon (<code>akd_compiler.py</code> + pure KMP <code>AksharBinaryLexicon</code>, IEEE CRC-32 verified, 129 KMP tests passing on JVM &amp; iOS Simulator), cutting CI JVM engine heap from 32.71 MB to <strong>10.12 MB</strong> (-69.1%), cold start to <strong>604 ms</strong>, and local Devanagari autocorrect p50 by 20.5x while preserving 0.00% false autocorrection.</li>
+			<li>Added reproducible multi-format vocabulary processing pipeline (<code>process_vocabulary.py</code>) with strict public-release licensing boundaries, privacy-gated local usage recency, hardened sensitive-field rejection guards, and <strong>Settings -&gt; Typing -&gt; Dictionary -&gt; Clear learned typing data</strong>.</li>
+		</ul>
+	</article>
+
+	<article class="card stack-sm">
+		<div class="row-wrap" style="justify-content: space-between;">
+			<h2 style="margin: 0;">v0.3.0-alpha.1 - Wave 1 Engine, Consistent Height &amp; Settings Overhaul</h2>
+			<span class="badge">Published Pre-Release</span>
 		</div>
 		<ul class="clean-list">
 			<li>Upgraded offline Romanized Nepali intelligence with dual-path <code>x -&gt; छ</code> / <code>क्ष</code>, <code>NepaliMorphologyEngine</code> (vibhakti &amp; verb participles), 2-word trigram context, local user bigram learning, and virama/nasal/conjunct autocorrect (lifting seed Romanized sentence Top-1 from 73.33% to 86.67% and spelling correction Top-1 from 65% to 95% at 0.00% false autocorrection).</li>
