@@ -665,6 +665,14 @@ private class TextKeyboardLayoutController(
                             // We always return false here to prevent blockade for the up touch event
                             false
                         }
+                        KeyCode.ENTER -> {
+                            if (inputEventDispatcher.isUninterruptedEventSequence(key.computedData)) {
+                                inputEventDispatcher.sendDownUp(TextKeyData.SHIFT_ENTER)
+                                inputFeedbackController?.keyLongPress(key.computedData)
+                            }
+                            // Block normal Enter on finger release so Shift+Enter fires once cleanly
+                            true
+                        }
                         KeyCode.LANGUAGE_SWITCH -> {
                             inputEventDispatcher.sendDownUp(TextKeyData.SHOW_SUBTYPE_PICKER)
                             true

@@ -50,6 +50,7 @@ object KeyCode {
     const val FORWARD_DELETE_WORD =          -10
     const val SHIFT =                        -11
     const val CAPS_LOCK =                    -13
+    const val SHIFT_ENTER =                  -14
 
     const val ARROW_LEFT =                   -21
     const val ARROW_RIGHT =                  -22

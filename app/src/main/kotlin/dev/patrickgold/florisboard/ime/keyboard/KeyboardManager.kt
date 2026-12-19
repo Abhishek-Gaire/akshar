@@ -502,6 +502,20 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     }
 
     /**
+     * Handles a [KeyCode.SHIFT_ENTER] event (long-press Enter), committing any active
+     * auto-commit suggestion first and sending Shift+Enter for a soft line break.
+     */
+    private fun handleShiftEnter() {
+        if (editorInstance.tryPerformEnterCommitRaw()) {
+            return
+        }
+        if (nlpManager.providerForcesSuggestionOn(subtypeManager.activeSubtype)) {
+            nlpManager.getAutoCommitCandidate()?.let { commitCandidate(it, isAutoCommitted = true) }
+        }
+        editorInstance.performShiftEnter()
+    }
+
+    /**
      * Handles a [KeyCode.LANGUAGE_SWITCH] event. Also handles if the language switch should cycle
      * FlorisBoard internal or system-wide.
      */
@@ -785,6 +799,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             KeyCode.DELETE -> handleBackwardDelete(OperationUnit.CHARACTERS)
             KeyCode.DELETE_WORD -> handleBackwardDelete(OperationUnit.WORDS)
             KeyCode.ENTER -> handleEnter()
+            KeyCode.SHIFT_ENTER -> handleShiftEnter()
             KeyCode.FORWARD_DELETE -> handleForwardDelete(OperationUnit.CHARACTERS)
             KeyCode.FORWARD_DELETE_WORD -> handleForwardDelete(OperationUnit.WORDS)
             KeyCode.IME_SHOW_UI -> FlorisImeService.showUi()
@@ -935,7 +950,11 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                 return true
             }
             KeyEvent.KEYCODE_ENTER -> {
-                handleEnter()
+                if (event?.isShiftPressed == true || inputEventDispatcher.isPressed(KeyCode.SHIFT)) {
+                    handleShiftEnter()
+                } else {
+                    handleEnter()
+                }
                 return true
             }
             KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.KEYCODE_SHIFT_RIGHT -> {
