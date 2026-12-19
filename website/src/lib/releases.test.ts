@@ -51,9 +51,14 @@ describe('Release Metadata, Copy Sync & Screenshot Assets', () => {
 
 		for (const artifact of DOWNLOAD_EDITIONS) {
 			expect(artifact.filename).toContain(CURRENT_RELEASE_TAG);
-			expect(artifact.sha256).toMatch(/^[a-f0-9]{64}$/);
-			expect(snippet).toContain(`sha256sum ${artifact.filename}`);
-			expect(snippet).toContain(`# Expected: ${artifact.sha256}`);
+			if (artifact.sha256 !== null) {
+				expect(artifact.sha256).toMatch(/^[a-f0-9]{64}$/);
+				expect(snippet).toContain(`sha256sum ${artifact.filename}`);
+				expect(snippet).toContain(`# Expected: ${artifact.sha256}`);
+			} else {
+				expect(snippet).toContain('SHA256SUMS.txt');
+				expect(snippet).toContain(artifact.filename);
+			}
 		}
 
 		expect(snippet).not.toContain('v0.1.0-alpha.1');

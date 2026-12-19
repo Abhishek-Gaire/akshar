@@ -9,7 +9,7 @@ This guide covers developing, building, and testing the Android flagship **Aksha
 <!-- AKSHAR:GENERATED:START id="android-toolchain" -->
 | Component | Version / Value | Source |
 | :--- | :--- | :--- |
-| **Version Name / Code** | `0.4.0-alpha.1` (`4`) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
+| **Version Name / Code** | `0.5.0-alpha.1` (`5`) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **Application ID** | `org.akshar.keyboard` (`.debug` on debug builds) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **Android SDK Levels** | `minSdk` `26` · `targetSdk` `36` · `compileSdk` `36` | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **Gradle Wrapper** | `9.4.1` | [`gradle/wrapper/gradle-wrapper.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle/wrapper/gradle-wrapper.properties) |

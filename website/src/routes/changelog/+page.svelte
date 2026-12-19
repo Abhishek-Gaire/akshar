@@ -27,7 +27,7 @@
 <section class="container stack-lg">
 	<article class="card stack-sm">
 		<div class="row-wrap" style="justify-content: space-between;">
-			<h2 style="margin: 0;">{CURRENT_RELEASE_TAG} - Compact AKD1 Binary Lexicon &amp; Nepali Unicode Phonetic Layout</h2>
+			<h2 style="margin: 0;">{CURRENT_RELEASE_TAG} - 136k Nepali Lexicon, ZWJ/ZWNJ Key, Shift+Enter &amp; CycloneDX 1.5 SBOMs</h2>
 			<div class="row-wrap">
 				<span class="badge badge-forest">Latest Pre-Release</span>
 				<a
@@ -39,6 +39,18 @@
 					GitHub Release ↗
 				</a>
 			</div>
+		</div>
+		<ul class="clean-list">
+			<li>Added a dedicated <strong>ZWJ / ZWNJ button</strong> (<code>▸|◂</code> tap for ZWJ <code>U+200D</code>, long-press or Shift <code>◂|▸</code> for ZWNJ <code>U+200C</code>) immediately left of Enter on all 4 direct Devanagari layouts (omitted on English &amp; Romanized), plus <strong>Long-Press Enter = Shift+Enter</strong> soft line break across all layouts.</li>
+			<li>Expanded <code>akshar_ne_v1.akd</code> to <strong>136,940 Nepali headwords</strong> calibrated with Leipzig <code>nep_news_2020_100K</code> CC-BY-4.0 frequencies &amp; 12,000 bigrams (<code>0.50 ms</code> CI p50, <code>0.00%</code> FAR, <code>+35.7%</code> attested corpus coverage, zero definitions; unresolved data-license provenance transparently disclosed).</li>
+			<li>Added reproducible <strong>CycloneDX 1.5 SBOMs</strong> (Offline, Full, Rust Cargo, Website npm), in-app Apache-2.0 <code>NOTICE</code> &amp; cleaned AboutLibraries notices, onboarding layout picker, Smartbar Flag Language Switch, wider Spacebar, and deduplicated candidate chips.</li>
+		</ul>
+	</article>
+
+	<article class="card stack-sm">
+		<div class="row-wrap" style="justify-content: space-between;">
+			<h2 style="margin: 0;">v0.4.0-alpha.1 - Compact AKD1 Binary Lexicon &amp; Nepali Unicode Phonetic Layout</h2>
+			<span class="badge">Published Pre-Release</span>
 		</div>
 		<ul class="clean-list">
 			<li>Shipped the community-requested <strong>Nepali - Unicode Phonetic</strong> (<code>nepali_unicode_phonetic</code>, 30-key MPP mobile 11-11-8 grid <code>ट ◌ौ ◌े र त य</code>) with visual-only dotted circles (zero <code>U+25CC</code> committed), direct Devanagari suggestions, logical-order Preeti isolation, swipe suppression, Flag badge <code>🇳🇵य</code>, Settings visual preview cards, interactive Website preview &amp; practice pad, and 20-word NFC automated tests.</li>

@@ -44,11 +44,12 @@ Akshar builds two Android flavors from the same open-source codebase ([ADR-0004]
 ## Verified Releases & Direct Downloads
 
 <!-- AKSHAR:GENERATED:START id="installation-releases" -->
-- **Minimum Android Version:** Android 8.0+ (`minSdk` `26`) · Current repository version: `0.4.0-alpha.1` *(Early Alpha - not yet production-ready)*.
+- **Minimum Android Version:** Android 8.0+ (`minSdk` `26`) · Current repository version: `0.5.0-alpha.1` *(Early Alpha - not yet production-ready)*.
 - **Official Releases Page:** [GitHub Releases](https://github.com/Rajsitaula/akshar/releases) · Release workflow: [`.github/workflows/release.yml`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/release.yml).
 
 | Tag | Channel | Release Notes (Repository) | Releases Index |
 | :--- | :--- | :--- | :--- |
+| `v0.5.0-alpha.1` | Pre-Release | [`v0.5.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.5.0-alpha.1.md) | [GitHub Releases](https://github.com/Rajsitaula/akshar/releases) |
 | `v0.4.0-alpha.1` | Pre-Release | [`v0.4.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.4.0-alpha.1.md) | [GitHub Releases](https://github.com/Rajsitaula/akshar/releases) |
 | `v0.3.0-alpha.1` | Pre-Release | [`v0.3.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.3.0-alpha.1.md) | [GitHub Releases](https://github.com/Rajsitaula/akshar/releases) |
 | `v0.2.0-alpha.1` | Pre-Release | [`v0.2.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.2.0-alpha.1.md) | [GitHub Releases](https://github.com/Rajsitaula/akshar/releases) |

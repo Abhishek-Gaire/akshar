@@ -94,15 +94,28 @@
 				<div class="stack-sm">
 					<div class="row-wrap" style="justify-content: space-between;">
 						<strong style="font-size: 0.84rem;">SHA-256 Checksum</strong>
-						<button
-							type="button"
-							class="btn btn-sm btn-ghost"
-							onclick={() => copySha(artifact.id, artifact.sha256)}
-						>
-							{copiedId === artifact.id ? 'Copied ✓' : 'Copy SHA-256'}
-						</button>
+						{#if artifact.sha256}
+							<button
+								type="button"
+								class="btn btn-sm btn-ghost"
+								onclick={() => copySha(artifact.id, artifact.sha256!)}
+							>
+								{copiedId === artifact.id ? 'Copied ✓' : 'Copy SHA-256'}
+							</button>
+						{:else}
+							<a
+								href={releaseDownloadUrl(data.siteConfig.githubRepoUrl, 'SHA256SUMS.txt')}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="btn btn-sm btn-ghost"
+							>
+								SHA256SUMS.txt ↗
+							</a>
+						{/if}
 					</div>
-					<div class="sha-box">{artifact.sha256}</div>
+					<div class="sha-box">
+						{artifact.sha256 ?? `Published in SHA256SUMS.txt alongside ${artifact.filename} and CycloneDX 1.5 SBOMs`}
+					</div>
 				</div>
 
 				<div class="row-wrap">
