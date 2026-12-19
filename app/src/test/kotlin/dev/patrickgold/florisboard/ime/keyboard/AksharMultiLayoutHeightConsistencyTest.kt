@@ -213,7 +213,7 @@ class AksharMultiLayoutHeightConsistencyTest {
                 userPreferredOptions = ImeWindowSpec.Fallback.userPreferredOptions,
             )
             val rowBaseHeightPx = spec.calcRowHeight(spec.props.keyboardHeight).value * density
-            val keyboardWidthPx = spec.props.keyboardWidth.value * density
+            val keyboardWidthPx = spec.props.keyboardWidth(constraints).value * density
             val baseKeyMarginHPx = spec.keyMarginH.value * density
             val baseKeyMarginVPx = spec.keyMarginV.value * density
 
