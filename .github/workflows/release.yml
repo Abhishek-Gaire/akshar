@@ -1,0 +1,129 @@
+name: Akshar Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build and publish (e.g. v0.1.0-alpha.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish-release:
+    name: Build & Publish Pre-Release APKs
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Determine release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          if echo "$TAG" | grep -qE -- '-(alpha|beta|rc)'; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: 17
+          distribution: temurin
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: true
+
+      - name: Set up Android SDK, Build Tools, CMake and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "cmake;4.1.2" \
+            "ndk;29.0.14206865"
+
+      - name: Set up Rust 1.93.0 toolchain and Android targets
+        run: |
+          rustup toolchain install 1.93.0 --profile minimal
+          rustup default 1.93.0
+          rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+
+      - name: Run KMP & Android Unit Tests
+        run: |
+          ./gradlew :core:nepali-linguistics:jvmTest :lib:kotlin:test
+          ./gradlew :app:testOfflineDebugUnitTest
+
+      - name: Build Installable Strict Offline & Full Debug APKs
+        run: ./gradlew assembleOfflineDebug assembleFullDebug
+
+      - name: Verify Strict Offline APK manifest has zero INTERNET permission
+        run: |
+          MERGED=$(find app/build/intermediates/merged_manifests/offlineDebug -name AndroidManifest.xml | head -n 1)
+          test -n "$MERGED"
+          if grep -q "android.permission.INTERNET" "$MERGED"; then
+            echo "ERROR: Unexpected INTERNET permission in Strict Offline APK!"
+            exit 1
+          fi
+          echo "Verified: Strict Offline APK contains zero INTERNET permission."
+
+      - name: Stage Direct Installable APK Assets & Checksums
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          mkdir -p release-assets
+          cp app/build/outputs/apk/offline/debug/app-offline-debug.apk "release-assets/akshar-${TAG}-offline-debug.apk"
+          cp app/build/outputs/apk/full/debug/app-full-debug.apk "release-assets/akshar-${TAG}-full-debug.apk"
+          (cd release-assets && sha256sum *.apk > SHA256SUMS.txt)
+          ls -lh release-assets/
+          cat release-assets/SHA256SUMS.txt
+
+      - name: Publish GitHub Release with Direct APK Attachments
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          NOTES_FILE=".github/release-notes/${TAG}.md"
+          FLAGS=()
+          if [ "${{ steps.meta.outputs.prerelease }}" = "true" ]; then
+            FLAGS+=(--prerelease)
+          fi
+          if [ -f "$NOTES_FILE" ]; then
+            NOTES_ARGS=(--notes-file "$NOTES_FILE")
+          else
+            NOTES_ARGS=(--generate-notes)
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              "release-assets/akshar-${TAG}-offline-debug.apk" \
+              "release-assets/akshar-${TAG}-full-debug.apk" \
+              "release-assets/SHA256SUMS.txt" \
+              --clobber
+            if [ -f "$NOTES_FILE" ]; then
+              gh release edit "$TAG" --notes-file "$NOTES_FILE"
+            fi
+          else
+            gh release create "$TAG" \
+              "release-assets/akshar-${TAG}-offline-debug.apk" \
+              "release-assets/akshar-${TAG}-full-debug.apk" \
+              "release-assets/SHA256SUMS.txt" \
+              --title "Akshar ${TAG} — Android Alpha Pre-Release" \
+              "${FLAGS[@]}" \
+              "${NOTES_ARGS[@]}"
+          fi

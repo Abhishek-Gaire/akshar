@@ -11,11 +11,18 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0"></a>
-  <img src="https://img.shields.io/badge/Platform-Android%208.0%2B%20%7C%20iOS%20(Planned)-3DDC84.svg" alt="Platform: Android 8.0+ | iOS (Planned)">
+  <img src="https://img.shields.io/badge/Platform-Android%208.0%2B%20%7C%20iOS%20(KMP%20Core%20Verified)-3DDC84.svg" alt="Platform: Android 8.0+ | iOS (Planned)">
   <img src="https://img.shields.io/badge/Language-Kotlin-7F52FF.svg" alt="Language: Kotlin">
   <a href="https://github.com/Rajsitaula/akshar/actions/workflows/android.yml"><img src="https://github.com/Rajsitaula/akshar/actions/workflows/android.yml/badge.svg" alt="Akshar CI"></a>
-  <img src="https://img.shields.io/badge/Status-Phase%201%20%E2%80%94%20Android%20Alpha-orange.svg" alt="Status: Phase 1 — Android Alpha">
+  <a href="https://github.com/Rajsitaula/akshar/releases/tag/v0.1.0-alpha.1"><img src="https://img.shields.io/badge/Pre--Release-v0.1.0--alpha.1-orange.svg" alt="Pre-Release: v0.1.0-alpha.1"></a>
 </p>
+
+> [!TIP]
+> ### Download Android Alpha (`v0.1.0-alpha.1` Pre-Release)
+> Install Akshar directly on Android 8.0+ (`org.akshar.keyboard.debug` — coexists cleanly alongside FlorisBoard and other keyboards):
+> - **[Download Strict Offline Edition APK (`akshar-v0.1.0-alpha.1-offline-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.1.0-alpha.1/akshar-v0.1.0-alpha.1-offline-debug.apk)** *(Recommended — zero `INTERNET` permission)*
+> - **[Download Full Edition APK (`akshar-v0.1.0-alpha.1-full-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.1.0-alpha.1/akshar-v0.1.0-alpha.1-full-debug.apk)**
+> - **[View Release Notes, Known Limitations & SHA-256 Checksums (`v0.1.0-alpha.1`)](https://github.com/Rajsitaula/akshar/releases/tag/v0.1.0-alpha.1)**
 
 ---
 
@@ -145,10 +152,10 @@ Statuses reflect the **verified state of this repository today** (`Available` = 
 | **Native IME & Settings App** | Available *(upstream base)* | Planned | 100% Offline | Reused from FlorisBoard (`2a44855c`), rebranded for Akshar coexistence |
 | **English QWERTY** | Available *(upstream base)* | Planned | 100% Offline | Layouts, shift/caps, popups, symbols; predictions planned in Week 2 |
 | **Traditional Nepali Bakaman (बकमान)** | Available *(Alpha — needs device QA)* | Planned | 100% Offline | 4-row MPP/LTK layout + Preeti half-consonant shift variant + popups + unit-tested 47-key mapper |
-| **Romanized Nepali Transliteration** | Available *(Alpha — needs device QA)* | Planned | 100% Offline | Hybrid phonetic lattice + 1,580-word core Nepali lexicon + bigrams + mixed Nepali–English & URL/email guard |
+| **Romanized Nepali Transliteration** | Available *(Alpha — provisional starter lexicon)* | Planned | 100% Offline | Hybrid phonetic lattice + provisional starter lexicon + bigrams + mixed Nepali–English & URL/email guard; full open dictionary & updatable imports in Phase 2 |
 | **Direct Nepali Alphabet Layout** | Available *(Alpha — needs device QA)* | Planned | 100% Offline | Beginner-friendly Varnamala (`सरल नेपाली वर्णमाला`) layout with Danda & popups |
 | **Devanagari Unicode Composition** | Available *(Alpha — unit-tested)* | Planned | 100% Offline | Code-point-step Devanagari deletion (atomic emoji preserved), NFC, optional Preeti `ि` reorder, 19-word test suite |
-| **Nepali Dictionary & Predictions** | Available *(Core 1.5k Alpha)* / In development *(Full corpus Wk 2)* | Planned | 100% Offline | Prefix & bigram completion active (Bakaman suggestions-only default); full corpus pipeline in Week 2 |
+| **Nepali Dictionary & Predictions** | Experimental *(provisional ~1.5k Alpha)* / In development *(Phase 2 pipeline)* | Planned | 100% Offline | Current starter wordlist is provisional; reproducible open-dictionary pipeline & future curated dictionary imports in Phase 2 |
 | **Conservative Autocorrection** | Planned | Planned | 100% Offline | Bakaman defaults to suggestions-only; Week 2 |
 | **Personal Dictionary & Text Expansion** | Experimental *(Room DB exists, unwired)* | Planned | 100% Offline | Upstream Room DB to be wired & hardened in Week 2 |
 | **Bilingual Nepali–English Typing** | Planned | Planned | 100% Offline | Mixed-script preservation + URL/email guard; Week 2 |
@@ -204,16 +211,18 @@ Read the full truthful privacy documentation in [PRIVACY.md](PRIVACY.md) and our
 
 ## Installation
 
-Akshar is currently in **Phase 0 (early development)**. No public stable releases have been published yet.
+Akshar is currently in **Android Alpha (Pre-Release)**—not yet production-ready.
 
+- **GitHub Releases (Direct Installable APKs — Available Now):**
+  - **[`akshar-v0.1.0-alpha.1-offline-debug.apk`](https://github.com/Rajsitaula/akshar/releases/download/v0.1.0-alpha.1/akshar-v0.1.0-alpha.1-offline-debug.apk)** *(Strict Offline Edition — zero `INTERNET` permission)*
+  - **[`akshar-v0.1.0-alpha.1-full-debug.apk`](https://github.com/Rajsitaula/akshar/releases/download/v0.1.0-alpha.1/akshar-v0.1.0-alpha.1-full-debug.apk)** *(Full Edition)*
+  - **[All Releases & SHA-256 Checksums](https://github.com/Rajsitaula/akshar/releases)**
 - **Google Play:** Planned after Android v1.0 release gates are satisfied.
-- **GitHub Releases:** Upcoming starting with the Android Alpha milestone (Days 2–7).
 - **F-Droid:** Strict Offline Edition will be evaluated for F-Droid submission prior to Android v1.0.
-- **Manual APK Installation (Development Preview):**
-  1. Download the `akshar-debug.apk` artifact from the latest passing [Akshar CI workflow run](https://github.com/Rajsitaula/akshar/actions/workflows/android.yml), or build from source below.
-  2. Install the APK on an Android 8.0+ device *(uses working package ID `org.akshar.keyboard.debug`, so it installs cleanly alongside FlorisBoard and other keyboards)*.
-  3. Open **Akshar** and follow the onboarding wizard, or go to **Android Settings → System → Languages & input → On-screen keyboard → Manage on-screen keyboards** and enable **Akshar**.
-  4. Select **Akshar** from the system input method picker.
+- **Enabling Akshar on Android 8.0+:**
+  1. Download and install one of the `.apk` files above *(installs as `org.akshar.keyboard.debug`, cleanly alongside FlorisBoard and other keyboards)*.
+  2. Open **Akshar (अक्षर)** and follow the onboarding wizard, or go to **Android Settings → System → Languages & input → On-screen keyboard → Manage on-screen keyboards** and enable **Akshar Debug**.
+  3. Select **Akshar Debug** from the system input method picker.
 
 *Android displays a standard operating-system security warning whenever you enable any third-party keyboard. Akshar never attempts to bypass OS confirmations; you can verify Akshar's permissions and source code directly in this repository.*
 
