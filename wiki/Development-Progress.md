@@ -65,6 +65,9 @@ This page provides an honest, auditable engineering snapshot of **Akshar (अक
    - Zero physical-device Akshar vs. Gboard accuracy, latency, memory, or battery numbers have been measured yet. Every unmeasured metric stays strictly `NOT_MEASURED`.
 3. **Website & Akshar Lab Hosting:**
    - `website/` is fully implemented and verified in CI, but is **not yet deployed** on a live public domain.
+4. **GitHub Wiki & Project Tracking Status:**
+   - All 41 canonical bilingual Wiki pages (`_Sidebar.md` and `_Footer.md` included) synchronize automatically from `wiki/` via [`.github/workflows/wiki-sync.yml`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/wiki-sync.yml) using GitHub Actions `GITHUB_TOKEN`.
+   - Repository labels (49), milestones (`Milestone 1` through `Milestone 10`), parent Epics (7), and linked Sub-Issues (31) are live on `Rajsitaula/akshar` via [`.github/workflows/project-bootstrap.yml`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/project-bootstrap.yml); account-level GitHub Projects v2 synchronization awaits an owner-configured `PROJECT_TOKEN` repository secret ([`docs/PROJECT_MANAGEMENT.md`](https://github.com/Rajsitaula/akshar/blob/main/docs/PROJECT_MANAGEMENT.md)).
 
 ---
 
