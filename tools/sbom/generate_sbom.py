@@ -89,6 +89,8 @@ DEFAULT_MAVEN_LICENSE_BY_GROUP: List[Tuple[str, str]] = [
     ("dev.patrickgold", "Apache-2.0"),
     ("com.materialkolor", "MIT"),
     ("com.squareup.", "Apache-2.0"),
+    ("co.touchlab:stately-", "Apache-2.0"),
+    ("org.jetbrains.compose.", "Apache-2.0"),
 ]
 
 VALID_SIMPLE_SPDX_IDS: Set[str] = {
@@ -802,6 +804,24 @@ def parse_libs_versions_toml_fallback(repo_root: Path) -> List[Dict[str, Any]]:
     return sorted(modules, key=lambda x: x["coordinate"])
 
 
+def lookup_aboutlibraries_entry(
+    ab_index: Dict[str, Dict[str, Any]],
+    group: str,
+    artifact: str,
+) -> Optional[Dict[str, Any]]:
+    """Looks up AboutLibraries metadata for exact or KMP-suffixed Maven artifacts."""
+    exact = ab_index.get(f"{group}:{artifact}")
+    if exact is not None:
+        return exact
+    for suffix in ("-android-debug", "-android-release", "-android", "-jvm"):
+        if artifact.endswith(suffix):
+            base = artifact[: -len(suffix)]
+            found = ab_index.get(f"{group}:{base}")
+            if found is not None:
+                return found
+    return None
+
+
 def infer_maven_license(group: str, artifact: str, ab_entry: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
     if ab_entry and ab_entry.get("licenses"):
         lics: List[Dict[str, Any]] = []
@@ -983,7 +1003,7 @@ def generate_android_sbom(
         gkey = f"maven:{coord}"
         bom_ref = f"maven:{coord}"
         key_to_ref[gkey] = bom_ref
-        ab_entry = ab_index.get(f"{group}:{artifact}")
+        ab_entry = lookup_aboutlibraries_entry(ab_index, group, artifact)
 
         comp: Dict[str, Any] = {
             "type": "library",
@@ -999,6 +1019,15 @@ def generate_android_sbom(
                 {"name": "akshar:edition", "value": edition},
             ],
         }
+        if apk_info is not None and group == "androidx.graphics" and artifact == "graphics-path":
+            comp["properties"].extend(
+                {
+                    "name": f"akshar:apk_so_sha256:{abi}:libandroidx.graphics.path.so",
+                    "value": libs["libandroidx.graphics.path.so"],
+                }
+                for abi, libs in sorted(apk_info["native_libs"].items())
+                if "libandroidx.graphics.path.so" in libs
+            )
         if ab_entry and ab_entry.get("description"):
             comp["description"] = ab_entry["description"]
         if m.get("sha256"):

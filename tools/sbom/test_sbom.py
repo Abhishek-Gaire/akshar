@@ -131,6 +131,24 @@ class TestCycloneDxSbomAndCompliance(unittest.TestCase):
                         "sha256": "b" * 64,
                         "size_bytes": 54321,
                     },
+                    {
+                        "coordinate": "com.github.ajalt.colormath:colormath-jvm:3.6.1",
+                        "group": "com.github.ajalt.colormath",
+                        "artifact": "colormath-jvm",
+                        "version": "3.6.1",
+                        "file": "colormath-jvm-3.6.1.jar",
+                        "sha256": "c" * 64,
+                        "size_bytes": 11111,
+                    },
+                    {
+                        "coordinate": "co.touchlab:stately-common-jvm:2.1.0",
+                        "group": "co.touchlab",
+                        "artifact": "stately-common-jvm",
+                        "version": "2.1.0",
+                        "file": "stately-common-jvm-2.1.0.jar",
+                        "sha256": "d" * 64,
+                        "size_bytes": 22222,
+                    },
                 ],
                 "dependency_graph": {
                     "project::app": [
@@ -138,6 +156,8 @@ class TestCycloneDxSbomAndCompliance(unittest.TestCase):
                         "project::lib:native",
                         "maven:androidx.core:core-ktx:1.18.0",
                         "maven:com.materialkolor:material-kolor-android:4.1.1",
+                        "maven:com.github.ajalt.colormath:colormath-jvm:3.6.1",
+                        "maven:co.touchlab:stately-common-jvm:2.1.0",
                     ]
                 },
             }
@@ -150,7 +170,15 @@ class TestCycloneDxSbomAndCompliance(unittest.TestCase):
                         "website": "https://github.com/jordond/MaterialKolor",
                         "licenses": ["MIT"],
                         "developers": [{"name": "Jordon"}],
-                    }
+                    },
+                    {
+                        "uniqueId": "com.github.ajalt.colormath:colormath",
+                        "name": "Colormath",
+                        "description": "Color space conversions",
+                        "website": "https://github.com/ajalt/colormath",
+                        "licenses": ["MIT"],
+                        "developers": [{"name": "AJ Alt"}],
+                    },
                 ],
                 "licenses": {
                     "MIT": {"hash": "MIT", "name": "MIT License", "spdxId": "MIT"}
@@ -200,6 +228,10 @@ class TestCycloneDxSbomAndCompliance(unittest.TestCase):
             mk = next(c for c in off_bom["components"] if c["name"] == "material-kolor-android")
             self.assertEqual(mk["hashes"], [{"alg": "SHA-256", "content": "b" * 64}])
             self.assertEqual(mk["licenses"], [{"license": {"id": "MIT"}}])
+            cm = next(c for c in off_bom["components"] if c["name"] == "colormath-jvm")
+            self.assertEqual(cm["licenses"], [{"license": {"id": "MIT"}}])
+            st = next(c for c in off_bom["components"] if c["name"] == "stately-common-jvm")
+            self.assertEqual(st["licenses"], [{"license": {"id": "Apache-2.0"}}])
 
     def test_validator_rejects_mislabeled_sabdakosh_and_forbidden_offline_permissions(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
