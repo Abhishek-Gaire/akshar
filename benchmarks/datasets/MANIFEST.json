@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "benchmark_suite": "akshar-nepali-benchmark",
+  "dataset_version": "0.1.0-seed",
+  "seed_label": "seed-v1",
+  "license": "CC0-1.0",
+  "status": "provisional_seed_awaiting_linguist_review",
+  "target_full_benchmark_size": 5000,
+  "total_seed_items": 215,
+  "description": "Initial curated seed benchmark dataset (seed-v1 / 0.1.0-seed, 215 items) toward Akshar's 5,000-example human-verified Nepali language technology benchmark target. Strictly provisional until independent native Nepali linguist review and full-scale dataset expansion.",
+  "ground_truth_policy": {
+    "source": "Human-authored Nepali linguistic ground truth (Unicode NFC)",
+    "proprietary_ime_outputs_prohibited": true,
+    "notes": "Never derived from, scraped from, or validated against Google Gboard or any proprietary keyboard outputs."
+  },
+  "files": [
+    {
+      "name": "romanized_words",
+      "path": "romanized_words.jsonl",
+      "item_count": 120,
+      "sha256": "d60c04dda703116770dba84b3b069359eab1359233e417a304af004a76e16566",
+      "category_counts": {
+        "standard_nepali": 38,
+        "romanized_variation": 30,
+        "ambiguous": 12,
+        "complex_conjuncts_and_geography": 24,
+        "english_preservation": 16
+      },
+      "description": "Single-token Romanized Nepali transliteration covering standard vocabulary, chat variations, ambiguous tokens, complex Devanagari conjuncts/geography, and English/URL/email preservation cases."
+    },
+    {
+      "name": "romanized_sentences",
+      "path": "romanized_sentences.jsonl",
+      "item_count": 30,
+      "sha256": "4fddfdcce411083e9a58fec34813f990de527f5da9422972afefc353499deeb8",
+      "category_counts": {
+        "mixed_nepali_english": 10,
+        "colloquial_chat": 8,
+        "formal_and_greetings": 6,
+        "questions_and_dates": 6
+      },
+      "description": "Word-aligned Romanized Nepali and code-switched Nepali-English sentences covering workplace chat, colloquial messaging, formal greetings, dates, questions, and contextual disambiguation."
+    },
+    {
+      "name": "spelling_correction",
+      "path": "spelling_correction.jsonl",
+      "item_count": 40,
+      "sha256": "bebae80df26cf01240bee53c40131771257c6f72f3277654bc0b8974c40104ce",
+      "category_counts": {
+        "typo_correction": 20,
+        "valid_proper_noun": 12,
+        "valid_cultural_term": 4,
+        "valid_colloquial": 3,
+        "valid_literary": 1
+      },
+      "protected_must_not_autocorrect_count": 20,
+      "description": "Balanced Devanagari spelling correction evaluation: 20 genuine Devanagari typo-to-correction pairs and 20 valid Nepali proper nouns, cultural, colloquial, and literary words marked must_not_autocorrect=true for False Autocorrection Rate (FAR)."
+    },
+    {
+      "name": "unicode_composition",
+      "path": "unicode_composition.jsonl",
+      "item_count": 25,
+      "sha256": "6830930bdb07957d97ee8ca887b03750072ea185134bab70a63a011bcf9260a1",
+      "category_counts": {
+        "devanagari_conjunct": 8,
+        "eyelash_ra": 5,
+        "preeti_ikar_reorder": 6,
+        "akshara_deletion": 6
+      },
+      "description": "Devanagari Unicode NFC composition and editing verification covering conjuncts, Nepali eyelash-ra (U+0930 U+094D U+200D) and ZWNJ, Preeti hraswa-ikar reorder sequences, and codepoint-step akshara deletion boundaries."
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akshar.org.np/schemas/corpus/v1/dataset_manifest.schema.json",
+  "title": "Akshar Corpus Dataset Manifest",
+  "description": "Authoritative metadata, provenance, licensing, tier separation, and cryptographic integrity manifest for any Akshar Corpus dataset.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dataset_id",
+    "name",
+    "dataset_type",
+    "locale",
+    "version",
+    "verification_tier",
+    "verification_status",
+    "license",
+    "redistribution_allowed",
+    "provenance",
+    "sha256",
+    "record_count"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "dataset_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$",
+      "description": "Stable kebab-case dataset identifier (e.g. mpp-ne-np-v1, community-romanized-v0)."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable dataset name."
+    },
+    "description": {
+      "type": ["string", "null"],
+      "description": "Honest summary of scope, limitations, and provisional status."
+    },
+    "dataset_type": {
+      "type": "string",
+      "enum": [
+        "vocabulary",
+        "romanized_pair",
+        "sentence_pair",
+        "ngram",
+        "correction_pair",
+        "normalization",
+        "mixed"
+      ]
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$",
+      "description": "Primary BCP-47 locale (e.g. ne-NP, en-US, ne-en)."
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Dataset version string (semver or upstream release identifier)."
+    },
+    "verification_tier": {
+      "type": "string",
+      "enum": ["human-verified", "imported", "generated", "experimental"],
+      "description": "Strict provenance separation tier."
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "human-verified",
+        "imported-upstream-verified",
+        "provisional-generated",
+        "unverified-seed",
+        "experimental-draft",
+        "deprecated"
+      ],
+      "description": "Explicit verification state; must be consistent with verification_tier."
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "description": "SPDX identifier or Akshar allowed license registry identifier (e.g. CC0-1.0, LGPL-2.1-only, MIT, Apache-2.0)."
+    },
+    "license_spdx": {
+      "type": ["string", "null"],
+      "description": "Canonical SPDX expression when license uses a descriptive label (e.g. MIT for SCOWL-Permissive)."
+    },
+    "license_boundary": {
+      "type": ["string", "null"],
+      "description": "Required separation boundary note (mandatory for LGPL-2.1 / CC-BY-SA-4.0 datasets)."
+    },
+    "redistribution_allowed": {
+      "type": "boolean",
+      "description": "True only when the license explicitly permits open redistribution in Akshar data packs."
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "attribution",
+        "collected_date_utc",
+        "provisional_frequencies"
+      ],
+      "properties": {
+        "origin": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Origin description or upstream project name."
+        },
+        "attribution": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Required attribution / copyright holder statement."
+        },
+        "upstream_url": {
+          "type": ["string", "null"],
+          "description": "Canonical upstream source URL when imported."
+        },
+        "reference_path": {
+          "type": ["string", "null"],
+          "description": "Repo-relative path to external referenced asset or provenance file (avoids duplicating large TSVs)."
+        },
+        "provenance_file": {
+          "type": ["string", "null"],
+          "description": "Optional repo-relative path to detailed upstream PROVENANCE.json."
+        },
+        "collected_date_utc": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "provisional_frequencies": {
+          "type": "boolean",
+          "description": "True if frequency weights are heuristic/provisional rather than corpus-calibrated."
+        },
+        "source_manifests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Contributing dataset IDs or manifest paths for merged datasets."
+        },
+        "notes": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "data_file": {
+      "type": ["string", "null"],
+      "description": "Path to materialized JSONL/TSV data file (relative to manifest directory or repo root), or null for empty seed / multi-file reference."
+    },
+    "schema_ref": {
+      "type": ["string", "null"],
+      "description": "Repo-relative path to the record JSON Schema governing data_file."
+    },
+    "sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lowercase hex SHA-256 checksum of data_file (or referenced primary artifact); null only when no single materialized data file exists (e.g. empty v0 seed or multi-file source code reference)."
+    },
+    "record_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Exact number of records in the dataset (0 for empty-ready community seeds)."
+    },
+    "contains_provisional": {
+      "type": "boolean",
+      "default": false,
+      "description": "True if this dataset or merged output includes any generated or experimental records."
+    },
+    "tiers_included": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["human-verified", "imported", "generated", "experimental"]
+      },
+      "uniqueItems": true
+    },
+    "pii_scrubbed": {
+      "type": "boolean",
+      "default": true,
+      "description": "True after automated PII screening has passed with zero detected leaks."
+    },
+    "created_at_utc": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$"
+    },
+    "updated_at_utc": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$"
+    }
+  }
+}

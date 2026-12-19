@@ -1,0 +1,120 @@
+{"id": "rw-001", "input": "namaste", "expected": "नमस्ते", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Standard Nepali greeting"}
+{"id": "rw-002", "input": "nepal", "expected": "नेपाल", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Country name"}
+{"id": "rw-003", "input": "kathmandu", "expected": "काठमाडौँ", "acceptable_alternatives": ["काठमाडौं"], "category": "standard_nepali", "script_target": "devanagari", "notes": "Capital city with standard chandrabindu and widespread anusvara variant"}
+{"id": "rw-004", "input": "dhanyabad", "expected": "धन्यवाद", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Thank you"}
+{"id": "rw-005", "input": "namaskar", "expected": "नमस्कार", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Formal greeting"}
+{"id": "rw-006", "input": "sanchai", "expected": "सञ्चै", "acceptable_alternatives": ["सन्चै"], "category": "standard_nepali", "script_target": "devanagari", "notes": "Well/healthy greeting reply"}
+{"id": "rw-007", "input": "ghar", "expected": "घर", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Home/house"}
+{"id": "rw-008", "input": "khana", "expected": "खाना", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Food/meal"}
+{"id": "rw-009", "input": "manchhe", "expected": "मान्छे", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Person"}
+{"id": "rw-010", "input": "sathi", "expected": "साथी", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Friend"}
+{"id": "rw-011", "input": "ama", "expected": "आमा", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Mother"}
+{"id": "rw-012", "input": "buwa", "expected": "बुवा", "acceptable_alternatives": ["बुबा"], "category": "standard_nepali", "script_target": "devanagari", "notes": "Father"}
+{"id": "rw-013", "input": "dai", "expected": "दाइ", "acceptable_alternatives": ["दाई"], "category": "standard_nepali", "script_target": "devanagari", "notes": "Older brother"}
+{"id": "rw-014", "input": "didi", "expected": "दिदी", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Older sister"}
+{"id": "rw-015", "input": "bhai", "expected": "भाइ", "acceptable_alternatives": ["भाई"], "category": "standard_nepali", "script_target": "devanagari", "notes": "Younger brother"}
+{"id": "rw-016", "input": "bahini", "expected": "बहिनी", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Younger sister"}
+{"id": "rw-017", "input": "desh", "expected": "देश", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Country"}
+{"id": "rw-018", "input": "bhasha", "expected": "भाषा", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Language"}
+{"id": "rw-019", "input": "samaya", "expected": "समय", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Time"}
+{"id": "rw-020", "input": "jindagi", "expected": "जिन्दगी", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Life"}
+{"id": "rw-021", "input": "maya", "expected": "माया", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Love/affection"}
+{"id": "rw-022", "input": "khushi", "expected": "खुशी", "acceptable_alternatives": ["खुसी"], "category": "standard_nepali", "script_target": "devanagari", "notes": "Happy/happiness"}
+{"id": "rw-023", "input": "dukha", "expected": "दुःख", "acceptable_alternatives": ["दुख"], "category": "standard_nepali", "script_target": "devanagari", "notes": "Sorrow/hardship"}
+{"id": "rw-024", "input": "kam", "expected": "काम", "acceptable_alternatives": ["कम"], "category": "standard_nepali", "script_target": "devanagari", "notes": "Work"}
+{"id": "rw-025", "input": "kitab", "expected": "किताब", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Book"}
+{"id": "rw-026", "input": "kalam", "expected": "कलम", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Pen"}
+{"id": "rw-027", "input": "bato", "expected": "बाटो", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Road/path"}
+{"id": "rw-028", "input": "himal", "expected": "हिमाल", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Snow-capped mountain"}
+{"id": "rw-029", "input": "pahad", "expected": "पहाड", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Hill/mountain"}
+{"id": "rw-030", "input": "tarai", "expected": "तराई", "acceptable_alternatives": ["तराइ"], "category": "standard_nepali", "script_target": "devanagari", "notes": "Terai plains region"}
+{"id": "rw-031", "input": "nadi", "expected": "नदी", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "River"}
+{"id": "rw-032", "input": "bihana", "expected": "बिहान", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Morning"}
+{"id": "rw-033", "input": "beluka", "expected": "बेलुका", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Evening"}
+{"id": "rw-034", "input": "aaja", "expected": "आज", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Today"}
+{"id": "rw-035", "input": "bholi", "expected": "भोलि", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Tomorrow"}
+{"id": "rw-036", "input": "hijo", "expected": "हिजो", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Yesterday"}
+{"id": "rw-037", "input": "dashain", "expected": "दशैँ", "acceptable_alternatives": ["दशैं", "दसैँ", "दसैं"], "category": "standard_nepali", "script_target": "devanagari", "notes": "Major Nepali festival"}
+{"id": "rw-038", "input": "tihar", "expected": "तिहार", "acceptable_alternatives": [], "category": "standard_nepali", "script_target": "devanagari", "notes": "Festival of lights"}
+{"id": "rw-039", "input": "chha", "expected": "छ", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Standard Romanized copula"}
+{"id": "rw-040", "input": "cha", "expected": "छ", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Single-h Romanized copula variant"}
+{"id": "rw-041", "input": "xa", "expected": "छ", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Colloquial x-for-chh Romanized copula"}
+{"id": "rw-042", "input": "chhaina", "expected": "छैन", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Standard Romanized negative copula"}
+{"id": "rw-043", "input": "xaina", "expected": "छैन", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Colloquial x-for-chh negative copula"}
+{"id": "rw-044", "input": "chaina", "expected": "छैन", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Single-h negative copula variant"}
+{"id": "rw-045", "input": "ramro", "expected": "राम्रो", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Standard Romanized good"}
+{"id": "rw-046", "input": "raamro", "expected": "राम्रो", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Double-a vowel length variant for good"}
+{"id": "rw-047", "input": "huncha", "expected": "हुन्छ", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Single-h variant of hunchha"}
+{"id": "rw-048", "input": "hunchha", "expected": "हुन्छ", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Standard Romanized happens/okay"}
+{"id": "rw-049", "input": "hunxa", "expected": "हुन्छ", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Colloquial x-for-chh variant of hunchha"}
+{"id": "rw-050", "input": "janchu", "expected": "जान्छु", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Single-h variant of I go"}
+{"id": "rw-051", "input": "janchhu", "expected": "जान्छु", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Standard Romanized I go"}
+{"id": "rw-052", "input": "janxu", "expected": "जान्छु", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Colloquial x-for-chh variant of I go"}
+{"id": "rw-053", "input": "kasto", "expected": "कस्तो", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Standard Romanized how/what kind"}
+{"id": "rw-054", "input": "ksto", "expected": "कस्तो", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Vowel-dropped chat shorthand for kasto"}
+{"id": "rw-055", "input": "garxu", "expected": "गर्छु", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Colloquial x-for-chh variant of I do"}
+{"id": "rw-056", "input": "garchu", "expected": "गर्छु", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Single-h variant of I do"}
+{"id": "rw-057", "input": "garchhu", "expected": "गर्छु", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Standard Romanized I do"}
+{"id": "rw-058", "input": "tapai", "expected": "तपाईं", "acceptable_alternatives": ["तपाईँ"], "category": "romanized_variation", "script_target": "devanagari", "notes": "Honorific you without final n"}
+{"id": "rw-059", "input": "tapain", "expected": "तपाईं", "acceptable_alternatives": ["तपाईँ"], "category": "romanized_variation", "script_target": "devanagari", "notes": "Honorific you with nasalized final n"}
+{"id": "rw-060", "input": "bhayo", "expected": "भयो", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Standard Romanized happened"}
+{"id": "rw-061", "input": "vayo", "expected": "भयो", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Colloquial v-for-bh variant of bhayo"}
+{"id": "rw-062", "input": "chhau", "expected": "छौ", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Standard second-person plural/mid copula"}
+{"id": "rw-063", "input": "xau", "expected": "छौ", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Colloquial x-for-chh variant of chhau"}
+{"id": "rw-064", "input": "kaha", "expected": "कहाँ", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Where without explicit nasal n"}
+{"id": "rw-065", "input": "kahan", "expected": "कहाँ", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Where with explicit nasal n"}
+{"id": "rw-066", "input": "thik", "expected": "ठीक", "acceptable_alternatives": ["ठिक"], "category": "romanized_variation", "script_target": "devanagari", "notes": "Fine/okay with single i"}
+{"id": "rw-067", "input": "theek", "expected": "ठीक", "acceptable_alternatives": ["ठिक"], "category": "romanized_variation", "script_target": "devanagari", "notes": "Fine/okay with double ee"}
+{"id": "rw-068", "input": "aauxu", "expected": "आउँछु", "acceptable_alternatives": [], "category": "romanized_variation", "script_target": "devanagari", "notes": "Colloquial variant of I come"}
+{"id": "rw-069", "input": "pani", "expected": "पनि", "acceptable_alternatives": ["पानी"], "category": "ambiguous", "script_target": "devanagari", "notes": "Ambiguous between also (पनि) and water (पानी)"}
+{"id": "rw-070", "input": "kal", "expected": "कल", "acceptable_alternatives": ["काल"], "category": "ambiguous", "script_target": "devanagari", "notes": "Ambiguous between tap/machine (कल) and era/time (काल)"}
+{"id": "rw-071", "input": "har", "expected": "हर", "acceptable_alternatives": ["हार"], "category": "ambiguous", "script_target": "devanagari", "notes": "Ambiguous between every (हर) and defeat/garland (हार)"}
+{"id": "rw-072", "input": "din", "expected": "दिन", "acceptable_alternatives": ["दीन"], "category": "ambiguous", "script_target": "devanagari", "notes": "Ambiguous between day (दिन) and humble/poor (दीन)"}
+{"id": "rw-073", "input": "sir", "expected": "सिर", "acceptable_alternatives": ["शिर"], "category": "ambiguous", "script_target": "devanagari", "notes": "Ambiguous between head spelling variants (सिर/शिर)"}
+{"id": "rw-074", "input": "bar", "expected": "बार", "acceptable_alternatives": ["बर", "वर"], "category": "ambiguous", "script_target": "devanagari", "notes": "Ambiguous between day-of-week/fence (बार), banyan (बर), boon/groom (वर)"}
+{"id": "rw-075", "input": "mal", "expected": "माल", "acceptable_alternatives": ["मल"], "category": "ambiguous", "script_target": "devanagari", "notes": "Ambiguous between goods (माल) and fertilizer (मल)"}
+{"id": "rw-076", "input": "kar", "expected": "कर", "acceptable_alternatives": ["कार"], "category": "ambiguous", "script_target": "devanagari", "notes": "Ambiguous between tax (कर) and car (कार)"}
+{"id": "rw-077", "input": "bal", "expected": "बल", "acceptable_alternatives": ["बाल"], "category": "ambiguous", "script_target": "devanagari", "notes": "Ambiguous between strength/ball (बल) and child/hair (बाल)"}
+{"id": "rw-078", "input": "dal", "expected": "दाल", "acceptable_alternatives": ["दल"], "category": "ambiguous", "script_target": "devanagari", "notes": "Ambiguous between lentils (दाल) and party/group (दल)"}
+{"id": "rw-079", "input": "tar", "expected": "तर", "acceptable_alternatives": ["तार"], "category": "ambiguous", "script_target": "devanagari", "notes": "Ambiguous between but (तर) and wire/string (तार)"}
+{"id": "rw-080", "input": "phul", "expected": "फूल", "acceptable_alternatives": ["फुल"], "category": "ambiguous", "script_target": "devanagari", "notes": "Ambiguous between flower (फूल) and egg (फुल)"}
+{"id": "rw-081", "input": "swatantrata", "expected": "स्वतन्त्रता", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Independence with स्व and triple conjunct न्त्र"}
+{"id": "rw-082", "input": "rashtriyata", "expected": "राष्ट्रियता", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Nationality with triple conjunct ष्ट्र + pre-base ि"}
+{"id": "rw-083", "input": "pokhara", "expected": "पोखरा", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Major Nepali city"}
+{"id": "rw-084", "input": "lalitpur", "expected": "ललितपुर", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Kathmandu Valley city"}
+{"id": "rw-085", "input": "bhanjyang", "expected": "भञ्ज्याङ", "acceptable_alternatives": ["भन्ज्याङ"], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Mountain pass with palatal nasal conjunct ञ्ज्य"}
+{"id": "rw-086", "input": "bhaktapur", "expected": "भक्तपुर", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Historic valley city with क्त conjunct"}
+{"id": "rw-087", "input": "biratnagar", "expected": "विराटनगर", "acceptable_alternatives": ["बिराटनगर"], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Eastern Nepali metropolitan city"}
+{"id": "rw-088", "input": "sagarmatha", "expected": "सगरमाथा", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Mount Everest in Nepali"}
+{"id": "rw-089", "input": "lumbini", "expected": "लुम्बिनी", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Birthplace of Buddha with म्ब conjunct"}
+{"id": "rw-090", "input": "janakpur", "expected": "जनकपुर", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Madhesh Province capital"}
+{"id": "rw-091", "input": "mustang", "expected": "मुस्ताङ", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Trans-Himalayan district with स्त and velar nasal ङ"}
+{"id": "rw-092", "input": "solukhumbu", "expected": "सोलुखुम्बु", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Everest-region district with म्ब conjunct"}
+{"id": "rw-093", "input": "sanskriti", "expected": "संस्कृति", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Culture with anusvara, स्क conjunct, and vocalic ृ"}
+{"id": "rw-094", "input": "drishtikon", "expected": "दृष्टिकोण", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Perspective with दृ, ष्टि conjunct, and retroflex ण"}
+{"id": "rw-095", "input": "shraddhanjali", "expected": "श्रद्धाञ्जली", "acceptable_alternatives": ["श्रद्धाञ्जलि"], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Tribute with श्र, द्ध, and ञ्ज conjuncts"}
+{"id": "rw-096", "input": "vidyalaya", "expected": "विद्यालय", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "School with द्य conjunct"}
+{"id": "rw-097", "input": "vishwavidyalaya", "expected": "विश्वविद्यालय", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "University compound with श्व and द्य conjuncts"}
+{"id": "rw-098", "input": "antarrashtriya", "expected": "अन्तर्राष्ट्रिय", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "International with न्त, reph र्र, and triple conjunct ष्ट्र"}
+{"id": "rw-099", "input": "rashtrapati", "expected": "राष्ट्रपति", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "President with triple conjunct ष्ट्र"}
+{"id": "rw-100", "input": "samvidhan", "expected": "संविधान", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Constitution with anusvara and pre-base ि"}
+{"id": "rw-101", "input": "swasthya", "expected": "स्वास्थ्य", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Health with स्व and triple conjunct स्थ्य"}
+{"id": "rw-102", "input": "utkrishta", "expected": "उत्कृष्ट", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Excellent with त्कृ and ष्ट conjuncts"}
+{"id": "rw-103", "input": "prithvi", "expected": "पृथ्वी", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Earth with vocalic ृ and थ्व conjunct"}
+{"id": "rw-104", "input": "akshar", "expected": "अक्षर", "acceptable_alternatives": [], "category": "complex_conjuncts_and_geography", "script_target": "devanagari", "notes": "Letter/character with क्ष ligature"}
+{"id": "rw-105", "input": "office", "expected": "office", "acceptable_alternatives": [], "category": "english_preservation", "script_target": "latin", "notes": "Common English loanword preserved in mixed Nepali-English typing"}
+{"id": "rw-106", "input": "meeting", "expected": "meeting", "acceptable_alternatives": [], "category": "english_preservation", "script_target": "latin", "notes": "Workplace English word preserved in Latin"}
+{"id": "rw-107", "input": "github", "expected": "github", "acceptable_alternatives": ["GitHub"], "category": "english_preservation", "script_target": "latin", "notes": "Technical platform brand name preserved in Latin"}
+{"id": "rw-108", "input": "android", "expected": "android", "acceptable_alternatives": ["Android"], "category": "english_preservation", "script_target": "latin", "notes": "OS brand name preserved in Latin"}
+{"id": "rw-109", "input": "wifi", "expected": "wifi", "acceptable_alternatives": ["WiFi", "Wi-Fi"], "category": "english_preservation", "script_target": "latin", "notes": "Technical acronym preserved in Latin"}
+{"id": "rw-110", "input": "user@example.com", "expected": "user@example.com", "acceptable_alternatives": [], "category": "english_preservation", "script_target": "latin", "notes": "Email address MUST bypass transliteration completely"}
+{"id": "rw-111", "input": "https://akshar.org", "expected": "https://akshar.org", "acceptable_alternatives": [], "category": "english_preservation", "script_target": "latin", "notes": "URL MUST bypass transliteration completely"}
+{"id": "rw-112", "input": "email", "expected": "email", "acceptable_alternatives": [], "category": "english_preservation", "script_target": "latin", "notes": "Common digital communication term preserved in Latin"}
+{"id": "rw-113", "input": "laptop", "expected": "laptop", "acceptable_alternatives": [], "category": "english_preservation", "script_target": "latin", "notes": "Hardware term preserved in Latin"}
+{"id": "rw-114", "input": "internet", "expected": "internet", "acceptable_alternatives": [], "category": "english_preservation", "script_target": "latin", "notes": "Technical term preserved in Latin"}
+{"id": "rw-115", "input": "software", "expected": "software", "acceptable_alternatives": [], "category": "english_preservation", "script_target": "latin", "notes": "Engineering term preserved in Latin"}
+{"id": "rw-116", "input": "keyboard", "expected": "keyboard", "acceptable_alternatives": [], "category": "english_preservation", "script_target": "latin", "notes": "Computing term preserved in Latin"}
+{"id": "rw-117", "input": "whatsapp", "expected": "whatsapp", "acceptable_alternatives": ["WhatsApp"], "category": "english_preservation", "script_target": "latin", "notes": "Messaging app brand name preserved in Latin"}
+{"id": "rw-118", "input": "pdf", "expected": "pdf", "acceptable_alternatives": ["PDF"], "category": "english_preservation", "script_target": "latin", "notes": "File format acronym preserved in Latin"}
+{"id": "rw-119", "input": "@akshar_ne", "expected": "@akshar_ne", "acceptable_alternatives": [], "category": "english_preservation", "script_target": "latin", "notes": "Social handle MUST bypass transliteration"}
+{"id": "rw-120", "input": "#nepal", "expected": "#nepal", "acceptable_alternatives": [], "category": "english_preservation", "script_target": "latin", "notes": "Hashtag MUST preserve exact Latin token"}

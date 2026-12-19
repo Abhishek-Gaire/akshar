@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0",
+  "catalog_name": "Akshar Corpus Catalog",
+  "updated_at_utc": "2026-12-19T00:00:00Z",
+  "truth_policy_notice": "This catalog reports exact, verifiable counts only. No personal Nepali dictionary has been supplied by the project owner yet. Phase 1 starter lexicon entries are provisional/generated. Phase 2 ne_NP (MPP, LGPL-2.1) and en_US (SCOWL, Permissive) dictionaries are imported third-party datasets with provisional frequency weights.",
+  "collection_targets_note": "Targets below are adjustable long-term community goals, NOT completed counts.",
+  "collection_targets": {
+    "unique_nepali_words": {
+      "target": 100000,
+      "current_human_verified": 0,
+      "current_imported": 50000,
+      "current_generated_provisional": 1575,
+      "notes": "Imported 50,000 words originate from MPP ne_NP Hunspell + affix expansion with provisional frequencies."
+    },
+    "romanized_pairs": {
+      "target": 200000,
+      "current_human_verified": 0,
+      "current_imported": 0,
+      "current_generated_provisional": 0,
+      "notes": "Empty-ready CC0 seed manifest: community-romanized-v0."
+    },
+    "sentence_pairs": {
+      "target": 50000,
+      "current_human_verified": 0,
+      "current_imported": 0,
+      "current_generated_provisional": 0,
+      "notes": "Natural Nepali and mixed Nepali-English sentences; empty-ready CC0 seed manifest: community-sentences-v0."
+    },
+    "contextual_ngram_sequences": {
+      "target": 1000000,
+      "current_human_verified": 0,
+      "current_imported": 0,
+      "current_generated_provisional": 110,
+      "notes": "110 provisional starter bigrams exist in core/nepali-linguistics LexiconBigrams.kt; zero corpus-calibrated n-grams published yet."
+    },
+    "human_verified_benchmarks": {
+      "target": 5000,
+      "current_human_verified": 20,
+      "current_imported": 0,
+      "current_generated_provisional": 0,
+      "notes": "20 curated Devanagari Unicode normalization vectors in unicode-normalization-seed-v1 (seed_v1)."
+    }
+  },
+  "datasets": [
+    {
+      "dataset_id": "mpp-ne-np-v1",
+      "manifest_path": "corpus/manifests/mpp-ne-np-v1.manifest.json",
+      "dataset_type": "vocabulary",
+      "locale": "ne-NP",
+      "verification_tier": "imported",
+      "verification_status": "imported-upstream-verified",
+      "license": "LGPL-2.1-only",
+      "redistribution_allowed": true,
+      "record_count": 50000,
+      "sha256": "e4b654fe08ffabeb0913d5430d8e0e51e19e3a698ed5a75fcbd80ddc39b7c385",
+      "provisional_frequencies": true,
+      "reference_path": "app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.tsv"
+    },
+    {
+      "dataset_id": "scowl-en-us-v1",
+      "manifest_path": "corpus/manifests/scowl-en-us-v1.manifest.json",
+      "dataset_type": "vocabulary",
+      "locale": "en-US",
+      "verification_tier": "imported",
+      "verification_status": "imported-upstream-verified",
+      "license": "SCOWL-Permissive",
+      "license_spdx": "MIT",
+      "redistribution_allowed": true,
+      "record_count": 58000,
+      "sha256": "f852a0a6aeb36984a80d15d140ab02eb5061a786680ab3507472942635c5f49d",
+      "provisional_frequencies": true,
+      "reference_path": "app/src/main/assets/ime/dict/en_US/akshar_en_v1.tsv"
+    },
+    {
+      "dataset_id": "akshar-starter-lexicon-v1",
+      "manifest_path": "corpus/manifests/akshar-starter-lexicon-v1.manifest.json",
+      "dataset_type": "mixed",
+      "locale": "ne-NP",
+      "verification_tier": "generated",
+      "verification_status": "provisional-generated",
+      "license": "Apache-2.0",
+      "redistribution_allowed": true,
+      "record_count": 1575,
+      "sha256": null,
+      "provisional_frequencies": true,
+      "reference_path": "core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/NepaliLexiconData.kt"
+    },
+    {
+      "dataset_id": "unicode-normalization-seed-v1",
+      "manifest_path": "corpus/manifests/unicode-normalization-seed-v1.manifest.json",
+      "dataset_type": "normalization",
+      "locale": "ne-NP",
+      "verification_tier": "human-verified",
+      "verification_status": "human-verified",
+      "license": "CC0-1.0",
+      "redistribution_allowed": true,
+      "record_count": 20,
+      "sha256": "1ca32667350f0827985e53c81102affdf2d1763ee474dfd678d2c30b8731f3ca",
+      "provisional_frequencies": false,
+      "reference_path": "corpus/datasets/human-verified/unicode_normalization.jsonl"
+    },
+    {
+      "dataset_id": "community-romanized-v0",
+      "manifest_path": "corpus/manifests/community-romanized-v0.manifest.json",
+      "dataset_type": "romanized_pair",
+      "locale": "ne-NP",
+      "verification_tier": "human-verified",
+      "verification_status": "unverified-seed",
+      "license": "CC0-1.0",
+      "redistribution_allowed": true,
+      "record_count": 0,
+      "sha256": null,
+      "provisional_frequencies": true,
+      "reference_path": null
+    },
+    {
+      "dataset_id": "community-sentences-v0",
+      "manifest_path": "corpus/manifests/community-sentences-v0.manifest.json",
+      "dataset_type": "sentence_pair",
+      "locale": "ne-NP",
+      "verification_tier": "human-verified",
+      "verification_status": "unverified-seed",
+      "license": "CC0-1.0",
+      "redistribution_allowed": true,
+      "record_count": 0,
+      "sha256": null,
+      "provisional_frequencies": false,
+      "reference_path": null
+    },
+    {
+      "dataset_id": "community-corrections-v0",
+      "manifest_path": "corpus/manifests/community-corrections-v0.manifest.json",
+      "dataset_type": "correction_pair",
+      "locale": "ne-NP",
+      "verification_tier": "human-verified",
+      "verification_status": "unverified-seed",
+      "license": "CC0-1.0",
+      "redistribution_allowed": true,
+      "record_count": 0,
+      "sha256": null,
+      "provisional_frequencies": false,
+      "reference_path": null
+    }
+  ]
+}

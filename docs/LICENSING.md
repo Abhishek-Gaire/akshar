@@ -6,6 +6,11 @@
 
 ---
 
+> [!NOTE]
+> **Remediation Status Update (Phase 1–2 Completed):** Both inherited upstream provenance defects audited below have now been **resolved**:
+> 1. `han.sqlite3` (7.43 MB, conflicting GPL/Apache provenance) and `HanShapeBasedLanguageProvider` were **removed** in Phase 1 (guarded in CI).
+> 2. Unattributed `app/src/main/assets/ime/dict/data.json` was **replaced** in Phase 2 by a reproducibly generated, license-audited SCOWL `en_US` wordlist (`tools/dict-pipeline/build_dictionaries.py`), alongside the verified separable LibreOffice/MPP `ne_NP` (`LGPL-2.1`) 50,000-word Nepali lexicon, both with `PROVENANCE.json`, bundled notices, and AboutLibraries entries. See [docs/CORPUS_GOVERNANCE.md](./CORPUS_GOVERNANCE.md) and [sdk/LICENSING.md](../sdk/LICENSING.md).
+
 ## Epistemic Status Legend
 
 Every statement in this document separates **verified codebase/primary-source facts** from **planned actions and compliance targets**:

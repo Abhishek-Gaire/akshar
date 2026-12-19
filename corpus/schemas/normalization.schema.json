@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akshar.org.np/schemas/corpus/v1/normalization.schema.json",
+  "title": "Akshar Corpus Devanagari Unicode Normalization Reference Record",
+  "description": "Curated, programmatically verifiable Devanagari Unicode normalization reference pair (raw input -> canonical NFC expected output), including codepoint trace and rule classification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "category",
+    "input",
+    "expected",
+    "rule_summary",
+    "verification_tier",
+    "source",
+    "license"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$",
+      "description": "Unique stable identifier for this normalization test vector."
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "nfc_nukta_composition",
+        "nfc_composition_exclusion",
+        "combining_mark_order",
+        "eyelash_ra",
+        "preeti_ikar_order",
+        "chandrabindu_anusvara",
+        "legacy_fake_vowel",
+        "zwj_zwnj_hygiene",
+        "bom_control_strip",
+        "visarga_colon",
+        "half_form_conjunct",
+        "other"
+      ],
+      "description": "Normalization rule category tested by this vector."
+    },
+    "input": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Raw non-canonical or edge-case input string (intentionally exempt from NFC pre-validation)."
+    },
+    "expected": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Expected canonical Unicode NFC output string."
+    },
+    "input_codepoints": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^U\\+[0-9A-F]{4,6}$"
+      },
+      "description": "Explicit Unicode scalar codepoints for input to make visually identical sequences auditable."
+    },
+    "expected_codepoints": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^U\\+[0-9A-F]{4,6}$"
+      },
+      "description": "Explicit Unicode scalar codepoints for expected output."
+    },
+    "rule_summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Concise human-readable explanation of the normalization behavior."
+    },
+    "normalization_scope": {
+      "type": "string",
+      "enum": ["corpus_pipeline", "preeti_composer", "both"],
+      "default": "corpus_pipeline",
+      "description": "Indicates whether this rule is applied by the corpus text normalizer, the Preeti ikar logical-order composer, or both."
+    },
+    "preserve_zwj_zwnj": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when the example specifically tests preservation of valid medial Devanagari ZWJ/ZWNJ."
+    },
+    "dataset_tag": {
+      "type": ["string", "null"],
+      "description": "Release/seed tag (e.g. seed_v1)."
+    },
+    "verification_tier": {
+      "type": "string",
+      "enum": ["human-verified", "imported", "generated", "experimental"]
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "notes": {
+      "type": ["string", "null"]
+    }
+  },
+  "examples": [
+    {
+      "id": "norm-eyelash-ra-001",
+      "category": "eyelash_ra",
+      "input": "गर्‍यो",
+      "expected": "गर्‍यो",
+      "input_codepoints": ["U+0917", "U+0930", "U+094D", "U+200D", "U+092F", "U+094B"],
+      "expected_codepoints": ["U+0917", "U+0930", "U+094D", "U+200D", "U+092F", "U+094B"],
+      "rule_summary": "Preserve medial ZWJ (U+200D) in Nepali eyelash-ra sequence र + ् + ZWJ + य.",
+      "normalization_scope": "both",
+      "preserve_zwj_zwnj": true,
+      "dataset_tag": "seed_v1",
+      "verification_tier": "human-verified",
+      "source": "akshar-unicode-spec-reference",
+      "license": "CC0-1.0"
+    }
+  ]
+}

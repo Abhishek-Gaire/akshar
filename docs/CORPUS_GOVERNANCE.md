@@ -1,0 +1,175 @@
+# Akshar Corpus Governance Policy (`docs/CORPUS_GOVERNANCE.md`)
+
+> **Project:** Akshar (अक्षर) — *Your language. Your keyboard. Your privacy.*  
+> **Scope:** Provenance tiers, open licensing boundaries, PII scrubbing, Devanagari normalization, human verification gates, and offline dictionary package release & rollback lifecycle for `corpus/` and `tools/corpus/`.  
+> **Companion Documents:** [`docs/DATA_SOURCES.md`](DATA_SOURCES.md) · [`docs/LICENSING.md`](LICENSING.md) · [`corpus/README.md`](../corpus/README.md) · [`tools/corpus/README.md`](../tools/corpus/README.md)
+
+---
+
+## 1. Epistemic Truth Policy & Current Inventory
+
+Akshar Corpus follows a strict **Zero-Fabrication Truth Policy**:
+
+1. **No Personal Owner Dictionary Yet:** As of the current baseline, the project owner has **not** provided a personal Nepali dictionary. No dataset in `corpus/` may claim otherwise.
+2. **Provisional Starter Lexicon Clearly Separated:** The Phase 1 starter lexicon inside `core/nepali-linguistics` (`1,575` unique Nepali words + `110` bigrams across `Lexicon*.kt`) is classified as **`generated` / `provisional-generated`** (`akshar-starter-lexicon-v1`). It is a bootstrap fallback only and is **never** counted as human-verified corpus data.
+3. **Imported Third-Party Dictionaries Clearly Separated:** The Phase 2 bundled dictionaries — `mpp-ne-np-v1` (`50,000` Nepali words, `LGPL-2.1-only`) and `scowl-en-us-v1` (`58,000` English words, `SCOWL-Permissive` / `MIT`) — are classified as **`imported` / `imported-upstream-verified`** with `"provisional_frequencies": true` pending future open-corpus frequency calibration.
+4. **Honest Collection Targets:** Long-term community targets (`100k` unique Nepali words, `200k` Romanized pairs, `50k` sentence pairs, `1M` contextual n-grams, `5k` human-verified benchmarks) are always labeled as **adjustable collection targets**, never completed counts. Empty seed manifests (`community-romanized-v0`, `community-sentences-v0`, `community-corrections-v0`) explicitly report `record_count: 0` and `verification_status: "unverified-seed"`.
+
+---
+
+## 2. Dataset Provenance & Verification Tiers
+
+Every dataset manifest (`corpus/schemas/dataset_manifest.schema.json`) and every dataset record MUST declare one of four mutually exclusive trust tiers:
+
+| Tier | Trust Rank | Required `verification_status` | Directory Path | Production Merge Eligibility |
+| :--- | :---: | :--- | :--- | :--- |
+| **`human-verified`** | 4 | `human-verified` *(or `unverified-seed` strictly when `record_count == 0` and `data_file == null`)* | `corpus/datasets/human-verified/` | **Eligible** by default |
+| **`imported`** | 3 | `imported-upstream-verified` | `corpus/datasets/imported/` *(or referenced in `app/src/main/assets/ime/dict/`)* | **Eligible** by default (respecting license boundary) |
+| **`generated`** | 2 | `provisional-generated` | `corpus/datasets/generated/` | **BLOCKED** by default; requires explicit `--include-provisional` |
+| **`experimental`** | 1 | `experimental-draft` | `corpus/datasets/experimental/` | **BLOCKED** by default; never eligible for production releases |
+
+### Non-Negotiable Tier Separation Invariants
+Enforced automatically by `tools/corpus/akshar_corpus.py validate`, `merge`, and `export-package`:
+
+1. **No Silent Promotion:** A `generated` or `experimental` dataset MUST NEVER be labeled `human-verified` or `imported-upstream-verified`, nor placed inside `corpus/datasets/human-verified/`.
+2. **Record-Level Monotonicity:** Every record inside a dataset MUST satisfy `TIER_RANK[record.verification_tier] >= TIER_RANK[manifest.verification_tier]`. A single `generated` record inside a `human-verified` or `imported` JSONL file fails validation.
+3. **Downward Tier Propagation on Merge:** Merging datasets from multiple tiers sets the output manifest's `verification_tier` to the **lowest** contributing tier. Including any provisional source with `--include-provisional` permanently sets `"contains_provisional": true` and downgrades `verification_status` to `provisional-generated` or `experimental-draft`.
+4. **Deterministic Conflict Resolution Precedence:** When merging duplicate keys across approved sources, conflicts resolve deterministically in strict order:
+   1. **Explicit override** (`--override-file`)
+   2. **Higher trust tier** (`human-verified > imported > generated > experimental`)
+   3. **Higher frequency**
+   4. **Deterministic lexicographical tie-breaker** `(source, canonical_json)`
+   - On same-tier non-override vocabulary merges, `flags` bitmasks are OR'd so safety flags (`FLAG_OFFENSIVE = 1`) are never silently dropped.
+
+---
+
+## 3. Licensing Policy & Allowed License Registry
+
+### 3.1 Original Community Contributions (`CC0-1.0`)
+All original vocabulary lists, Romanized pairs, natural/code-mixed sentences, spelling corrections, and normalization test vectors authored for Akshar Corpus are dedicated to the public domain under **`CC0-1.0`** (`SPDX-License-Identifier: CC0-1.0`). Using `CC0-1.0` allows original Nepali linguistic data to be combined cleanly with `Apache-2.0` code, `LGPL-2.1` data packs, academic benchmarks, and downstream open-source keyboards without license incompatibility.
+
+### 3.2 Third-Party Dataset License Preservation
+Imported third-party open-source datasets MUST preserve their exact upstream license, copyright holder attribution, source URL, and cryptographic provenance:
+
+| Allowed License ID | SPDX | Pack Separation & Obligations |
+| :--- | :--- | :--- |
+| `CC0-1.0` | `CC0-1.0` | Unrestricted reuse; preferred default for Akshar community datasets. |
+| `MIT` / `SCOWL-Permissive` | `MIT` | Retain upstream copyright & README notice (e.g. SCOWL `en_US`, IndicCorp aggregate stats). |
+| `BSD-2-Clause` / `BSD-3-Clause` | `BSD-*` | Retain copyright notice and disclaimer. |
+| `Apache-2.0` | `Apache-2.0` | Retain Apache-2.0 license and NOTICE attributions. |
+| `Unicode-3.0` | `Unicode-3.0` | Retain Unicode permission notice (e.g. CLDR Nepali emoji annotations). |
+| `CC-BY-4.0` | `CC-BY-4.0` | Retain required attribution (e.g. Leipzig Corpora statistical lists). |
+| `LGPL-2.1` / `LGPL-2.1-only` / `LGPL-2.1-or-later` | `LGPL-2.1-*` | **Separable Data Pack Required:** Include verbatim LGPL-2.1 text, upstream attribution, and reproducible source recipe (`.dic`/`.aff`). NEVER copy rows into `Apache-2.0` source files. |
+| `CC-BY-SA-4.0` | `CC-BY-SA-4.0` | **Separable Data Pack Required:** Derivative lexical packs retain `CC-BY-SA-4.0` ShareAlike terms and Wikimedia attribution. |
+
+### 3.3 Prohibited Licenses & Public Web-Page Rule
+> [!CAUTION]
+> **Public Nepali Web Pages Are NOT Freely Redistributable:**
+> Being publicly accessible on the internet (Nepali news portals, online magazines, personal blogs, social media posts, public PDFs, or government websites without an explicit open license) does **NOT** grant permission to copy, store, or redistribute text in Akshar Corpus.
+
+The following are **permanently prohibited** and rejected by `akshar_corpus.py validate`:
+- **Non-Commercial / No-Derivatives licenses:** `CC-BY-NC-*`, `CC-BY-ND-*`, `CC-BY-NC-SA-*` (violates Open Source Definition and F-Droid FOSS criteria).
+- **Proprietary / Freeware / Unlicensed sources:** e.g. `Preeti.ttf`, proprietary mobile keyboard databases, unattributed scraped wordlists.
+- **Raw scraped web prose:** Even when training frequency weights from legally cleared corpora (`IndicCorp MIT`, `Leipzig CC-BY-4.0`), Akshar ships **ONLY** aggregated word frequencies and n-gram statistics — NEVER raw crawled web sentences.
+- **Incompatible Copyleft Mixing:** `akshar_corpus.py merge` refuses merging `LGPL-2.1-only` datasets with `CC-BY-SA-4.0` datasets into a single artifact; incompatible copyleft datasets must remain in separate data packs.
+
+---
+
+## 4. Privacy & PII Scrubbing Rules
+
+Akshar is an offline, zero-telemetry Nepali keyboard ecosystem. No personally identifiable information (PII) may enter `corpus/` or any exported dictionary package.
+
+### 4.1 Mandatory Automated PII Rejection (`import` and `validate`)
+Every string field across all dataset types (checked across both ASCII digits `0–9` and Nepali Devanagari digits `०–९`) MUST pass automated PII rejection for:
+1. **Email addresses** (e.g. `name@domain.tld`, `mailto:...`).
+2. **URLs & web handles** (`http://`, `https://`, `ftp://`, `www.*`).
+3. **Phone numbers** (international `+977-...`, `+1 ...`, formatted landlines `01-4412345`, `(555) 123-4567`, 3-group phones, and 10-digit Nepali mobile numbers `98xxxxxxxx` / `97xxxxxxxx` / `96xxxxxxxx` in ASCII or Devanagari digits `९८xxxxxxxx`).
+4. **13–19 digit payment / card / account numbers** (contiguous or space/hyphen-grouped, e.g. `4532-1234-5678-9012`, `४५३२-१२३४-५६७८-९०१२`).
+
+Records failing automated PII screening are rejected during `import` (logged by reason in `*.import_report.json`) and cause `validate` to exit non-zero if present in any committed dataset.
+
+### 4.2 Human PII Review Checklist (Required for Sentences & Benchmarks)
+Automated regexes cannot catch every privacy leak in natural prose. Before promoting any `sentence_pair` or benchmark dataset to `human-verified`, human reviewers MUST verify:
+- No real private individuals' full names paired with personal facts, locations, or contact details (use generic names or well-known public/historical figures only where contextually relevant).
+- No Nepali citizenship numbers (नागरिकता नं.), national ID numbers, passport/license numbers, bank account numbers, or exact home street addresses.
+- No private chat logs, SMS exports, or personal emails submitted without scrubbing and explicit CC0 authorship.
+
+### 4.3 Non-Censorship Offensive Word Policy
+Potentially offensive or sensitive words are marked with bit `0` (`FLAG_OFFENSIVE = 1`) rather than silently deleted:
+- Runtime NLP suppresses bit-`1` entries from unsolicited next-word/autocorrect predictions by default.
+- Users who explicitly type a flagged word are **never** censored or blocked.
+
+---
+
+## 5. Devanagari Unicode Normalization & Orthographic Hygiene
+
+All text stored in `corpus/` (except the intentionally raw `input` test column in `normalization` vectors) MUST satisfy:
+1. **Unicode NFC Canonical Form:** `text == unicodedata.normalize("NFC", text)`.
+   - `न + ़ → ऩ` (`U+0929`), `र + ़ → ऱ` (`U+0931`), `ळ + ़ → ऴ` (`U+0934`) compose under NFC.
+   - Composition-excluded precomposed nukta letters `U+0958..U+095F` (e.g. `क़`, `ड़`) canonicalize to base consonant + `U+093C` (`क + ़`, `ड + ़`), matching Unicode Standard and `DevanagariUnicodeComposer.normalizeDevanagari`.
+2. **Canonical Combining Mark Order:** `nukta (U+093C)` → `virama (U+094D)` / dependent vowel matras → `candrabindu/anusvara/visarga (U+0901..U+0903)` → Vedic marks.
+3. **Legacy Repair:** Fake vowel pairs (`अा→आ`, `अो→ओ`, `अौ→औ`, `अे→ए`, `अै→ऐ`, `एे→ऐ`) and ASCII colons used as visarga (`दु:ख→दुःख`) are repaired at ingestion.
+4. **Conjunct-Aware ZWJ / ZWNJ Hygiene:**
+   - **Preserve** medial `ZWJ (U+200D)` and `ZWNJ (U+200C)` immediately after Devanagari halanta (`U+094D`) before a Devanagari consonant — essential for Nepali eyelash-ra (`गर्‍यो`, `भर्‍याङ`) and explicit halanta (`क्‌ष`).
+   - **Strip** UTF-8 BOM (`U+FEFF`), C0/C1 control characters, zero-width space (`U+200B`), soft hyphen (`U+00AD`), bidi noise, and stray leading/trailing/non-conjunct `ZWJ`/`ZWNJ`.
+5. **Living Orthographic Variants (`FLAG_VARIANT = 2`):**
+   - Widely typed living Nepali spellings (e.g. `तपाई`, `सधैं`, `सन्चै`, `ठिक`, `संग्रह`, `बिचमा`) are retained alongside Nepal Academy standards (`तपाईं`, `सधैँ`, `सञ्चै`, `ठीक`, `सङ्ग्रह`, `बीचमा`) with `flags |= 2` (`LIVING_VARIANT`) and `is_living_variant: true` / `auto_correct_safe: false` in `correction_pair` datasets so Akshar never aggressively overwrites valid living usage.
+
+---
+
+## 6. Human Verification Gates & Contribution Workflow
+
+### 6.1 Submission Gate (All Corpus PRs)
+Every Pull Request adding or updating data under `corpus/` MUST:
+1. Include an explicit license declaration (`CC0-1.0` for original contributions, or verified upstream license + attribution for `imported` datasets).
+2. Include a valid `*.manifest.json` matching `corpus/schemas/dataset_manifest.schema.json` with exact `sha256` and `record_count`, and update `corpus/manifests/catalog.json`.
+3. Pass `python3 -B tools/corpus/akshar_corpus.py validate --corpus-dir corpus` and `python3 -B -m unittest -v tools/corpus/test_corpus.py` with zero errors.
+
+### 6.2 Human Linguistic Review Gates
+| Action | Minimum Human Review Requirement |
+| :--- | :--- |
+| Adding `experimental` or `generated` research dataset | 1 maintainer license + PII audit (never eligible for production merge). |
+| Importing new third-party `imported` open dataset | 1 maintainer legal/license audit against `docs/DATA_SOURCES.md` + reproducible build recipe + SHA-256 pinning. |
+| Adding ≤ 500 records to `human-verified` vocabulary/romanized/correction sets | 1 native Nepali linguistic reviewer inspecting spelling, living-variant flags, NFC, and PII. |
+| Adding > 500 records, sentence corpora, or benchmark suites to `human-verified` | **2 independent native Nepali reviewers** (100% review for benchmarks; ≥ 10% random audit sample with < 1% defect rate for large wordlists; inter-annotator agreement check for corrections/benchmarks). |
+| Promoting any `generated` asset to `human-verified` | **100% line-by-line human audit** by 2 native Nepali reviewers, re-issued under a new `dataset_id` with reviewer metadata. |
+
+### 6.3 Future Owner-Supplied Wordlist Onboarding Path
+When the project owner provides a curated Nepali wordlist in the future (in CSV, TSV, JSON, JSONL, or TXT):
+1. Ingest with `tools/corpus/akshar_corpus.py import` specifying explicit `--license` (e.g. `CC0-1.0`), `--source`, and `--tier`.
+2. Review `<dataset_id>.import_report.json` (PII rejections, invalid script rows, conflicts).
+3. Validate with `akshar_corpus.py validate --manifest ...`.
+4. Merge with approved sources via `akshar_corpus.py merge --allow-tiers human-verified,imported` OR export directly via `akshar_corpus.py export-package` into an `akshar-dict-v1` TSV and feed into `tools/dict-pipeline/build_dictionaries.py --extra-nepali <exported.tsv>`.
+
+---
+
+## 7. Dictionary Package Release, Compatibility & Rollback Lifecycle
+
+Offline dictionary packages exported by `tools/corpus/akshar_corpus.py export-package` follow a strict release and rollback contract governed by `corpus/schemas/dictionary_package.schema.json`.
+
+### 7.1 Required Package Artifacts
+Every release directory MUST contain:
+1. **`akshar_<lang>_<version>.tsv`**: UTF-8 (no BOM), Unix `\n`, `# akshar-dict-v1 locale=<locale> license=<license>` header, 3-column `word<TAB>freq<TAB>flags` sorted strictly by `(-freq, word)`, NFC-valid, quantized `1..255`.
+2. **`package_manifest.json`**:
+   - `version`: Release version string (semver or `akshar_<lang>_vN`).
+   - `source_manifest`: Cryptographic pointer (`dataset_id`, `manifest_sha256`, `dataset_sha256`, `verification_tier`, `contributing_manifests`).
+   - `license` & `license_spdx` & `redistribution_allowed`.
+   - `sha256`: Exact SHA-256 digest of the exported `.tsv` artifact.
+   - `min_engine_version` & `compatibility`: Minimum `core/nepali-linguistics` engine version, `akshar-dict-v1` format, `NFC` guarantee, `1..255` frequency scale, and flags bitmask contract.
+   - `validation_results`: Structured automated gate results (`passed`, `checked_at_utc`, `nfc_valid`, `pii_clean`, `tier_policy_passed`, `duplicate_count`, `invalid_count`, `warnings`, `errors`).
+   - `changelog`: Non-empty list of human-readable release changes.
+   - `rollback_from`: Previous stable package version identifier (or `null` for the initial release).
+
+### 7.2 Release Promotion Gates
+Before shipping a dictionary package in an Akshar release or optional pack update:
+1. `contains_provisional` MUST be `false` (no unverified `generated`/`experimental` records).
+2. `akshar_corpus.py validate --package-manifest <path>/package_manifest.json` MUST pass with `0` errors.
+3. Downstream `tools/dict-pipeline/build_dictionaries.py --verify-only` (when integrated into bundled assets) and linguistics regression tests MUST pass with zero regressions on core Nepali words, eyelash-ra, and living variants.
+4. License notices (`LICENSE_*`, `README_*`, `PROVENANCE.json`, `THIRD_PARTY_NOTICES.md`) MUST match the package's effective license.
+
+### 7.3 Deterministic Rollback Procedure
+If a released dictionary package causes ranking regressions, missing everyday Nepali words, unexpected autocorrect behavior, or a licensing/provenance dispute:
+1. **Identify Rollback Target:** Read `rollback_from` in the faulty release's `package_manifest.json` to locate the exact prior stable package version and its pinned `sha256` + `source_manifest`.
+2. **Verify Prior Artifact Integrity:** Validate the prior package's `package_manifest.json` and `.tsv` SHA-256 via `akshar_corpus.py validate --package-manifest ...` (or rebuild bit-identically from the pinned `source_manifest` commit).
+3. **Publish Hotfix Rollback Release:** Emit a new monotonically increasing package version (e.g. `2.0.1`) whose contents match the verified prior stable dataset, recording `"rollback_from": "<faulty-version>"` and an explicit reason in `changelog`, so offline update clients cleanly replace the faulty package without downgrade errors.
+4. **Post-Mortem Gate:** Add regression vectors for the failure mode to `corpus/datasets/human-verified/` before re-shipping the reverted change.

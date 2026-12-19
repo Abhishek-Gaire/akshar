@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akshar.org.np/schemas/corpus/v1/ngram.schema.json",
+  "title": "Akshar Corpus N-gram Record (Bigram / Trigram)",
+  "description": "Aggregate contextual word bigram (n=2) or trigram (n=3) statistics for next-word prediction and ranking.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "n",
+    "tokens",
+    "frequency",
+    "locale",
+    "verification_tier",
+    "source",
+    "license"
+  ],
+  "properties": {
+    "n": {
+      "type": "integer",
+      "enum": [2, 3],
+      "description": "N-gram order: 2 for bigram, 3 for trigram."
+    },
+    "tokens": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "description": "Ordered sequence of NFC normalized tokens (length must equal n)."
+    },
+    "frequency": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Quantized weight (1..255 when frequency_scale=quantized_255) or raw positive count."
+    },
+    "frequency_scale": {
+      "type": "string",
+      "enum": ["quantized_255", "raw_count"],
+      "default": "quantized_255",
+      "description": "Scale of the frequency integer."
+    },
+    "log_probability": {
+      "type": ["number", "null"],
+      "maximum": 0.0,
+      "description": "Optional natural or base-10 conditional log probability P(w_n | w_1..w_{n-1})."
+    },
+    "provisional_frequency": {
+      "type": "boolean",
+      "default": true,
+      "description": "True when frequency weights are provisional rather than empirically corpus-calibrated."
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$",
+      "description": "Locale tag (e.g. ne-NP, en-US, ne-en)."
+    },
+    "domain": {
+      "type": ["string", "null"],
+      "description": "Optional domain label."
+    },
+    "verification_tier": {
+      "type": "string",
+      "enum": ["human-verified", "imported", "generated", "experimental"],
+      "description": "Provenance trust tier."
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Origin identifier for these aggregate n-gram statistics."
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "description": "SPDX identifier or Akshar allowed license registry key."
+    },
+    "updated_at": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"n": {"const": 2}}
+      },
+      "then": {
+        "properties": {"tokens": {"minItems": 2, "maxItems": 2}}
+      }
+    },
+    {
+      "if": {
+        "properties": {"n": {"const": 3}}
+      },
+      "then": {
+        "properties": {"tokens": {"minItems": 3, "maxItems": 3}}
+      }
+    }
+  ],
+  "examples": [
+    {
+      "n": 2,
+      "tokens": ["तपाईंलाई", "कस्तो"],
+      "frequency": 220,
+      "frequency_scale": "quantized_255",
+      "provisional_frequency": true,
+      "locale": "ne-NP",
+      "verification_tier": "human-verified",
+      "source": "akshar-community-cc0",
+      "license": "CC0-1.0"
+    },
+    {
+      "n": 3,
+      "tokens": ["तपाईंलाई", "कस्तो", "छ"],
+      "frequency": 230,
+      "frequency_scale": "quantized_255",
+      "provisional_frequency": true,
+      "locale": "ne-NP",
+      "verification_tier": "human-verified",
+      "source": "akshar-community-cc0",
+      "license": "CC0-1.0"
+    }
+  ]
+}

@@ -1,108 +1,91 @@
-# Privacy Policy — Akshar (अक्षर)
+# Privacy Policy — Akshar (अक्षर) Ecosystem
 
-**Effective Date:** December 19, 2026 *(Phase 0 — Active Development)*  
+**Effective Date:** December 19, 2026 *(Android Alpha & Ecosystem Foundation)*  
 **Tagline:** *Your language. Your keyboard. Your privacy.*
 
-This document truthfully describes how **Akshar (अक्षर)** handles data today in the actual codebase, as well as the privacy boundaries that govern optional future features. We keep this policy strictly synchronized with actual implementation.
+This document truthfully describes how **Akshar (अक्षर)** — covering **Akshar Keyboard**, **Akshar Engine**, **Akshar Corpus**, **Akshar Lab & Website**, **Akshar Benchmark**, and **Akshar SDK** — handles data in the actual codebase today, as well as the non-negotiable privacy boundaries governing optional features.
 
 ---
 
-## 1. Core Privacy Commitments
+## 1. Non-Negotiable Privacy Commitments
 
-Akshar is built as security-sensitive, privacy-first software. Akshar **never**:
+Akshar treats keyboard software as security-sensitive infrastructure. Akshar **never** silently collects, logs, or uploads:
 
-- Collects, logs, or uploads your keystrokes or typed messages
-- Records passwords, PINs, OTPs, or financial credentials
-- Uploads your clipboard history or personal dictionary to project-owned servers
-- Embeds advertising SDKs, analytics SDKs, or third-party tracking libraries
-- Requires user accounts, registration, or sign-in
-- Sends promotional push notifications
-- Sells, rents, or shares user data
+- Keystrokes or typed sentences
+- Passwords, PINs, OTPs, or financial credentials
+- Clipboard contents or clipboard history
+- Personal dictionary entries or rejection-learning state
+- Private messages, contact lists, or sensitive input-field contents
+- Advertising identifiers, analytics telemetry, or background usage profiling
+
+Akshar requires **no mandatory accounts**, displays **zero advertisements**, sends **zero promotional notifications**, and **never sells, rents, or shares user data**.
 
 ---
 
-## 2. Actual Permissions & Network Behavior Today (Phase 0 Baseline)
+## 2. Actual Android Permissions by Edition
 
-Verified directly from [`app/src/main/AndroidManifest.xml`](app/src/main/AndroidManifest.xml):
+Verified directly from [`app/src/main/AndroidManifest.xml`](app/src/main/AndroidManifest.xml) and [`app/src/full/AndroidManifest.xml`](app/src/full/AndroidManifest.xml):
 
-| Permission | Declared? | Purpose |
-| --- | --- | --- |
-| `android.permission.INTERNET` | **NO (Absent)** | Akshar currently has **zero network access** and zero direct HTTP/socket code. |
-| `android.permission.VIBRATE` | Yes | Optional keypress haptic vibration feedback. |
-| `android.permission.POST_NOTIFICATIONS` | Yes (optional, Android 13+) | Used only for optional crash notifications if the app encounters an error. |
-| `android.permission.RECORD_AUDIO` | **NO (Absent)** | Not requested in Phase 0. Future voice typing will request microphone access strictly on explicit user tap. |
-| `android.permission.CAMERA` | **NO (Absent)** | Not requested in Phase 0. Any future optional avatar feature will operate only in a visible companion screen on explicit opt-in. |
-
-### User-Initiated Browser Links
-Because Akshar has no `INTERNET` permission, clicking external links in Settings (such as the GitHub repository, changelog, or privacy policy) simply hands the URL to your device's web browser via an Android `ACTION_VIEW` intent. No typing data is ever sent.
+| Permission | Strict Offline Edition (`offline`) | Full Edition (`full`) | Purpose |
+| :--- | :--- | :--- | :--- |
+| `android.permission.INTERNET` | **ABSENT (CI-verified)** | **ABSENT today** *(reserved strictly for future opt-in connected features)* | Zero network access in Strict Offline Edition; core typing is 100% offline in both editions. |
+| `android.permission.RECORD_AUDIO` | **ABSENT (CI-verified)** | Declared *(opt-in runtime prompt)* | Used exclusively while the user taps **Speak** in Voice Typing; never used in background or password fields. |
+| `android.permission.VIBRATE` | Declared | Declared | Optional keypress haptic feedback. |
+| `android.permission.POST_NOTIFICATIONS` | Declared | Declared | Optional crash alert notification (Android 13+). |
+| `android.permission.CAMERA` | **ABSENT** | **ABSENT** | Not requested. |
 
 ---
 
 ## 3. Data Stored Locally on Your Device
 
-All data Akshar stores resides locally inside Android's private application sandbox:
+All keyboard data remains strictly inside Android's private application sandbox:
 
-1. **Preferences (`JetPref` DataStore):** Your selected layouts, theme, keyboard height, haptics, and toolbar preferences.
-2. **Clipboard History (Optional, Local Room SQLite DB):**
-   - Disabled or cleared at any time in **Settings → Clipboard**.
-   - Respects Android 13+ `EXTRA_IS_SENSITIVE` metadata (masks sensitive entries and supports automatic expiration).
-   - *Known Phase 0 Audit Item:* Upstream FlorisBoard's clipboard listener currently does not suppress capture during Incognito mode; fixing this is a tracked Phase 1/3 security priority ([docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)).
-   - Never uploaded to any server.
-3. **Personal Dictionary (Local Room SQLite DB):**
-   - Words you explicitly add remain on your device.
-   - *Known Phase 0 Audit Item:* Inherited Android `allowBackup="true"` rules currently include preferences and `floris_user_dictionary` in Android's OS-level backup (`res/xml/backup_rules.xml`), while excluding clipboard history. Before public release, Akshar will exclude learned vocabulary from cloud backups by default in favor of explicit user-controlled local export.
-4. **Emoji History & Pinned Items:** Stored locally and hidden while the device lock screen is active.
-5. **Imported Extensions / Themes (`.flex`):** Stored locally in internal app storage; themes are strictly data-driven JSON stylesheets.
-
----
-
-## 4. Sensitive Fields & Incognito Mode
-
-Akshar detects Android sensitive input flags—including password fields, visible passwords, numeric passwords, PIN fields, and `IME_FLAG_NO_PERSONALIZED_LEARNING`—and supports manual Incognito Mode.
-
-In sensitive fields and Incognito Mode, Akshar's target invariant (enforced across every linguistic and productivity milestone) is:
-- Disable personalized learning and vocabulary adaptation
-- Disable clipboard history capture
-- Disable unsolicited predictions/suggestions where appropriate
-- Disable external translation and online expressive tools
-- Prevent typed text from ever entering logs or persistent storage
+1. **Preferences (`JetPref` DataStore):** Layouts, theme, height, haptics, autocorrection toggle, and toolbar order.
+2. **Clipboard History (Optional, Local Room DB):**
+   - Can be disabled or cleared anytime in **Settings → Clipboard**.
+   - **Hardened sensitive-field suppression:** Clipboard persistence, media URI cloning, and smartbar clipboard suggestions are automatically suppressed in Incognito Mode, `IME_FLAG_NO_PERSONALIZED_LEARNING`, password/PIN fields (`PASSWORD`, `VISIBLE_PASSWORD`, `WEB_PASSWORD`), and whenever clips carry `EXTRA_IS_SENSITIVE` (API 26–32 compatibility & API 33+).
+   - Never uploaded to any server and excluded from Android backups.
+3. **Personal Dictionary & Rejection Learning (Local Room DB + In-Memory Overlay):**
+   - Words and text-expansion shortcuts you explicitly add remain strictly local.
+   - **Excluded from Android cloud backup** in both [`res/xml/backup_rules.xml`](app/src/main/res/xml/backup_rules.xml) and [`res/xml-v31/backup_rules.xml`](app/src/main/res/xml-v31/backup_rules.xml) (explicit local export remains available in Settings).
+   - Correction-undo rejection learning is strictly a no-op during Incognito / private sessions.
+4. **Offline Handwriting & Nepali Utilities:** Pure-Kotlin stroke recognition, Bikram Sambat calendar, snippets, numeral conversion, and Preeti↔Unicode conversion run 100% on-device. Preeti/numeral converters never read sensitive clipboard items.
+5. **Emoji History & Imported Themes (`.flex`):** Stored locally; archive imports enforce strict Zip-Slip and Zip-Bomb limits.
 
 ---
 
-## 5. Optional Future Features & Two Distribution Editions
+## 4. Strict Offline vs. Full Edition & Optional Connected Features
 
-To give privacy-conscious users an enforceable OS-level guarantee, Akshar plans two Android distribution variants ([ADR-0004](docs/adr/0004-distribution-variants-offline-vs-full.md)):
-
-1. **Akshar Strict Offline Edition (F-Droid / Privacy Build):**
-   - **Never declares `android.permission.INTERNET`** in the manifest.
-   - Contains **zero proprietary SDKs** (no Google ML Kit).
-   - 100% of core typing (Traditional Bakaman, Romanized Nepali, Direct Nepali Alphabet, English QWERTY, Unicode composition, offline predictions, autocorrection, personal dictionary, clipboard, text editing, emoji + Nepali emoji search, offline Nepali stickers, text-to-sticker, stylish text, BS calendar/Preeti utilities, Snygg themes) works completely offline.
-
-2. **Akshar Full Edition (Optional Connected Features):**
-   - All online or downloadable features remain **strictly optional, disabled by default, and activated only on explicit user interaction**:
-     - **Voice Typing (`ne-NP`):** Uses Android's installed speech recognition service (`SpeechRecognizer`, typically Google Speech Services). Audio is processed by your chosen system speech provider only while you actively hold/tap the microphone button—never in the background.
-     - **Handwriting Recognition (Optional):** If ML Kit Digital Ink Recognition is enabled, the `ne-NP` model downloads on demand and processes strokes on-device; Google's ML Kit SDK transmits basic diagnostic/API utilization metrics per Google's ML Kit Terms of Service.
-     - **Translation Panel (Optional):** Prefer on-device open-source models (IndicTrans2 MIT / OPUS-MT CC-BY). If you explicitly configure a cloud or self-hosted translation provider, **only the specific text you select or enter for translation** is transmitted—never surrounding conversation or keystrokes.
-     - **GIF Search (Optional, only if an ad-free provider is approved):** Disabled by default; only explicit search queries you type into the GIF search box are sent.
+- **Strict Offline Edition (`offline`):** Never declares `INTERNET` or `RECORD_AUDIO` (enforced by GitHub Actions CI). Receives updated dictionaries strictly through app releases or explicit local user imports — never via automatic network requests.
+- **Full Edition (`full`):** Core typing intelligence, 50k Nepali & 58k English dictionaries, handwriting, clipboard, text editing, and Nepali utilities still run **100% offline**. Optional connected features require explicit user activation:
+  - **Voice Typing (`ne-NP` / `en-US`):** Requests `RECORD_AUDIO` only after displaying a clear privacy notice and only captures audio when the user taps **Speak**. Audio is routed to your device's installed `SpeechRecognizer` service (subject to that provider's policy), immediately stops on password fields or panel dismissal, and is never recorded in the background.
+  - **Future Optional Dictionary Updates (Full Edition only):** Will require explicit user approval and SHA-256 package integrity verification before installation.
 
 ---
 
-## 6. Crash Logs & Bug Reports
+## 5. Ethical Community Contributions (Akshar Lab & Future Keyboard Prompts)
 
-If Akshar crashes, its local crash dialog displays technical stack traces and device metadata so **you** can inspect them before deciding whether to copy and report them. Crash logs are **never** sent automatically. Please review and remove any sensitive information before posting any log publicly.
+### Public Website Contributions (`website/` — Akshar Lab)
+Voluntary linguistic submissions (Romanized pairs, dictionary entries, sentences, verification votes) submitted on the Akshar website are:
+- **Explicitly user-initiated** with an informed consent checkbox explaining public `CC0-1.0` redistribution in **Akshar Corpus**;
+- **Screened by automated PII filters** rejecting emails, phone numbers, card numbers, and obvious secrets before persistence;
+- **Protected against abuse** via Cloudflare Turnstile and sliding-window rate limiting;
+- **Moderated by humans** (`pending → verified / rejected / disputed`) before ever entering Akshar Corpus.
+
+### Future In-Keyboard Contribution Rule (Full Edition Only)
+Akshar will **never** implement background keyboard telemetry for linguistic data collection. If a future Full-edition build offers an optional user-triggered button to contribute a missing word or transliteration to Akshar Lab, it must enforce all six gates before any transmission:
+
+1. Show the **exact text** that would be submitted.
+2. Allow the user to **edit or remove** any information.
+3. Explain clearly how the contribution will be used publicly under **Akshar Corpus**.
+4. Obtain **explicit user consent** for that submission.
+5. **Block submissions** from password, PIN, Incognito, or sensitive input fields.
+6. Run **PII detection and human moderation** prior to inclusion.
 
 ---
 
-## 7. Your Controls & Data Deletion
+## 6. Crash Logs & Your Controls
 
-You remain in complete control of all local data:
-- Clear unpinned or all clipboard history from the Clipboard panel or **Settings → Clipboard**.
-- Reset emoji history in **Settings → Media / Emojis**.
-- Add, edit, delete, export, or reset personal dictionary entries (once wired in Week 2).
-- Disable Android cloud backup or clear all app data at any time via **Android Settings → Apps → Akshar → Storage → Clear data**, or uninstall Akshar to permanently remove all sandboxed data.
+Local crash dialogs let **you** inspect technical stack traces before deciding whether to copy or share them — nothing is uploaded automatically. You can clear clipboard history, personal dictionary entries, emoji history, or all app data at any time via **Settings** or Android App Storage.
 
----
-
-## 8. Contact & Policy Updates
-
-Questions or privacy concerns may be reported privately via [GitHub Security Advisories](https://github.com/Rajsitaula/akshar/security/advisories/new) or publicly in [GitHub Discussions](https://github.com/Rajsitaula/akshar/discussions). Any material change to data handling will be documented in this file and highlighted in release notes prior to release.
+Questions or privacy reports may be filed privately via [GitHub Security Advisories](https://github.com/Rajsitaula/akshar/security/advisories/new).

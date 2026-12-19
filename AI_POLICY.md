@@ -2,7 +2,7 @@
 
 **Built with AI. Maintained by humans. Open to everyone.**
 
-Akshar (अक्षर) is an independent, Apache-2.0-licensed derivative of FlorisBoard and maintains its own contribution and engineering policies. This document defines how Akshar responsibly uses and welcomes AI-assisted development while upholding strict engineering, security, privacy, and licensing standards.
+Akshar (अक्षर) is an independent, Apache-2.0-licensed Nepali language technology ecosystem (including Akshar Keyboard, Akshar Engine, Akshar Corpus, Akshar Lab & Website, Akshar Benchmark, and Akshar SDK) derived on Android from FlorisBoard. This document defines how Akshar responsibly uses and welcomes AI-assisted development while upholding strict engineering, linguistic, security, privacy, and licensing standards.
 
 ---
 
@@ -27,7 +27,8 @@ Every contributor submitting code, tests, linguistic data, layouts, or documenta
    - Licensing and provenance verification (no copied proprietary code, dictionaries, fonts, or incompatible licenses)
 3. **No Unreviewed Low-Effort Submissions:** Pull requests containing fabricated tests, broken builds, unverified dependencies, placeholder UI, or unreviewed agent output will be rejected.
 4. **Honesty in Documentation & Claims:** Do not fabricate benchmark numbers, device test results, or feature availability statuses. Clearly distinguish verified implementation from planned work.
-5. **Linguistic Accuracy:** AI-assisted Nepali dictionaries, transliteration rules, and Bakaman layout changes must still pass automated regression tests and human review by Nepali speakers, linguists, or experienced typists before stable release.
+5. **Linguistic Accuracy & Corpus Integrity:** AI-assisted Nepali dictionaries, transliteration rules, and Bakaman layout changes must pass automated regression tests and human review by Nepali speakers, linguists, or experienced typists before stable release. Automatically generated or provisional vocabulary must remain strictly segregated in the `generated` corpus tier ([docs/CORPUS_GOVERNANCE.md](docs/CORPUS_GOVERNANCE.md)) and must **never** be silently merged into human-verified or production dictionaries.
+6. **Benchmark Honesty:** Never use proprietary keyboard outputs (such as Gboard suggestions) as ground truth or scrape them to build training data, and never fabricate benchmark scores.
 
 ---
 

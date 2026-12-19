@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-akshar_lab}
+      POSTGRES_USER: ${POSTGRES_USER:-akshar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-akshar_dev_change_me}
+    volumes:
+      - akshar_pg_data:/var/lib/postgresql/data
+      - ./db/migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-akshar} -d ${POSTGRES_DB:-akshar_lab}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  website:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOST: 0.0.0.0
+      ORIGIN: ${ORIGIN:-http://localhost:3000}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:3000}
+      PUBLIC_GITHUB_REPO_URL: ${PUBLIC_GITHUB_REPO_URL:-https://github.com/Rajsitaula/akshar}
+      PUBLIC_TURNSTILE_SITE_KEY: ${PUBLIC_TURNSTILE_SITE_KEY:-}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      DATABASE_URL: postgres://${POSTGRES_USER:-akshar}:${POSTGRES_PASSWORD:-akshar_dev_change_me}@postgres:5432/${POSTGRES_DB:-akshar_lab}
+      ADMIN_API_TOKEN: ${ADMIN_API_TOKEN:-}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-}
+
+volumes:
+  akshar_pg_data:

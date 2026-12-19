@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akshar.org.np/schemas/corpus/v1/romanized_pair.schema.json",
+  "title": "Akshar Corpus Romanized-to-Devanagari Pair Record",
+  "description": "Maps a canonical NFC Devanagari Nepali word or phrase to one or more valid real-world Romanized Nepali spellings (e.g. chha, cha, xa -> छ) with per-variant frequencies and usage/context notes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "nepali",
+    "romanized_variants",
+    "verification_tier",
+    "source",
+    "license"
+  ],
+  "properties": {
+    "nepali": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Canonical NFC Devanagari Nepali target word or short phrase."
+    },
+    "romanized_variants": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "One or more valid Romanized spellings used by real Nepali typists for the target Devanagari word.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text"],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9' -]+$",
+            "description": "Romanized Latin-script input sequence (e.g. chha, cha, xa)."
+          },
+          "frequency": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "description": "Relative or corpus frequency for this specific Romanized spelling."
+          },
+          "weight": {
+            "type": ["number", "null"],
+            "minimum": 0.0,
+            "maximum": 1.0,
+            "description": "Optional normalized preference weight in [0.0, 1.0] across variants."
+          },
+          "register": {
+            "type": ["string", "null"],
+            "enum": ["standard", "phonetic", "colloquial", "shorthand", "chat", "legacy", null],
+            "description": "Typing style or register of this Romanized variant."
+          },
+          "context_notes": {
+            "type": ["string", "null"],
+            "description": "Variant-specific disambiguation or usage notes."
+          }
+        }
+      }
+    },
+    "frequency": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Overall word frequency weight (1..255 quantized or raw corpus count)."
+    },
+    "provisional_frequency": {
+      "type": "boolean",
+      "default": true,
+      "description": "True when frequencies are provisional estimates rather than empirical corpus counts."
+    },
+    "context_notes": {
+      "type": ["string", "null"],
+      "description": "Entry-level disambiguation or grammatical context notes (e.g. homographs or sense distinctions)."
+    },
+    "locale": {
+      "type": "string",
+      "default": "ne-NP",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$",
+      "description": "Locale tag (default ne-NP)."
+    },
+    "domain": {
+      "type": ["string", "null"],
+      "description": "Optional domain label (e.g. conversational, formal, geography, food)."
+    },
+    "verification_tier": {
+      "type": "string",
+      "enum": ["human-verified", "imported", "generated", "experimental"],
+      "description": "Provenance trust tier."
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Origin identifier or contributor group."
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "description": "SPDX identifier or Akshar allowed license registry key."
+    },
+    "reviewed_by": {
+      "type": ["string", "null"],
+      "description": "Optional human reviewer identifier."
+    },
+    "updated_at": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$"
+    }
+  },
+  "examples": [
+    {
+      "nepali": "छ",
+      "romanized_variants": [
+        {"text": "chha", "frequency": 240, "register": "phonetic", "context_notes": "Traditional phonetic spelling"},
+        {"text": "cha", "frequency": 250, "register": "colloquial", "context_notes": "Most common everyday Romanized spelling"},
+        {"text": "xa", "frequency": 220, "register": "chat", "context_notes": "Widely used Nepali chat shorthand (x -> छ)"}
+      ],
+      "frequency": 255,
+      "provisional_frequency": true,
+      "context_notes": "Copula verb 'is' (auxiliary) and numeral 'six' (६).",
+      "locale": "ne-NP",
+      "verification_tier": "human-verified",
+      "source": "akshar-community-cc0",
+      "license": "CC0-1.0"
+    }
+  ]
+}

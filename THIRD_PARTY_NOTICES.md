@@ -1,10 +1,10 @@
 # Third-Party Notices
 
-This document records verified third-party software libraries, native crates, and bundled assets present in **Akshar (अक्षर)** as of the Phase 0 baseline (derived from FlorisBoard commit `2a44855c7fcce943a2d3b2092fe45808037ad258`).
+This document records verified third-party software libraries, native crates, linguistic datasets, and bundled assets present in **Akshar (अक्षर)** (derived from FlorisBoard commit `2a44855c7fcce943a2d3b2092fe45808037ad258`).
 
-An interactive view of Android dependency licenses is also built into the companion application under **Settings → About → Third-party licenses** (powered by AboutLibraries).
+An interactive view of Android dependency and dictionary licenses is also built into the companion application under **Settings → About → Third-party licenses** (powered by AboutLibraries).
 
-For full licensing policy, SBOM generation plans, and dataset/model licensing rules, see [docs/LICENSING.md](docs/LICENSING.md) and [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+For full licensing policy, dataset governance, and SDK integration rules, see [docs/LICENSING.md](docs/LICENSING.md), [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md), [docs/CORPUS_GOVERNANCE.md](docs/CORPUS_GOVERNANCE.md), and [sdk/LICENSING.md](sdk/LICENSING.md).
 
 ---
 
@@ -16,9 +16,21 @@ For full licensing policy, SBOM generation plans, and dataset/model licensing ru
 
 ---
 
-## 2. Direct Android & Kotlin Dependencies (`gradle/libs.versions.toml`)
+## 2. Bundled Linguistic Dictionaries & Datasets (`app/src/main/assets/ime/dict/`)
 
-All versions below are verified against the active `2a44855c` baseline (`gradle/libs.versions.toml`). Zero `-SNAPSHOT` dependencies are present.
+All bundled dictionaries are reproducibly built via [`tools/dict-pipeline/build_dictionaries.py`](tools/dict-pipeline/build_dictionaries.py) with verified SHA-256 provenance manifests and AboutLibraries configs (`app/src/main/config/libraries/`).
+
+| Dataset | Path(s) | Upstream Source | Copyright / Author | License | Notes |
+| --- | --- | --- | --- | --- | --- |
+| **Nepali Spellcheck Lexicon (`ne_NP`, 50,000 words)** | `app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.tsv`, `PROVENANCE.json`, `LICENSE_LGPL-2.1.txt`, `README_ne_NP.txt` | LibreOffice Dictionaries (`ne_NP.dic` / `ne_NP.aff`) | Madan Puraskar Pustakalaya (MPP), Nepal | **LGPL-2.1** | Separable runtime-loaded text data asset; full LGPL-2.1 text and README bundled in APK; frequencies provisional |
+| **SCOWL English Wordlist (`en_US`, 58,000 words)** | `app/src/main/assets/ime/dict/en_US/akshar_en_v1.tsv`, `app/src/main/assets/ime/dict/data.json`, `PROVENANCE.json`, `README_en_US.txt` | LibreOffice Dictionaries (`en_US.dic` / `en_US.aff`, SCOWL Size 60) | Kevin Atkinson & SCOWL Contributors | **Permissive (MIT/BSD-style SCOWL)** | Replaced unattributed upstream `ime/dict/data.json`; full `README_en_US.txt` notice bundled in APK |
+| **Akshar Starter Lexicon & Corpus Seeds** | `core/nepali-linguistics/`, `corpus/datasets/human-verified/`, `benchmarks/datasets/` | Akshar Project | The Akshar Contributors | **Apache-2.0** (code/starter) / **CC0-1.0** (seed corpus & benchmarks) | Clearly marked provisional until expanded/verified by Nepali linguists & owner-supplied resources |
+
+---
+
+## 3. Direct Android & Kotlin Multiplatform Dependencies (`gradle/libs.versions.toml`)
+
+All versions are verified against `gradle/libs.versions.toml`. Zero `-SNAPSHOT` dependencies are present.
 
 | Component | Artifact (`group:artifact`) | Version | License | Verification |
 | --- | --- | --- | --- | --- |
@@ -36,7 +48,7 @@ All versions below are verified against the active `2a44855c` baseline (`gradle/
 | **AndroidX Window Core** | `androidx.window:window-core` | `1.5.1` | Apache-2.0 | Verified (AOSP/AndroidX) |
 | **Cache4k** | `io.github.reactivecircus.cache4k:cache4k` | `0.14.0` | Apache-2.0 | Verified via `ReactiveCircus/cache4k` |
 | **Coil 3** | `io.coil-kt.coil3:coil-{compose,gif}` | `3.4.0` | Apache-2.0 | Verified via `coil-kt/coil` (no `coil-network-*` module) |
-| **Kotlin & Reflection** | `org.jetbrains.kotlin:kotlin-reflect` | `2.3.20` | Apache-2.0 | Verified (JetBrains) |
+| **Kotlin, KMP & Reflection** | `org.jetbrains.kotlin:{kotlin-multiplatform,kotlin-reflect,kotlin-test}` | `2.3.20` | Apache-2.0 | Verified (JetBrains) |
 | **KotlinX Coroutines** | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | `1.10.2` | Apache-2.0 | Verified (JetBrains) |
 | **KotlinX Serialization** | `org.jetbrains.kotlinx:kotlinx-serialization-json` | `1.11.0` | Apache-2.0 | Verified (JetBrains) |
 | **MaterialKolor** | `com.materialkolor:material-kolor-android` | `4.1.1` | **MIT** | Verified via `jordond/MaterialKolor` |
@@ -57,40 +69,46 @@ All versions below are verified against the active `2a44855c` baseline (`gradle/
 
 ---
 
-## 3. Native / Rust Dependencies (`:lib:native`)
+## 4. Official Website & Akshar Lab Dependencies (`website/package.json`)
 
-The upstream `:lib:native` module builds `libfl_native.so` via Cargo (`lib/native/src/main/rust/Cargo.toml` and `Cargo.lock`). Because Android's AboutLibraries plugin does not scan Cargo crates automatically, Rust dependencies are tracked explicitly here and in `app/src/main/config/libraries/`.
+The web platform is deployed independently from the mobile keyboards and does not bundle into Android or iOS apps. Direct runtime/build packages (all permissive open-source):
+
+| Component | Package | License | Purpose |
+| --- | --- | --- | --- |
+| **Svelte & SvelteKit** | `svelte`, `@sveltejs/kit`, `@sveltejs/adapter-node`, `@sveltejs/vite-plugin-svelte` | MIT | Web framework & portable Node server adapter |
+| **TypeScript & Vite** | `typescript`, `vite`, `svelte-check` | Apache-2.0 / MIT | Static type checking & bundling |
+| **node-postgres** | `pg`, `@types/pg` | MIT | PostgreSQL client for Akshar Lab persistence |
+| **Vitest** | `vitest` | MIT | Automated engine-parity, validation & API tests |
+
+---
+
+## 5. Native / Rust Dependencies (`:lib:native`)
 
 | Crate | Version | Source | License | Notes |
 | --- | --- | --- | --- | --- |
 | **`jni`** | `0.21.1` | https://github.com/jni-rs/jni-rs | Apache-2.0 OR MIT | Direct dependency for JNI bridge |
-| **Transitive Cargo crates** (`Cargo.lock`) | Locked | crates.io | Permissive (MIT / Apache-2.0 / Unlicense — *confirm via `cargo-deny` / `cargo-about` in CI*) | `bytes`, `cesu8`, `cfg-if`, `combine`, `jni-sys`, `log`, `memchr`, `proc-macro2`, `quote`, `same-file`, `syn`, `thiserror`, `unicode-ident`, `walkdir` |
+| **Transitive Cargo crates** (`Cargo.lock`) | Locked | crates.io | Permissive (MIT / Apache-2.0 / Unlicense) | `bytes`, `cesu8`, `cfg-if`, `combine`, `jni-sys`, `log`, `memchr`, `proc-macro2`, `quote`, `same-file`, `syn`, `thiserror`, `unicode-ident`, `walkdir` |
 
 ---
 
-## 4. Bundled Assets, Icons & Third-Party Code Snippets
+## 6. Bundled Assets, Icons & Third-Party Code Snippets
 
 | Asset / Component | Path(s) | Copyright / Author | License | Status |
 | --- | --- | --- | --- | --- |
-| **Unicode CLDR v48 Emoji Data** | `app/src/main/assets/ime/media/emoji/*.txt` | Copyright © 1991–2026 Unicode, Inc. | **Unicode-3.0** | Verified; explicit notice added to `app/src/main/config/` |
+| **Unicode CLDR v48 Emoji Data** | `app/src/main/assets/ime/media/emoji/*.txt` | Copyright © 1991–2026 Unicode, Inc. | **Unicode-3.0** | Verified; explicit notice in `app/src/main/config/` |
 | **AOSP Drawables & Icon Paths** | `ic_accessibility_one_handed.xml`, `inline_autofill_chip_bg.xml`, `KeyboardForwardDelete.kt` | Copyright 2020–2025 The Android Open Source Project | Apache-2.0 | Verified |
 | **AOSP MIME Comparison Helper** | `ClipboardManager.kt` (`compareMimeTypes`) | The Android Open Source Project | Apache-2.0 | Verified |
 | **Google Material Icons** | Material icons in Compose & drawables | Google Inc. | Apache-2.0 | Verified (`app/src/main/config/libraries/google-material-icons.json`) |
-| **Pictogrammers Material Icons** | `ic_incognito.xml` (Christopher Schreiner), `ic_incognito_off.xml` (nilsfast) | Pictogrammers Icon Group | Apache-2.0 | Verified (`app/src/main/config/libraries/pictogrammers-material-icons.json`) |
+| **Pictogrammers Material Icons** | `ic_incognito.xml`, `ic_incognito_off.xml` | Pictogrammers Icon Group | Apache-2.0 | Verified (`app/src/main/config/libraries/pictogrammers-material-icons.json`) |
 | **Snygg Themes & Keyboard JSON Layouts** | `app/src/main/assets/ime/{theme,keyboard}/` | The FlorisBoard Contributors | Apache-2.0 | Verified |
 | **Contributor Covenant v2.1** | `CODE_OF_CONDUCT.md` | Ethical Source / Contributor Covenant | CC BY 4.0 | Adapted for Akshar |
 | **Roboto Light (Staging Only)** | `fastlane/staging/fonts/Roboto-Light.ttf` | Copyright 2011 The Roboto Project Authors | SIL OFL 1.1 | Upstream screenshot staging only; **not** packaged in APK |
 
 ---
 
-## 5. Upstream Assets Flagged for Audit Remediation (Before Public Release)
+## 7. Completed Upstream Provenance Remediations
 
-Our Phase 0 provenance audit identified two inherited upstream binary/data assets with incomplete or conflicting license provenance. **Neither asset will ship in a public Akshar release without remediation:**
+Both inherited upstream audit items from Phase 0 have been **resolved**:
 
-1. **`app/src/main/assets/ime/languagepack/org.florisboard.hanshapebasedbasicpack/han.sqlite3` (7.43 MB)**
-   - **Issue:** Its `extension.json` declares `"license": "apache-2.0"`, while upstream `LANGUAGEPACKS-CHINESE.md` cites `fcitx5-table-extra` under **GPL-3.0-or-later** and the database contains `cangjielarge`, `boshiamy`, and `zhengma` tables with unclear/conflicting provenance.
-   - **Remediation:** Scheduled for **removal in Phase 1 (Days 2–7)** — eliminates license conflict and reduces APK size by ~7.4 MB.
-
-2. **`app/src/main/assets/ime/dict/data.json` (808 KB)**
-   - **Issue:** Raw JSON list of 49,981 English words with frequency values `128..255` committed upstream without documented source or license provenance.
-   - **Remediation:** Scheduled for **replacement in Phase 2 (Week 2)** with a documented, openly licensed English frequency dictionary (e.g., SCOWL / Wiktionary-derived wordlist) with full provenance recorded in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+1. **`han.sqlite3` (7.43 MB, conflicting GPL/Apache provenance):** **Removed** in Phase 1 along with `HanShapeBasedLanguageProvider.kt`, with CI verification ensuring it cannot re-enter the repository.
+2. **Unattributed `app/src/main/assets/ime/dict/data.json` (808 KB):** **Replaced** in Phase 2 by a reproducibly generated, license-audited SCOWL `en_US` dataset (`tools/dict-pipeline/build_dictionaries.py`) with full `PROVENANCE.json`, `README_en_US.txt`, and AboutLibraries attribution.

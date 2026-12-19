@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akshar.org.np/schemas/corpus/v1/sentence_pair.schema.json",
+  "title": "Akshar Corpus Sentence Pair Record",
+  "description": "Natural Nepali or code-mixed Nepali-English sentence paired with its Romanized input and/or English gloss, strictly PII-scrubbed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "nepali",
+    "code_mixed",
+    "languages",
+    "pii_checked",
+    "verification_tier",
+    "source",
+    "license"
+  ],
+  "anyOf": [
+    {"required": ["romanized"]},
+    {"required": ["english"]}
+  ],
+  "properties": {
+    "id": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "Optional stable unique sentence identifier."
+    },
+    "nepali": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "Canonical NFC Nepali sentence (pure Devanagari or natural Devanagari + English code-mixed tokens)."
+    },
+    "romanized": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "Natural Romanized Nepali (or code-mixed) typing sequence corresponding to the Nepali sentence."
+    },
+    "english": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "Optional natural English translation or gloss."
+    },
+    "code_mixed": {
+      "type": "boolean",
+      "description": "True when the sentence naturally mixes Nepali and English tokens (Nepali-English code-switching)."
+    },
+    "languages": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$"
+      },
+      "description": "BCP-47 language tags present in the sentence (e.g. [\"ne-NP\"] or [\"ne-NP\", \"en-US\"])."
+    },
+    "register": {
+      "type": ["string", "null"],
+      "enum": ["conversational", "formal", "informal", "literary", "news", "technical", "educational", null],
+      "description": "Stylistic register of the sentence."
+    },
+    "domain": {
+      "type": ["string", "null"],
+      "description": "Optional topical domain (e.g. daily-life, travel, office, messaging, education)."
+    },
+    "pii_checked": {
+      "type": "boolean",
+      "description": "True only after passing automated PII filters and (for human-verified records) manual PII inspection."
+    },
+    "verification_tier": {
+      "type": "string",
+      "enum": ["human-verified", "imported", "generated", "experimental"],
+      "description": "Provenance trust tier."
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Origin identifier (never raw scraped proprietary/unlicensed web pages)."
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "description": "SPDX identifier or Akshar allowed license registry key."
+    },
+    "notes": {
+      "type": ["string", "null"],
+      "description": "Optional annotation notes."
+    },
+    "reviewed_by": {
+      "type": ["string", "null"],
+      "description": "Optional human reviewer identifier."
+    },
+    "updated_at": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$"
+    }
+  },
+  "examples": [
+    {
+      "id": "sent-example-001",
+      "nepali": "आजको meeting कति बजे सुरु हुन्छ?",
+      "romanized": "aajako meeting kati baje suru hunchha?",
+      "english": "What time does today's meeting start?",
+      "code_mixed": true,
+      "languages": ["ne-NP", "en-US"],
+      "register": "conversational",
+      "domain": "office",
+      "pii_checked": true,
+      "verification_tier": "human-verified",
+      "source": "akshar-community-cc0",
+      "license": "CC0-1.0"
+    }
+  ]
+}

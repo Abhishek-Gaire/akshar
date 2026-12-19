@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akshar.org.np/schemas/corpus/v1/correction_pair.schema.json",
+  "title": "Akshar Corpus Spelling Mistake & Correction Pair Record",
+  "description": "Documents a common Nepali spelling error and its recommended canonical correction, explicitly distinguishing genuine errors from accepted living orthographic variants.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "mistake",
+    "correction",
+    "error_category",
+    "auto_correct_safe",
+    "verification_tier",
+    "source",
+    "license"
+  ],
+  "properties": {
+    "mistake": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Erroneous or non-standard NFC Devanagari (or Romanized) input form."
+    },
+    "correction": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Canonical target Nepali NFC spelling."
+    },
+    "error_category": {
+      "type": "string",
+      "enum": [
+        "hrasva_dirgha",
+        "sibilant_confusion",
+        "nasalization",
+        "conjunct_halanta",
+        "matra_order",
+        "nukta",
+        "b_v_confusion",
+        "split_merge",
+        "keyboard_typo",
+        "romanized_ambiguity",
+        "legacy_encoding",
+        "other"
+      ],
+      "description": "Linguistic or input error class."
+    },
+    "is_living_variant": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when the input form is an accepted living Nepali orthographic variant (e.g. तपाई vs तपाईं) that must NOT be aggressively auto-corrected away."
+    },
+    "auto_correct_safe": {
+      "type": "boolean",
+      "description": "True only if automatic replacement is unambiguous and is_living_variant is false."
+    },
+    "locale": {
+      "type": "string",
+      "default": "ne-NP",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$"
+    },
+    "context_example": {
+      "type": ["string", "null"],
+      "description": "Optional short PII-free example phrase showing intended usage."
+    },
+    "notes": {
+      "type": ["string", "null"],
+      "description": "Optional orthographic explanation (e.g. Nepal Academy rule reference)."
+    },
+    "verification_tier": {
+      "type": "string",
+      "enum": ["human-verified", "imported", "generated", "experimental"]
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewed_by": {
+      "type": ["string", "null"]
+    },
+    "updated_at": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"is_living_variant": {"const": true}}
+      },
+      "then": {
+        "properties": {"auto_correct_safe": {"const": false}}
+      }
+    }
+  ],
+  "examples": [
+    {
+      "mistake": "नेपालि",
+      "correction": "नेपाली",
+      "error_category": "hrasva_dirgha",
+      "is_living_variant": false,
+      "auto_correct_safe": true,
+      "locale": "ne-NP",
+      "notes": "Dirgha ikar (ी) is standard for नेपाली.",
+      "verification_tier": "human-verified",
+      "source": "akshar-community-cc0",
+      "license": "CC0-1.0"
+    }
+  ]
+}

@@ -1,117 +1,91 @@
 # Contributing to Akshar (अक्षर)
 
-Thank you for your interest in contributing to **Akshar (अक्षर)** — *"Your language. Your keyboard. Your privacy."*
+Thank you for your interest in contributing to the **Akshar (अक्षर) Nepali Language Technology Ecosystem** — *"Your language. Your keyboard. Your privacy."*
 
-Akshar is a community-driven open-source Nepali keyboard built for everyone. We welcome contributions from Android and iOS engineers, Nepali linguists, writers, editors, experienced Bakaman typists, designers, translators, accessibility advocates, security reviewers, and everyday testers.
+We welcome contributions across all six ecosystem pillars from Nepali speakers, linguists, writers, teachers, experienced Bakaman typists, Kotlin/Android/Swift/iOS/SvelteKit/Python developers, designers, translators, security reviewers, and everyday testers.
 
-By participating in this project, you agree to abide by our [Code of Conduct](CODE_OF_CONDUCT.md) and permanent product principles in [GOVERNANCE.md](GOVERNANCE.md).
-
----
-
-## Ways to Contribute
-
-You do not need to write Kotlin or Swift to make Akshar dramatically better:
-
-1. **Nepali Dictionary & Vocabulary Review** — Submit missing Nepali words, inflections, place names, or flag invalid/offensive unsolicited suggestions (must cite original knowledge or legally compatible open sources — never copy proprietary dictionaries or copyrighted archives).
-2. **Romanized Nepali Transliteration** — Report missing phonetic mappings, ambiguous spellings, or poorly ranked candidates using the [Transliteration Issue Template](.github/ISSUE_TEMPLATE/transliteration.yml).
-3. **Traditional Bakaman (बकमान) Layout Validation** — Review key positions, shifted outputs, matras, conjuncts, and mobile ergonomics against muscle memory using the [Bakaman Layout Issue Template](.github/ISSUE_TEMPLATE/bakaman_layout.yml).
-4. **Source Code (Android / KMP / Future iOS)** — Implement layouts, Devanagari Unicode composition, prediction engine components, productivity tools, themes, accessibility improvements, and tests.
-5. **UI Translations** — Help localize Akshar into natural Nepali (`values-ne`) and English directly via pull requests.
-6. **Themes & Original Nepali Stickers** — Design data-driven Snygg themes or create original, openly licensed Nepali cultural sticker packs.
-7. **Testing & Compatibility Reports** — Test alpha/beta APKs on physical Android devices across apps (WhatsApp, Messenger, Chrome, Gmail, Docs, SMS, Banking apps) and report real-world quirks.
-8. **Documentation & Accessibility** — Improve guides, TalkBack descriptions, and developer onboarding docs.
+By participating, you agree to abide by our [Code of Conduct](CODE_OF_CONDUCT.md), [Governance](GOVERNANCE.md), and [AI Policy](AI_POLICY.md).
 
 ---
 
-## Development Setup
+## Ways to Contribute (No Coding Required for Linguistic Work!)
 
-### Prerequisites (Verified Against `gradle/tools.versions.toml`)
-- **JDK:** 17 (Temurin recommended; JVM target 11)
-- **Android SDK:** `compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`, Build Tools `36.0.0`
-- **Android NDK:** `29.0.14206865`
-- **CMake:** `4.1.2` + Ninja
-- **Rust:** `1.93.0` (`rustup` + `cargo` on `PATH`)
-- **Gradle:** `9.4.1` (use `./gradlew`)
-- **RAM:** 16 GB+ recommended for Android Studio / Gradle builds
+1. **Akshar Lab (Community Contributions & Verification)** — Submit Romanized→Nepali pairs (including natural variations like `chha`/`cha`/`xa`), Nepali dictionary words, naturally written Nepali and mixed Nepali–English sentences, or verify pending submissions via `website/` (`/lab`) — see [docs/LAB_MODERATION.md](docs/LAB_MODERATION.md).
+2. **Traditional Bakaman & Romanized Feedback** — Test Android Alpha APKs on your phone and report layout, conjunct, or ranking issues using our [GitHub Issue Templates](https://github.com/Rajsitaula/akshar/issues/new/choose).
+3. **Akshar Corpus & Dictionaries** — Submit legally redistributable datasets with verified provenance and licensing via `tools/corpus/` and `tools/dict-pipeline/` — see [docs/CORPUS_GOVERNANCE.md](docs/CORPUS_GOVERNANCE.md).
+4. **Akshar Benchmark** — Expand human-verified Nepali evaluation cases or run documented physical-device comparisons — see [docs/BENCHMARK_METHODOLOGY.md](docs/BENCHMARK_METHODOLOGY.md).
+5. **Akshar Keyboard & Akshar Engine (Kotlin / Compose / KMP / Swift)** — Improve Romanized accuracy, prediction/autocorrection, Android IME UI/UX, accessibility, or native iOS integration (`app/`, `core/nepali-linguistics/`, `ios/`, `sdk/`).
+6. **Official Website & Akshar Lab (SvelteKit / TypeScript / PostgreSQL)** — Improve UI/UX, bilingual Nepali/English translations, moderation tools, and playground parity (`website/`).
+7. **Themes, Stickers, Translations & Security Reviews** — Craft Snygg themes, original open-licensed Nepali stickers, `values-ne` translations, or security audits.
 
-### Getting Started
+---
+
+## Development Setup by Component
+
+### Android Keyboard & Akshar Engine (`app/`, `core/nepali-linguistics/`)
+Pinned in [`gradle/tools.versions.toml`](gradle/tools.versions.toml): JDK 17 (JVM target 11), Android SDK 36 (`minSdk = 26`), Build Tools `36.0.0`, NDK `29.0.14206865`, CMake `4.1.2`, Rust `1.93.0`, Gradle `9.4.1`.
+
 ```bash
 git clone https://github.com/Rajsitaula/akshar.git
 cd akshar
-git remote add upstream https://github.com/florisboard/florisboard.git
-
-# Build debug APK (installs side-by-side as org.akshar.keyboard.debug)
-./gradlew assembleDebug
-
-# Run unit tests
-./gradlew testDebugUnitTest :lib:kotlin:test
+./gradlew assembleOfflineDebug assembleFullDebug
+./gradlew :core:nepali-linguistics:jvmTest :lib:kotlin:test :app:testOfflineDebugUnitTest
 ```
 
-For reproducible container builds, see [`utils/repr_build/Dockerfile`](utils/repr_build/Dockerfile).
+### iOS KMP Core (`core/nepali-linguistics/`, macOS only — no Android SDK needed)
+```bash
+./gradlew -Pakshar.kmpOnly=true \
+  :core:nepali-linguistics:compileKotlinIosArm64 \
+  :core:nepali-linguistics:iosSimulatorArm64Test \
+  :core:nepali-linguistics:assembleNepaliLinguisticsKitDebugXCFramework
+```
+
+### Dictionary Pipeline, Akshar Corpus & Akshar Benchmark (Python 3.12+ stdlib only)
+```bash
+python3 -B -m unittest -v tools/dict-pipeline/test_pipeline.py
+python3 -B -m unittest -v tools/corpus/test_corpus.py
+python3 benchmarks/tools/check_leakage.py
+python3 -B -m unittest -v benchmarks/tools/test_benchmark.py
+```
+
+### Website & Akshar Lab (`website/`, Node 22+)
+```bash
+cd website && cp .env.example .env && npm ci
+npm run check && npm test && npm run build
+```
 
 ---
 
-## Branching & Parallel Workstreams
+## Coding, Dataset, Licensing & Privacy Standards
 
-Akshar organizes development into 16 independent workstreams tracked in [docs/BACKLOG.md](docs/BACKLOG.md).
+### Code & Architecture
+- Follow official Kotlin coding conventions (`kotlin.code.style=official`) and TypeScript strict mode (`website/`).
+- Keep platform-independent Nepali logic inside `:core:nepali-linguistics` (zero `java.*` / Android SDK imports in `commonMain`).
+- Never commit fake buttons, placeholder functionality claimed as complete, fabricated benchmark numbers, or secrets/signing keys.
 
-- Branch from `main` using clear descriptive prefixes:
-  - `feat/<workstream>-<short-name>`
-  - `fix/<area>-<short-name>`
-  - `lang/<dictionary-or-translit-change>`
-  - `docs/<topic>`
-- Keep pull requests focused on a single module or workstream to prevent overlapping edits.
-- Check [GitHub Discussions](https://github.com/Rajsitaula/akshar/discussions) or [Issues](https://github.com/Rajsitaula/akshar/issues) before starting large work.
+### Licensing & Attribution Compliance
+- **New original source files:** Include `Copyright (C) 2026 The Akshar Contributors` (Apache-2.0 header).
+- **Modified upstream FlorisBoard files:** Preserve all original `The FlorisBoard Contributors` / AOSP copyright headers verbatim and add `Modified 2026 by The Akshar Contributors` directly beneath (Apache-2.0 §4(b)).
+- **Linguistic datasets:** Original Akshar Lab / community contributions use **`CC0-1.0`** where explicitly agreed by contributors; imported third-party datasets must retain their original licenses (`LGPL-2.1`, `SCOWL`, etc.) and provenance manifests. Never copy proprietary dictionaries, Gboard outputs, copyrighted news/books, or proprietary Preeti `.ttf` font files.
 
----
+### Privacy & Security
+- Never add tracking, analytics, advertising SDKs, or background keystroke/telemetry collection.
+- Keep `offline` edition strictly free of `INTERNET` and `RECORD_AUDIO`.
+- Respect Incognito mode, `IME_FLAG_NO_PERSONALIZED_LEARNING`, password/PIN fields, and `EXTRA_IS_SENSITIVE`.
 
-## Coding, Licensing & Privacy Standards
-
-### Code Style & Architecture
-- Follow official Kotlin coding conventions (`kotlin.code.style=official`) and `.editorconfig`.
-- Reuse existing FlorisBoard subsystems where appropriate; avoid introducing duplicate frameworks or unnecessary dependencies.
-- Keep platform-independent Nepali linguistic logic free of Android SDK dependencies so it can be shared with iOS via Kotlin Multiplatform (`:core:nepali-linguistics`).
-- Never commit fake buttons, placeholder predictions, nonfunctional settings, or secrets/signing keys.
-
-### License & Attribution Compliance (Apache License 2.0)
-- **New original files:** Include the Akshar Apache-2.0 copyright header (`Copyright (C) 2026 The Akshar Contributors`).
-- **Modified upstream FlorisBoard files:** **NEVER remove or replace** existing `The FlorisBoard Contributors` or AOSP copyright headers. Add a prominent Apache-2.0 §4(b) modification line directly beneath the original copyright notice:
-  ```kotlin
-  // Modified 2026 by The Akshar Contributors
-  ```
-- **Third-party libraries, datasets, fonts, and models:** Every new dependency or data asset MUST be audited and recorded in `THIRD_PARTY_NOTICES.md`, `docs/LICENSING.md`, and/or `docs/DATA_SOURCES.md` before merging. Never copy proprietary dictionaries, fonts (such as Preeti `.ttf`), artwork, or closed-source code.
-
-### Privacy & Security Requirements
-- Never add tracking, analytics, advertising SDKs, or unsolicited background network requests.
-- Never log typed text, composing buffers, or clipboard contents.
-- Ensure new typing/productivity features respect password fields, PIN fields, `IME_FLAG_NO_PERSONALIZED_LEARNING`, and Incognito mode.
-- Keep all normal typing features 100% functional in the **Strict Offline Edition** (zero `INTERNET` permission).
-
-### AI-Assisted Contributions & Human Accountability
-- **Built with AI. Maintained by humans. Open to everyone.** Akshar openly embraces responsible AI-assisted software development—both human-written and AI-assisted contributions are welcome under [AI_POLICY.md](AI_POLICY.md):
-  - Frontier AI models and autonomous coding agents may be used for implementation, testing, research, and documentation.
-  - The submitting contributor remains 100% accountable for correctness, review, automated tests, security/privacy checks, and licensing compliance.
-  - Contributors must **never** expose credentials, signing keys, or private user data to AI services.
-  - Unreviewed or low-effort submissions with broken builds, fabricated results, or placeholder functionality will be rejected.
-- **Respecting Upstream FlorisBoard's Independent Policy:** Upstream [FlorisBoard](https://github.com/florisboard/florisboard) enforces its own human-only [upstream AI Policy](https://github.com/florisboard/florisboard/blob/main/AI_POLICY.md) (preserved in Git history at `2a44855c`). AI-generated contributions must **never** be submitted upstream to `florisboard/florisboard` in violation of its policy; any contribution sent upstream must be authored purely by a human. See [AI_POLICY.md](AI_POLICY.md) and [docs/UPSTREAM.md](docs/UPSTREAM.md).
+### AI-Assisted Contributions
+- **Built with AI. Maintained by humans. Open to everyone.** Both human-written and AI-assisted contributions are welcome under [AI_POLICY.md](AI_POLICY.md).
+- Contributors remain 100% accountable for review, automated tests, security/privacy checks, and licensing compliance.
+- Never silently merge unverified AI-generated vocabulary into production dictionaries.
+- Never submit AI-generated PRs upstream to `florisboard/florisboard` in violation of FlorisBoard's independent [upstream AI Policy](https://github.com/florisboard/florisboard/blob/main/AI_POLICY.md).
 
 ---
 
 ## Pull Request Checklist
 
-Before opening a pull request, verify:
-
-- [ ] Code builds cleanly (`./gradlew assembleDebug`) and passes unit tests (`./gradlew testDebugUnitTest`).
-- [ ] Every new/changed feature includes appropriate automated tests (including Devanagari Unicode or layout tests where relevant).
-- [ ] Original upstream copyright headers are preserved and modified files carry modification notices.
-- [ ] No secrets, signing keys, API keys, or personal data are committed.
-- [ ] Privacy, accessibility (TalkBack labels), and offline-first invariants are respected.
-- [ ] Relevant documentation (`README.md`, `ROADMAP.md`, `docs/`, `CHANGELOG.md`) is updated to match actual behavior.
-
----
-
-## Bug Reports & Privacy Reminder
-
-When filing bugs or linguistic issues:
-- Use the matching template at [Issues → New Issue](https://github.com/Rajsitaula/akshar/issues/new/choose).
-- **Never include passwords, OTPs, personal messages, or private typing history** in screenshots, issue descriptions, or crash logs.
+- [ ] Relevant CI checks pass locally or in GitHub Actions (Android/KMP, Corpus/Benchmark Python tests, and/or Website `check`/`test`/`build`).
+- [ ] Automated regression tests cover new/changed behavior.
+- [ ] Upstream copyright headers preserved and modification notices added where applicable.
+- [ ] Dataset provenance, licensing, and `THIRD_PARTY_NOTICES.md` updated for any new library or data source.
+- [ ] Zero secrets, signing keys, PII, or private typing data committed.
+- [ ] Documentation (`README.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `CHANGELOG.md`) stays synchronized with actual implementation.

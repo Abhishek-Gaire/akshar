@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akshar.org.np/schemas/corpus/v1/vocabulary.schema.json",
+  "title": "Akshar Corpus Vocabulary Record",
+  "description": "A single normalized vocabulary entry (Nepali Devanagari, English, or code-switch token) with frequency, flag bitmask, and strict provenance metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "word",
+    "locale",
+    "frequency",
+    "flags",
+    "verification_tier",
+    "source",
+    "license"
+  ],
+  "properties": {
+    "word": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Canonical Unicode NFC normalized word token (valid medial ZWJ/ZWNJ allowed in Devanagari conjunct contexts such as eyelash-ra)."
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$",
+      "description": "BCP-47 locale tag (e.g. ne-NP, en-US)."
+    },
+    "script": {
+      "type": "string",
+      "enum": ["Deva", "Latn", "Mixed"],
+      "description": "ISO 15924 script identifier for the entry."
+    },
+    "frequency": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 255,
+      "description": "Quantized 1..255 frequency weight compatible with akshar-dict-v1 TSV packages."
+    },
+    "corpus_count": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Optional raw unquantized corpus occurrence count when calibrated from an open text corpus."
+    },
+    "provisional_frequency": {
+      "type": "boolean",
+      "default": true,
+      "description": "True when frequency is provisional/heuristic rather than empirically calibrated from a verified open corpus."
+    },
+    "flags": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Bitmask flags: 0=standard, 1=OFFENSIVE_OR_NOSUGGEST (suppress unsolicited suggestions without censoring explicit typing), 2=LIVING_VARIANT (accepted secondary living orthographic variant)."
+    },
+    "verification_tier": {
+      "type": "string",
+      "enum": ["human-verified", "imported", "generated", "experimental"],
+      "description": "Provenance trust tier. Generated and experimental records must never masquerade as human-verified."
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Origin identifier or attribution label for this vocabulary record."
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "description": "SPDX identifier or Akshar allowed license registry key (e.g. CC0-1.0, LGPL-2.1-only, MIT, Apache-2.0)."
+    },
+    "pos": {
+      "type": ["string", "null"],
+      "enum": ["noun", "verb", "adj", "adv", "pron", "postp", "conj", "interj", "num", "part", "propn", "other", null],
+      "description": "Optional coarse part-of-speech tag."
+    },
+    "lemma": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "Optional dictionary root/lemma form."
+    },
+    "standard_form": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "When flags includes LIVING_VARIANT (2), points to the corresponding Nepal Academy standard form (e.g. तपाईं for तपाई)."
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "description": "Optional list of known orthographic variants."
+    },
+    "domain": {
+      "type": ["string", "null"],
+      "description": "Optional domain label (e.g. general, geography, formal, conversational, technology, culture)."
+    },
+    "notes": {
+      "type": ["string", "null"],
+      "description": "Optional linguistic or provenance notes."
+    },
+    "reviewed_by": {
+      "type": ["string", "null"],
+      "description": "Optional reviewer handle or identifier for human-verified records."
+    },
+    "updated_at": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$",
+      "description": "Optional UTC ISO-8601 date or timestamp."
+    }
+  },
+  "examples": [
+    {
+      "word": "तपाईं",
+      "locale": "ne-NP",
+      "script": "Deva",
+      "frequency": 254,
+      "provisional_frequency": true,
+      "flags": 0,
+      "verification_tier": "human-verified",
+      "source": "akshar-community-cc0",
+      "license": "CC0-1.0",
+      "pos": "pron",
+      "variants": ["तपाईँ", "तपाई"],
+      "domain": "general"
+    }
+  ]
+}

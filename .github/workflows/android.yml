@@ -9,25 +9,29 @@ on:
 
 jobs:
   compliance-and-specs:
-    name: Docs, JSON Specs & Privacy Checks
+    name: Docs, Privacy, Dictionary Pipeline, Corpus & Benchmark Checks
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Verify required license and attribution files
+      - name: Verify required license, governance and ecosystem files
         run: |
-          for f in LICENSE NOTICE THIRD_PARTY_NOTICES.md AI_POLICY.md PRIVACY.md SECURITY.md CONTRIBUTING.md CODE_OF_CONDUCT.md GOVERNANCE.md ROADMAP.md README.md; do
+          for f in LICENSE NOTICE THIRD_PARTY_NOTICES.md AI_POLICY.md PRIVACY.md SECURITY.md CONTRIBUTING.md CODE_OF_CONDUCT.md GOVERNANCE.md ROADMAP.md ARCHITECTURE.md README.md CHANGELOG.md; do
             test -s "$f" || { echo "Missing required file: $f"; exit 1; }
           done
           grep -q "Apache License" LICENSE
           grep -q "FlorisBoard" NOTICE
           grep -q "FlorisBoard" README.md
 
-      - name: Verify base manifest has zero INTERNET permission and han.sqlite3 is removed
+      - name: Verify base manifest has zero INTERNET/RECORD_AUDIO and han.sqlite3 is removed
         run: |
           if grep -q "android.permission.INTERNET" app/src/main/AndroidManifest.xml; then
             echo "ERROR: Unexpected INTERNET permission found in base AndroidManifest.xml"
+            exit 1
+          fi
+          if grep -q "android.permission.RECORD_AUDIO" app/src/main/AndroidManifest.xml; then
+            echo "ERROR: Unexpected RECORD_AUDIO permission found in base AndroidManifest.xml"
             exit 1
           fi
           if [ -e app/src/main/assets/ime/languagepack/org.florisboard.hanshapebasedbasicpack/han.sqlite3 ]; then
@@ -35,21 +39,24 @@ jobs:
             exit 1
           fi
 
-      - name: Validate JSON specifications, layouts, themes, and AboutLibraries configs
+      - name: Validate JSON specs, layouts, themes, AboutLibraries, dictionary provenance, corpus & benchmarks
         run: |
           python3 - <<'PY'
-          import glob, json, sys
+          import glob, json
           files = (
               glob.glob("specs/**/*.json", recursive=True)
               + glob.glob("app/src/main/config/**/*.json", recursive=True)
               + glob.glob("app/src/main/assets/ime/keyboard/**/*.json", recursive=True)
               + glob.glob("app/src/main/assets/ime/theme/**/*.json", recursive=True)
+              + glob.glob("app/src/main/assets/ime/dict/**/*.json", recursive=True)
+              + glob.glob("corpus/**/*.json", recursive=True)
+              + glob.glob("benchmarks/**/*.json", recursive=True)
           )
           assert files, "No JSON files found to validate"
-          for path in sorted(files):
+          for path in sorted(set(files)):
               with open(path, "r", encoding="utf-8") as fh:
                   json.load(fh)
-          print(f"OK: Validated {len(files)} JSON files.")
+          print(f"OK: Validated {len(set(files))} JSON files.")
           PY
 
       - name: Validate relative Markdown links in root docs
@@ -57,9 +64,9 @@ jobs:
           python3 - <<'PY'
           import os, re, sys
           docs = [
-              "README.md", "ROADMAP.md", "CONTRIBUTING.md", "AI_POLICY.md",
-              "PRIVACY.md", "SECURITY.md", "GOVERNANCE.md", "THIRD_PARTY_NOTICES.md",
-              "AUTHORS.md", "CHANGELOG.md",
+              "README.md", "ARCHITECTURE.md", "ROADMAP.md", "CONTRIBUTING.md",
+              "AI_POLICY.md", "PRIVACY.md", "SECURITY.md", "GOVERNANCE.md",
+              "THIRD_PARTY_NOTICES.md", "AUTHORS.md", "CHANGELOG.md",
           ]
           link_re = re.compile(r'\[[^\]]+\]\(([^)#\s]+)')
           missing = []
@@ -80,6 +87,21 @@ jobs:
               sys.exit(1)
           print("All root Markdown relative links verified.")
           PY
+
+      - name: Verify bundled open dictionaries & dictionary pipeline unit tests
+        run: |
+          python3 tools/dict-pipeline/build_dictionaries.py --verify-only
+          python3 -B -m unittest -v tools/dict-pipeline/test_pipeline.py
+
+      - name: Verify Akshar Corpus schemas, manifests & CLI unit tests
+        run: |
+          python3 -B tools/corpus/akshar_corpus.py validate --corpus-dir corpus
+          python3 -B -m unittest -v tools/corpus/test_corpus.py
+
+      - name: Verify Akshar Benchmark seed datasets, leakage checks & unit tests
+        run: |
+          python3 benchmarks/tools/check_leakage.py
+          python3 -B -m unittest -v benchmarks/tools/test_benchmark.py
 
   android-build-and-test:
     name: Build Offline & Full APKs + KMP & Android Unit Tests
@@ -116,25 +138,33 @@ jobs:
           rustup default 1.93.0
           rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
 
-      - name: Run Shared KMP Nepali Linguistics & Kotlin Unit Tests
+      - name: Run Shared KMP Akshar Engine & Kotlin Unit Tests
         run: ./gradlew :core:nepali-linguistics:jvmTest :lib:kotlin:test
 
       - name: Build Strict Offline & Full Debug APKs
         run: ./gradlew assembleOfflineDebug assembleFullDebug
 
-      - name: Run Android App Unit Tests
-        run: ./gradlew :app:testOfflineDebugUnitTest
+      - name: Run Android App Unit Tests (Offline & Full)
+        run: ./gradlew :app:testOfflineDebugUnitTest :app:testFullDebugUnitTest
 
-      - name: Verify Strict Offline merged AndroidManifest has zero INTERNET permission
+      - name: Verify Strict Offline merged manifest has zero INTERNET & zero RECORD_AUDIO
         run: |
-          MERGED=$(find app/build/intermediates/merged_manifests/offlineDebug -name AndroidManifest.xml | head -n 1)
-          echo "Checking merged Offline manifest: $MERGED"
-          test -n "$MERGED"
-          if grep -q "android.permission.INTERNET" "$MERGED"; then
+          MERGED_OFFLINE=$(find app/build/intermediates/merged_manifests/offlineDebug -name AndroidManifest.xml | head -n 1)
+          echo "Checking merged Offline manifest: $MERGED_OFFLINE"
+          test -n "$MERGED_OFFLINE"
+          if grep -q "android.permission.INTERNET" "$MERGED_OFFLINE"; then
             echo "ERROR: Transitive INTERNET permission detected in Strict Offline debug manifest!"
             exit 1
           fi
-          echo "Verified: zero INTERNET permission in merged Strict Offline debug APK."
+          if grep -q "android.permission.RECORD_AUDIO" "$MERGED_OFFLINE"; then
+            echo "ERROR: RECORD_AUDIO permission detected in Strict Offline debug manifest!"
+            exit 1
+          fi
+          MERGED_FULL=$(find app/build/intermediates/merged_manifests/fullDebug -name AndroidManifest.xml | head -n 1)
+          echo "Checking merged Full manifest: $MERGED_FULL"
+          test -n "$MERGED_FULL"
+          grep -q "android.permission.RECORD_AUDIO" "$MERGED_FULL"
+          echo "Verified: Strict Offline has zero INTERNET & zero RECORD_AUDIO; Full declares RECORD_AUDIO."
 
       - name: Upload Strict Offline Debug APK
         uses: actions/upload-artifact@v4
@@ -147,3 +177,50 @@ jobs:
         with:
           name: akshar-full-debug-apk
           path: app/build/outputs/apk/full/debug/app-full-debug.apk
+
+  ios-kmp-verify:
+    name: Verify Shared Akshar Engine KMP Build & Tests on iOS (macOS)
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: 17
+          distribution: temurin
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: true
+
+      - name: Compile iosArm64, run iosSimulatorArm64Test & link NepaliLinguisticsKit framework
+        run: |
+          ./gradlew -Pakshar.kmpOnly=true \
+            :core:nepali-linguistics:compileKotlinIosArm64 \
+            :core:nepali-linguistics:iosSimulatorArm64Test \
+            :core:nepali-linguistics:linkDebugFrameworkIosSimulatorArm64
+
+  website-and-lab-ci:
+    name: Official Akshar Website & Lab (SvelteKit Check, Tests & Build)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: Install, Typecheck, Test & Build Website
+        working-directory: website
+        run: |
+          npm ci
+          npm run check
+          npm test
+          npm run build
