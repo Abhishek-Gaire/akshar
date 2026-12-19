@@ -47,6 +47,7 @@ on:
       - 'benchmarks/datasets/MANIFEST.json'
       - '.github/release-notes/**'
       - 'scripts/wiki/**'
+      - 'scripts/project/config.json'
       - '.github/workflows/wiki-sync.yml'
   release:
     types: [ published, edited ]
@@ -86,6 +87,7 @@ jobs:
       - name: Generate deterministic Wiki staging tree
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
         run: |
           python3 scripts/wiki/generate.py \
             --repo-root . \

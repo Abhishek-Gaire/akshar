@@ -526,14 +526,100 @@ def fetch_github_json(url: str, token: str | None) -> Any | None:
         return None
 
 
-def fetch_github_live_data(repository: str) -> dict[str, Any]:
+def fetch_github_project_v2(
+    owner: str,
+    project_title: str,
+    token: str | None,
+) -> dict[str, Any] | None:
+    if not token:
+        return None
+    query = """
+    query($login: String!) {
+      user(login: $login) {
+        projectsV2(first: 20) {
+          nodes {
+            id
+            number
+            title
+            url
+            public
+            items(first: 100) {
+              totalCount
+              nodes {
+                content {
+                  ... on Issue {
+                    number
+                    state
+                  }
+                }
+                fieldValueByName(name: "Status") {
+                  ... on ProjectV2ItemFieldSingleSelectValue {
+                    name
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    """
+    payload = json.dumps({"query": query, "variables": {"login": owner}}).encode("utf-8")
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json; charset=utf-8",
+        "User-Agent": "Akshar-Wiki-Generator/1.0",
+    }
+    req = urllib.request.Request("https://api.github.com/graphql", data=payload, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            if getattr(resp, "status", 200) != 200:
+                return None
+            parsed = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError, OSError):
+        return None
+
+    if not isinstance(parsed, dict) or parsed.get("errors"):
+        return None
+    nodes = (((parsed.get("data") or {}).get("user") or {}).get("projectsV2") or {}).get("nodes") or []
+    matched = next(
+        (n for n in nodes if isinstance(n, dict) and str(n.get("title") or "") == project_title),
+        None,
+    )
+    if not matched:
+        return None
+
+    items_conn = matched.get("items") or {}
+    item_nodes = items_conn.get("nodes") or []
+    status_counts: dict[str, int] = {}
+    for node in item_nodes:
+        if not isinstance(node, dict):
+            continue
+        fv = node.get("fieldValueByName") or {}
+        st_name = str(fv.get("name") or "Unassigned")
+        status_counts[st_name] = status_counts.get(st_name, 0) + 1
+
+    return {
+        "number": int(matched.get("number") or 0),
+        "title": str(matched.get("title") or project_title),
+        "url": str(matched.get("url") or f"https://github.com/users/{owner}/projects"),
+        "public": bool(matched.get("public", False)),
+        "total_items": int(items_conn.get("totalCount") or len(item_nodes)),
+        "status_counts": status_counts,
+    }
+
+
+def fetch_github_live_data(repository: str, project_title: str = "Akshar - Development & Ecosystem") -> dict[str, Any]:
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("WIKI_PUSH_TOKEN") or None
+    project_token = os.environ.get("PROJECT_TOKEN") or None
     live: dict[str, Any] = {
         "fetched": False,
         "releases": [],
         "latest_ci": None,
         "milestones": [],
         "issue_stats": None,
+        "project_v2": None,
     }
 
     releases_raw = fetch_github_json(
@@ -654,6 +740,9 @@ def fetch_github_live_data(repository: str) -> dict[str, Any]:
             "good_first_issues": good_first,
             "help_wanted": help_wanted,
         }
+
+    owner = repository.split("/", 1)[0] if "/" in repository else "Rajsitaula"
+    live["project_v2"] = fetch_github_project_v2(owner, project_title, project_token)
     return live
 
 
@@ -699,10 +788,24 @@ def collect_repo_facts(
     changelog_sections = extract_changelog_sections(repo_root / "CHANGELOG.md", max_sections=2)
     git_meta = read_git_meta(repo_root)
 
+    project_cfg_path = repo_root / "scripts" / "project" / "config.json"
+    project_cfg = load_json(project_cfg_path) if project_cfg_path.is_file() else {}
+    project_title = str((project_cfg.get("project") or {}).get("name") or "Akshar - Development & Ecosystem")
+
     github_live = (
-        fetch_github_live_data(str(manifest.get("repository", "Rajsitaula/akshar")))
+        fetch_github_live_data(
+            str(manifest.get("repository", "Rajsitaula/akshar")),
+            project_title=project_title,
+        )
         if fetch_github_api
-        else {"fetched": False, "releases": [], "latest_ci": None, "milestones": [], "issue_stats": None}
+        else {
+            "fetched": False,
+            "releases": [],
+            "latest_ci": None,
+            "milestones": [],
+            "issue_stats": None,
+            "project_v2": None,
+        }
     )
 
     return {
@@ -807,6 +910,12 @@ def render_blocks(facts: dict[str, Any], repo_root: Path) -> dict[str, str]:
         ci_url = latest_ci["html_url"] or f"{repo_url}/actions/workflows/android.yml"
         home_rows.append(
             f"| **Latest `Akshar CI` (`main`)** | [`{latest_ci['conclusion']}`]({ci_url}) at `{latest_ci['head_sha']}` ({latest_ci['created_at']}) | {link('.github/workflows/android.yml', '`Akshar CI`')} |"
+        )
+    project_v2 = facts["github_live"].get("project_v2")
+    if isinstance(project_v2, dict) and project_v2.get("url"):
+        vis_label = "Public" if project_v2.get("public") else "Private"
+        home_rows.append(
+            f"| **GitHub Project Board** | [{project_v2['title']}]({project_v2['url']}) ({vis_label}, {project_v2['total_items']} tracked item(s)) | {link('docs/PROJECT_MANAGEMENT.md', '`PROJECT_MANAGEMENT.md`')} |"
         )
     home_rows.extend(
         [
@@ -1035,6 +1144,32 @@ def render_blocks(facts: dict[str, Any], repo_root: Path) -> dict[str, str]:
         dp_lines.append(
             f"| **Tracked Open Issues** | {issue_stats['open_issues_total']}{plus} open ({issue_stats['release_blockers']} `release-blocker`, {issue_stats['good_first_issues']} `good first issue`, {issue_stats['help_wanted']} `help wanted`) | [GitHub Issues]({repo_url}/issues) |"
         )
+    if isinstance(project_v2, dict) and project_v2.get("url"):
+        vis_label = "Public" if project_v2.get("public") else "Private"
+        dp_lines.append(
+            f"| **Central GitHub Project** | [{project_v2['title']}]({project_v2['url']}) ({vis_label}, {project_v2['total_items']} enrolled items) | {link('docs/PROJECT_MANAGEMENT.md', '`PROJECT_MANAGEMENT.md`')} |"
+        )
+        status_order = ["Backlog", "Ready", "In Progress", "Review", "Testing", "Blocked", "Done", "Deferred"]
+        counts = project_v2.get("status_counts") or {}
+        ordered_statuses = [s for s in status_order if s in counts] + sorted(
+            s for s in counts if s not in status_order
+        )
+        if ordered_statuses:
+            dp_lines.extend(
+                [
+                    "",
+                    f"### GitHub Project Board Snapshot ([{project_v2['title']}]({project_v2['url']}))",
+                    "",
+                    "| Project Status | Items |",
+                    "| :--- | ---: |",
+                ]
+            )
+            for st in ordered_statuses:
+                dp_lines.append(f"| `{st}` | {counts[st]} |")
+            dp_lines.append("")
+            dp_lines.append(
+                "*Note: Project status counts reflect tracked GitHub work items and never replace physical-device QA or human linguistic sign-off.*"
+            )
     milestones = facts["github_live"].get("milestones") or []
     if milestones:
         dp_lines.extend(
@@ -1433,6 +1568,12 @@ def render_footer_body(manifest: dict[str, Any], facts: dict[str, Any], repo_roo
         if git.full_sha != "unknown"
         else "local workspace"
     )
+    project_v2 = facts["github_live"].get("project_v2")
+    project_link = (
+        f"[Project Board]({project_v2['url']})"
+        if isinstance(project_v2, dict) and project_v2.get("url")
+        else f"[Projects]({repo_url}/projects)"
+    )
     lines = [
         "---",
         f"**{manifest.get('project', 'Akshar (अक्षर)')}** - *{manifest.get('tagline', 'Your language. Your keyboard. Your privacy.')}*",
@@ -1441,7 +1582,7 @@ def render_footer_body(manifest: dict[str, Any], facts: dict[str, Any], repo_roo
             [
                 f"[GitHub Repository]({repo_url})",
                 f"[Releases]({repo_url}/releases)",
-                f"[Projects]({repo_url}/projects)",
+                project_link,
                 f"[Milestones]({repo_url}/milestones)",
                 f"[Issues]({repo_url}/issues)",
                 f"[Discussions]({repo_url}/discussions)",

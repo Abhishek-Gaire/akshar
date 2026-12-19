@@ -340,6 +340,41 @@ class TestGenerateWiki(unittest.TestCase):
                 self.close()
 
         def _fake_urlopen(req: Any, timeout: int = 10) -> _FakeResp:
+            if "/graphql" in req.full_url:
+                return _FakeResp(
+                    json.dumps(
+                        {
+                            "data": {
+                                "user": {
+                                    "projectsV2": {
+                                        "nodes": [
+                                            {
+                                                "id": "PVT_test_1",
+                                                "number": 1,
+                                                "title": "Akshar - Development & Ecosystem",
+                                                "url": "https://github.com/users/Rajsitaula/projects/1",
+                                                "public": True,
+                                                "items": {
+                                                    "totalCount": 2,
+                                                    "nodes": [
+                                                        {
+                                                            "content": {"number": 1, "state": "OPEN"},
+                                                            "fieldValueByName": {"name": "Ready"},
+                                                        },
+                                                        {
+                                                            "content": {"number": 2, "state": "OPEN"},
+                                                            "fieldValueByName": {"name": "Blocked"},
+                                                        },
+                                                    ],
+                                                },
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    ).encode("utf-8")
+                )
             if "/releases" in req.full_url:
                 return _FakeResp(json.dumps(fake_releases).encode("utf-8"))
             if "/milestones" in req.full_url:
@@ -369,24 +404,30 @@ class TestGenerateWiki(unittest.TestCase):
                 )
             return _FakeResp(json.dumps({"workflow_runs": []}).encode("utf-8"))
 
-        with mock.patch("urllib.request.urlopen", side_effect=_fake_urlopen):
-            live = generate.fetch_github_live_data("Rajsitaula/akshar")
-            self.assertTrue(live["fetched"])
-            self.assertEqual(len(live["releases"]), 1)
-            self.assertEqual(live["releases"][0]["tag"], "v0.2.0-alpha.1")
-            asset_names = [a["name"] for a in live["releases"][0]["assets"]]
-            self.assertEqual(asset_names, ["akshar-v0.2.0-alpha.1-offline-debug.apk"])
-            self.assertEqual(len(live["milestones"]), 1)
-            self.assertEqual(live["milestones"][0]["title"], "Milestone 1 - Foundation")
-            self.assertEqual(live["issue_stats"]["open_issues_total"], 2)
-            self.assertEqual(live["issue_stats"]["release_blockers"], 1)
-            self.assertEqual(live["issue_stats"]["good_first_issues"], 1)
+        with mock.patch.dict(os.environ, {"PROJECT_TOKEN": "test_project_token"}, clear=False):
+            with mock.patch("urllib.request.urlopen", side_effect=_fake_urlopen):
+                live = generate.fetch_github_live_data("Rajsitaula/akshar")
+                self.assertTrue(live["fetched"])
+                self.assertEqual(len(live["releases"]), 1)
+                self.assertEqual(live["releases"][0]["tag"], "v0.2.0-alpha.1")
+                asset_names = [a["name"] for a in live["releases"][0]["assets"]]
+                self.assertEqual(asset_names, ["akshar-v0.2.0-alpha.1-offline-debug.apk"])
+                self.assertEqual(len(live["milestones"]), 1)
+                self.assertEqual(live["milestones"][0]["title"], "Milestone 1 - Foundation")
+                self.assertEqual(live["issue_stats"]["open_issues_total"], 2)
+                self.assertEqual(live["issue_stats"]["release_blockers"], 1)
+                self.assertEqual(live["issue_stats"]["good_first_issues"], 1)
+                self.assertIsNotNone(live["project_v2"])
+                self.assertEqual(live["project_v2"]["url"], "https://github.com/users/Rajsitaula/projects/1")
+                self.assertEqual(live["project_v2"]["status_counts"], {"Ready": 1, "Blocked": 1})
 
-            facts = generate.collect_repo_facts(REPO_ROOT, self.manifest, fetch_github_api=True)
-            blocks = generate.render_blocks(facts, REPO_ROOT)
-            self.assertIn("Milestone 1 - Foundation", blocks["development-progress-snapshot"])
-            self.assertIn("not overall product quality or release readiness", blocks["development-progress-snapshot"])
-            self.assertIn("1 `release-blocker`", blocks["development-progress-snapshot"])
+                facts = generate.collect_repo_facts(REPO_ROOT, self.manifest, fetch_github_api=True)
+                blocks = generate.render_blocks(facts, REPO_ROOT)
+                self.assertIn("https://github.com/users/Rajsitaula/projects/1", blocks["home-status"])
+                self.assertIn("GitHub Project Board Snapshot", blocks["development-progress-snapshot"])
+                self.assertIn("Milestone 1 - Foundation", blocks["development-progress-snapshot"])
+                self.assertIn("not overall product quality or release readiness", blocks["development-progress-snapshot"])
+                self.assertIn("1 `release-blocker`", blocks["development-progress-snapshot"])
 
         # Offline / error fallback
         with mock.patch("urllib.request.urlopen", side_effect=urllib.error.URLError("offline")):
@@ -395,6 +436,7 @@ class TestGenerateWiki(unittest.TestCase):
             self.assertEqual(offline["releases"], [])
             self.assertEqual(offline["milestones"], [])
             self.assertIsNone(offline["issue_stats"])
+            self.assertIsNone(offline["project_v2"])
 
 
 class TestValidateWiki(unittest.TestCase):

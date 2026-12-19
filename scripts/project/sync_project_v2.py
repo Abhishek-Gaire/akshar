@@ -195,10 +195,9 @@ mutation($projectId: ID!, $name: String!) {
 """
 
 GQL_UPDATE_SINGLE_SELECT_FIELD = """
-mutation($fieldId: ID!, $name: String!, $options: [ProjectV2SingleSelectFieldOptionInput!]!) {
+mutation($fieldId: ID!, $options: [ProjectV2SingleSelectFieldOptionInput!]!) {
   updateProjectV2Field(input: {
     fieldId: $fieldId,
-    name: $name,
     singleSelectOptions: $options
   }) {
     projectV2Field {
@@ -625,7 +624,6 @@ def _ensure_project_fields(
                     GQL_UPDATE_SINGLE_SELECT_FIELD,
                     {
                         "fieldId": status_field["id"],
-                        "name": "Status",
                         "options": desired_status,
                     },
                 )
@@ -653,7 +651,7 @@ def _ensure_project_fields(
                     if not gql_client.dry_run:
                         gql_client.graphql(
                             GQL_UPDATE_SINGLE_SELECT_FIELD,
-                            {"fieldId": existing["id"], "name": fname, "options": desired_opts},
+                            {"fieldId": existing["id"], "options": desired_opts},
                         )
                     actions.append(f"Updated SINGLE_SELECT field `{fname}` options.")
         elif dtype == "DATE":
