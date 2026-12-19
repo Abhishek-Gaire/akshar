@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Ongoing Wave 2/3 work: expanded human-verified Nepali frequency/Romanized datasets via Akshar Corpus & Lab, physical-device QA matrix, and permanent release signing pipeline.
+
+---
+
+## [0.4.0-alpha.1] - 2026-12-19
+
+Android Alpha pre-release published on [GitHub Releases](https://github.com/Rajsitaula/akshar/releases/tag/v0.4.0-alpha.1) with Strict Offline (`akshar-v0.4.0-alpha.1-offline-debug.apk`) and Full (`akshar-v0.4.0-alpha.1-full-debug.apk`) APKs plus `SHA256SUMS.txt`.
+
 ### Compact `AKD1` v1 Binary Lexicon, Vocabulary Pipeline & Engine Upgrades
 - **Reproducible Vocabulary Pipeline & `AKD1` v1 Compiler (`tools/dict-pipeline/`):**
   - Added `process_vocabulary.py` supporting `.txt`, `.json` (headword-only extraction), `.jsonl`, `.tsv`, and `.csv` with NFC + canonical Devanagari hygiene, contextual `ZWJ`/`ZWNJ` preservation, safe slash-variant expansion, single/compound/MWE separation, rejection reports, and `PROVENANCE_TEMPLATE.json` (`redistribution_confirmed: false` by default).
