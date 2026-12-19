@@ -30,7 +30,7 @@ Every Android release ships two clearly named APKs from the same source tree:
 
 1. **`akshar-<tag>-offline-debug.apk` (Recommended - Strict Offline Edition):**
    - CI-verified **zero `INTERNET`** and **zero `RECORD_AUDIO`** permissions in the merged `AndroidManifest.xml`.
-   - Includes 100% offline Bakaman, Romanized Nepali, Direct Alphabet, English QWERTY, 50k Nepali + 58k English dictionaries, personal dictionary, offline handwriting, text editing panel, and Nepali utilities.
+   - Includes 100% offline Bakaman, Romanized Nepali, Direct Unicode Phonetic, Direct Alphabet, English QWERTY, 136,940-word Nepali + 58,000-word English dictionaries, personal dictionary, offline handwriting, text editing panel, and Nepali utilities.
 2. **`akshar-<tag>-full-debug.apk` (Full Edition):**
    - Same 100% offline core typing, dictionaries, handwriting, and Nepali utilities.
    - Adds optional in-IME **Voice Typing** (`RECORD_AUDIO` declared exclusively in `app/src/full/AndroidManifest.xml`, blocked in password fields) and serves as the home for future opt-in connected features.
@@ -57,7 +57,8 @@ How `.github/workflows/release.yml` publishes releases on `v*` tag pushes:
 2. Runs `:core:nepali-linguistics:jvmTest`, `:lib:kotlin:test`, `:app:testOfflineDebugUnitTest`, and `:app:testFullDebugUnitTest`.
 3. Builds `assembleOfflineDebug` and `assembleFullDebug`.
 4. **Hard privacy gate:** Inspects `app/build/intermediates/merged_manifests/offlineDebug/.../AndroidManifest.xml` and fails the release if `INTERNET` or `RECORD_AUDIO` appears anywhere.
-5. Generates `SHA256SUMS.txt` and attaches `.github/release-notes/<tag>.md` to the GitHub Release.
+5. Generates and verifies **4 byte-for-byte reproducible CycloneDX 1.5 SBOMs** (`offline`, `full`, `rust`, `website`) from each variant's actual resolved Gradle classpath, merged manifests, and built APKs, running `tools/sbom/validate_compliance.py` against both APKs before publishing.
+6. Generates `SHA256SUMS.txt` covering both APKs and all 4 `.cdx.json` SBOMs, and attaches all APKs, SBOMs, `SHA256SUMS.txt`, optional `SIGNING_CERT_SHA256.txt`, and `.github/release-notes/<tag>.md` to the GitHub Release.
 
 Future distribution channels planned for Stable v1.0 (Phase 5): **GitHub Releases** (release-signed APKs), **F-Droid** (Strict Offline Edition), and **Google Play** (subject to owner signing & store approval); followed by **TestFlight / Apple App Store** for iOS (Phases 6–8).
 

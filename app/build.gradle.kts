@@ -16,8 +16,27 @@
  */
 
 import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.variant.ApplicationAndroidComponentsExtension
+import org.gradle.api.DefaultTask
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.component.ProjectComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedArtifactResult
+import org.gradle.api.artifacts.result.ResolvedComponentResult
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.provider.SetProperty
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.testing.logging.TestLogEvent
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.security.MessageDigest
 
 plugins {
     alias(libs.plugins.agp.application)
@@ -293,4 +312,224 @@ fun getGitCommitHash(short: Boolean = false): Provider<String> {
         }
     }
     return execProvider.standardOutput.asText.map { it.trim() }
+}
+
+abstract class ExportSbomDependencyGraphTask : DefaultTask() {
+    @get:Input
+    abstract val variantName: Property<String>
+
+    @get:Input
+    abstract val flavorName: Property<String>
+
+    @get:Input
+    abstract val buildTypeName: Property<String>
+
+    @get:Input
+    abstract val applicationId: Property<String>
+
+    @get:Input
+    abstract val versionName: Property<String>
+
+    @get:Input
+    abstract val versionCode: Property<Int>
+
+    @get:Input
+    abstract val rootComponent: Property<ResolvedComponentResult>
+
+    @get:Internal
+    abstract val resolvedArtifacts: SetProperty<ResolvedArtifactResult>
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val artifactFiles: ConfigurableFileCollection
+
+    @get:OutputFile
+    abstract val outputFile: RegularFileProperty
+
+    @TaskAction
+    fun export() {
+        data class ArtifactDigest(
+            val fileName: String,
+            val sha256: String,
+            val sizeBytes: Long,
+        )
+
+        val digestsByModule = sortedMapOf<String, MutableList<ArtifactDigest>>()
+        for (artifact in resolvedArtifacts.get()) {
+            val compId = artifact.id.componentIdentifier
+            if (compId is ModuleComponentIdentifier) {
+                val file = artifact.file
+                if (file.isFile) {
+                    val coord = "${compId.group}:${compId.module}:${compId.version}"
+                    val digest = ArtifactDigest(
+                        fileName = file.name,
+                        sha256 = sha256Hex(file),
+                        sizeBytes = file.length(),
+                    )
+                    digestsByModule.getOrPut(coord) { mutableListOf() }.add(digest)
+                }
+            }
+        }
+        digestsByModule.values.forEach { list ->
+            list.sortWith(compareBy<ArtifactDigest> { it.fileName }.thenBy { it.sha256 })
+        }
+
+        val mavenModules = sortedMapOf<String, Triple<String, String, String>>()
+        val projectModules = sortedSetOf<String>()
+        val edges = sortedMapOf<String, MutableSet<String>>()
+        val visited = hashSetOf<String>()
+
+        fun componentKey(comp: ResolvedComponentResult): String {
+            return when (val id = comp.id) {
+                is ModuleComponentIdentifier -> "maven:${id.group}:${id.module}:${id.version}"
+                is ProjectComponentIdentifier -> "project:${id.buildTreePath}"
+                else -> "other:${id.displayName}"
+            }
+        }
+
+        fun visit(comp: ResolvedComponentResult) {
+            val key = componentKey(comp)
+            if (!visited.add(key)) return
+            when (val id = comp.id) {
+                is ModuleComponentIdentifier -> {
+                    val coord = "${id.group}:${id.module}:${id.version}"
+                    mavenModules[coord] = Triple(id.group, id.module, id.version)
+                }
+                is ProjectComponentIdentifier -> {
+                    projectModules.add(id.buildTreePath)
+                }
+            }
+            val depSet = edges.getOrPut(key) { sortedSetOf() }
+            for (dep in comp.dependencies) {
+                if (dep is ResolvedDependencyResult && !dep.isConstraint) {
+                    val target = dep.selected
+                    val targetKey = componentKey(target)
+                    if (targetKey != key) {
+                        depSet.add(targetKey)
+                    }
+                    visit(target)
+                }
+            }
+        }
+
+        val root = rootComponent.get()
+        visit(root)
+
+        val outFile = outputFile.get().asFile
+        outFile.parentFile.mkdirs()
+        val sb = StringBuilder(65536)
+        sb.append("{\n")
+        sb.append("  \"schema_version\": \"1.0.0\",\n")
+        sb.append("  \"variant\": ").append(jsonString(variantName.get())).append(",\n")
+        sb.append("  \"flavor\": ").append(jsonString(flavorName.get())).append(",\n")
+        sb.append("  \"build_type\": ").append(jsonString(buildTypeName.get())).append(",\n")
+        sb.append("  \"is_offline_edition\": ").append(flavorName.get() == "offline").append(",\n")
+        sb.append("  \"application_id\": ").append(jsonString(applicationId.get())).append(",\n")
+        sb.append("  \"version_name\": ").append(jsonString(versionName.get())).append(",\n")
+        sb.append("  \"version_code\": ").append(versionCode.get()).append(",\n")
+        sb.append("  \"root_key\": ").append(jsonString(componentKey(root))).append(",\n")
+
+        sb.append("  \"project_modules\": [\n")
+        projectModules.forEachIndexed { idx, path ->
+            sb.append("    ").append(jsonString(path))
+            if (idx + 1 < projectModules.size) sb.append(",")
+            sb.append("\n")
+        }
+        sb.append("  ],\n")
+
+        sb.append("  \"maven_dependencies\": [\n")
+        val moduleEntries = mavenModules.entries.toList()
+        moduleEntries.forEachIndexed { idx, (coord, triple) ->
+            val (group, artifact, version) = triple
+            val digests = digestsByModule[coord].orEmpty()
+            val primary = digests.firstOrNull()
+            sb.append("    {\n")
+            sb.append("      \"coordinate\": ").append(jsonString(coord)).append(",\n")
+            sb.append("      \"group\": ").append(jsonString(group)).append(",\n")
+            sb.append("      \"artifact\": ").append(jsonString(artifact)).append(",\n")
+            sb.append("      \"version\": ").append(jsonString(version)).append(",\n")
+            sb.append("      \"file\": ").append(if (primary != null) jsonString(primary.fileName) else "null").append(",\n")
+            sb.append("      \"sha256\": ").append(if (primary != null) jsonString(primary.sha256) else "null").append(",\n")
+            sb.append("      \"size_bytes\": ").append(primary?.sizeBytes ?: 0L).append("\n")
+            sb.append("    }")
+            if (idx + 1 < moduleEntries.size) sb.append(",")
+            sb.append("\n")
+        }
+        sb.append("  ],\n")
+
+        sb.append("  \"dependency_graph\": {\n")
+        val edgeEntries = edges.entries.toList()
+        edgeEntries.forEachIndexed { idx, (fromKey, targets) ->
+            sb.append("    ").append(jsonString(fromKey)).append(": [")
+            targets.forEachIndexed { tIdx, target ->
+                if (tIdx > 0) sb.append(", ")
+                sb.append(jsonString(target))
+            }
+            sb.append("]")
+            if (idx + 1 < edgeEntries.size) sb.append(",")
+            sb.append("\n")
+        }
+        sb.append("  }\n")
+        sb.append("}\n")
+        outFile.writeText(sb.toString(), Charsets.UTF_8)
+    }
+
+    private fun sha256Hex(file: File): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buf = ByteArray(16384)
+            while (true) {
+                val read = input.read(buf)
+                if (read <= 0) break
+                md.update(buf, 0, read)
+            }
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private fun jsonString(value: String): String {
+        val out = StringBuilder(value.length + 2)
+        out.append('"')
+        for (ch in value) {
+            when (ch) {
+                '"' -> out.append("\\\"")
+                '\\' -> out.append("\\\\")
+                '\b' -> out.append("\\b")
+                '\u000C' -> out.append("\\f")
+                '\n' -> out.append("\\n")
+                '\r' -> out.append("\\r")
+                '\t' -> out.append("\\t")
+                else -> if (ch.code < 0x20) {
+                    out.append("\\u%04x".format(ch.code))
+                } else {
+                    out.append(ch)
+                }
+            }
+        }
+        out.append('"')
+        return out.toString()
+    }
+}
+
+extensions.configure<ApplicationAndroidComponentsExtension> {
+    onVariants { variant ->
+        val variantCap = variant.name.replaceFirstChar { it.uppercaseChar() }
+        val artifactCollection = variant.runtimeConfiguration.incoming.artifactView {
+            isLenient = true
+        }.artifacts
+        tasks.register<ExportSbomDependencyGraphTask>("exportSbomGraph$variantCap") {
+            group = "verification"
+            description = "Exports the resolved runtime dependency graph and artifact SHA-256 hashes for ${variant.name} CycloneDX SBOM generation."
+            variantName.set(variant.name)
+            flavorName.set(variant.flavorName.orEmpty())
+            buildTypeName.set(variant.buildType.orEmpty())
+            applicationId.set(variant.applicationId)
+            versionName.set(projectVersionName)
+            versionCode.set(projectVersionCode.toInt())
+            rootComponent.set(variant.runtimeConfiguration.incoming.resolutionResult.rootComponent)
+            resolvedArtifacts.set(artifactCollection.resolvedArtifacts)
+            artifactFiles.from(artifactCollection.artifactFiles)
+            outputFile.set(layout.buildDirectory.file("reports/sbom/gradle-deps-${variant.name}.json"))
+        }
+    }
 }

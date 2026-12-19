@@ -25,17 +25,39 @@ Additional Attribution Notices
 
 2. Unicode Common Locale Data Repository (CLDR v48)
    Bundled emoji metadata files under app/src/main/assets/ime/media/emoji/
-   are generated from Unicode CLDR v48:
-     Copyright © 1991-2026 Unicode, Inc. All rights reserved.
+   and Nepali emoji annotations under app/src/main/assets/ime/emoji/ are
+   derived from Unicode CLDR v48:
+     Copyright (C) 1991-2026 Unicode, Inc. All rights reserved.
      Distributed under the Unicode License v3 (https://www.unicode.org/license.txt).
 
-3. Google Material Icons & Pictogrammers Material Design Icons
+3. Madan Puraskar Pustakalaya (MPP) Nepali Hunspell Dictionary (ne_NP)
+   The separable 50,000-word Nepali base lexicon under
+   app/src/main/assets/ime/dict/ne_NP/ is derived from LibreOffice Dictionaries
+   (ne_NP.dic / ne_NP.aff, Release 1.1, 2006-10-17) compiled by Madan Puraskar
+   Pustakalaya, Patan Dhoka, Lalitpur, Nepal, under the GNU Lesser General
+   Public License v2.1 (LGPL-2.1-only). Full license text is bundled in
+   app/src/main/assets/ime/dict/ne_NP/LICENSE_LGPL-2.1.txt.
+
+4. University of Leipzig Corpora Collection (nep_news_2020_100K)
+   Empirical Nepali word frequencies and adjacent word-pair bigrams (aggregate
+   statistics only; zero raw sentences) are derived from the University of
+   Leipzig Corpora Collection under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/legalcode).
+
+5. SCOWL English Word List (en_US, Size 60)
+   The bundled English dictionary under app/src/main/assets/ime/dict/en_US/
+   and app/src/main/assets/ime/dict/data.json is derived from SCOWL
+   (Copyright 2000-2018 Kevin Atkinson and contributors) under permissive
+   MIT/BSD-style terms. Full notice is bundled in README_en_US.txt.
+
+6. Google Material Icons & Pictogrammers Material Design Icons
    UI icons used in the application are licensed under the Apache License,
    Version 2.0.
 
-4. Third-Party Dependencies & Data Sources
-   For a complete inventory of third-party software libraries, Rust crates,
-   and linguistic data provenance (including items governed by separate
-   licenses such as MIT, Unicode-3.0, SIL OFL 1.1, CC BY / CC BY-SA, or
-   LGPL-2.1), see THIRD_PARTY_NOTICES.md, docs/LICENSING.md, and
-   docs/DATA_SOURCES.md.
+7. Third-Party Dependencies, Native Crates & Dataset Provenance
+   For the complete inventory of third-party software libraries, Rust Cargo
+   crates, bundled datasets (including the project-owner-authorized
+   headword-only Nepali vocabulary provenance disclosure), and CycloneDX SBOM
+   artifacts, see Settings -> About -> Third-party licenses,
+   THIRD_PARTY_NOTICES.md, docs/LICENSING.md, docs/DATA_SOURCES.md, and
+   app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json.

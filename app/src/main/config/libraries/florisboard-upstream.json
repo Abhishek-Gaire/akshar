@@ -1,0 +1,16 @@
+{
+  "uniqueId": "florisboard-upstream",
+  "name": "FlorisBoard (Upstream Android IME Foundation)",
+  "artifactVersion": "2a44855c",
+  "description": "Akshar is an independent Apache-2.0 derivative of FlorisBoard (Copyright 2020-2026 The FlorisBoard Contributors), preserving upstream Git history, keyboard/theme extensions, and copyright headers. Akshar is not affiliated with or endorsed by FlorisBoard.",
+  "developers": [
+    {
+      "name": "Patrick Goldinger & The FlorisBoard Contributors",
+      "organisationUrl": "https://florisboard.org"
+    }
+  ],
+  "website": "https://github.com/florisboard/florisboard",
+  "licenses": [
+    "Apache-2.0"
+  ]
+}

@@ -606,11 +606,11 @@
     <string name="about__privacy_policy__title">गोपनीयता नीति</string>
     <string name="about__privacy_policy__summary">यस परियोजनाको गोपनीयता नीति</string>
     <string name="about__project_license__title">परियोजना इजाजतपत्र</string>
-    <string name="about__project_license__summary">अक्षर {license_name} अन्तर्गत इजाजतपत्र प्राप्त छ</string>
+    <string name="about__project_license__summary">अक्षर {license_name} अन्तर्गत इजाजतपत्र प्राप्त छ (NOTICE र आधारभूत श्रेय सहित)</string>
     <string name="about__project_license__error_license_text_failed">त्रुटि: इजाजतपत्र पाठ लोड गर्न असफल भयो।\n-&gt; कारण: {error_message}</string>
     <string name="about__project_license__error_reason_asset_manager_null">एसेट व्यवस्थापक सन्दर्भ शून्य (null) छ</string>
     <string name="about__third_party_licenses__title">तेस्रो-पक्ष इजाजतपत्रहरू</string>
-    <string name="about__third_party_licenses__summary">यस एपमा समावेश तेस्रो-पक्ष पुस्तकालयहरूको इजाजतपत्र</string>
+    <string name="about__third_party_licenses__summary">पुस्तकालय, नेटिभ क्रेट, शब्दकोश, डाटासेट र एसेट इजाजतपत्रहरू</string>
 
     <!-- Setup UI strings -->
     <string name="setup__title">स्वागत छ!</string>

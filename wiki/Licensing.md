@@ -46,11 +46,22 @@ All direct Maven, Cargo, and npm dependencies are verified in [`THIRD_PARTY_NOTI
 
 ---
 
-## 4. Completed Upstream Provenance Remediations & Permanent Exclusions
+## 4. Reproducible CycloneDX 1.5 SBOMs & Provenance Verification
+
+Every CI build ([`android.yml`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml)) and GitHub Release ([`release.yml`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/release.yml)) automatically generates and validates four byte-for-byte reproducible **CycloneDX 1.5 JSON SBOMs** via [`tools/sbom/generate_sbom.py`](https://github.com/Rajsitaula/akshar/blob/main/tools/sbom/generate_sbom.py) and [`tools/sbom/validate_compliance.py`](https://github.com/Rajsitaula/akshar/blob/main/tools/sbom/validate_compliance.py):
+- `akshar-<tag>-offline-<variant>.cdx.json` - Strict Offline Android variant (Gradle resolved runtime classpath + SHA-256 digests, Android ELF Rust crates, bundled assets, zero `INTERNET`/`RECORD_AUDIO` manifest verification).
+- `akshar-<tag>-full-<variant>.cdx.json` - Full Android variant (includes `RECORD_AUDIO` voice-typing metadata alongside resolved runtime dependencies and assets).
+- `akshar-<tag>-rust.cdx.json` - Rust native JNI library (`lib/native/src/main/rust/Cargo.lock`).
+- `akshar-<tag>-website.cdx.json` - Official Website & Akshar Lab (`website/package-lock.json`).
+
+All bundled assets under `app/src/main/assets/` are audited 100% against [`docs/ASSET_PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/docs/ASSET_PROVENANCE.json), and shipped APKs are verified to contain synced `project_license.txt`, `notice.txt`, `LICENSE_LGPL-2.1.txt`, `README_ne_NP.txt`, `README_en_US.txt`, and compiled `aboutlibraries.json` (with stale unused `icu4c` removed). Zero `.ttf`/`.otf` fonts and zero sticker packs are currently bundled inside Android APKs.
+
+## 5. Completed Upstream Provenance Remediations & Permanent Exclusions
 
 Both inherited upstream audit defects from FlorisBoard `2a44855c` have been **remediated**:
 1. **Removed `han.sqlite3` (7.43 MB):** Removed in Phase 1 along with `HanShapeBasedLanguageProvider` due to conflicting GPL-3.0 / Apache-2.0 provenance and Boshiamy IP concerns (guarded permanently in CI).
 2. **Replaced unattributed `ime/dict/data.json` (808 KB):** Replaced in Phase 2 with a reproducibly generated, license-audited SCOWL `en_US` wordlist and `PROVENANCE.json`.
+3. **Removed stale `icu4c.json` AboutLibraries entry:** Removed after verifying zero ICU4C native linkage; added FlorisBoard, AOSP, Rust Cargo, CLDR Nepali, Leipzig `CC-BY-4.0`, and transparent unknown-data-license headword notices in-app alongside bundled Apache-2.0 `NOTICE`.
 
 **Permanently prohibited in Akshar:** `CC-BY-NC-*` / `CC-BY-ND-*` assets (e.g., Meta NLLB-200 weights), proprietary fonts (`Preeti.ttf`), proprietary keyboard databases, GPL/AGPL tables inside Apache-2.0 code, and raw scraped web prose.
 

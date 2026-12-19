@@ -403,6 +403,12 @@ def extract_test_suites(repo_root: Path) -> list[dict[str, Any]]:
             "`python3 -B -m unittest -v tools/dict-pipeline/test_pipeline.py`",
         ),
         (
+            "CycloneDX SBOM & Compliance Tests",
+            "tools/sbom",
+            "test_*.py",
+            "`python3 -B -m unittest -v tools/sbom/test_sbom.py`",
+        ),
+        (
             "Akshar Corpus CLI Tests",
             "tools/corpus",
             "test_*.py",
