@@ -480,7 +480,7 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     lines: List[str] = [
         "# Akshar (अक्षर) Benchmark Evaluation Report",
         "",
-        f"> **Dataset:** `{report['dataset_version']}` (`{report['seed_label']}`) — "
+        f"> **Dataset:** `{report['dataset_version']}` (`{report['seed_label']}`) - "
         f"status: `{report['dataset_status']}` ({report['total_seed_items']} curated seed items "
         f"toward {report['target_full_benchmark_size']}-item human-verified target)  ",
         f"> **Manifest SHA-256 Verified:** `{report['manifest_verified']}`  ",

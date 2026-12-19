@@ -31,7 +31,7 @@
 		<p class="lead">
 			Help build an open, privacy-respecting Nepali linguistic dataset. Every Romanized variant,
 			dictionary entry, and natural sentence you voluntarily contribute here strengthens offline
-			Nepali typing for everyone—without ever collecting private keyboard keystrokes.
+			Nepali typing for everyone - without ever collecting private keyboard keystrokes.
 		</p>
 	</div>
 </section>
@@ -121,7 +121,7 @@
 			</span>
 			<h3>Community Verification Queue</h3>
 			<p>
-				Review pending submissions from fellow Nepali speakers—Verify accurate entries, Reject
+				Review pending submissions from fellow Nepali speakers - Verify accurate entries, Reject
 				invalid spam, Suggest Corrections, or Flag Abuse/PII.
 			</p>
 			<div class="row-wrap">

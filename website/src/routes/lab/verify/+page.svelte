@@ -349,7 +349,7 @@
 								<label for={`rep-reason-${item.id}`}>Flag Reason *</label>
 								<select id={`rep-reason-${item.id}`} bind:value={reportReason}>
 									<option value="spam">Spam / Nonsense</option>
-									<option value="pii">Contains Personal Info (PII — immediate quarantine)</option>
+									<option value="pii">Contains Personal Info (PII - immediate quarantine)</option>
 									<option value="abusive">Abusive / Harassment</option>
 									<option value="wrong_language">Not Nepali / Wrong Language</option>
 									<option value="copyright">Copyrighted Source Material</option>

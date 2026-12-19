@@ -1,8 +1,8 @@
-# Project Governance — Akshar (अक्षर) Ecosystem
+# Project Governance - Akshar (अक्षर) Ecosystem
 
 **Tagline:** *Your language. Your keyboard. Your privacy.*
 
-This document defines how the **Akshar (अक्षर) Nepali Language Technology Ecosystem** — spanning **Akshar Keyboard**, **Akshar Engine**, **Akshar Corpus**, **Akshar Lab & Website**, **Akshar Benchmark**, and **Akshar SDK** — is governed, how decisions are made, and the permanent commitments the project upholds.
+This document defines how the **Akshar (अक्षर) Nepali Language Technology Ecosystem** - spanning **Akshar Keyboard**, **Akshar Engine**, **Akshar Corpus**, **Akshar Lab & Website**, **Akshar Benchmark**, and **Akshar SDK** - is governed, how decisions are made, and the permanent commitments the project upholds.
 
 ---
 
@@ -42,15 +42,15 @@ This document defines how the **Akshar (अक्षर) Nepali Language Technol
 
 ## 3. Decision-Making Process
 
-- **Day-to-day engineering:** Handled transparently through GitHub Issues, Pull Requests, automated CI gates, and peer review.
-- **Architectural & policy decisions:** Recorded as ADRs in [`docs/adr/`](docs/adr/README.md) and living governance docs (`docs/CORPUS_GOVERNANCE.md`, `docs/LAB_MODERATION.md`, `docs/BENCHMARK_METHODOLOGY.md`).
+- **Day-to-day engineering:** Handled transparently through GitHub Issues, Pull Requests, GitHub Milestones & Projects ([docs/PROJECT_MANAGEMENT.md](docs/PROJECT_MANAGEMENT.md)), automated CI gates, and peer review.
+- **Architectural & policy decisions:** Recorded as ADRs in [`docs/adr/`](docs/adr/README.md) and living governance docs (`docs/CORPUS_GOVERNANCE.md`, `docs/LAB_MODERATION.md`, `docs/BENCHMARK_METHODOLOGY.md`, `docs/PROJECT_MANAGEMENT.md`), and published to the self-updating [Akshar GitHub Wiki](https://github.com/Rajsitaula/akshar/wiki).
 - **Consensus first, owner tie-break:** Community input is actively sought; when consensus cannot be reached, the Project Owner makes a documented final decision aligned with the Permanent Charter.
 
 ---
 
 ## 4. Relationship with Upstream FlorisBoard & Independent AI Policy
 
-Akshar is an independent Apache-2.0 derivative of [FlorisBoard](https://github.com/florisboard/florisboard). Akshar is not affiliated with or endorsed by FlorisBoard and maintains its own governance — including Akshar's responsible [AI_POLICY.md](AI_POLICY.md) (*"Built with AI. Maintained by humans. Open to everyone."*).
+Akshar is an independent Apache-2.0 derivative of [FlorisBoard](https://github.com/florisboard/florisboard). Akshar is not affiliated with or endorsed by FlorisBoard and maintains its own governance - including Akshar's responsible [AI_POLICY.md](AI_POLICY.md) (*"Built with AI. Maintained by humans. Open to everyone."*).
 
 We respect FlorisBoard's independent [upstream AI Policy](https://github.com/florisboard/florisboard/blob/main/AI_POLICY.md) (preserved in Git history at `2a44855c`), never submit AI-generated changes upstream to `florisboard/florisboard`, and keep all FlorisBoard copyright notices intact ([docs/UPSTREAM.md](docs/UPSTREAM.md)).
 

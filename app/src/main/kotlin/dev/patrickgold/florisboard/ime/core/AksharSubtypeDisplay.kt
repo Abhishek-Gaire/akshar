@@ -79,10 +79,10 @@ object AksharSubtypeDisplay {
     fun pickerDisplayName(subtype: Subtype): String {
         val layoutId = subtype.layoutMap.characters.componentId
         return when (layoutId) {
-            "nepali_bakaman" -> "$FLAG_NEPAL नेपाली — बकमान (Traditional Bakaman)"
-            "nepali_bakaman_preeti" -> "$FLAG_NEPAL नेपाली — प्रीति/बकमान (Preeti Half-Shift)"
-            "nepali_romanized" -> "$BADGE_ROMANIZED नेपाली — Romanized (English → Nepali)"
-            "nepali_alphabet" -> "$BADGE_ALPHABET नेपाली — वर्णमाला (Direct Alphabet)"
+            "nepali_bakaman" -> "$FLAG_NEPAL नेपाली - बकमान (Traditional Bakaman)"
+            "nepali_bakaman_preeti" -> "$FLAG_NEPAL नेपाली - प्रीति/बकमान (Preeti Half-Shift)"
+            "nepali_romanized" -> "$BADGE_ROMANIZED नेपाली - Romanized (English → Nepali)"
+            "nepali_alphabet" -> "$BADGE_ALPHABET नेपाली - वर्णमाला (Direct Alphabet)"
             else -> {
                 val badge = flagForLocale(subtype.primaryLocale)
                 val name = subtype.primaryLocale.displayName()

@@ -1,6 +1,6 @@
-# Akshar (अक्षर) — Security Architecture & Threat Model
+# Akshar (अक्षर) - Security Architecture & Threat Model
 
-> **Akshar (अक्षर)** — *"Your language. Your keyboard. Your privacy."*  
+> **Akshar (अक्षर)** - *"Your language. Your keyboard. Your privacy."*  
 > An Input Method Editor (IME) observes nearly everything a user types across every application on their device. Akshar treats security and privacy as first-class engineering invariants, not marketing claims.
 
 ---
@@ -18,7 +18,7 @@
 ## 1. Security Principles & Non-Negotiables
 
 1. **Local-First, Offline-Capable Core**: All core typing (Bakaman, Romanized transliteration, Nepali/English suggestions, autocorrect, emoji, offline stickers, Nepali utilities) runs 100% on-device with zero network communication.
-2. **Strict Edition Isolation**: The **Strict Offline Edition** (`offline` flavor) declares **zero `android.permission.INTERNET`** in its merged manifest — enforced by automated CI tests.
+2. **Strict Edition Isolation**: The **Strict Offline Edition** (`offline` flavor) declares **zero `android.permission.INTERNET`** in its merged manifest - enforced by automated CI tests.
 3. **Zero Surveillance / Zero Ads**: No analytics SDKs, no crash-telemetry uploaders, no advertising networks, and no silent keystroke collection.
 4. **Fail-Closed in Sensitive Contexts**: Whenever the active input field is a password, PIN, OTP, or requests `IME_FLAG_NO_PERSONALIZED_LEARNING`, or when Incognito mode is enabled, Akshar suspends learning, clipboard history capture, suggestions, and any optional online features.
 5. **Least Privilege & Just-In-Time (JIT) Permissions**: Optional sensors (microphone for voice, camera for future companion avatar) are never declared or requested until explicit, visible user action, and never run in the background.
@@ -69,7 +69,7 @@ flowchart TB
 
     HostApp <-->|"IPC: EditorInfo + InputConnection"| Service
     SysClip -->|"onPrimaryClipChanged()"| ClipMgr
-    ExtSrc -->|"Untrusted Boundary — Validate Strictly"| ExtMgr
+    ExtSrc -->|"Untrusted Boundary - Validate Strictly"| ExtMgr
     Service --> Core
     Service <--> Storage
     ClipMgr <--> Storage
@@ -105,7 +105,7 @@ Code inspection of FlorisBoard commit `2a44855c` confirms a strong privacy found
 
 Auditing `2a44855c` exposed **7 concrete security/privacy gaps** that MUST be remediated on schedule before Akshar ships publicly.
 
-### Gap 1: Clipboard Capture Active During Incognito Mode & Sensitive Fields **[VERIFIED GAP — P0]**
+### Gap 1: Clipboard Capture Active During Incognito Mode & Sensitive Fields **[VERIFIED GAP - P0]**
 - **Evidence**: In [`ClipboardManager.kt`](../app/src/main/kotlin/dev/patrickgold/florisboard/ime/clipboard/ClipboardManager.kt) (`onPrimaryClipChanged()`, lines 167–213), incoming system clipboard events are converted to `ClipboardItem` and passed directly to `insertOrMoveBeginning(item)` whenever `prefs.clipboard.historyEnabled` is true. It does **not** check whether Akshar is currently in Incognito mode or whether the active editor field is a password / sensitive field.
 - **Risk**: Users copying passwords, recovery phrases, or OTPs while in Incognito mode or inside password fields have those secrets persisted to the SQLite `ClipboardHistoryDatabase` on disk.
 - **Mandatory Remediation (Phase 1 / Phase 3)**:
@@ -113,7 +113,7 @@ Auditing `2a44855c` exposed **7 concrete security/privacy gaps** that MUST be re
   2. Never persist `ClipDescription.EXTRA_IS_SENSITIVE == true` items to unencrypted long-term history (keep ephemeral in RAM with mandatory short TTL, default ≤ 60 seconds, masked in UI).
   3. Add unit + instrumentation regression tests proving zero rows are written to `ClipboardHistoryDatabase` under Incognito or password focus.
 
-### Gap 2: Unsigned `.flex` Extension Imports & Zip-Bomb Exposure **[VERIFIED GAP — P0]**
+### Gap 2: Unsigned `.flex` Extension Imports & Zip-Bomb Exposure **[VERIFIED GAP - P0]**
 - **Evidence**:
   - `AndroidManifest.xml` exposes `ACTION_VIEW` and `ACTION_SEND` on `FlorisAppActivity` for `application/vnd.florisboard.extension+zip` and `application/octet-stream`.
   - `ExtensionManager` extracts `.flex` archives via [`ZipUtils.kt`](../app/src/main/kotlin/dev/patrickgold/florisboard/lib/io/ZipUtils.kt) with **zero cryptographic signature or SHA-256 checksum verification**.
@@ -121,11 +121,11 @@ Auditing `2a44855c` exposed **7 concrete security/privacy gaps** that MUST be re
 - **Risk**: A crafted 50 KB `.flex` archive can trigger a Zip-Bomb exhausting device storage/memory (DoS), or inject deceptive unverified layouts/keymaps (e.g., key-remapping spoofing).
 - **Mandatory Remediation (Phase 1 / Phase 3)**:
   1. **Fail-Closed Zip-Slip**: Abort and delete temporary extraction directory immediately if ANY entry escapes `dstDir.canonicalPath` or contains symlink/traversal segments (`..`).
-  2. **True Streaming Zip-Bomb Guard**: Count actual decompressed bytes read from `InputStream` — enforce hard limits (e.g., max `20 MB` per file, max `50 MB` cumulative total per `.flex`, max `500` entries, max `100:1` compression ratio). Abort and purge on violation.
+  2. **True Streaming Zip-Bomb Guard**: Count actual decompressed bytes read from `InputStream` - enforce hard limits (e.g., max `20 MB` per file, max `50 MB` cumulative total per `.flex`, max `500` entries, max `100:1` compression ratio). Abort and purge on violation.
   3. **Strict Data-Only Validation**: Reject any archive containing executable/binary extensions (`.dex`, `.jar`, `.apk`, `.so`, `.sh`, `.class`); validate JSON/Snygg schemas strictly before registering.
   4. **Integrity & User Consent**: Display archive SHA-256 fingerprint + source provenance warning dialog before importing third-party `.flex` files; evaluate Ed25519 signature verification for official Akshar language/sticker packs.
 
-### Gap 3: Android Cloud Auto Backup Includes Personal Dictionary **[VERIFIED GAP — P1]**
+### Gap 3: Android Cloud Auto Backup Includes Personal Dictionary **[VERIFIED GAP - P1]**
 - **Evidence**: [`AndroidManifest.xml`](../app/src/main/AndroidManifest.xml) sets `android:allowBackup="true"` referencing [`app/src/main/res/xml/backup_rules.xml`](../app/src/main/res/xml/backup_rules.xml), which explicitly declares:
   ```xml
   <include domain="database" path="floris_user_dictionary"/>
@@ -136,14 +136,14 @@ Auditing `2a44855c` exposed **7 concrete security/privacy gaps** that MUST be re
   1. Create a proper API 31+ `res/xml/data_extraction_rules.xml` and update `res/xml/backup_rules.xml` so `floris_user_dictionary`, `ClipboardHistoryDatabase`, clipboard media files, and any future local n-gram adaptation database are **explicitly excluded from cloud backup by default**.
   2. Provide explicit, user-initiated **local encrypted backup/restore** (AES-256-GCM with Argon2id/PBKDF2 passphrase) for users who choose to migrate personal dictionaries or settings manually.
 
-### Gap 4: Exported Deep Links Expose Devtools Routes in Release Builds **[VERIFIED GAP — P1]**
+### Gap 4: Exported Deep Links Expose Devtools Routes in Release Builds **[VERIFIED GAP - P1]**
 - **Evidence**: `FlorisAppActivity` (`android:exported="true"`) accepts `BROWSABLE` deep links for `ui://akshar/` (rebranded from `ui://florisboard/` in Phase 0). In [`Routes.kt`](../app/src/main/kotlin/dev/patrickgold/florisboard/app/Routes.kt) (lines 204–220), `Routes.Devtools.Home` (`devtools`), `AndroidLocales` (`devtools/android/locales`), `AndroidSettings` (`devtools/android/settings`), and `ExportDebugLog` (`export-debug-log`) are all registered via `composableWithDeepLink`.
 - **Risk**: Any webpage or third-party app can invoke `ui://akshar/export-debug-log` or `ui://akshar/devtools/...` on production devices, enabling UI-redress / social-engineering tricks to trigger debug log exports or expose internal diagnostics.
 - **Mandatory Remediation (Phase 1)**:
   1. Remove `composableWithDeepLink` from all `Devtools.*` routes in non-debug builds (or disable `Devtools` deep-link registration completely unless `BuildConfig.DEBUG` is true).
   2. Restrict exported deep links to a minimal allowlist of safe user settings screens (e.g., `settings/home`, `settings/theme`, `settings/localization`).
 
-### Gap 5: Crash Reports & Debug Logs Potential Keystroke/PII Leakage **[VERIFIED GAP — P1]**
+### Gap 5: Crash Reports & Debug Logs Potential Keystroke/PII Leakage **[VERIFIED GAP - P1]**
 - **Evidence**: `CrashDialogActivity` / `CrashUtility` and `flogDebug` provide local crash inspection and debug log export. If future NLP, transliteration, or editor modules log input tokens or exceptions containing raw `EditorContent`, keystrokes could end up in exported crash files.
 - **Risk**: Accidental disclosure of private messages, passwords, or Nepali personal text when a user shares a bug report on GitHub.
 - **Mandatory Remediation (Phase 1 / Ongoing)**:
@@ -151,7 +151,7 @@ Auditing `2a44855c` exposed **7 concrete security/privacy gaps** that MUST be re
   2. **Sanitizer Pipeline**: Implement a centralized `CrashReportSanitizer` that scrubs file paths with user data, strips any `EditorContent`/`ClipData` strings from exception messages, and warns the user to review crash reports before sharing.
   3. **CI Lint Check**: Add a custom static check / regex lint rule flagging unsafe logging of `editorContent`, `composingText`, or `clipboardItem.text`.
 
-### Gap 6: Sensitive Input Field Detection Matrix **[SECURITY REQUIREMENT — P0]**
+### Gap 6: Sensitive Input Field Detection Matrix **[SECURITY REQUIREMENT - P0]**
 Using [`InputAttributes.kt`](../app/src/main/kotlin/dev/patrickgold/florisboard/ime/editor/InputAttributes.kt) and `EditorInfo.imeOptions`, Akshar MUST enforce the following deterministic matrix across every input session:
 
 | Field Category / Android Flag | Local Personalization / Learning | Clipboard History Capture | Word Suggestions & Autocorrect | Romanized Transliteration | Optional Translation / Online Expressive Panels |
@@ -166,20 +166,20 @@ Using [`InputAttributes.kt`](../app/src/main/kotlin/dev/patrickgold/florisboard/
 | `TYPE_TEXT_VARIATION_URI` / `EMAIL_ADDRESS` / `WEB_EMAIL_ADDRESS` | **OFF** | User setting | **OFF** (no autocorrect) | **OFF** (bypass to Latin) | **OFF** |
 | Normal Text (`NORMAL`, `SHORT_MESSAGE`, `LONG_MESSAGE`) | Opt-in local only | User setting (respects `EXTRA_IS_SENSITIVE`) | Enabled (local) | Enabled (when Romanized active) | Opt-in only (Full Edition) |
 
-### Gap 7: Optional Network, Sensor & Edition Isolation Boundaries **[SECURITY REQUIREMENT — P1]**
+### Gap 7: Optional Network, Sensor & Edition Isolation Boundaries **[SECURITY REQUIREMENT - P1]**
 1. **Strict Offline Edition (`offline` flavor)**:
    - Zero `INTERNET`, `ACCESS_NETWORK_STATE`, `RECORD_AUDIO`, or `CAMERA` permissions in merged `AndroidManifest.xml` (unless microphone is explicitly separated; default Strict Offline omits `INTERNET` completely and delegates voice to external system voice IME if user invokes it).
    - Verified automatically in CI via merged-manifest assertion test.
-2. **Microphone (Voice Typing — Full Edition / Optional)**:
+2. **Microphone (Voice Typing - Full Edition / Optional)**:
    - `RECORD_AUDIO` requested strictly Just-In-Time (JIT) when the user explicitly taps the microphone button.
    - Visible active-recording indicator displayed in the keyboard strip; audio capture stops immediately on keyboard hide, focus loss, or screen lock.
    - Clear one-time privacy notice before first use explaining whether audio is sent to Android's installed `SpeechRecognizer` (e.g., Google Speech Services) or processed on-device.
-3. **Camera (Future Animated Avatar — Companion Activity Only)**:
+3. **Camera (Future Animated Avatar - Companion Activity Only)**:
    - **Never** accessed from `InputMethodService`. Launched strictly inside a visible companion Activity upon explicit user tap, with JIT `CAMERA` permission.
    - Processed 100% on-device via Apache-2.0 MediaPipe Face Landmarker; zero raw frames saved to disk or transmitted over the network.
 4. **Optional Translation & GIF Providers (Full Edition Only, Off by Default)**:
    - Must be explicitly enabled in Settings with clear per-feature privacy disclosure.
-   - **Payload Minimization**: Translation transmits **ONLY** the text explicitly selected or typed into the dedicated translation input box — **NEVER** surrounding text from `InputConnection.getTextBeforeCursor()` / `getTextAfterCursor()`.
+   - **Payload Minimization**: Translation transmits **ONLY** the text explicitly selected or typed into the dedicated translation input box - **NEVER** surrounding text from `InputConnection.getTextBeforeCursor()` / `getTextAfterCursor()`.
    - **Transport Security**: HTTPS / TLS 1.2+ only (`android:usesCleartextTraffic="false"` in `network_security_config.xml`, with optional explicit user exception ONLY for user-configured local LAN self-hosted LibreTranslate endpoints if supported).
    - **Credential Protection**: Any user-provided API key (e.g., personal Google Cloud Translation or GIPHY key) is stored using Android Keystore-backed encryption, never logged, and excluded from unencrypted backups.
 

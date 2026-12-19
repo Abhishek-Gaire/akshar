@@ -86,7 +86,7 @@
 		<h1>Contribute a Nepali Word</h1>
 		<p class="lead">
 			Expand Akshar’s open Nepali vocabulary with standard words, regional terms, modern compound
-			nouns, or spelling corrections—complete with meaning and usage example.
+			nouns, or spelling corrections - complete with meaning and usage example.
 		</p>
 	</div>
 </section>
@@ -155,7 +155,7 @@
 				id="dict-meaning"
 				type="text"
 				bind:value={meaningPos}
-				placeholder="e.g. noun — mountain pass / ridge; adjective — easy, convenient"
+				placeholder="e.g. noun - mountain pass / ridge; adjective - easy, convenient"
 				maxlength="240"
 			/>
 		</div>

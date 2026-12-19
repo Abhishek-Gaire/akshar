@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Help improve Akshar's Romanized Nepali transliteration and mixed Nepali–English handling. Never include personal/private messages—use short general examples only.
+        Help improve Akshar's Romanized Nepali transliteration and mixed Nepali–English handling. Never include personal/private messages-use short general examples only.
   - type: input
     id: romanized_input
     attributes:

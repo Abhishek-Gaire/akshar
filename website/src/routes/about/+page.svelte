@@ -18,7 +18,7 @@
 		<span class="eyebrow">Mission &amp; Independence</span>
 		<h1>About Akshar (<span class="deva">अक्षर</span>)</h1>
 		<p class="lead">
-			<em>Your language. Your keyboard. Your privacy.</em> — An independent, community-driven,
+			<em>Your language. Your keyboard. Your privacy.</em> - An independent, community-driven,
 			Apache-2.0 open-source Nepali language technology ecosystem.
 		</p>
 	</div>
@@ -34,8 +34,8 @@
 				open-source keyboards that treat Devanagari and Traditional Bakaman as secondary layouts.
 			</p>
 			<p style="margin-bottom: 0;">
-				Akshar exists to make high-precision Nepali typing—Traditional Bakaman, Preeti-style
-				muscle memory, and smart informal Romanized Nepali—completely open, offline-capable,
+				Akshar exists to make high-precision Nepali typing - Traditional Bakaman, Preeti-style
+				muscle memory, and smart informal Romanized Nepali - completely open, offline-capable,
 				auditable, and free from surveillance forever.
 			</p>
 		</div>

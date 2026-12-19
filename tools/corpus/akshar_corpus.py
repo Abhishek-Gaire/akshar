@@ -1249,7 +1249,7 @@ def validate_jsonl_dataset(
         elif expected_tier is not None:
             if TIER_RANK.get(rec_tier, 0) < TIER_RANK.get(expected_tier, 0):
                 errors.append(
-                    f"{ctx}: tier violation — {rec_tier!r} record cannot appear inside a {expected_tier!r} dataset"
+                    f"{ctx}: tier violation - {rec_tier!r} record cannot appear inside a {expected_tier!r} dataset"
                 )
 
         if dataset_type == "vocabulary":
@@ -1379,7 +1379,7 @@ def validate_manifest(
                 )
             if contains_prov or any(t in PROVISIONAL_TIERS for t in tiers_inc):
                 errors.append(
-                    f"{manifest_path}: tier violation — human-verified manifest cannot include provisional/generated/experimental data"
+                    f"{manifest_path}: tier violation - human-verified manifest cannot include provisional/generated/experimental data"
                 )
         elif tier == "imported":
             if status != "imported-upstream-verified":
@@ -1388,7 +1388,7 @@ def validate_manifest(
                 )
             if contains_prov or any(t in PROVISIONAL_TIERS for t in tiers_inc):
                 errors.append(
-                    f"{manifest_path}: tier violation — imported manifest cannot include provisional/generated/experimental data"
+                    f"{manifest_path}: tier violation - imported manifest cannot include provisional/generated/experimental data"
                 )
         elif tier == "generated":
             if status != "provisional-generated":

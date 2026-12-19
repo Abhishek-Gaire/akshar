@@ -1,6 +1,6 @@
 # Akshar (अक्षर) Website & Akshar Language Lab
 
-Official web portal, interactive Romanized Nepali Playground, and community-driven **Akshar Language Lab** for [Akshar (अक्षर)](https://github.com/Rajsitaula/akshar) — *"Your language. Your keyboard. Your privacy."*
+Official web portal, interactive Romanized Nepali Playground, and community-driven **Akshar Language Lab** for [Akshar (अक्षर)](https://github.com/Rajsitaula/akshar) - *"Your language. Your keyboard. Your privacy."*
 
 ## Stack
 
@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Without `DATABASE_URL`, Akshar Lab automatically starts with a seeded in-memory store so every route—including `/lab`, `/lab/verify`, `/contributors`, and `/admin`—works out of the box.
+Without `DATABASE_URL`, Akshar Lab automatically starts with a seeded in-memory store so every route - including `/lab`, `/lab/verify`, `/contributors`, and `/admin` - works out of the box.
 
 To test the `/admin` moderation console locally, set `ADMIN_API_TOKEN` in `.env` (for example, `ADMIN_API_TOKEN=local-dev-token-change-me`).
 

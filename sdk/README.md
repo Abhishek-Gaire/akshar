@@ -16,7 +16,7 @@
 
 # Akshar SDK (`:core:nepali-linguistics`)
 
-**Akshar SDK** exposes Akshar's shared, offline-first Nepali language engine — powered directly by the Kotlin Multiplatform module [`:core:nepali-linguistics`](../core/nepali-linguistics) (`org.akshar.linguistics.*`) — so third-party applications, editors, keyboards, and language tools can ship accurate Nepali Unicode composition, Bakaman mapping, Romanized transliteration, and Devanagari prediction without reimplementing linguistic logic.
+**Akshar SDK** exposes Akshar's shared, offline-first Nepali language engine - powered directly by the Kotlin Multiplatform module [`:core:nepali-linguistics`](../core/nepali-linguistics) (`org.akshar.linguistics.*`) - so third-party applications, editors, keyboards, and language tools can ship accurate Nepali Unicode composition, Bakaman mapping, Romanized transliteration, and Devanagari prediction without reimplementing linguistic logic.
 
 > **Single Source of Truth:** Neither `sdk/` nor `ios/` duplicates linguistic engine code. Every platform target consumes `:core:nepali-linguistics` directly (as a Kotlin/JVM or Android library on JVM/Android, and as static `NepaliLinguisticsKit.xcframework` on Apple platforms).
 
@@ -40,7 +40,7 @@ Akshar SDK is designed as core language infrastructure that respects user privac
 - **Zero network I/O:** `:core:nepali-linguistics` contains no HTTP client, no telemetry hooks, no analytics, and no remote endpoints. Its only `commonMain` dependency beyond the Kotlin standard library is `kotlinx-serialization-json`.
 - **100% on-device execution:** Devanagari Unicode composition, akshara boundary navigation, Bakaman key mapping, Romanized transliteration, word completion, conservative autocorrection, Bikram Sambat conversion, and Preeti conversion all run deterministically in local memory.
 - **No silent learning in private sessions:** `UserLexiconOverlay.recordRejection(..., isPrivateSession = true)` is a strict no-op, ensuring password/incognito contexts never persist personal data.
-- **Compact memory profile:** Lexicon prefix queries use binary search over sorted arrays (`O(log n + matches)`), and Romanized phonetic indices are lazily initialized only when Romanized lookup is first invoked — keeping memory footprints viable even inside iOS keyboard extensions (~30–48 MB Jetsam ceiling).
+- **Compact memory profile:** Lexicon prefix queries use binary search over sorted arrays (`O(log n + matches)`), and Romanized phonetic indices are lazily initialized only when Romanized lookup is first invoked - keeping memory footprints viable even inside iOS keyboard extensions (~30–48 MB Jetsam ceiling).
 
 ---
 
@@ -133,7 +133,7 @@ Link `core/nepali-linguistics/build/XCFrameworks/release/NepaliLinguisticsKit.xc
 
 Akshar deliberately keeps its platform matrix focused rather than shipping unmaintained bindings. Before proposing or merging **Kotlin/JS**, **Kotlin/Wasm**, **Python**, or **C-ABI** (`kotlin-native` static/shared library) bindings, a proposal MUST satisfy all five criteria:
 
-1. **Concrete Downstream Integrator Demand:** At least one real project, product, or active community workflow needs the target (for example, a browser-based Nepali editor for Wasm, a Nepali NLP/OCR evaluation pipeline for Python, or a Linux IBus/Fcitx5/Wayland input method for C-ABI) — no speculative bindings.
+1. **Concrete Downstream Integrator Demand:** At least one real project, product, or active community workflow needs the target (for example, a browser-based Nepali editor for Wasm, a Nepali NLP/OCR evaluation pipeline for Python, or a Linux IBus/Fcitx5/Wayland input method for C-ABI) - no speculative bindings.
 2. **Zero Linguistic Logic Duplication:** New bindings MUST compile directly from `:core:nepali-linguistics` (`commonMain`) or wrap a generated C-ABI boundary. Hand-porting Devanagari composition, Bakaman maps, or transliteration lattices into Python, JS, or C is explicitly rejected because behavioral drift breaks cross-platform consistency.
 3. **Full Test & Regression Parity in CI:** The target must execute the full `commonTest` linguistic test suite (including all 19 complex Devanagari validation words, Preeti reorder rules, deletion edge cases, and Romanized code-switching benchmarks) in GitHub Actions without slowing down or destabilizing JVM/Android/iOS builds.
 4. **Measured Footprint & Resource Discipline:** Proposals must document artifact size, startup latency, and memory characteristics (e.g., gzipped Wasm bundle size for web; explicit UTF-8/UTF-16 ownership and free functions with leak checks for C-ABI).

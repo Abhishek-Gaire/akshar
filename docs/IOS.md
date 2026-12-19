@@ -10,9 +10,9 @@
 
 ## 1. Planned iOS System Architecture
 
-Unlike Android — where Jetpack Compose renders both the companion app and the IME service inside a single process — iOS strictly isolates custom keyboards into a memory-constrained **App Extension** (`UIInputViewController`) hosted inside a separate sandboxed process.
+Unlike Android - where Jetpack Compose renders both the companion app and the IME service inside a single process - iOS strictly isolates custom keyboards into a memory-constrained **App Extension** (`UIInputViewController`) hosted inside a separate sandboxed process.
 
-For this reason, Akshar's planned iOS architecture uses **native Swift UI (`UIInputViewController` + SwiftUI companion app)** combined with the shared **Kotlin Multiplatform (`:core:nepali-linguistics`) XCFramework** and versioned read-only linguistic resource bundles — **NOT** Compose Multiplatform inside the keyboard extension (which would risk violating Apple's strict Jetsam memory ceiling and cold-start latency budget).
+For this reason, Akshar's planned iOS architecture uses **native Swift UI (`UIInputViewController` + SwiftUI companion app)** combined with the shared **Kotlin Multiplatform (`:core:nepali-linguistics`) XCFramework** and versioned read-only linguistic resource bundles - **NOT** Compose Multiplatform inside the keyboard extension (which would risk violating Apple's strict Jetsam memory ceiling and cold-start latency budget).
 
 ```mermaid
 flowchart LR
@@ -26,7 +26,7 @@ flowchart LR
     subgraph iOSBundle["Akshar iOS App Bundle"]
         Companion["AksharApp (SwiftUI Companion: Onboarding, Settings, Themes, Dictionary, Pack Manager)"]
         Ext["AksharKeyboardExtension (Native Swift UIInputViewController)"]
-        AppGroup["App Group Container (Shared Prefs, User Dictionary, Custom Themes — Requires Full Access to Write/Share)"]
+        AppGroup["App Group Container (Shared Prefs, User Dictionary, Custom Themes - Requires Full Access to Write/Share)"]
     end
 
     XCF --> Ext
@@ -51,10 +51,10 @@ flowchart LR
 
 ## 2. Hard Apple Platform Constraints & Engineering Mitigations
 
-Every constraint below is a documented iOS/iPadOS platform reality that Akshar MUST respect cleanly — never bypass or work around with private APIs.
+Every constraint below is a documented iOS/iPadOS platform reality that Akshar MUST respect cleanly - never bypass or work around with private APIs.
 
 ### 2.1 Jetsam Memory Ceiling (~30–60 MB Physical RAM)
-- **Constraint**: iOS enforces a strict per-extension physical memory limit via the kernel Jetsam daemon (historically ~30–48 MB on older iPhones and ~48–60 MB on newer devices, though Apple does not publish a guaranteed fixed number). Exceeding this ceiling triggers an **instant, silent `SIGKILL` (`EXC_RESOURCE`)** — the keyboard disappears mid-sentence and falls back to Apple's system keyboard.
+- **Constraint**: iOS enforces a strict per-extension physical memory limit via the kernel Jetsam daemon (historically ~30–48 MB on older iPhones and ~48–60 MB on newer devices, though Apple does not publish a guaranteed fixed number). Exceeding this ceiling triggers an **instant, silent `SIGKILL` (`EXC_RESOURCE`)** - the keyboard disappears mid-sentence and falls back to Apple's system keyboard.
 - **Engineering Mitigations**:
   1. Target a **<= 15–20 MB steady-state RSS** (hard ceiling target **< 25 MB peak**) inside `AksharKeyboardExtension`.
   2. Use lightweight native UIKit views (or carefully profiled minimal view hierarchies) for key rows; avoid retaining off-screen emoji grids or decoded sticker bitmaps in memory.
@@ -95,11 +95,11 @@ Every constraint below is a documented iOS/iPadOS platform reality that Akshar M
 ### 2.6 Rich Content Insertion (Stickers, Images, GIFs)
 - **Constraint**: iOS has no direct equivalent to Android's `InputConnectionCompat.commitContent()` (`UITextDocumentProxy` only supports `insertText(_:)` and `deleteBackward()`).
 - **Mitigation**:
-  - **Unicode Emoji, Kaomoji & Stylish Text**: Insert directly via `textDocumentProxy.insertText(...)` — works everywhere without Full Access.
+  - **Unicode Emoji, Kaomoji & Stylish Text**: Insert directly via `textDocumentProxy.insertText(...)` - works everywhere without Full Access.
   - **Images / Stickers / Optional GIFs**: Require copying the image payload to `UIPasteboard.general` (requires Full Access) and showing an honest inline toast: *"Copied! Tap the text field and choose Paste."* Never pretend direct one-tap image insertion exists on iOS.
 
 ### 2.7 App Store Review Guidelines & Platform Compliance
-To pass Apple App Review reliably (particularly **Guideline 4.4.1 — Keyboard Extensions**):
+To pass Apple App Review reliably (particularly **Guideline 4.4.1 - Keyboard Extensions**):
 1. **Mandatory Globe / Next-Keyboard Key**: Always inspect `UIInputViewController.needsInputModeSwitchKey` and render the system globe button (`advanceToNextInputMode()` / `handleInputModeList(from:with:)`) whenever true (older/home-button iPhones and iPads; avoid duplicate globe clutter when false on Face ID iPhones that provide a system chin globe).
 2. **Functional Standalone Keyboard Without Full Access**: Apple rejects keyboard apps that refuse to type unless Full Access is granted. Akshar's core design satisfies this natively.
 3. **Meaningful Companion App**: `AksharApp` must provide genuine standalone utility (interactive typing test pad, layout reference charts, theme studio, dictionary manager, BS calendar utility, privacy transparency).
@@ -139,7 +139,7 @@ This matrix sets honest user and engineering expectations between Android (Phase
 > [!NOTE]
 > These milestones are **Targets** scheduled after Android core Nepali layouts and `:core:nepali-linguistics` stabilize.
 
-1. **Milestone I1 — KMP XCFramework Packaging**: Add Apple targets (`iosArm64`, `iosSimulatorArm64`) and Gradle `XCFramework` build task to `:core:nepali-linguistics`; run full Devanagari/Romanized Kotest/KMP unit test suite on macOS CI.
-2. **Milestone I2 — Minimal Swift `UIInputViewController` Prototype**: Render Bakaman, Romanized, Direct, and English layouts using bundled resources with **Full Access OFF**; verify `< 20 MB` steady-state RSS on physical iPhones via Xcode Instruments.
-3. **Milestone I3 — Companion SwiftUI App & Theme/Dictionary Sync**: Build onboarding wizard, interactive Nepali test editor, built-in themes, optional App Group sync, and manual Pinned Snippets.
-4. **Milestone I4 — TestFlight Beta & App Store Review Audit**: Validate Guideline 4.4.1 compliance, globe key behavior across iPhone SE / Face ID iPhones / iPad split-view, VoiceOver Nepali/English labels, and Privacy Nutrition Labels.
+1. **Milestone I1 - KMP XCFramework Packaging**: Add Apple targets (`iosArm64`, `iosSimulatorArm64`) and Gradle `XCFramework` build task to `:core:nepali-linguistics`; run full Devanagari/Romanized Kotest/KMP unit test suite on macOS CI.
+2. **Milestone I2 - Minimal Swift `UIInputViewController` Prototype**: Render Bakaman, Romanized, Direct, and English layouts using bundled resources with **Full Access OFF**; verify `< 20 MB` steady-state RSS on physical iPhones via Xcode Instruments.
+3. **Milestone I3 - Companion SwiftUI App & Theme/Dictionary Sync**: Build onboarding wizard, interactive Nepali test editor, built-in themes, optional App Group sync, and manual Pinned Snippets.
+4. **Milestone I4 - TestFlight Beta & App Store Review Audit**: Validate Guideline 4.4.1 compliance, globe key behavior across iPhone SE / Face ID iPhones / iPad split-view, VoiceOver Nepali/English labels, and Privacy Nutrition Labels.

@@ -14,7 +14,7 @@
   "redistribution_allowed": true,
   "provenance": {
     "origin": "Madan Puraskar Pustakalaya (MPP) / LibreOffice ne_NP Hunspell Release 1.1 (2006-10-17) via tools/dict-pipeline/build_dictionaries.py",
-    "attribution": "Madan Puraskar Pustakalaya (MPP), Patan Dhoka, Lalitpur, Nepal — Contributors: Amar Gurung, Bal Krishna Bal, Basanta Karki, Basanta Shrestha, Ishwor Sharma, Laxmi Prasad Khatiwada, Paras Pradhan, Prajol Shrestha, Subir Pradhanang.",
+    "attribution": "Madan Puraskar Pustakalaya (MPP), Patan Dhoka, Lalitpur, Nepal - Contributors: Amar Gurung, Bal Krishna Bal, Basanta Karki, Basanta Shrestha, Ishwor Sharma, Laxmi Prasad Khatiwada, Paras Pradhan, Prajol Shrestha, Subir Pradhanang.",
     "upstream_url": "https://github.com/LibreOffice/dictionaries/tree/master/ne_NP",
     "reference_path": "app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.tsv",
     "provenance_file": "app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json",

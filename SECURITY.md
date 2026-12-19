@@ -1,4 +1,4 @@
-# Security Policy — Akshar (अक्षर) Ecosystem
+# Security Policy - Akshar (अक्षर) Ecosystem
 
 **Akshar (अक्षर)** is an input method editor (keyboard), linguistic engine, and community dataset platform. We treat security and privacy vulnerabilities with the highest priority across every component of the ecosystem.
 

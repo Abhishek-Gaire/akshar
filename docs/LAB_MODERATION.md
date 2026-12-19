@@ -1,6 +1,6 @@
-# Akshar Language Lab — Moderation, Security & Export Policy
+# Akshar Language Lab - Moderation, Security & Export Policy
 
-**Applies to:** Akshar Language Lab (`website/` — `/lab/**`, `/api/contributions/**`, `/admin`, `/api/admin/**`)  
+**Applies to:** Akshar Language Lab (`website/` - `/lab/**`, `/api/contributions/**`, `/admin`, `/api/admin/**`)  
 **Software License:** Apache License 2.0 · **Community Dataset License:** CC0-1.0 (Public Domain)
 
 This document defines the lifecycle states, anti-abuse defenses, PII filters, reviewer permissions, and corpus export gate governing community linguistic submissions to **Akshar (अक्षर)**.

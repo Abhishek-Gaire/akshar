@@ -1,7 +1,7 @@
-# Akshar (अक्षर) — Nepali Keyboard Layout Specifications
+# Akshar (अक्षर) - Nepali Keyboard Layout Specifications
 
 > **Tagline:** *Your language. Your keyboard. Your privacy.*  
-> **Project:** Akshar (अक्षर) — Free, open-source, advertisement-free, privacy-first Nepali-first keyboard derived from FlorisBoard (`2a44855c`, Apache License 2.0).  
+> **Project:** Akshar (अक्षर) - Free, open-source, advertisement-free, privacy-first Nepali-first keyboard derived from FlorisBoard (`2a44855c`, Apache License 2.0).  
 > **Machine-Readable Single Source of Truth:** [`specs/layouts/bakaman_mpp_traditional.json`](../specs/layouts/bakaman_mpp_traditional.json)
 
 ---
@@ -15,25 +15,25 @@ Nepal's digital typing ecosystem suffers from chronic layout confusion across op
 | **Traditional Bakaman** *(Primary)* | नेपाली परम्परागत (बकमान) | Home row starts with **`ब क म ा न`** (`a s d f g`); derived from Nepali mechanical typewriter & Madan Puraskar Pustakalaya (MPP) / Language Technology Kendra (LTK) Unicode standard | **Indian InScript** (vowel-left / consonant-right layout designed for Indian languages) or **Romanized Nepali** |
 | **Romanized Nepali** | रोमनाइज्ड नेपाली | Latin QWERTY surface feeding a phonetic Devanagari transliteration & code-switching engine (`namaste` → `नमस्ते`) | Static 1-to-1 letter transliteration or Traditional Bakaman |
 | **Direct Nepali Alphabet** | सरल नेपाली वर्णमाला | Beginner-friendly phonetic grid organized by **स्वर (vowels/matras)** and **व्यञ्जन (क–ह वर्ग order)** to minimize layer switching | Bakaman or InScript |
-| **English QWERTY** | English (QWERTY) | Standard Latin QWERTY paired tightly with Nepali for seamless bilingual typing | — |
+| **English QWERTY** | English (QWERTY) | Standard Latin QWERTY paired tightly with Nepali for seamless bilingual typing | - |
 
 > **Critical Upstream Disambiguation Warning (Linux XKB `symbols/np`):**  
-> In `freedesktop/xkeyboard-config`'s `symbols/np`, **`xkb_symbols "basic"` is Romanized Nepali — NOT Traditional Bakaman**. The Bakaman Traditional mapping in XKB lives under **`xkb_symbols "olpc"`**. Furthermore, FlorisBoard's upstream `hindi_in.json` is neither Nepali Bakaman nor standard InScript (it is a Hindi phonetic touch layout). Akshar ships dedicated, primary-source-verified Nepali layouts and never aliases InScript or Hindi layouts as Nepali Traditional.
+> In `freedesktop/xkeyboard-config`'s `symbols/np`, **`xkb_symbols "basic"` is Romanized Nepali - NOT Traditional Bakaman**. The Bakaman Traditional mapping in XKB lives under **`xkb_symbols "olpc"`**. Furthermore, FlorisBoard's upstream `hindi_in.json` is neither Nepali Bakaman nor standard InScript (it is a Hindi phonetic touch layout). Akshar ships dedicated, primary-source-verified Nepali layouts and never aliases InScript or Hindi layouts as Nepali Traditional.
 
 ---
 
-## 2. Traditional Nepali Bakaman (बकमान) — Primary-Source Verification
+## 2. Traditional Nepali Bakaman (बकमान) - Primary-Source Verification
 
 Akshar's Traditional Bakaman specification was verified directly against **three open-source primary references**:
 
-1. **Reference 1 — Primary Canonical Desktop Standard (MPP / LTK Traditional Unicode):**  
-   `keymanapp/keyboards` — `release/n/nepali_mpp_traditional/source/nepali_mpp_traditional.kmn`  
+1. **Reference 1 - Primary Canonical Desktop Standard (MPP / LTK Traditional Unicode):**  
+   `keymanapp/keyboards` - `release/n/nepali_mpp_traditional/source/nepali_mpp_traditional.kmn`  
    Official Madan Puraskar Pustakalaya (MPP) / Language Technology Kendra (LTK) Traditional Unicode keyboard mapping. Defines all 47 alphanumeric keys with classical Nepali conjuncts (`ङ्क, ङ्ग, द्द, द्य, ट्ठ, द्व, ट्ट, ठ्ठ, ड्ढ, क्क, ह्म, क्ष, त्र, ज्ञ, श्र, द्ध, त्त, ड्ड`) on shifted positions.
-2. **Reference 2 — Preeti-Influenced Half-Consonant Variant:**  
-   `keymanapp/keyboards` — `release/n/nepali_traditional/source/nepali_traditional.kmn` (Santosh Pradhan)  
+2. **Reference 2 - Preeti-Influenced Half-Consonant Variant:**  
+   `keymanapp/keyboards` - `release/n/nepali_traditional/source/nepali_traditional.kmn` (Santosh Pradhan)  
    Uses **identical unshifted alphabet rows** (`q..p`, `a..;`, `z../`), but maps 11 shifted upper/home/bottom keys to **half-consonants** (`क्, म्, न्, ल्, स्, च्, त्, थ्, ध्, श्, ह्`) instead of MPP's classical conjuncts (`ङ्क, ङ्ग, द्द, द्य, ट्ठ, द्व, ट्ट, ठ्ठ, ड्ढ, क्क, ह्म`). Popular among legacy Preeti and Hamro Keyboard desktop typists.
-3. **Reference 3 — Linux XKB Confirmation Reference (`olpc`):**  
-   `freedesktop/xkeyboard-config` — `symbols/np`, section `xkb_symbols "olpc"`  
+3. **Reference 3 - Linux XKB Confirmation Reference (`olpc`):**  
+   `freedesktop/xkeyboard-config` - `symbols/np`, section `xkb_symbols "olpc"`  
    Independently confirms the exact unshifted core Bakaman home row (`a=ब, s=क, d=म, f=ा, g=न, h=ज, j=व, k=प, l=ि, ;=स, '=ु`) and aligns closely with MPP Traditional conjunct placements.
 
 ### 2.1 Variant Comparison Matrix
@@ -67,7 +67,7 @@ Every codepoint below is programmatically verified in [`specs/layouts/bakaman_mp
 | `-` | `औ` | `U+0914` | `_` | `ओ` | `U+0913` | Independent vowels `औ` / `ओ` |
 | `=` | `ZWJ` | `U+200D` | `+` | `ZWNJ` | `U+200C` | Zero Width Joiner / Non-Joiner |
 
-#### Row 1 — Upper Row (13 keys: `q..p [ ] \`)
+#### Row 1 - Upper Row (13 keys: `q..p [ ] \`)
 
 | QWERTY Key | Normal Output | Normal Codepoint(s) | Shift Key | MPP Shift Output | MPP Shift Codepoint(s) | Preeti-Variant Shift |
 | :---: | :---: | :--- | :---: | :---: | :--- | :--- |
@@ -85,7 +85,7 @@ Every codepoint below is programmatically verified in [`specs/layouts/bakaman_mp
 | `]` | `े` | `U+0947` | `}` | `ै` | `U+0948` | *(same)* |
 | `\` | `्` (halanta) | `U+094D` | `\|` | `ं` (anusvara) | `U+0902` | *(same)* |
 
-#### Row 2 — Home Row (`बकमान`, 11 keys: `a..; '`)
+#### Row 2 - Home Row (`बकमान`, 11 keys: `a..; '`)
 
 | QWERTY Key | Normal Output | Normal Codepoint(s) | Shift Key | MPP Shift Output | MPP Shift Codepoint(s) | Preeti-Variant Shift |
 | :---: | :---: | :--- | :---: | :---: | :--- | :--- |
@@ -101,7 +101,7 @@ Every codepoint below is programmatically verified in [`specs/layouts/bakaman_mp
 | `;` | `स` | `U+0938` | `:` | `ट्ठ` | `U+091F U+094D U+0920` | `स्` (`U+0938 U+094D`) |
 | `'` | `ु` | `U+0941` | `"` | `ू` | `U+0942` | *(same)* |
 
-#### Row 3 — Bottom Row (10 keys: `z../`)
+#### Row 3 - Bottom Row (10 keys: `z../`)
 
 | QWERTY Key | Normal Output | Normal Codepoint(s) | Shift Key | MPP Shift Output | MPP Shift Codepoint(s) | Preeti-Variant Shift |
 | :---: | :---: | :--- | :---: | :---: | :--- | :--- |
@@ -118,7 +118,7 @@ Every codepoint below is programmatically verified in [`specs/layouts/bakaman_mp
 
 ---
 
-## 3. Mobile Touchscreen Adaptation — Primary 4-Row Mobile Bakaman
+## 3. Mobile Touchscreen Adaptation - Primary 4-Row Mobile Bakaman
 
 ### 3.1 The Physical-to-Touchscreen Ergonomic Challenge
 
@@ -132,9 +132,9 @@ Akshar solves this with an **11-column, 4-row Mobile Bakaman Layout** (`11 + 11 
 4. **Rich Long-Press Popups with Visual Hints:** `ै, ू, ी, ो, ौ, ृ, र्, ्र, ँ, ं, ः, ॥, ZWJ, ZWNJ`, independent vowels `ओ`/`औ`, `रु`/`रू`, eyelash-ra `र्‍`/`ऱ्`, `ऽ`, `श्र`, and Nepali/ASCII numerals `१–०`/`1–0` are reachable via top-right corner hints on their natural parent keys.
 5. **Zero-Friction Migration Toggles:** Typists migrating from desktop MPP, Preeti, or Hamro Keyboard can customize top-row polarity, shift-layer half-consonants, and optional Preeti-order `ि` reordering.
 
-### 3.2 Visual Key Grid — Primary 4-Row Mobile Bakaman
+### 3.2 Visual Key Grid - Primary 4-Row Mobile Bakaman
 
-#### Unshifted (Normal) Layer — Default `letters_first` Top-Row Mode
+#### Unshifted (Normal) Layer - Default `letters_first` Top-Row Mode
 
 ```text
 Row 0 (11): [ ञ ] [ ज्ञ ] [ ई ] [ घ ] [ द्ध ] [ छ ] [ ट ] [ ठ ] [ ड ] [ ढ ] [ ण ]
@@ -144,7 +144,7 @@ Row 3 (11): [ ⇧ ] [ श ] [ ह ] [ अ ] [ ख ] [ द ] [ ल ] [ ङ ] [ �
 Action Row: [ ?१२३ ] [ , ] [ 🌐 ] [ 😊 ] [      नेपाली · बकमान      ] [ । ] [ ↵ ]
 ```
 
-#### Shifted Layer — Default `mpp_conjuncts` Mode
+#### Shifted Layer - Default `mpp_conjuncts` Mode
 
 ```text
 Row 0 (11): [ ॥ ] [ १ ] [ २ ] [ ३ ] [ ४ ] [ ५ ] [ ६ ] [ ७ ] [ ८ ] [ ९ ] [ ० ]
@@ -174,7 +174,7 @@ Full machine-readable definitions live under `mobile_touch_layout.popups` in [`s
 | `र` | `र्` (reph) | `्र` (rakar), `रु`, `रू`, `र्‍` (ZWJ eyelash-ra), `ऱ्`, `श्र` | All Nepali ra-variants in one ergonomic hub |
 | `ङ` | `ृ` | `ः`, `ऽ`, `ड्ड`, `ओ`, `औ` | Desktop `m`/`,` overflow characters |
 | `,` | `ऽ` | `;`, `:`, `-`, `?`, `!` | Avagraha & inline punctuation |
-| `।` | `॥` | `.`, `श्र`, `?`, `!`, `—`, `…` | Full stop (ASCII `.`), double danda, `श्र` (desktop `Shift+.`) |
+| `।` | `॥` | `.`, `श्र`, `?`, `!`, ` - `, `…` | Full stop (ASCII `.`), double danda, `श्र` (desktop `Shift+.`) |
 | `क..ह` consonants | MPP Shift output | Half-consonant (`क्, म्, न्...`) & related conjuncts (`क्ष, ज्ञ, श्र, द्य, द्व, द्ध`) | Single-gesture fallback even without Shift |
 
 ### 3.4 Configurable Mobile Bakaman Options
@@ -211,7 +211,7 @@ When a physical keyboard is attached on Android (USB OTG, Bluetooth, Foldables, 
    - Respects the user's `shift_layer_mode` (`mpp_conjuncts` vs `preeti_half_consonants`) and `preeti_ikar_reorder` preference identically to touch input.
    - Routes emitted text through the exact same `DevanagariComposer` and `DevanagariDeletionEngine` (so hardware `KEYCODE_DEL` also performs Devanagari code-point-step deletion rather than destroying entire aksharas!).
 2. **Optional System `.kcm` Companion (`res/raw/keyboard_layout_nepali_bakaman.kcm`):**
-   - Android's `ACTION_QUERY_KEYBOARD_LAYOUTS` `.kcm` format supports single UTF-16 code units per key directly, but cannot natively emit multi-codepoint conjuncts (`क्ष, त्र, ज्ञ, श्र, द्ध, त्त, द्य, र्`) without IME interception. Therefore, Akshar registers the IME hardware handler as the canonical path while optionally exposing a `.kcm` metadata descriptor so Android Settings displays *"Nepali (Bakaman — Akshar)"*.
+   - Android's `ACTION_QUERY_KEYBOARD_LAYOUTS` `.kcm` format supports single UTF-16 code units per key directly, but cannot natively emit multi-codepoint conjuncts (`क्ष, त्र, ज्ञ, श्र, द्ध, त्त, द्य, र्`) without IME interception. Therefore, Akshar registers the IME hardware handler as the canonical path while optionally exposing a `.kcm` metadata descriptor so Android Settings displays *"Nepali (Bakaman - Akshar)"*.
 
 ---
 
@@ -362,21 +362,21 @@ Each Akshar Nepali layout registers in `layouts.characters` with `direction: "lt
 - **Explicit Case Disambiguation:** Shift allows explicit retroflex/palatal/aspirated hints (`T`→`ट`, `D`→`ड`, `N`→`ण`, `S`→`श/ष`) when the user wants to override statistical ranking, while lowercase input still ranks retroflexes automatically via dictionary lookup.
 - **Engine Architecture:** Full 5-stage hybrid transliteration pipeline is documented in [`docs/LANGUAGE_ENGINE.md` §3](./LANGUAGE_ENGINE.md).
 
-### 6.2 Direct Nepali Alphabet (`nepali_alphabet` — सरल नेपाली वर्णमाला)
+### 6.2 Direct Nepali Alphabet (`nepali_alphabet` - सरल नेपाली वर्णमाला)
 
 Designed specifically for beginners, older adults, and casual Nepali typists who never learned Bakaman touch-typing and find Romanized spelling ambiguous.
 
 - **Organization Principle:** Preserves traditional **वर्णमाला (Varnamala)** mental model (`क ख ग घ ङ`, `च छ ज झ ञ`, `ट ठ ड ढ ण`, `त थ द ध न`, `प फ ब भ म`, `य र ल व`, `श ष स ह`, `क्ष त्र ज्ञ`) while **eliminating excessive page switches** via a dynamic top **Contextual Vowel / Matra Strip**:
   - **Before a consonant (or word start):** Top strip displays independent vowels (`अ आ इ ई उ ऊ ए ऐ ओ औ ऋ अं`).
   - **Immediately after tapping a consonant:** Top strip automatically morphs into dependent vowel matras + modifiers (`ा ि ी ु ू ृ े ै ो ौ ं ँ ्`) so `क + ा → का`, `क + े → के`, or `क + ् + ष → क्ष` requires zero Shift or page flips!
-- **Consonant Grid (Primary Page — 4 rows, 9–10 keys/row, large tap targets):**
+- **Consonant Grid (Primary Page - 4 rows, 9–10 keys/row, large tap targets):**
   - Row 1 (क-वर्ग + च-वर्ग): `क ख ग घ ङ च छ ज झ ञ`
   - Row 2 (ट-वर्ग + त-वर्ग): `ट ठ ड ढ ण त थ द ध न`
   - Row 3 (प-वर्ग + य-वर्ग): `प फ ब भ म य र ल व`
   - Row 4 (श-वर्ग + conjuncts + halanta): `⇧` `श ष स ह क्ष त्र ज्ञ ्` `⌫`
 - **All 36 Nepali letters + every vowel/matra fit on a SINGLE page** (no page-1 / page-2 alphabet juggling!). Secondary Shift layer exposes rare symbols (`ः, ऽ, ॐ, ॥, र्, ्र, श्र, द्य, द्ध, ZWJ, ZWNJ`).
 
-### 6.3 English QWERTY (`qwerty` — Bilingual Companion)
+### 6.3 English QWERTY (`qwerty` - Bilingual Companion)
 
 - Standard FlorisBoard US/International QWERTY layout configured as the default secondary subtype alongside the user's chosen Nepali primary layout.
 - Instant 1-tap Globe (`🌐`) or Spacebar-swipe switching between Nepali and English.
@@ -387,8 +387,8 @@ Designed specifically for beginners, older adults, and casual Nepali typists who
 | Mode | Default Script Behavior | Toggle / Popups | Key Nepali Additions |
 | :--- | :--- | :--- | :--- |
 | `numeric` / `phone` | Respects user preference: **Devanagari (`०–९`)** or **Arabic (`0–9`)**; OTP/phone/number-password fields auto-default to ASCII `0–9` for app compatibility! | 1-tap `१२३ / 123` switch pill | `रु.`, `₨`, `।`, `-`, `+`, `.`, `,` |
-| `symbols` (Page 1) | Top row `१ २ ३ ४ ५ ६ ७ ८ ९ ०` (long-press `1–0`) | `?१२३` ↔ `=\<` | `।`, `॥`, `रु.`, `₨`, `ॐ`, `ऽ`, `—`, `…`, Nepali quotes `‘ ’ “ ”` |
-| `symbols2` (Page 2) | ASCII `1–0` + math, currency, arrows, brackets | — | Explicit `ZWJ`, `ZWNJ`, `र्`, `्र`, `ृ`, `ऋ`, `ओ`, `औ`, `ः`, `ँ`, `ं`, fractions (`½ ¼ ¾`) |
+| `symbols` (Page 1) | Top row `१ २ ३ ४ ५ ६ ७ ८ ९ ०` (long-press `1–0`) | `?१२३` ↔ `=\<` | `।`, `॥`, `रु.`, `₨`, `ॐ`, `ऽ`, ` - `, `…`, Nepali quotes `‘ ’ “ ”` |
+| `symbols2` (Page 2) | ASCII `1–0` + math, currency, arrows, brackets | - | Explicit `ZWJ`, `ZWNJ`, `र्`, `्र`, `ृ`, `ऋ`, `ओ`, `औ`, `ः`, `ँ`, `ं`, fractions (`½ ¼ ¾`) |
 
 > **Important Compatibility Rule for Number Fields:** Android `TYPE_CLASS_NUMBER`, `TYPE_CLASS_PHONE`, `TYPE_NUMBER_VARIATION_PASSWORD`, and OTP inputs often reject Devanagari digits `०–९`. Akshar automatically serves ASCII `0–9` on strict numeric/phone input types while allowing Devanagari numerals `०–९` freely in general text fields.
 

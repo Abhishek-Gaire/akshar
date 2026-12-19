@@ -27,7 +27,7 @@
 <section class="container stack-lg">
 	<article class="card stack-sm">
 		<div class="row-wrap" style="justify-content: space-between;">
-			<h2 style="margin: 0;">Unreleased — Phase 2/3 &amp; Akshar Ecosystem</h2>
+			<h2 style="margin: 0;">Unreleased - Phase 2/3 &amp; Akshar Ecosystem</h2>
 			<span class="badge badge-amber">Active Development</span>
 		</div>
 		<ul class="clean-list">
@@ -39,7 +39,7 @@
 
 	<article class="card stack-sm">
 		<div class="row-wrap" style="justify-content: space-between;">
-			<h2 style="margin: 0;">{CURRENT_RELEASE_TAG} — Functional Android Alpha (Phase 1)</h2>
+			<h2 style="margin: 0;">{CURRENT_RELEASE_TAG} - Functional Android Alpha (Phase 1)</h2>
 			<div class="row-wrap">
 				<span class="badge badge-forest">Published Pre-Release</span>
 				<a
@@ -62,7 +62,7 @@
 
 	<article class="card stack-sm">
 		<div class="row-wrap" style="justify-content: space-between;">
-			<h2 style="margin: 0;">Phase 0 — Project Foundation</h2>
+			<h2 style="margin: 0;">Phase 0 - Project Foundation</h2>
 			<span class="badge">Completed</span>
 		</div>
 		<ul class="clean-list">

@@ -127,7 +127,7 @@ jobs:
               "release-assets/akshar-${TAG}-offline-debug.apk" \
               "release-assets/akshar-${TAG}-full-debug.apk" \
               "release-assets/SHA256SUMS.txt" \
-              --title "Akshar ${TAG} — Android Alpha Pre-Release" \
+              --title "Akshar ${TAG} - Android Alpha Pre-Release" \
               "${FLAGS[@]}" \
               "${NOTES_ARGS[@]}"
           fi

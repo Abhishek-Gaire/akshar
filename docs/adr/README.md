@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADRs)
 
-This directory records the foundational architectural, licensing, platform, and distribution decisions for **Akshar (अक्षर)** — *"Your language. Your keyboard. Your privacy."*
+This directory records the foundational architectural, licensing, platform, and distribution decisions for **Akshar (अक्षर)** - *"Your language. Your keyboard. Your privacy."*
 
 Each ADR explicitly separates **Verified Findings** (facts confirmed directly in this repository, Git history, or platform SDK specifications) from **Assumptions & Targets** (engineering goals, budgets, or pending owner approvals that must be validated as implementation progresses).
 
@@ -41,4 +41,4 @@ Each ADR explicitly separates **Verified Findings** (facts confirmed directly in
    - **Decision**
    - **Consequences & Mitigations**
 3. Add the new record to the Decision Index table above.
-4. Never silently overwrite a historical accepted decision — write a superseding ADR and link both records.
+4. Never silently overwrite a historical accepted decision - write a superseding ADR and link both records.

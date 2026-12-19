@@ -1,4 +1,4 @@
-# Akshar (अक्षर) — Nepali Language & Devanagari Engine Architecture
+# Akshar (अक्षर) - Nepali Language & Devanagari Engine Architecture
 
 > **Tagline:** *Your language. Your keyboard. Your privacy.*  
 > **Scope:** Pure-offline, zero-telemetry Devanagari Unicode composition, script-aware editing/deletion, hybrid Romanized Nepali transliteration, statistical prediction, conservative autocorrection, and cross-platform Kotlin Multiplatform (`:core:nepali-linguistics`) API specification.
@@ -43,22 +43,22 @@ Akshara := [Reph] BaseConsonant (Halanta [ZWJ|ZWNJ] Consonant)* [Nukta] [Matra] 
 | **Explicit ZWJ & ZWNJ** | `ZWJ` (`U+200D`), `ZWNJ` (`U+200C`) | `C1 + ् + ZWJ + C2` requests a **half-form** instead of a fused ligature (e.g., `क्‍ष` vs `क्ष`).<br>`C1 + ् + ZWNJ + C2` forces a **visible explicit halanta** preventing conjunct fusion (essential for Nepali morphological writing such as `श्रीमान्‌को`, `कम्प्युटर` educational drills, or `क्‌ष`). |
 | **NFC Normalization & Fake-Vowel Hygiene** | Unicode Normalization Form C (`NFC`) | All composed output and dictionary keys are strictly NFC. Akshar's composer also guards against legacy Preeti-habit "fake independent vowels" (`अ + ा` instead of `आ U+0906`, `अ + ो` instead of `ओ U+0913`, `अ + ौ` instead of `औ U+0914`, `इ + र्` instead of `ई U+0908`) by auto-canonicalizing or offering the canonical single-codepoint vowel. |
 
-### 2.2 Pre-Base `ि` (`U+093F`) — Standard Logical Order & Optional Preeti Reorder Helper
+### 2.2 Pre-Base `ि` (`U+093F`) - Standard Logical Order & Optional Preeti Reorder Helper
 
 In legacy non-Unicode Preeti font typing, `ि` (hraswa-ikar) had to be typed **before** the consonant because Preeti stored visual glyph order rather than logical Unicode order. Many veteran Nepali Bakaman typists still carry this reflex when transitioning to Unicode.
 
 Akshar handles both worlds cleanly:
 
-1. **Default Mode (`preeti_ikar_reorder = false` — Standard Unicode Logical Order):**  
+1. **Default Mode (`preeti_ikar_reorder = false` - Standard Unicode Logical Order):**  
    Typing `क` then `ि` immediately commits `क` (`U+0915`) followed by `ि` (`U+093F`) → `कि`. Typing `ष` + `्` + `ट` + `्` + `र` + `ि` → `ष्ट्रि`.
-2. **Optional Configurable Mode (`preeti_ikar_reorder = true` — Preeti Hraswa-Ikar Reorder Helper):**  
+2. **Optional Configurable Mode (`preeti_ikar_reorder = true` - Preeti Hraswa-Ikar Reorder Helper):**  
    A lightweight finite-state machine inside `DevanagariComposer` detects a leading `ि` tapped when no consonant precedes it (or at a new syllable boundary):
    - **Step 1:** User taps `ि` → composer enters `PENDING_PREBASE_IKAR` state (displaying subtle visual `◌ि` composing preview).
    - **Step 2:** User taps consonant `क` → composer outputs `क + ि` (`कि`), while staying **cluster-extendable** if the immediately next key is `्` (halanta)!
    - **Step 3 (Conjunct Cluster Extension):** If user continues `्` then `त` (having typed Preeti order `ि` → `क` → `्` → `त` for `क्ति`), composer dynamically re-positions `ि` to the end of the extending cluster (`क + ् + त + ि` = `क्ति`)!
    - **Step 4 (Safe Flush & Abort Conditions):** Any non-virama/non-consonant key (Space, punctuation, Enter, another matra), cursor movement, focus loss, or Backspace cleanly commits or cancels the pending `ि` state so text is never corrupted.
 
-### 2.3 CRITICAL UPSTREAM FINDING — FlorisBoard `2a44855c` Grapheme-Cluster Backspace Defect
+### 2.3 CRITICAL UPSTREAM FINDING - FlorisBoard `2a44855c` Grapheme-Cluster Backspace Defect
 
 Direct inspection of the upstream FlorisBoard `2a44855c` editor pipeline reveals a severe Devanagari usability defect:
 
@@ -70,7 +70,7 @@ Direct inspection of the upstream FlorisBoard `2a44855c` editor pipeline reveals
   ```kotlin
   BreakIterator.getCharacterInstance(locale.base)
   ```
-- **Why This Breaks Nepali Typing:** Under UAX #29 (Unicode Extended Grapheme Clusters, including `Indic_Conjunct_Break` in modern ICU / Android 14–16), an entire Devanagari akshara — such as `ष्ट्रि` (`ष + ् + ट + ् + र + ि`, 6 codepoints) or `द्ध्या` (`द + ् + ध + ् + य + ा`, 6 codepoints) — is treated as a **single grapheme cluster**. Pressing Backspace once to fix a mistyped matra (`ि` → `ी`) **wipes out the entire 6-codepoint conjunct syllable!**
+- **Why This Breaks Nepali Typing:** Under UAX #29 (Unicode Extended Grapheme Clusters, including `Indic_Conjunct_Break` in modern ICU / Android 14–16), an entire Devanagari akshara - such as `ष्ट्रि` (`ष + ् + ट + ् + र + ि`, 6 codepoints) or `द्ध्या` (`द + ् + ध + ् + य + ा`, 6 codepoints) - is treated as a **single grapheme cluster**. Pressing Backspace once to fix a mistyped matra (`ि` → `ी`) **wipes out the entire 6-codepoint conjunct syllable!**
 
 #### Akshar's Script-Aware Deletion, Cursor & Composing Architecture
 
@@ -79,7 +79,7 @@ Akshar replaces monolithic grapheme deletion with a dedicated **`DevanagariDelet
 | Editor Operation | Trailing Text Class | Akshar Behavior | Example |
 | :--- | :--- | :--- | :--- |
 | **Single-Tap Backspace** (`BEFORE_CURSOR`, `n = 1`) | **Devanagari** (`U+0900–U+097F`, `U+A8E0–U+A8FF`) | **Code-point-step deletion:** Removes **1 codepoint** (trailing combining mark, matra, consonant, or virama). | `राष्ट्रियता` → tap ⌫ → `राष्ट्रियत` (`ा` removed)<br>`ष्ट्रि` → tap ⌫ → `ष्ट्र` (`ि` removed) → tap ⌫ → `ष्ट्` (`र` removed) → tap ⌫ → `ष्ट` (`्` removed) |
-| **Single-Tap Backspace** | **Devanagari + Trailing ZWJ / ZWNJ** (`C + ् + ZWJ/ZWNJ`) | **Joiner-paired deletion:** Deletes trailing `ZWJ`/`ZWNJ` together with its immediately preceding `्` (2 codepoints) if the joiner is trailing at cursor, or deletes `ZWJ`/`ZWNJ` cleanly so invisible zero-width orphans never remain in the editor buffer. | `र्‍` (`U+0930 U+094D U+200D`) → tap ⌫ → `र` (or `र्` if user explicitly typed standalone ZWJ) — zero ghost `U+200D` left behind! |
+| **Single-Tap Backspace** | **Devanagari + Trailing ZWJ / ZWNJ** (`C + ् + ZWJ/ZWNJ`) | **Joiner-paired deletion:** Deletes trailing `ZWJ`/`ZWNJ` together with its immediately preceding `्` (2 codepoints) if the joiner is trailing at cursor, or deletes `ZWJ`/`ZWNJ` cleanly so invisible zero-width orphans never remain in the editor buffer. | `र्‍` (`U+0930 U+094D U+200D`) → tap ⌫ → `र` (or `र्` if user explicitly typed standalone ZWJ) - zero ghost `U+200D` left behind! |
 | **Single-Tap Backspace** | **Emoji, ZWJ Emoji Sequences, Flags (`🇳🇵`), Skin Tones, Keycaps** | **Atomic grapheme-cluster deletion** via ICU `BreakIterator.getCharacterInstance()` (or KMP UAX #29 emoji matcher). | `👨‍👩‍👧‍👦` → tap ⌫ → `""` (1 tap, never decomposes into `👨‍👩‍👧`)<br>`🇳🇵` → tap ⌫ → `""` (1 tap) |
 | **Word Delete / Swipe-Backspace** (`OperationUnit.WORDS`) | Devanagari or Latin | Deletes entire space/punctuation-delimited word cleanly (preserving 1-tap Undo). | `राष्ट्रियता` → word-delete → `""` |
 | **Cursor Movement & Selection** (`EditorInstance.kt:392, 405`) | Devanagari | **Akshara-aware (grapheme-cluster) stepping** using ICU `BreakIterator` so the caret never lands mid-matra or splits a visual conjunct awkwardly during spacebar-cursor scrubbing. | Caret jumps cleanly across `द`, `ृ` (`दृ`), `ष्टि`, `को`, `ण` |
@@ -92,7 +92,7 @@ Starting from `राष्ट्रियता` (`र ा ष ् ट ् र 
 1. Tap ⌫ #1 → `राष्ट्रियत` (removes `ा U+093E`)
 2. Tap ⌫ #2 → `राष्ट्रिय` (removes `त U+0924`)
 3. Tap ⌫ #3 → `राष्ट्रि` (removes `य U+092F`)
-4. Tap ⌫ #4 → `राष्ट्र` (removes `ि U+093F` — **critical test: preserves `ष्ट्र`!**)
+4. Tap ⌫ #4 → `राष्ट्र` (removes `ि U+093F` - **critical test: preserves `ष्ट्र`!**)
 5. Tap ⌫ #5 → `राष्ट्` (removes `र U+0930`)
 6. Tap ⌫ #6 → `राष्ट` (removes `् U+094D`)
 7. Tap ⌫ #7 → `राष्` (removes `ट U+091F`)
@@ -130,7 +130,7 @@ All 19 words below are verified **Unicode NFC**, cross-checked in [`specs/layout
 Simplistic 1-to-1 character replacement (e.g. static rule tables like `a→अ, k→क`) fails catastrophically for real-world Nepali because Nepali speakers write Romanized Nepali informally without fixed spelling standards:
 - **Inherent Schwa Deletion:** `nepal` is `नेपाल` (final `ल` has no halanta in Nepali spelling, even though spoken without schwa!), `karyakram` is `कार्यक्रम`, `janchhu` is `जान्छु` (medial schwa deleted between `न` and `छ` → `न्छु`).
 - **Multiple Romanization Conventions:** `छ` is typed as `chh` or `ch`; `च` as `ch` or `c`; `श/ष/स` all frequently typed as `s` or `sh`; `ट/त` as `t` or `T`; `ड/द` as `d` or `D`; `व/ब` as `w`, `v`, or `b`; `ऋ/ृ` as `ri` or `rri`; `ज्ञ` as `gya` or `jna`; `क्ष` as `ksha`, `ksh`, `chha`, or `x`.
-- **Nasalization Ambiguity:** `n`/`m` before stops may map to `ँ`, `ं`, or homorganic half-nasals (`ङ्`, `ञ्`, `ण्`, `न्`, `म्`) — e.g., `kathmandu` → `काठमाडौं`, `tapai` → `तपाईं`, `sangraha` → `सङ्ग्रह`/`संग्रह`.
+- **Nasalization Ambiguity:** `n`/`m` before stops may map to `ँ`, `ं`, or homorganic half-nasals (`ङ्`, `ञ्`, `ण्`, `न्`, `म्`) - e.g., `kathmandu` → `काठमाडौं`, `tapai` → `तपाईं`, `sangraha` → `सङ्ग्रह`/`संग्रह`.
 - **Pervasive Nepali-English Code-Switching:** Everyday Nepali messaging mixes English words directly into Nepali grammar (`"ma office jadai chhu"`, `"meeting 3 baje chha"`, `"download garera pathau"`).
 
 ### 3.1 Five-Stage Hybrid Transliteration Pipeline
@@ -145,12 +145,12 @@ flowchart LR
     E --> F["Stage 5: Candidate Bar (Devanagari + Verbatim Latin)"]
 ```
 
-#### Stage 1 — Input Guard & Token Classifier (< 0.2 ms)
+#### Stage 1 - Input Guard & Token Classifier (< 0.2 ms)
 Before invoking phonetic expansion, Akshar inspects the active composing token and `EditorInfo` context:
 - **Hard Bypass (No Auto-Transliteration):** URLs (`http://`, `www.`, `.com`, `.np`), email addresses (`user@domain`), social handles (`@username`), hashtags (`#hashtag`), file paths, mixed alphanumeric codes/OTPs (`NTC400`, `BA12PA`), and `TYPE_TEXT_VARIATION_URI / EMAIL_ADDRESS / PASSWORD`.
 - **English Loanword Detection:** Cross-checks the token against Akshar's compact English lexicon + recent sentence language bias so common English words (`office`, `meeting`, `phone`, `report`, `download`) surface cleanly alongside phonetic Devanagari options (`अफिस`, `मिटिङ`) instead of forcing garbled transliteration.
 
-#### Stage 2 — Deterministic Phonetic FST & Syllable Lattice Generator (< 4 ms)
+#### Stage 2 - Deterministic Phonetic FST & Syllable Lattice Generator (< 4 ms)
 A compiled, weighted Finite-State Transducer (FST) expands the Latin input into a bounded lattice (beam width = 24) of valid Devanagari syllables:
 - **Multi-Convention Consonant Rules:**
   - Aspirates & digraphs: `kh→ख`, `gh→घ`, `ch/c→च`, `chh/ch→छ`, `jh→झ`, `th→थ/ठ`, `dh→ध/ढ`, `ph/f→फ`, `bh→भ`, `sh→श/ष`, `ksh/x→क्ष`, `tr→त्र`, `gy/gya/jn→ज्ञ`, `shr→श्र`.
@@ -161,13 +161,13 @@ A compiled, weighted Finite-State Transducer (FST) expands the Latin input into 
   - Post-consonant vowels produce matras; consonant clusters (`st`, `pr`, `kr`, `nt`, `nchh`) emit `्` between consonants, while word-final consonants default to inherent-schwa-less full consonant (`nepal→नेपाल`, NOT `नेपाल्`) unless dictionary/morphology explicitly demands final halanta (`श्रीमान्`, `अर्थात्`, `तत्काल्` vs `तत्काल`).
 - **Nasal Assimilation Rules:** `n`/`m` before velars (`क ख ग घ`) expands to `{ं, ङ्}`; before palatals (`च छ ज झ`) to `{ं, ञ्}`; before retroflexes (`ट ठ ड ढ`) to `{ं, ण्}`; before dentals (`त थ द ध`) to `{ं, न्}`; before labials (`प फ ब भ`) to `{ं, म्}`; word-final/vowel-nasalization expands to `{ँ, ं}` (recovering `तपाईं`, `काठमाडौं`, `गर्छौं`).
 
-#### Stage 3 — Lexicon & Nepali Morphological Analyzer (< 5 ms)
+#### Stage 3 - Lexicon & Nepali Morphological Analyzer (< 5 ms)
 Rather than storing every inflected surface form statically (which explodes RAM in an agglutinative/inflected language like Nepali), Stage 3 scores lattice paths against:
 1. **Core Nepali Word Trie** (80,000–120,000 NFC Nepali stems, common words, proper nouns, Nepal districts/places/institutions, and high-frequency inflected forms).
 2. **Productive Nepali Suffix & Postposition FST:** Dynamically composes valid stems with attached Nepali case markers (**विभक्ति**), pluralizers, and emphatic particles (`-को, -का, -की, -ले, -लाई, -मा, -बाट, -देखि, -सँग, -द्वारा, -हरू, -हरूमा, -हरूको, -पनि, -नै, -चाहिँ`) and verb auxiliaries (`-छु, -छौ, -छ, -छन्, -थिएँ, -थियो, -यो, -ए, -ने, -दै, -नुहोस्, -नुभयो`).
 3. **OOV Fallback Path:** Even for unseen names or rare regional words not in the dictionary, the best-scoring phonotactically valid Devanagari path from Stage 2 is always returned cleanly.
 
-#### Stage 4 — Statistical Contextual Reranker & Local Personalization (< 4 ms)
+#### Stage 4 - Statistical Contextual Reranker & Local Personalization (< 4 ms)
 Combines four quantized log-probability features:
 
 $$\text{Score}(w_i \mid x_i, w_{i-2}, w_{i-1}) = \lambda_1 \log P_{\text{FST}}(x_i \mid w_i) + \lambda_2 \log P_{\text{uni}}(w_i) + \lambda_3 \log P_{\text{ngram}}(w_i \mid w_{i-2}, w_{i-1}) + \lambda_4 \log P_{\text{user}}(w_i)$$
@@ -175,7 +175,7 @@ $$\text{Score}(w_i \mid x_i, w_{i-2}, w_{i-1}) = \lambda_1 \log P_{\text{FST}}(x
 - Bigram/trigram context disambiguates homophones and inflections (`मेरो` strongly boosts `नाम`, `घर`, `देश`; `म घर` strongly boosts `जान्छु` over `जानु`).
 - Local user frequency adaptation boosts words the user repeatedly selects (gated strictly off in sensitive/incognito fields).
 
-#### Stage 5 — Candidate Bar & Bilingual Code-Switching UX
+#### Stage 5 - Candidate Bar & Bilingual Code-Switching UX
 - **Candidate Slot 1 (Center/Primary):** Highest-ranked Devanagari transliteration (committed on Space unless overridden).
 - **Candidate Slots 2–4:** Alternate Devanagari orthographies/disambiguations (e.g., `सङ्ग्रह` vs `संग्रह`, `तपाईं` vs `तपाई`, `छ` vs `च`).
 - **Guaranteed Verbatim Latin Slot:** The exact typed Latin/English token (e.g., `office`, `meeting`, `PDF`) is **ALWAYS preserved** in the candidate bar so the user can commit an English word in a single tap without switching layouts! If the token matches a high-confidence English word that has no strong Nepali dictionary match (e.g., `download`, `WhatsApp`, `spreadsheet`), Akshar elevates the verbatim English candidate or offers a 1-tap toggle.
@@ -209,9 +209,9 @@ All 10 core Nepali benchmarks and code-switching test cases below form Akshar's 
 
 ### 4.1 Compact Platform-Independent Data Structures
 
-To respect both Android APK budgets and **iOS's strict 30–60 MB Keyboard Extension Jetsam memory limit**, Akshar compiles dictionaries into immutable, zero-copy, memory-mapped binary files (`*.akd` — Akshar Dictionary Format) readable identically from Kotlin/JVM and Kotlin/Native (iOS):
+To respect both Android APK budgets and **iOS's strict 30–60 MB Keyboard Extension Jetsam memory limit**, Akshar compiles dictionaries into immutable, zero-copy, memory-mapped binary files (`*.akd` - Akshar Dictionary Format) readable identically from Kotlin/JVM and Kotlin/Native (iOS):
 
-1. **Unigram Lexicon — LOUDS-FST / Double-Array Trie (DAT):**
+1. **Unigram Lexicon - LOUDS-FST / Double-Array Trie (DAT):**
    - Keys stored as UTF-8 NFC Nepali strings (plus secondary normalized phonetic index for typo-tolerant lookup).
    - Maps each word to a compact `24-bit wordId`, `8-bit quantized log-frequency`, and `8-bit linguistic flags` (proper noun, literary/formal, colloquial, offensive/profanity flag, morphological stem class).
    - **Size:** ~100,000 Nepali words fit in **~1.8–2.5 MB on disk** (~2.5–4 MB mmap resident pages).
@@ -229,7 +229,7 @@ To respect both Android APK budgets and **iOS's strict 30–60 MB Keyboard Exten
 | Runtime Beam Heap + Personal SQLite Cache | *(dynamic)* | ~3.0 MB |
 | **Total Language Engine Budget** | **~7.5 MB** | **~13.0 MB** *(well under 30 MB iOS floor)* |
 
-### 4.2 Typo Tolerance — Phonetic Confusions & Layout-Aware Proximity
+### 4.2 Typo Tolerance - Phonetic Confusions & Layout-Aware Proximity
 
 Akshar scores fuzzy edits using a weighted Levenshtein / Damerau-Levenshtein automaton over two combined cost tables:
 

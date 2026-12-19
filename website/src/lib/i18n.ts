@@ -95,7 +95,7 @@ export const COPY: Record<Locale, CopySet> = {
 			previewOpenFull: 'Open full Playground',
 			pillarsTitle: 'The Six Pillars of Akshar',
 			pillarsSubtitle:
-				'Akshar is more than a single keyboard app—it is an open, auditable foundation for Nepali input across devices and software.',
+				'Akshar is more than a single keyboard app - it is an open, auditable foundation for Nepali input across devices and software.',
 			upstreamTitle: 'Built on FlorisBoard. Independently Maintained.',
 			upstreamBody:
 				'Akshar builds upon FlorisBoard’s Apache-2.0 keyboard architecture while preserving upstream Git history and copyright notices. Akshar is independently maintained and not affiliated with or endorsed by the FlorisBoard project.'
@@ -140,7 +140,7 @@ export const COPY: Record<Locale, CopySet> = {
 			eyebrow: 'खुला स्रोत नेपाली भाषा प्रविधि · अल्फा v0.1.0-alpha.1',
 			heroTitle: 'गोपनीयता-प्रथम नेपाली किबोर्ड र खुला भाषा इकोसिस्टम।',
 			heroSubtitle:
-				'परम्परागत बकमान, प्रीति शैली र स्मार्ट रोमनाइज्ड नेपाली — साझा अफलाइन Kotlin Multiplatform इन्जिन, खुला CC0 सामुदायिक भाषा कोष र शून्य ट्र्याकरसहित।',
+				'परम्परागत बकमान, प्रीति शैली र स्मार्ट रोमनाइज्ड नेपाली - साझा अफलाइन Kotlin Multiplatform इन्जिन, खुला CC0 सामुदायिक भाषा कोष र शून्य ट्र्याकरसहित।',
 			ctaDownload: 'एन्ड्रोइड अल्फा डाउनलोड',
 			ctaPlayground: 'रोमनाइज्ड परीक्षण गर्नुहोस्',
 			ctaLab: 'अक्षर ल्याबमा योगदान गर्नुहोस्',
@@ -153,7 +153,7 @@ export const COPY: Record<Locale, CopySet> = {
 			previewOpenFull: 'पूर्ण प्रयोगशाला खोल्नुहोस्',
 			pillarsTitle: 'अक्षर इकोसिस्टमका ६ आधारस्तम्भ',
 			pillarsSubtitle:
-				'अक्षर एउटा किबोर्ड मात्र होइन — विभिन्न उपकरण र सफ्टवेयरका लागि खुला, परीक्षणीय नेपाली भाषा आधार हो।',
+				'अक्षर एउटा किबोर्ड मात्र होइन - विभिन्न उपकरण र सफ्टवेयरका लागि खुला, परीक्षणीय नेपाली भाषा आधार हो।',
 			upstreamTitle: 'FlorisBoard को आधारमा निर्मित। स्वतन्त्र रूपमा सञ्चालित।',
 			upstreamBody:
 				'अक्षर FlorisBoard को Apache-2.0 वास्तुकलामा आधारित छ र मूल Git इतिहास तथा प्रतिलिपि अधिकार सूचना सुरक्षित राख्छ। अक्षर स्वतन्त्र समुदायद्वारा सञ्चालित छ।'

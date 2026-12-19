@@ -36,9 +36,9 @@ Audited from [gradle.properties](../../gradle.properties), [app/build.gradle.kts
 
 | Identity Surface | Current Akshar Decision | Approval State |
 | :--- | :--- | :--- |
-| **Display Name & Tagline** | **Akshar (अक्षर)** — *"Your language. Your keyboard. Your privacy."* | Approved working brand |
+| **Display Name & Tagline** | **Akshar (अक्षर)** - *"Your language. Your keyboard. Your privacy."* | Approved working brand |
 | **Public Git Repository** | `https://github.com/Rajsitaula/akshar` | Verified |
-| **Working Android `applicationId`** | `org.akshar.keyboard` (configurable via `projectApplicationId` in [gradle.properties](../../gradle.properties)) | **Temporary working dev ID** — pending owner approval for permanent production ID |
+| **Working Android `applicationId`** | `org.akshar.keyboard` (configurable via `projectApplicationId` in [gradle.properties](../../gradle.properties)) | **Temporary working dev ID** - pending owner approval for permanent production ID |
 | **Deep Link Scheme / Host** | `ui://akshar/` (updated from `ui://florisboard/`) | Working decision (re-verify if brand domain changes) |
 | **Internal Kotlin Namespace (`:app`)** | Retain `dev.patrickgold.florisboard` initially in existing derived files | Accepted to minimize upstream cherry-pick conflicts |
 | **New Akshar Modules Namespace** | `org.akshar.*` (e.g., `org.akshar.linguistics`, `org.akshar.feature.*`) | Accepted |

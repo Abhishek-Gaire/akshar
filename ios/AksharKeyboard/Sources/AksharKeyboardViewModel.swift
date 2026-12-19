@@ -82,7 +82,7 @@ public struct AksharRevertRecord: Equatable, Hashable, Sendable {
 ///
 /// **Status (Honest Disclosure):** This class is a **Weeks 6–10 architectural scaffold** ready for
 /// Xcode UIKit (`UIInputViewController`) and SwiftUI view wiring on macOS. It owns zero UIKit/SwiftUI
-/// views and duplicates zero linguistic algorithms — all composition, transliteration, deletion,
+/// views and duplicates zero linguistic algorithms - all composition, transliteration, deletion,
 /// prediction, and conservative autocorrection flow through `AksharLinguisticsEngine`
 /// (`NepaliLinguisticsKit.xcframework`).
 ///

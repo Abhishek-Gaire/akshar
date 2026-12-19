@@ -28,7 +28,7 @@
 <svelte:head>
 	<meta
 		name="description"
-		content="Akshar (अक्षर) — Your language. Your keyboard. Your privacy. Independent Apache-2.0 open-source Nepali keyboard, KMP linguistics engine, CC0 corpus, and Akshar Language Lab."
+		content="Akshar (अक्षर) - Your language. Your keyboard. Your privacy. Independent Apache-2.0 open-source Nepali keyboard, KMP linguistics engine, CC0 corpus, and Akshar Language Lab."
 	/>
 </svelte:head>
 

@@ -1,6 +1,6 @@
 # Akshar System Architecture
 
-This document defines the verified baseline architecture inherited from FlorisBoard (`2a44855c`) and the target modular architecture for **Akshar (अक्षर)** — *"Your language. Your keyboard. Your privacy."*
+This document defines the verified baseline architecture inherited from FlorisBoard (`2a44855c`) and the target modular architecture for **Akshar (अक्षर)** - *"Your language. Your keyboard. Your privacy."*
 
 Every section explicitly distinguishes **Verified Current State** (confirmed in this repository) from **Planned Akshar Target Architecture**.
 
@@ -12,10 +12,10 @@ Every section explicitly distinguishes **Verified Current State** (confirmed in 
 ## 1. Architectural Principles
 
 1. **Privacy-First by Construction**: Core typing, Nepali layouts, Devanagari composition, dictionaries, predictions, clipboard, emoji, static/text stickers, themes, and Bikram Sambat utilities execute **100% locally offline** with zero `INTERNET` permission in the `offline` flavor ([ADR-0004](./adr/0004-distribution-variants-offline-vs-full.md)). Both `offline` and `full` flavors strictly prohibit ads, tracking, and keystroke telemetry.
-2. **Nepali-First Linguistic Fidelity**: Devanagari conjuncts, halanta composition, Bakaman/Traditional, Romanized phonetic transliteration, Direct Alphabet, and bilingual Nepali–English code-switching are first-class architectural primitives — not bolted-on afterthoughts.
+2. **Nepali-First Linguistic Fidelity**: Devanagari conjuncts, halanta composition, Bakaman/Traditional, Romanized phonetic transliteration, Direct Alphabet, and bilingual Nepali–English code-switching are first-class architectural primitives - not bolted-on afterthoughts.
 3. **Platform-Shell vs. Linguistic-Core Separation**: All platform-independent Nepali linguistic logic lives in a shared Kotlin Multiplatform module (`:core:nepali-linguistics`, [ADR-0002](./adr/0002-shared-cross-platform-linguistic-core.md)), keeping Android IME services and the planned iOS `UIInputViewController` thin and synchronized.
 4. **Low-Latency Keystroke Critical Path**: The key-tap -> composition -> `InputConnection` commit path must never block on disk I/O, network I/O, or heavy heap allocations.
-5. **Data-Driven Extensibility (Zero Arbitrary Code Execution)**: Layouts, themes (Snygg v2 JSON), and language packs are declarative data formats validated on load — never dynamically executed scripts or dex payloads.
+5. **Data-Driven Extensibility (Zero Arbitrary Code Execution)**: Layouts, themes (Snygg v2 JSON), and language packs are declarative data formats validated on load - never dynamically executed scripts or dex payloads.
 6. **Upstream-Friendly Boundaries**: Retaining existing internal Kotlin package paths (`dev.patrickgold.florisboard`) in derived `:app` files while placing new Akshar modules under `org.akshar.*` preserves clean cherry-picking from upstream ([ADR-0003](./adr/0003-branding-and-coexistence.md)).
 
 ---
@@ -119,7 +119,7 @@ sequenceDiagram
 
 ### Key Runtime Characteristics
 - **Verified Layout Primitives** ([TextKeyData.kt](../app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/keyboard/TextKeyData.kt), [KeyData.kt](../app/src/main/kotlin/dev/patrickgold/florisboard/ime/keyboard/KeyData.kt), [LayoutType.kt](../app/src/main/kotlin/dev/patrickgold/florisboard/ime/keyboard/LayoutType.kt)):
-  - `MultiTextKeyData`: emits multi-codepoint sequences in a single key tap — essential for Devanagari conjuncts like `क्ष` (`[2325, 2381, 2359]`), `त्र`, and `ज्ञ` (`[2332, 2381, 2334]`), already proven in upstream's [hindi_in.json](../app/src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/characters/hindi_in.json).
+  - `MultiTextKeyData`: emits multi-codepoint sequences in a single key tap - essential for Devanagari conjuncts like `क्ष` (`[2325, 2381, 2359]`), `त्र`, and `ज्ञ` (`[2332, 2381, 2334]`), already proven in upstream's [hindi_in.json](../app/src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/characters/hindi_in.json).
   - `CaseSelector`: maps normal vs Shift key outputs cleanly for Bakaman and Direct Alphabet secondary consonants/vowels/matras.
   - `PopupMappingComponent`: powers long-press variant popups (e.g., vowel signs, nukta forms, Nepali punctuation, Devanagari numerals).
   - `charactersMod` (`LayoutType.CHARACTERS_MOD`): defines modifier/functional key overlays around character grids.

@@ -1,4 +1,4 @@
-# Akshar (अक्षर) vs. Google Gboard — Benchmark Report Template
+# Akshar (अक्षर) vs. Google Gboard - Benchmark Report Template
 
 > **Template Notice:** Every metric cell below is initialized to `NOT_MEASURED`. Replace a cell **only** with real, reproducible empirical measurements produced by `benchmarks/tools/evaluate.py` and physical-device instrumentation under the protocol in [`docs/BENCHMARK_METHODOLOGY.md`](../../docs/BENCHMARK_METHODOLOGY.md). **Never fabricate, extrapolate, or merge offline and online scores.**
 
@@ -22,7 +22,7 @@
 
 Offline and online modes MUST be tested on the **same physical device** with identical input sequences and fresh profile state, and reported in strictly separate columns.
 
-| Test Condition | Akshar (Offline) | Google Gboard (Offline) | Google Gboard (Online — Reference Only) |
+| Test Condition | Akshar (Offline) | Google Gboard (Offline) | Google Gboard (Online - Reference Only) |
 | :--- | :--- | :--- | :--- |
 | **Package / Bundle ID** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` |
 | **App Version (`versionName` / `versionCode`)** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` |
@@ -43,20 +43,20 @@ Offline and online modes MUST be tested on the **same physical device** with ide
 > **Primary Apples-to-Apples Comparison:** **Akshar (Offline)** vs. **Google Gboard (Offline)**.  
 > **Gboard (Online)** is listed strictly in an isolated column because cloud-assisted decoding has fundamentally different network and privacy properties.
 
-| # | Benchmark Category / Metric | Akshar (Offline) | Gboard (Offline) | Gboard (Online — Ref.) | Notes / Scope |
+| # | Benchmark Category / Metric | Akshar (Offline) | Gboard (Offline) | Gboard (Online - Ref.) | Notes / Scope |
 | :-: | :--- | :---: | :---: | :---: | :--- |
-| 1 | **Romanized Word Transliteration — Coverage** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | `romanized_words.jsonl` (120 seed items) |
-| 2 | **Romanized Sentence Transliteration — Exact Match** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | `romanized_sentences.jsonl` (30 seed items) |
+| 1 | **Romanized Word Transliteration - Coverage** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | `romanized_words.jsonl` (120 seed items) |
+| 2 | **Romanized Sentence Transliteration - Exact Match** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | `romanized_sentences.jsonl` (30 seed items) |
 | 3 | **Top-1 Accuracy (Romanized Words)** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | NFC + `acceptable_alternatives` |
 | 4 | **Top-3 Accuracy (Romanized Words)** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | NFC + `acceptable_alternatives` |
-| 5 | **Character Error Rate (CER — Words / Sentences)** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | Corpus micro-average Levenshtein CER |
-| 6 | **Word Error Rate (WER — Sentences)** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | Corpus micro-average token WER |
+| 5 | **Character Error Rate (CER - Words / Sentences)** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | Corpus micro-average Levenshtein CER |
+| 6 | **Word Error Rate (WER - Sentences)** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | Corpus micro-average token WER |
 | 7 | **Nepali Spelling Correction (Top-1 / Top-3 / CER)** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | 20 Devanagari typo cases (`spelling_correction.jsonl`) |
 | 8 | **False Autocorrection Rate (FAR)** *(lower is better)* | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | 20 protected `must_not_autocorrect` Nepali words |
 | 9 | **Mixed Nepali–English Typing (English Preservation / Mixed WER)** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | 16 Latin/URL/email words + 10 mixed sentences |
 | 10 | **Contextual Prediction (Next-Word Top-1 / Top-3 & Disambiguation)** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | In-sentence `pani` + future `0.2.0` next-word split |
 | 11 | **Offline vs. Online Delta** | `N/A (100% offline)` | `NOT_MEASURED` | `NOT_MEASURED` | Explicit separation verified |
-| 12 | **Typing Latency — Engine / Touch-to-Frame (p50 / p95 / p99 ms)** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | Report engine & physical-device layers separately |
+| 12 | **Typing Latency - Engine / Touch-to-Frame (p50 / p95 / p99 ms)** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | Report engine & physical-device layers separately |
 | 13 | **Memory Consumption (Idle / Peak / 15-min PSS or Dirty MB)** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | `dumpsys meminfo` (Android) / Instruments (iOS) |
 | 14 | **Battery Consumption (mAh & CPU ms per 5,000 keystrokes)** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | Controlled 30-min Airplane Mode workload |
 | 15 | **Dictionary Size (Compressed Bytes / Uncompressed Bytes)** | `NOT_MEASURED` | `NOT_MEASURED` | `NOT_MEASURED` | Split by `ne_NP` + `en_US` where observable |

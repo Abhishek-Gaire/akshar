@@ -1,4 +1,4 @@
-# AI-Assisted Development & Contribution Policy — Akshar (अक्षर)
+# AI-Assisted Development & Contribution Policy - Akshar (अक्षर)
 
 **Built with AI. Maintained by humans. Open to everyone.**
 
@@ -9,7 +9,7 @@ Akshar (अक्षर) is an independent, Apache-2.0-licensed Nepali language 
 ## 1. Core Stance
 
 - **Akshar openly embraces responsible AI-assisted development** as a transparent engineering methodology to accelerate Nepali language technology and make high-quality, privacy-first Nepali typing accessible to everyone.
-- **Both human-written and AI-assisted contributions are welcome.** Contributors are evaluated on the correctness, security, linguistic accuracy, maintainability, and licensing compliance of their work—not on whether they used AI tools.
+- **Both human-written and AI-assisted contributions are welcome.** Contributors are evaluated on the correctness, security, linguistic accuracy, maintainability, and licensing compliance of their work - not on whether they used AI tools.
 - **Frontier AI models and autonomous coding agents** may be used across implementation, automated testing, linguistic research, performance analysis, code review assistance, and documentation.
 - **AI assistance is never a substitute for engineering rigor, human accountability, security review, or linguistic validation.**
 
@@ -29,6 +29,7 @@ Every contributor submitting code, tests, linguistic data, layouts, or documenta
 4. **Honesty in Documentation & Claims:** Do not fabricate benchmark numbers, device test results, or feature availability statuses. Clearly distinguish verified implementation from planned work.
 5. **Linguistic Accuracy & Corpus Integrity:** AI-assisted Nepali dictionaries, transliteration rules, and Bakaman layout changes must pass automated regression tests and human review by Nepali speakers, linguists, or experienced typists before stable release. Automatically generated or provisional vocabulary must remain strictly segregated in the `generated` corpus tier ([docs/CORPUS_GOVERNANCE.md](docs/CORPUS_GOVERNANCE.md)) and must **never** be silently merged into human-verified or production dictionaries.
 6. **Benchmark Honesty:** Never use proprietary keyboard outputs (such as Gboard suggestions) as ground truth or scrape them to build training data, and never fabricate benchmark scores.
+7. **Project Tracking & Verification Integrity:** AI agents and automated workflows may triage issues, link PRs, and update Wiki snapshots, but must **never** automatically mark items requiring physical-device testing, linguistic validation, security/privacy review, or project-owner approval as `Done` without verifiable human evidence ([docs/PROJECT_MANAGEMENT.md](docs/PROJECT_MANAGEMENT.md)).
 
 ---
 
@@ -59,4 +60,4 @@ Akshar fully respects FlorisBoard's upstream rules and governance:
 
 ## 5. Disclosure (Optional & Encouraged)
 
-Contributors are encouraged (though not penalized) to mention AI tools or workflows used in pull request descriptions when helpful for reviewers—especially for large refactors, generated test suites, or linguistic pipeline scripts. Transparency builds trust across our open-source community.
+Contributors are encouraged (though not penalized) to mention AI tools or workflows used in pull request descriptions when helpful for reviewers - especially for large refactors, generated test suites, or linguistic pipeline scripts. Transparency builds trust across our open-source community.

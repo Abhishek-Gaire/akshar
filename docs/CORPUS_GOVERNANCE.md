@@ -1,6 +1,6 @@
 # Akshar Corpus Governance Policy (`docs/CORPUS_GOVERNANCE.md`)
 
-> **Project:** Akshar (अक्षर) — *Your language. Your keyboard. Your privacy.*  
+> **Project:** Akshar (अक्षर) - *Your language. Your keyboard. Your privacy.*  
 > **Scope:** Provenance tiers, open licensing boundaries, PII scrubbing, Devanagari normalization, human verification gates, and offline dictionary package release & rollback lifecycle for `corpus/` and `tools/corpus/`.  
 > **Companion Documents:** [`docs/DATA_SOURCES.md`](DATA_SOURCES.md) · [`docs/LICENSING.md`](LICENSING.md) · [`corpus/README.md`](../corpus/README.md) · [`tools/corpus/README.md`](../tools/corpus/README.md)
 
@@ -12,7 +12,7 @@ Akshar Corpus follows a strict **Zero-Fabrication Truth Policy**:
 
 1. **No Personal Owner Dictionary Yet:** As of the current baseline, the project owner has **not** provided a personal Nepali dictionary. No dataset in `corpus/` may claim otherwise.
 2. **Provisional Starter Lexicon Clearly Separated:** The Phase 1 starter lexicon inside `core/nepali-linguistics` (`1,575` unique Nepali words + `110` bigrams across `Lexicon*.kt`) is classified as **`generated` / `provisional-generated`** (`akshar-starter-lexicon-v1`). It is a bootstrap fallback only and is **never** counted as human-verified corpus data.
-3. **Imported Third-Party Dictionaries Clearly Separated:** The Phase 2 bundled dictionaries — `mpp-ne-np-v1` (`50,000` Nepali words, `LGPL-2.1-only`) and `scowl-en-us-v1` (`58,000` English words, `SCOWL-Permissive` / `MIT`) — are classified as **`imported` / `imported-upstream-verified`** with `"provisional_frequencies": true` pending future open-corpus frequency calibration.
+3. **Imported Third-Party Dictionaries Clearly Separated:** The Phase 2 bundled dictionaries - `mpp-ne-np-v1` (`50,000` Nepali words, `LGPL-2.1-only`) and `scowl-en-us-v1` (`58,000` English words, `SCOWL-Permissive` / `MIT`) - are classified as **`imported` / `imported-upstream-verified`** with `"provisional_frequencies": true` pending future open-corpus frequency calibration.
 4. **Honest Collection Targets:** Long-term community targets (`100k` unique Nepali words, `200k` Romanized pairs, `50k` sentence pairs, `1M` contextual n-grams, `5k` human-verified benchmarks) are always labeled as **adjustable collection targets**, never completed counts. Empty seed manifests (`community-romanized-v0`, `community-sentences-v0`, `community-corrections-v0`) explicitly report `record_count: 0` and `verification_status: "unverified-seed"`.
 
 ---
@@ -70,7 +70,7 @@ Imported third-party open-source datasets MUST preserve their exact upstream lic
 The following are **permanently prohibited** and rejected by `akshar_corpus.py validate`:
 - **Non-Commercial / No-Derivatives licenses:** `CC-BY-NC-*`, `CC-BY-ND-*`, `CC-BY-NC-SA-*` (violates Open Source Definition and F-Droid FOSS criteria).
 - **Proprietary / Freeware / Unlicensed sources:** e.g. `Preeti.ttf`, proprietary mobile keyboard databases, unattributed scraped wordlists.
-- **Raw scraped web prose:** Even when training frequency weights from legally cleared corpora (`IndicCorp MIT`, `Leipzig CC-BY-4.0`), Akshar ships **ONLY** aggregated word frequencies and n-gram statistics — NEVER raw crawled web sentences.
+- **Raw scraped web prose:** Even when training frequency weights from legally cleared corpora (`IndicCorp MIT`, `Leipzig CC-BY-4.0`), Akshar ships **ONLY** aggregated word frequencies and n-gram statistics - NEVER raw crawled web sentences.
 - **Incompatible Copyleft Mixing:** `akshar_corpus.py merge` refuses merging `LGPL-2.1-only` datasets with `CC-BY-SA-4.0` datasets into a single artifact; incompatible copyleft datasets must remain in separate data packs.
 
 ---
@@ -110,7 +110,7 @@ All text stored in `corpus/` (except the intentionally raw `input` test column i
 2. **Canonical Combining Mark Order:** `nukta (U+093C)` → `virama (U+094D)` / dependent vowel matras → `candrabindu/anusvara/visarga (U+0901..U+0903)` → Vedic marks.
 3. **Legacy Repair:** Fake vowel pairs (`अा→आ`, `अो→ओ`, `अौ→औ`, `अे→ए`, `अै→ऐ`, `एे→ऐ`) and ASCII colons used as visarga (`दु:ख→दुःख`) are repaired at ingestion.
 4. **Conjunct-Aware ZWJ / ZWNJ Hygiene:**
-   - **Preserve** medial `ZWJ (U+200D)` and `ZWNJ (U+200C)` immediately after Devanagari halanta (`U+094D`) before a Devanagari consonant — essential for Nepali eyelash-ra (`गर्‍यो`, `भर्‍याङ`) and explicit halanta (`क्‌ष`).
+   - **Preserve** medial `ZWJ (U+200D)` and `ZWNJ (U+200C)` immediately after Devanagari halanta (`U+094D`) before a Devanagari consonant - essential for Nepali eyelash-ra (`गर्‍यो`, `भर्‍याङ`) and explicit halanta (`क्‌ष`).
    - **Strip** UTF-8 BOM (`U+FEFF`), C0/C1 control characters, zero-width space (`U+200B`), soft hyphen (`U+00AD`), bidi noise, and stray leading/trailing/non-conjunct `ZWJ`/`ZWNJ`.
 5. **Living Orthographic Variants (`FLAG_VARIANT = 2`):**
    - Widely typed living Nepali spellings (e.g. `तपाई`, `सधैं`, `सन्चै`, `ठिक`, `संग्रह`, `बिचमा`) are retained alongside Nepal Academy standards (`तपाईं`, `सधैँ`, `सञ्चै`, `ठीक`, `सङ्ग्रह`, `बीचमा`) with `flags |= 2` (`LIVING_VARIANT`) and `is_living_variant: true` / `auto_correct_safe: false` in `correction_pair` datasets so Akshar never aggressively overwrites valid living usage.

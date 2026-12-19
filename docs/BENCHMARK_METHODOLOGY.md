@@ -1,6 +1,6 @@
-# Akshar (अक्षर) — Benchmark Methodology & Quality Evaluation Protocol
+# Akshar (अक्षर) - Benchmark Methodology & Quality Evaluation Protocol
 
-> **Akshar (अक्षर)** — *"Your language. Your keyboard. Your privacy."*  
+> **Akshar (अक्षर)** - *"Your language. Your keyboard. Your privacy."*  
 > **Primary External Quality Benchmark:** Google Gboard (Nepali Romanized `ABC → नेपाली` and Nepali Traditional / Bakaman input).  
 > **License:** Methodology documentation is Apache-2.0; benchmark datasets under [`benchmarks/datasets/`](../benchmarks/datasets/) are dedicated under `CC0-1.0`.
 
@@ -32,7 +32,7 @@ A Nepali keyboard benchmark is only credible if its ground truth, measurement pr
 | Tag | Meaning |
 | :--- | :--- |
 | **`[PROVISIONAL_SEED]`** | Curated initial `0.1.0-seed` benchmark suite (215 items) awaiting independent native Nepali linguist review and expansion toward 5,000 examples. |
-| **`[TARGET]`** | Engineering aspiration or release gate criterion — **not** an observed measurement. |
+| **`[TARGET]`** | Engineering aspiration or release gate criterion - **not** an observed measurement. |
 | **`[MEASURED]`** | Real empirical output recorded with exact Git SHA, dataset manifest SHA-256, device model, OS version, network mode, and raw prediction artifacts. |
 | **`[NOT_MEASURED]`** | Metric not executed in the reported run; must remain literally `NOT_MEASURED`. |
 
@@ -47,7 +47,7 @@ All seed datasets are pinned in [`benchmarks/datasets/MANIFEST.json`](../benchma
 | Dataset File | Seed Items | Categories Covered | Primary Metrics |
 | :--- | ---: | :--- | :--- |
 | [`romanized_words.jsonl`](../benchmarks/datasets/romanized_words.jsonl) | **120** | `standard_nepali` (38), `romanized_variation` (30), `ambiguous` (12), `complex_conjuncts_and_geography` (24), `english_preservation` (16) | Top-1, Top-3, CER, English Preservation Rate |
-| [`romanized_sentences.jsonl`](../benchmarks/datasets/romanized_sentences.jsonl) | **30** | `mixed_nepali_english` (10), `colloquial_chat` (8), `formal_and_greetings` (6), `questions_and_dates` (6) — all 1:1 word-aligned | Top-1, Top-3, CER, WER, Context Disambiguation |
+| [`romanized_sentences.jsonl`](../benchmarks/datasets/romanized_sentences.jsonl) | **30** | `mixed_nepali_english` (10), `colloquial_chat` (8), `formal_and_greetings` (6), `questions_and_dates` (6) - all 1:1 word-aligned | Top-1, Top-3, CER, WER, Context Disambiguation |
 | [`spelling_correction.jsonl`](../benchmarks/datasets/spelling_correction.jsonl) | **40** | `typo_correction` (20 genuine Devanagari typos) + 20 valid Nepali proper nouns / cultural / colloquial / literary words (`must_not_autocorrect: true`) | Correction Top-1/Top-3, Correction CER, **False Autocorrection Rate (FAR)** |
 | [`unicode_composition.jsonl`](../benchmarks/datasets/unicode_composition.jsonl) | **25** | `devanagari_conjunct` (8), `eyelash_ra` (5), `preeti_ikar_reorder` (6), `akshara_deletion` (6) | Strict Codepoint Exact Match |
 | **Total (`0.1.0-seed`)** | **215** | **Initial curated seed (4.3% of 5,000-example target)** | All linguistic & Unicode seed checks |
@@ -132,8 +132,8 @@ Every comprehensive Akshar release benchmark report covers **all 16 categories**
 
 ### Category 11: Offline vs. Online Separation
 - **Protocol:** Every benchmark report MUST record `network_mode` as one of:
-  - `offline_airplane_mode` — Airplane Mode ON, Wi-Fi OFF, Mobile Data OFF, Bluetooth OFF (mandatory baseline for Akshar and Gboard Offline).
-  - `online_wifi` / `online_cellular` — Active internet connection (applicable ONLY to cloud-capable external comparators like Gboard Online; never combined with offline metrics).
+  - `offline_airplane_mode` - Airplane Mode ON, Wi-Fi OFF, Mobile Data OFF, Bluetooth OFF (mandatory baseline for Akshar and Gboard Offline).
+  - `online_wifi` / `online_cellular` - Active internet connection (applicable ONLY to cloud-capable external comparators like Gboard Online; never combined with offline metrics).
 - **Fairness Rule:** Primary comparison is **Akshar Offline vs. Gboard Offline**. If Gboard Online is also tested for user reference, it MUST occupy a separate column clearly annotated with its cloud-assistance dependency and privacy difference.
 
 ### Category 12: Typing Latency (p50 / p95 / p99)
@@ -182,8 +182,8 @@ Whenever Akshar is benchmarked against Google Gboard on physical hardware, the o
    - Akshar Bakaman Traditional ↔ Gboard Nepali Traditional / Devanagari.
 4. **Fresh Profile Parity:** Clear app storage / personal dictionary / learned history (`pm clear` or fresh test profile) before baseline runs so neither keyboard benefits from prior user-specific memorization. If testing personalization adaptation, disclose exact warm-up corpus separately.
 5. **Offline & Online Tested Separately:**
-   - **Run A (Primary):** Airplane Mode ON, Wi-Fi OFF — Akshar Offline vs. Gboard Offline (with Gboard's Nepali offline pack pre-downloaded before entering Airplane Mode; record pack version).
-   - **Run B (Reference Only, Optional):** Wi-Fi ON — Gboard Online measured independently in its own column.
+   - **Run A (Primary):** Airplane Mode ON, Wi-Fi OFF - Akshar Offline vs. Gboard Offline (with Gboard's Nepali offline pack pre-downloaded before entering Airplane Mode; record pack version).
+   - **Run B (Reference Only, Optional):** Wi-Fi ON - Gboard Online measured independently in its own column.
 6. **Exact Software Versioning:** Record exact `versionName`, `versionCode`, Git commit SHA (for Akshar), Android/iOS OS version + build fingerprint, and security patch level.
 
 ### 4.2 Standardized `--device-info` JSON Template

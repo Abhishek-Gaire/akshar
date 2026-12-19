@@ -1,0 +1,117 @@
+# Copyright (C) 2026 The Akshar Contributors
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: Akshar Wiki Sync
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'wiki/**'
+      - 'docs/**'
+      - 'sdk/**'
+      - 'ios/**'
+      - 'README.md'
+      - 'ARCHITECTURE.md'
+      - 'CHANGELOG.md'
+      - 'ROADMAP.md'
+      - 'PRIVACY.md'
+      - 'SECURITY.md'
+      - 'CONTRIBUTING.md'
+      - 'GOVERNANCE.md'
+      - 'AI_POLICY.md'
+      - 'THIRD_PARTY_NOTICES.md'
+      - 'gradle.properties'
+      - 'gradle/tools.versions.toml'
+      - 'gradle/libs.versions.toml'
+      - 'gradle/wrapper/gradle-wrapper.properties'
+      - 'app/src/main/AndroidManifest.xml'
+      - 'app/src/full/AndroidManifest.xml'
+      - 'app/src/main/kotlin/dev/patrickgold/florisboard/ime/core/AksharDefaultSubtypes.kt'
+      - 'app/src/main/assets/ime/keyboard/**'
+      - 'app/src/main/assets/ime/dict/**/PROVENANCE.json'
+      - 'core/nepali-linguistics/build.gradle.kts'
+      - 'core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/**'
+      - 'corpus/manifests/**'
+      - 'benchmarks/datasets/MANIFEST.json'
+      - '.github/release-notes/**'
+      - 'scripts/wiki/**'
+      - '.github/workflows/wiki-sync.yml'
+  release:
+    types: [ published, edited ]
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Generate and validate Wiki staging tree without pushing to GitHub Wiki'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: akshar-wiki-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync-wiki:
+    name: Generate, Validate & Publish Akshar Wiki
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'push' || github.actor != 'github-actions[bot]' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run Wiki automation unit tests
+        run: python3 -B -m unittest -v scripts/wiki/test_wiki.py
+
+      - name: Generate deterministic Wiki staging tree
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/wiki/generate.py \
+            --repo-root . \
+            --wiki-dir wiki \
+            --output-dir .wiki-build \
+            --fetch-github-api
+
+      - name: Validate generated Wiki (14 quality & safety checks)
+        run: |
+          python3 scripts/wiki/validate.py \
+            --repo-root . \
+            --wiki-dir .wiki-build
+
+      - name: Publish Wiki (or dry-run) with post-publish parity verification
+        env:
+          WIKI_PUSH_TOKEN: ${{ secrets.WIKI_PUSH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          ARGS=(
+            --repo-root .
+            --source-dir .wiki-build
+            --remote "https://github.com/${GITHUB_REPOSITORY}.wiki.git"
+            --max-retries 3
+          )
+          if [ "${DRY_RUN}" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          bash scripts/wiki/publish.sh "${ARGS[@]}"

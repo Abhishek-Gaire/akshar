@@ -96,7 +96,7 @@
 		</h1>
 		<p class="lead">
 			Powered by a clean-room TypeScript implementation with automated parity tests matching
-			Akshar’s KMP engine rules—including informal chat spellings (<code>chha / cha / xa</code>,
+			Akshar’s KMP engine rules - including informal chat spellings (<code>chha / cha / xa</code>,
 			<code>chhaina / xaina</code>, <code>hunchha / hunxa</code>, <code>janchhu / janxu</code>),
 			bigram context, and Nepali–English code-switching. Nothing typed here is uploaded.
 		</p>

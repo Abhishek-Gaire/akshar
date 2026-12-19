@@ -65,7 +65,7 @@
 				{
 					title: 'AI_POLICY.md',
 					path: 'AI_POLICY.md',
-					desc: '“Built with AI. Maintained by humans. Open to everyone.” — transparency, accountability, and upstream respect.'
+					desc: '“Built with AI. Maintained by humans. Open to everyone.” - transparency, accountability, and upstream respect.'
 				},
 				{
 					title: 'THREAT_MODEL.md',

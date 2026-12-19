@@ -1,0 +1,126 @@
+🌐 **Language:** **English** | [नेपाली](Keyboard-Layouts-ne)
+
+# Keyboard Layouts
+
+Akshar treats Nepali typography as a first-class engineering discipline. Unlike keyboards that confuse Traditional Nepali with Indian InScript or Hindi layouts, Akshar ships dedicated, primary-source-verified Nepali layouts alongside English QWERTY.
+
+---
+
+## Layout Overview Matrix
+
+<!-- AKSHAR:GENERATED:START id="layouts-matrix" -->
+### Default First-Launch Subtypes
+
+| ID | Subtype | Locale(s) | Character Layout | Numeric Row | Composer | Popup Mapping | NLP Provider |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `1` | `TRADITIONAL_BAKAMAN` | `ne-NP` | ` - ` | `default` | ` - ` | ` - ` | `NepaliDevanagariProvider` |
+| `2` | `ROMANIZED_NEPALI` | `ne-NP + en-US` | ` - ` | `default` | ` - ` | ` - ` | `NepaliRomanizedProvider` |
+| `3` | `DIRECT_NEPALI_ALPHABET` | `ne-NP` | ` - ` | `default` | ` - ` | ` - ` | `NepaliDevanagariProvider` |
+| `4` | `ENGLISH_QWERTY` | `en-US` | ` - ` | `default` | ` - ` | ` - ` | `LatinLanguageProvider` |
+
+*Source: [`app/src/main/kotlin/dev/patrickgold/florisboard/ime/core/AksharDefaultSubtypes.kt`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/kotlin/dev/patrickgold/florisboard/ime/core/AksharDefaultSubtypes.kt)*
+
+### Registered Nepali & QWERTY Layout Files
+
+| Group | Layout ID | Display Label | Direction | File |
+| :--- | :--- | :--- | :--- | :--- |
+| `characters` | `nepali_bakaman` | Nepali Traditional (बकमान) | `ltr` | [`nepali_bakaman.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/characters/nepali_bakaman.json) |
+| `characters` | `nepali_bakaman_preeti` | Nepali Bakaman (Preeti Half-Consonants) | `ltr` | [`nepali_bakaman_preeti.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/characters/nepali_bakaman_preeti.json) |
+| `characters` | `nepali_alphabet` | Nepali Alphabet (सरल वर्णमाला) | `ltr` | [`nepali_alphabet.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/characters/nepali_alphabet.json) |
+| `characters` | `nepali_romanized` | Nepali Romanized (रोमनाइज्ड) | `ltr` | [`nepali_romanized.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/characters/nepali_romanized.json) |
+| `characters` | `qwerty` | QWERTY | `ltr` | [`qwerty.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/characters/qwerty.json) |
+| `charactersMod` | `nepali_bakaman` | Nepali Bakaman | `ltr` | [`nepali_bakaman.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/charactersMod/nepali_bakaman.json) |
+| `charactersMod` | `nepali_alphabet` | Nepali Alphabet | `ltr` | [`nepali_alphabet.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/charactersMod/nepali_alphabet.json) |
+| `numeric` | `nepali` | Nepali (Devanagari) | `ltr` | [`nepali.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/numeric/nepali.json) |
+| `numericAdvanced` | `nepali` | Nepali (Devanagari) | `ltr` | [`nepali.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/numericAdvanced/nepali.json) |
+| `numericRow` | `devanagari` | Devanagari | `ltr` | [`devanagari.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/numericRow/devanagari.json) |
+| `symbols` | `nepali` | Nepali | `ltr` | [`nepali.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/symbols/nepali.json) |
+| `symbols2` | `nepali` | Nepali | `ltr` | [`nepali.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/keyboard/org.florisboard.layouts/layouts/symbols2/nepali.json) |
+
+*Registry: [`app/src/main/assets/ime/keyboard/org.florisboard.layouts/extension.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/keyboard/org.florisboard.layouts/extension.json)*
+<!-- AKSHAR:GENERATED:END id="layouts-matrix" -->
+
+---
+
+## Switching Layouts: Flag Language Switch & Spacebar UX
+
+*(Flag badges and Akshar Subtype Picker are implemented on `main` / upcoming `v0.2.0-alpha.1`.)*
+
+- **Single tap** on the bottom-row Flag key (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵अ`, `🇺🇸`) cycles cleanly through your configured Akshar layouts.
+- **Long-press** the Flag key to open the **Akshar Subtype Picker** and jump straight to any layout.
+- **Long-press the Spacebar** to open the **Android System Keyboard Picker** (`SHOW_INPUT_METHOD_PICKER`) if you want to switch to another installed keyboard.
+- To add, remove, or reorder layouts, open **Akshar → Typing → Subtypes**.
+
+---
+
+## 1. Traditional Nepali Bakaman (`🇳🇵`)
+
+Derived from Nepal's mechanical typewriter tradition and verified against **Madan Puraskar Pustakalaya (MPP) / Language Technology Kendra (LTK)** Traditional Unicode (`specs/layouts/bakaman_mpp_traditional.json`).
+
+- **Unshifted Home Row:** `ब क म ा न ज व प ि स ु` (exact 1-to-1 desktop column order).
+- **Two Shift Variants:**
+  - **MPP Traditional (`nepali_bakaman`):** Shifted keys emit classical Nepali conjuncts (`ङ्क, ङ्ग, द्द, द्य, ट्ठ, द्व, ट्ट, ठ्ठ, ड्ढ, क्क, ह्म`).
+  - **Preeti Half-Shift (`nepali_bakaman_preeti`):** Those 11 shifted keys emit Preeti/Hamro-style half-consonants (`क्, म्, न्, ल्, स्, च्, त्, थ्, ध्, श्, ह्`).
+- **Not InScript:** Akshar never aliases Indian InScript or Hindi touch layouts as Nepali Traditional.
+
+For the full 4-row mobile grid, 47-key desktop table, popups, and Devanagari typing rules, read **[Bakaman Keyboard](Bakaman-Keyboard)**.
+
+---
+
+## 2. Romanized Nepali (`🇺🇸→🇳🇵`)
+
+Type Nepali words phonetically on a familiar Latin QWERTY surface (`namaste` → `नमस्ते`, `kathmandu` → `काठमाडौं`), powered 100% offline by **Akshar Engine**.
+
+- Handles everyday Nepali spelling variations naturally (`chha`/`cha`/`xa` → `छ`, `hunchha`/`huncha`/`hunxa` → `हुन्छ`, `ramro`/`raamro` → `राम्रो`).
+- Preserves English words (`office`, `meeting`, `email`), URLs, `@handles`, `#hashtags`, and code identifiers without toggling layouts.
+- Long-press keys include Nepali & ASCII digits (`१–०` / `1–0`) and direct Devanagari helpers (`ा`, `्`, `र्`, `्र`, `र्‍`, `श`, `ष`, `ट`, `ड`, `ः`).
+
+Read the full transliteration guide in **[Romanized Nepali](Romanized-Nepali)**.
+
+---
+
+## 3. Direct Nepali Alphabet (`🇳🇵अ` - सरल नेपाली वर्णमाला)
+
+Built for beginners, casual typists, and users who prefer the traditional Nepali **वर्णमाला (Varnamala)** order (`क ख ग घ ङ...`) without memorizing Bakaman or guessing Romanized spellings.
+
+### Unshifted Layer (Consonants, Core Conjuncts & Halanta)
+```text
+Row 1 (10): [ क ] [ ख ] [ ग ] [ घ ] [ ङ ] [ च ] [ छ ] [ ज ] [ झ ] [ ञ ]
+Row 2 (10): [ ट ] [ ठ ] [ ड ] [ ढ ] [ ण ] [ त ] [ थ ] [ द ] [ ध ] [ न ]
+Row 3 ( 9):   [ प ] [ फ ] [ ब ] [ भ ] [ म ] [ य ] [ र ] [ ल ] [ व ]
+Row 4 ( 8): [ ⇧ ] [ श ] [ ष ] [ स ] [ ह ] [ क्ष ] [ त्र ] [ ज्ञ ] [ ् ] [ ⌫ ]
+```
+
+### Shifted Layer (Dependent Matras, Independent Vowels & Special Forms)
+```text
+Row 1 (10): [ ा ] [ ि ] [ ी ] [ ु ] [ ू ] [ ृ ] [ े ] [ ै ] [ ो ] [ ौ ]
+Row 2 (10): [ अ ] [ आ ] [ इ ] [ ई ] [ उ ] [ ऊ ] [ ए ] [ ऐ ] [ ओ ] [ औ ]
+Row 3 ( 9):   [ ऋ ] [ ं ] [ ँ ] [ ः ] [ र् ] [ ्र ] [ श्र ] [ ॐ ] [ ऽ ]
+Row 4 ( 8): [ ⇪ ] [ द्य ] [ द्व ] [ द्ध ] [ त्त ] [ रु ] [ रू ] [ र्‍ ] [ ॥ ] [ ⌫ ]
+```
+
+- Uses `DevanagariUnicodeComposer` and per-step Devanagari Backspace just like Bakaman.
+- Long-press popups (`ne-alphabet.json`) also expose frequent vowels, matras, and digits without switching pages.
+
+---
+
+## 4. English QWERTY (`🇺🇸`)
+
+Standard US QWERTY layout configured out-of-the-box alongside Nepali so bilingual users can switch cleanly with one tap on the Flag key. Backed offline on `main` by the **58,000-word SCOWL English dictionary** (`EnglishWordEngine`) with prefix completions, next-word predictions, and conservative autocorrection with 1-tap Backspace undo.
+
+---
+
+## 5. Nepali Numerals & Symbol Panels
+
+All Nepali subtypes include dedicated Devanagari symbols and numpad layouts:
+
+- **Nepali Numpad (`numeric/nepali.json`):** Displays `१ २ ३ ४ ५ ६ ७ ८ ९ ०` with ASCII `1–0` on long-press and `।` on long-press of `.`.
+- **Nepali Symbols (`symbols/nepali.json`):** Includes Devanagari Purna Biram (`।`), Double Danda (`॥`), Nepalese Rupee currency slot (`रु.`, `₨`), dashes (` - `, `–`), ellipsis (`…`), and typographic quotes (`“ ” ‘ ’`).
+- **Optional Devanagari Number Row:** All Nepali subtypes bind `numericRow = devanagari` (`१–०` with `1–0` popups) when you enable the optional number row in **Settings → Keyboard**.
+
+---
+
+## Source Specifications
+
+- Primary Bakaman specification (single source of truth): [`specs/layouts/bakaman_mpp_traditional.json`](https://github.com/Rajsitaula/akshar/blob/main/specs/layouts/bakaman_mpp_traditional.json)
+- Detailed design specification: [`docs/NEPALI_LAYOUTS.md`](https://github.com/Rajsitaula/akshar/blob/main/docs/NEPALI_LAYOUTS.md)

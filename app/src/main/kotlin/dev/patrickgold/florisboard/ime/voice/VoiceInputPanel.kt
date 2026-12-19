@@ -75,7 +75,7 @@ import org.florisboard.lib.snygg.ui.SnyggRow
 import org.florisboard.lib.snygg.ui.SnyggText
 
 private const val PRIVACY_DISCLOSURE =
-    "Microphone is only used while you tap Speak. Audio is processed by your device's speech service — never recorded in the background."
+    "Microphone is only used while you tap Speak. Audio is processed by your device's speech service - never recorded in the background."
 
 @Composable
 fun VoiceInputPanel(

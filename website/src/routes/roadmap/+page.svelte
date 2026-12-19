@@ -10,7 +10,7 @@
 
 	const phases = [
 		{
-			phase: 'Phase 0 — Project Foundation',
+			phase: 'Phase 0 - Project Foundation',
 			status: 'Completed',
 			badge: 'badge-forest',
 			items: [
@@ -19,7 +19,7 @@
 			]
 		},
 		{
-			phase: 'Phase 1 — Functional Android Alpha (v0.1.0-alpha.1)',
+			phase: 'Phase 1 - Functional Android Alpha (v0.1.0-alpha.1)',
 			status: 'Shipped (Pre-Release)',
 			badge: 'badge-forest',
 			items: [
@@ -28,7 +28,7 @@
 			]
 		},
 		{
-			phase: 'Phase 2 & 3 — Language Intelligence, Productivity & Ecosystem Launch',
+			phase: 'Phase 2 & 3 - Language Intelligence, Productivity & Ecosystem Launch',
 			status: 'In Progress',
 			badge: 'badge-amber',
 			items: [
@@ -37,7 +37,7 @@
 			]
 		},
 		{
-			phase: 'Phase 4 & 5 — Expressive Features, Device QA & Android v1.0',
+			phase: 'Phase 4 & 5 - Expressive Features, Device QA & Android v1.0',
 			status: 'Planned',
 			badge: '',
 			items: [
@@ -46,7 +46,7 @@
 			]
 		},
 		{
-			phase: 'Phase 6–8 — Native iOS Foundation, TestFlight Beta & iOS v1.0',
+			phase: 'Phase 6–8 - Native iOS Foundation, TestFlight Beta & iOS v1.0',
 			status: 'Planned',
 			badge: '',
 			items: [
@@ -67,7 +67,7 @@
 		<h1>Ecosystem &amp; Keyboard Roadmap</h1>
 		<p class="lead">
 			Synchronized with verified repository progress. Every milestone is gated on linguistic
-			accuracy, privacy invariants, and clean licensing—we never ship placeholder features or fake
+			accuracy, privacy invariants, and clean licensing - we never ship placeholder features or fake
 			benchmarks to hit a date.
 		</p>
 	</div>

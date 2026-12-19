@@ -155,7 +155,7 @@
 				id="sent-note"
 				type="text"
 				bind:value={contextNote}
-				placeholder="Optional domain note (synthetic/generic examples only — never private chats)."
+				placeholder="Optional domain note (synthetic/generic examples only - never private chats)."
 				maxlength="400"
 			/>
 		</div>

@@ -1,9 +1,9 @@
-# Privacy Policy — Akshar (अक्षर) Ecosystem
+# Privacy Policy - Akshar (अक्षर) Ecosystem
 
 **Effective Date:** December 19, 2026 *(Android Alpha & Ecosystem Foundation)*  
 **Tagline:** *Your language. Your keyboard. Your privacy.*
 
-This document truthfully describes how **Akshar (अक्षर)** — covering **Akshar Keyboard**, **Akshar Engine**, **Akshar Corpus**, **Akshar Lab & Website**, **Akshar Benchmark**, and **Akshar SDK** — handles data in the actual codebase today, as well as the non-negotiable privacy boundaries governing optional features.
+This document truthfully describes how **Akshar (अक्षर)** - covering **Akshar Keyboard**, **Akshar Engine**, **Akshar Corpus**, **Akshar Lab & Website**, **Akshar Benchmark**, and **Akshar SDK** - handles data in the actual codebase today, as well as the non-negotiable privacy boundaries governing optional features.
 
 ---
 
@@ -56,7 +56,7 @@ All keyboard data remains strictly inside Android's private application sandbox:
 
 ## 4. Strict Offline vs. Full Edition & Optional Connected Features
 
-- **Strict Offline Edition (`offline`):** Never declares `INTERNET` or `RECORD_AUDIO` (enforced by GitHub Actions CI). Receives updated dictionaries strictly through app releases or explicit local user imports — never via automatic network requests.
+- **Strict Offline Edition (`offline`):** Never declares `INTERNET` or `RECORD_AUDIO` (enforced by GitHub Actions CI). Receives updated dictionaries strictly through app releases or explicit local user imports - never via automatic network requests.
 - **Full Edition (`full`):** Core typing intelligence, 50k Nepali & 58k English dictionaries, handwriting, clipboard, text editing, and Nepali utilities still run **100% offline**. Optional connected features require explicit user activation:
   - **Voice Typing (`ne-NP` / `en-US`):** Requests `RECORD_AUDIO` only after displaying a clear privacy notice and only captures audio when the user taps **Speak**. Audio is routed to your device's installed `SpeechRecognizer` service (subject to that provider's policy), immediately stops on password fields or panel dismissal, and is never recorded in the background.
   - **Future Optional Dictionary Updates (Full Edition only):** Will require explicit user approval and SHA-256 package integrity verification before installation.
@@ -65,7 +65,7 @@ All keyboard data remains strictly inside Android's private application sandbox:
 
 ## 5. Ethical Community Contributions (Akshar Lab & Future Keyboard Prompts)
 
-### Public Website Contributions (`website/` — Akshar Lab)
+### Public Website Contributions (`website/` - Akshar Lab)
 Voluntary linguistic submissions (Romanized pairs, dictionary entries, sentences, verification votes) submitted on the Akshar website are:
 - **Explicitly user-initiated** with an informed consent checkbox explaining public `CC0-1.0` redistribution in **Akshar Corpus**;
 - **Screened by automated PII filters** rejecting emails, phone numbers, card numbers, and obvious secrets before persistence;
@@ -86,6 +86,6 @@ Akshar will **never** implement background keyboard telemetry for linguistic dat
 
 ## 6. Crash Logs & Your Controls
 
-Local crash dialogs let **you** inspect technical stack traces before deciding whether to copy or share them — nothing is uploaded automatically. You can clear clipboard history, personal dictionary entries, emoji history, or all app data at any time via **Settings** or Android App Storage.
+Local crash dialogs let **you** inspect technical stack traces before deciding whether to copy or share them - nothing is uploaded automatically. You can clear clipboard history, personal dictionary entries, emoji history, or all app data at any time via **Settings** or Android App Storage.
 
 Questions or privacy reports may be filed privately via [GitHub Security Advisories](https://github.com/Rajsitaula/akshar/security/advisories/new).

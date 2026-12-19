@@ -103,7 +103,7 @@ val candidates = engine.transliterate(
 		</div>
 
 		<div class="card stack-sm">
-			<h3>iOS — <code>NepaliLinguisticsKit.xcframework</code></h3>
+			<h3>iOS - <code>NepaliLinguisticsKit.xcframework</code></h3>
 			<p>
 				Build the Apple XCFramework on macOS from the shared KMP module for SwiftUI apps and
 				<code>UIInputViewController</code> keyboard extensions:

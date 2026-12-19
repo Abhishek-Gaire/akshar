@@ -26,7 +26,7 @@
 		},
 		{
 			metric: 'Conservative Autocorrect Safety',
-			desc: 'False-positive replacement rate on valid Nepali words—ensuring Bakaman & Romanized typing never silently corrupts valid Nepali.',
+			desc: 'False-positive replacement rate on valid Nepali words - ensuring Bakaman & Romanized typing never silently corrupts valid Nepali.',
 			status: 'Automated suite active'
 		},
 		{
@@ -47,7 +47,7 @@
 		<h1>Akshar Benchmark</h1>
 		<p class="lead">
 			Honest, reproducible evaluation for Nepali keyboards and transliteration engines. Ground truth
-			is always <strong>human-verified Nepali</strong>—never synthetic “match another proprietary
+			is always <strong>human-verified Nepali</strong> - never synthetic “match another proprietary
 			keyboard” distillation.
 		</p>
 	</div>
@@ -90,10 +90,10 @@
 		<div class="card stack-sm">
 			<h3>Fair Gboard Comparison Methodology</h3>
 			<ul class="clean-list">
-				<li><strong>Human-Verified Ground Truth:</strong> Every evaluation sentence and chat-spelling pair is verified by Nepali speakers—if another keyboard outputs a non-standard spelling, Akshar is judged against human Nepali truth, not against Gboard.</li>
+				<li><strong>Human-Verified Ground Truth:</strong> Every evaluation sentence and chat-spelling pair is verified by Nepali speakers - if another keyboard outputs a non-standard spelling, Akshar is judged against human Nepali truth, not against Gboard.</li>
 				<li><strong>Clean Train/Eval Split:</strong> Held-out evaluation sets are strictly isolated from lexicon training and Akshar Lab tuning data to prevent overfitting.</li>
 				<li><strong>Offline Parity Disclosure:</strong> Comparisons record whether each keyboard ran strictly offline or used cloud/server assistance, plus exact app versions and device specs.</li>
-				<li><strong>Zero Unauthorized Scraping:</strong> Comparative testing is performed manually or on user-owned test devices—never via reverse-engineering or unauthorized API scraping.</li>
+				<li><strong>Zero Unauthorized Scraping:</strong> Comparative testing is performed manually or on user-owned test devices - never via reverse-engineering or unauthorized API scraping.</li>
 			</ul>
 		</div>
 

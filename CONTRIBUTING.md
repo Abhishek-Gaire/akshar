@@ -1,6 +1,6 @@
 # Contributing to Akshar (अक्षर)
 
-Thank you for your interest in contributing to the **Akshar (अक्षर) Nepali Language Technology Ecosystem** — *"Your language. Your keyboard. Your privacy."*
+Thank you for your interest in contributing to the **Akshar (अक्षर) Nepali Language Technology Ecosystem** - *"Your language. Your keyboard. Your privacy."*
 
 We welcome contributions across all six ecosystem pillars from Nepali speakers, linguists, writers, teachers, experienced Bakaman typists, Kotlin/Android/Swift/iOS/SvelteKit/Python developers, designers, translators, security reviewers, and everyday testers.
 
@@ -10,13 +10,13 @@ By participating, you agree to abide by our [Code of Conduct](CODE_OF_CONDUCT.md
 
 ## Ways to Contribute (No Coding Required for Linguistic Work!)
 
-1. **Akshar Lab (Community Contributions & Verification)** — Submit Romanized→Nepali pairs (including natural variations like `chha`/`cha`/`xa`), Nepali dictionary words, naturally written Nepali and mixed Nepali–English sentences, or verify pending submissions via `website/` (`/lab`) — see [docs/LAB_MODERATION.md](docs/LAB_MODERATION.md).
-2. **Traditional Bakaman & Romanized Feedback** — Test Android Alpha APKs on your phone and report layout, conjunct, or ranking issues using our [GitHub Issue Templates](https://github.com/Rajsitaula/akshar/issues/new/choose).
-3. **Akshar Corpus & Dictionaries** — Submit legally redistributable datasets with verified provenance and licensing via `tools/corpus/` and `tools/dict-pipeline/` — see [docs/CORPUS_GOVERNANCE.md](docs/CORPUS_GOVERNANCE.md).
-4. **Akshar Benchmark** — Expand human-verified Nepali evaluation cases or run documented physical-device comparisons — see [docs/BENCHMARK_METHODOLOGY.md](docs/BENCHMARK_METHODOLOGY.md).
-5. **Akshar Keyboard & Akshar Engine (Kotlin / Compose / KMP / Swift)** — Improve Romanized accuracy, prediction/autocorrection, Android IME UI/UX, accessibility, or native iOS integration (`app/`, `core/nepali-linguistics/`, `ios/`, `sdk/`).
-6. **Official Website & Akshar Lab (SvelteKit / TypeScript / PostgreSQL)** — Improve UI/UX, bilingual Nepali/English translations, moderation tools, and playground parity (`website/`).
-7. **Themes, Stickers, Translations & Security Reviews** — Craft Snygg themes, original open-licensed Nepali stickers, `values-ne` translations, or security audits.
+1. **Akshar Lab (Community Contributions & Verification)** - Submit Romanized→Nepali pairs (including natural variations like `chha`/`cha`/`xa`), Nepali dictionary words, naturally written Nepali and mixed Nepali–English sentences, or verify pending submissions via `website/` (`/lab`) - see [docs/LAB_MODERATION.md](docs/LAB_MODERATION.md).
+2. **Traditional Bakaman & Romanized Feedback** - Test Android Alpha APKs on your phone and report layout, conjunct, or ranking issues using our [GitHub Issue Templates](https://github.com/Rajsitaula/akshar/issues/new/choose).
+3. **Akshar Corpus & Dictionaries** - Submit legally redistributable datasets with verified provenance and licensing via `tools/corpus/` and `tools/dict-pipeline/` - see [docs/CORPUS_GOVERNANCE.md](docs/CORPUS_GOVERNANCE.md).
+4. **Akshar Benchmark** - Expand human-verified Nepali evaluation cases or run documented physical-device comparisons - see [docs/BENCHMARK_METHODOLOGY.md](docs/BENCHMARK_METHODOLOGY.md).
+5. **Akshar Keyboard & Akshar Engine (Kotlin / Compose / KMP / Swift)** - Improve Romanized accuracy, prediction/autocorrection, Android IME UI/UX, accessibility, or native iOS integration (`app/`, `core/nepali-linguistics/`, `ios/`, `sdk/`).
+6. **Official Website & Akshar Lab (SvelteKit / TypeScript / PostgreSQL)** - Improve UI/UX, bilingual Nepali/English translations, moderation tools, and playground parity (`website/`).
+7. **Themes, Stickers, Translations & Security Reviews** - Craft Snygg themes, original open-licensed Nepali stickers, `values-ne` translations, or security audits.
 
 ---
 
@@ -32,7 +32,7 @@ cd akshar
 ./gradlew :core:nepali-linguistics:jvmTest :lib:kotlin:test :app:testOfflineDebugUnitTest
 ```
 
-### iOS KMP Core (`core/nepali-linguistics/`, macOS only — no Android SDK needed)
+### iOS KMP Core (`core/nepali-linguistics/`, macOS only - no Android SDK needed)
 ```bash
 ./gradlew -Pakshar.kmpOnly=true \
   :core:nepali-linguistics:compileKotlinIosArm64 \
@@ -79,13 +79,24 @@ npm run check && npm test && npm run build
 - Never silently merge unverified AI-generated vocabulary into production dictionaries.
 - Never submit AI-generated PRs upstream to `florisboard/florisboard` in violation of FlorisBoard's independent [upstream AI Policy](https://github.com/florisboard/florisboard/blob/main/AI_POLICY.md).
 
+### Documentation, Wiki & Project Tracking
+- **Documentation as code:** Canonical Wiki pages live under [`wiki/`](wiki/) and synchronize automatically to the [GitHub Wiki](https://github.com/Rajsitaula/akshar/wiki) via `.github/workflows/wiki-sync.yml` after merging to `main`. Never rely on manual-only Wiki web edits for managed pages.
+- **Keep docs synchronized:** Significant user-facing, layout, permission, dataset, or public API changes must update the matching canonical documentation/Wiki page in the same pull request (or include an explicit, reviewable `[docs-not-needed: <clear reason>]` explanation).
+- **Milestones & GitHub Project:** See [docs/PROJECT_MANAGEMENT.md](docs/PROJECT_MANAGEMENT.md), [GitHub Milestones](https://github.com/Rajsitaula/akshar/milestones), and [GitHub Projects](https://github.com/Rajsitaula/akshar/projects) for labels, status transitions, and how to pick up `good first issue` / `help wanted` tasks.
+- **Verify Wiki automation locally:**
+  ```bash
+  python3 -B -m unittest -v scripts/wiki/test_wiki.py
+  python3 -B scripts/wiki/generate.py --output-dir /tmp/akshar-wiki-check
+  python3 -B scripts/wiki/validate.py --wiki-dir /tmp/akshar-wiki-check
+  ```
+
 ---
 
 ## Pull Request Checklist
 
-- [ ] Relevant CI checks pass locally or in GitHub Actions (Android/KMP, Corpus/Benchmark Python tests, and/or Website `check`/`test`/`build`).
+- [ ] Relevant CI checks pass locally or in GitHub Actions (Android/KMP, Corpus/Benchmark Python tests, Wiki checks, and/or Website `check`/`test`/`build`).
 - [ ] Automated regression tests cover new/changed behavior.
 - [ ] Upstream copyright headers preserved and modification notices added where applicable.
 - [ ] Dataset provenance, licensing, and `THIRD_PARTY_NOTICES.md` updated for any new library or data source.
 - [ ] Zero secrets, signing keys, PII, or private typing data committed.
-- [ ] Documentation (`README.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `CHANGELOG.md`) stays synchronized with actual implementation.
+- [ ] Documentation (`README.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `CHANGELOG.md`, and relevant `wiki/*.md` pages) stays synchronized with actual implementation.

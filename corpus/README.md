@@ -34,8 +34,8 @@ Every dataset and every record carries an explicit `verification_tier` enforced 
 | :--- | :---: | :--- | :--- |
 | **`human-verified`** | 4 (Highest) | Directly authored or audited and signed off by native Nepali linguistic reviewers; PII-scrubbed; NFC-canonical. | **Yes** |
 | **`imported`** | 3 | Audited third-party open-source dataset with preserved license, attribution, upstream URL, and SHA-256 verification. | **Yes** (respecting license boundaries) |
-| **`generated`** | 2 | Provisional, heuristic, or auto-generated assets (e.g., Phase 1 starter lexicon). | **NO** — blocked unless explicitly forced with `--include-provisional` (permanently flags output as provisional). |
-| **`experimental`** | 1 (Lowest) | Unvetted prototypes, research drafts, or extraction candidates. | **NO** — never eligible for production dictionary releases. |
+| **`generated`** | 2 | Provisional, heuristic, or auto-generated assets (e.g., Phase 1 starter lexicon). | **NO** - blocked unless explicitly forced with `--include-provisional` (permanently flags output as provisional). |
+| **`experimental`** | 1 (Lowest) | Unvetted prototypes, research drafts, or extraction candidates. | **NO** - never eligible for production dictionary releases. |
 
 ---
 

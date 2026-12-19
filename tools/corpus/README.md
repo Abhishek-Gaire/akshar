@@ -22,8 +22,8 @@ python3 -B -m unittest -v tools/corpus/test_corpus.py
 
 `import` automatically applies:
 - **Unicode NFC normalization** + Devanagari combining-mark ordering + legacy fake-vowel repair (`अा→आ`, `अो→ओ`, `अौ→औ`) + visarga colon repair (`दु:ख→दुःख`).
-- **Conjunct-aware ZWJ/ZWNJ hygiene** — preserves valid medial `ZWJ`/`ZWNJ` after halanta before a consonant (e.g. Nepali eyelash-ra `गर्‍यो`, `भर्‍याङ`, explicit halanta `क्‌ष`) while stripping UTF-8 BOM, control characters, zero-width space, and stray leading/trailing joiners.
-- **Automated PII rejection** — rejects emails, URLs, phone numbers (ASCII & Devanagari digits), and 13–19 digit card numbers, logging counts in `<dataset_id>.import_report.json`.
+- **Conjunct-aware ZWJ/ZWNJ hygiene** - preserves valid medial `ZWJ`/`ZWNJ` after halanta before a consonant (e.g. Nepali eyelash-ra `गर्‍यो`, `भर्‍याङ`, explicit halanta `क्‌ष`) while stripping UTF-8 BOM, control characters, zero-width space, and stray leading/trailing joiners.
+- **Automated PII rejection** - rejects emails, URLs, phone numbers (ASCII & Devanagari digits), and 13–19 digit card numbers, logging counts in `<dataset_id>.import_report.json`.
 - **Deterministic deduplication & conflict resolution** (`explicit_override` > higher trust tier > higher frequency > deterministic tie-break).
 - **Manifest & SHA-256 generation** matching `corpus/schemas/dataset_manifest.schema.json`.
 
@@ -112,9 +112,9 @@ python3 tools/corpus/akshar_corpus.py merge \
 ```
 
 Outputs:
-- `akshar-ne-merged-v2.jsonl` — deterministically sorted, deduplicated records
-- `akshar-ne-merged-v2.manifest.json` — SHA-256 + contributing provenance + effective license (`LGPL-2.1-only` separable pack when combining `CC0-1.0` + `LGPL-2.1-only`)
-- `akshar-ne-merged-v2.conflicts.json` — itemized conflict resolution report
+- `akshar-ne-merged-v2.jsonl` - deterministically sorted, deduplicated records
+- `akshar-ne-merged-v2.manifest.json` - SHA-256 + contributing provenance + effective license (`LGPL-2.1-only` separable pack when combining `CC0-1.0` + `LGPL-2.1-only`)
+- `akshar-ne-merged-v2.conflicts.json` - itemized conflict resolution report
 
 > **Provisional Safeguard:** Merging a `generated` or `experimental` dataset requires explicitly passing `--include-provisional`. Doing so permanently sets `"contains_provisional": true` and downgrades `verification_tier`/`verification_status` so provisional data can never impersonate verified data.
 

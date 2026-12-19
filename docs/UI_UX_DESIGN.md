@@ -1,6 +1,6 @@
 # Akshar UI/UX Design System
 
-This specification defines the original visual identity, color architecture, Devanagari typography rules, keyboard layout ergonomics, progressive-disclosure toolbar, bilingual onboarding & settings architecture, and accessibility standards for **Akshar (अक्षर)** — *"Your language. Your keyboard. Your privacy."*
+This specification defines the original visual identity, color architecture, Devanagari typography rules, keyboard layout ergonomics, progressive-disclosure toolbar, bilingual onboarding & settings architecture, and accessibility standards for **Akshar (अक्षर)** - *"Your language. Your keyboard. Your privacy."*
 
 - **Technical Foundation (Verified)**: Built on FlorisBoard's data-driven **Snygg v2** theme engine ([lib/snygg](../lib/snygg)), **Material 3** (`androidx.compose.material3`), **Material You** palette generation (`material-kolor 4.1.1`), `ImeWindowController` (`PR #3174`), and `QuickAction` Smartbar infrastructure.
 - **Related Docs**: [ARCHITECTURE.md](./ARCHITECTURE.md), [COMPATIBILITY.md](./COMPATIBILITY.md), [ADR-0003](./adr/0003-branding-and-coexistence.md), [ADR-0004](./adr/0004-distribution-variants-offline-vs-full.md)
@@ -9,7 +9,7 @@ This specification defines the original visual identity, color architecture, Dev
 
 ## 1. Design Philosophy & Brand Identity
 
-- **Brand Name**: **Akshar (अक्षर)** — literally *"letter / syllable / imperishable"* in Nepali.
+- **Brand Name**: **Akshar (अक्षर)** - literally *"letter / syllable / imperishable"* in Nepali.
 - **Tagline**: *"Your language. Your keyboard. Your privacy."*
 - **Visual Personality**: Calm, tactile, editorial, and unmistakably Nepali without visual clutter, novelty clipart, or paywall banners. Every pixel serves fast, comfortable Devanagari and English typing.
 - **Zero-Noise Guarantee**: No advertisements, no "Pro/VIP" lock icons, no promotional stickers or trending news feeds inside the keyboard or companion app. **Every built-in theme and customization tool is 100% free.**
@@ -23,9 +23,9 @@ This specification defines the original visual identity, color architecture, Dev
 | Token Name | Hex Value | Cultural & Functional Role | Contrast & Usage Guidance |
 | :--- | :--- | :--- | :--- |
 | **Himalayan Deep Indigo** | `#1B2A4A` | Primary brand anchor, dark-surface foundation, high-contrast daytime ink & action accents | Exceeds **12:1** contrast on Warm Parchment (`#FAF6F0`); calm midnight-sky tone for dark UI and keycaps. |
-| **Crimson Rhododendron (Lali Gurans)** | `#C8102E` | Expressive Nepali primary accent — Enter/Action key, active mode badges, focus highlights, setup primary CTAs | Exceeds **5.8:1** contrast with pure white (`#FFFFFF`) text; use intentionally for primary actions rather than overwhelming full backgrounds. |
+| **Crimson Rhododendron (Lali Gurans)** | `#C8102E` | Expressive Nepali primary accent - Enter/Action key, active mode badges, focus highlights, setup primary CTAs | Exceeds **5.8:1** contrast with pure white (`#FFFFFF`) text; use intentionally for primary actions rather than overwhelming full backgrounds. |
 | **Warm Parchment** | `#FAF6F0` | Signature daytime canvas (keyboard background & companion app background) inspired by traditional Nepali lokta paper | Reduces glare compared to sterile `#FFFFFF` during extended Devanagari reading/writing; pairs with elevated `#FFFFFF` keycaps and `#EAE2D6` modifier keys. |
-| **Gold Accent (Marigold / Brass)** | `#E0A458` | Warm secondary highlight — Shift active indicator, dark-mode accents, pinned items, subtle visual warmth | Use on Himalayan Deep Indigo (`#1B2A4A` — contrast **7.7:1**) or dark surfaces (`#121826`); avoid using raw Gold as small text on light Parchment. |
+| **Gold Accent (Marigold / Brass)** | `#E0A458` | Warm secondary highlight - Shift active indicator, dark-mode accents, pinned items, subtle visual warmth | Use on Himalayan Deep Indigo (`#1B2A4A` - contrast **7.7:1**) or dark surfaces (`#121826`); avoid using raw Gold as small text on light Parchment. |
 
 ### 2.2 Built-In Free Theme Catalog (`org.akshar.themes`)
 
@@ -49,10 +49,10 @@ All themes are implemented strictly as **data-driven Snygg v2 JSON stylesheets**
 Devanagari script has tall ascenders (upper vowel matras `ि`, `ी`, `े`, `ै`, `ं`, `ँ`, reph `र्`), deep descenders (lower matras `ु`, `ू`, `ृ`, halanta `्`), and horizontal connecting shirorekha bars that standard Latin-tuned keycap padding often clips.
 
 ### 3.1 Open-Source Font Pairing (SIL OFL-1.1)
-1. **Primary Keycap & UI Font — `Noto Sans Devanagari` (SIL OFL-1.1)**:
+1. **Primary Keycap & UI Font - `Noto Sans Devanagari` (SIL OFL-1.1)**:
    - Default across keyboard keycaps, suggestion chips, and settings UI.
    - Chosen for crisp optical balance at small sizes (`14–22 sp`), complete Nepali conjunct glyph coverage (`क्ष`, `त्र`, `ज्ञ`, `श्र`, `द्य`, `द्व`, eyelash `र्‍य`), and harmonious x-height alignment alongside Latin Roboto / Noto Sans.
-2. **Optional Editorial / Display Font — `Mukta` (SIL OFL-1.1)**:
+2. **Optional Editorial / Display Font - `Mukta` (SIL OFL-1.1)**:
    - Available as a built-in user-selectable font option for keycaps and companion headings.
    - Celebrated for its warm, balanced Nepali-native Devanagari proportions and clean readability.
 
@@ -85,7 +85,7 @@ flowchart TD
 
 ### Ergonomic & Interaction Specifications
 - **One-Tap Nepali / English Switching**: Dedicated language/mode switcher key on the bottom row (tap toggles primary Nepali layout <-> English; long-press opens instant picker for Bakaman / Romanized / Direct Alphabet / English).
-- **Nepali Punctuation First**: In Nepali layouts, place Purna Biram (`।`) prominently next to the spacebar, with `.`, `?`, `!`, `—`, `‘’`, and `रु.` immediately accessible via long-press popup.
+- **Nepali Punctuation First**: In Nepali layouts, place Purna Biram (`।`) prominently next to the spacebar, with `.`, `?`, `!`, ` - `, `‘’`, and `रु.` immediately accessible via long-press popup.
 - **Spacebar Cursor Control & Gesture Ergonomics**: Horizontal glide across the spacebar moves the cursor smoothly (with Devanagari grapheme awareness); optional swipe-left on Backspace deletes a word (configurable, default conservative so new users aren't surprised).
 - **Adjustable Geometry**: Users can independently configure keyboard height (Compact, Normal, Tall, Extra Tall, or custom percentage), key spacing/borders, one-handed left/right compact mode, and draggable floating mode via the verified `ImeWindowController` subsystem.
 
@@ -103,7 +103,7 @@ Many keyboards overwhelm users with crowded rows of 10+ tiny icons. Akshar uses 
      2. **Clipboard** (Room local history & pinned snippets)
      3. **Emoji & Stickers** (CLDR v48 emoji + Nepali search + static/text stickers)
      4. **One-Handed / Floating Toggle** (or Theme quick switcher)
-     5. **Overflow (`⋯`)** — opens the full 2-row Quick Actions drawer
+     5. **Overflow (`⋯`)** - opens the full 2-row Quick Actions drawer
    - Default Overflow Drawer Actions:
      - **Bikram Sambat (BS) Date & Nepali Numeral Utility** (one-tap insert today's BS date `२०८३/०९/०४` or convert AD <-> BS)
      - **Text Editing / Cursor Control Pad** (D-pad, Select, Copy, Paste, Undo/Redo)
@@ -124,7 +124,7 @@ Designed to take under 60 seconds, fully bilingual (**नेपाली + Engli
 | Step | Screen Title (EN / नेपाली) | Purpose & Privacy Transparency |
 | :--- | :--- | :--- |
 | **Step 1** | **Welcome to Akshar** / अक्षरमा स्वागत छ | Present brand identity, let user pick preferred app language (**नेपाली** or **English**) immediately so every remaining onboarding screen speaks their language. |
-| **Step 2** | **Enable Akshar** / अक्षर सक्षम पार्नुहोस् | Open Android Input Method settings **accompanied by a plain-language privacy card demystifying Android's mandatory warning** (*"Android shows this standard warning for every third-party keyboard. Akshar is open-source, ad-free, and keeps your typing on your device — in the Offline edition, Akshar doesn't even have Internet permission."*). |
+| **Step 2** | **Enable Akshar** / अक्षर सक्षम पार्नुहोस् | Open Android Input Method settings **accompanied by a plain-language privacy card demystifying Android's mandatory warning** (*"Android shows this standard warning for every third-party keyboard. Akshar is open-source, ad-free, and keeps your typing on your device - in the Offline edition, Akshar doesn't even have Internet permission."*). |
 | **Step 3** | **Select Akshar** / अक्षर छान्नुहोस् | Trigger Android's IME picker dialog to activate Akshar; automatically detects completion and advances. |
 | **Step 4** | **Choose Your Nepali Style** / नेपाली टाइप शैली छान्नुहोस् | Visual cards with live previews for **Bakaman (बाकमान)**, **Romanized (रोमनाइज्ड)**, and **Direct Alphabet (कखग)** + English QWERTY, paired with an **embedded interactive try-it-now sandbox text field** right on the screen. |
 | **Step 5** | **Pick Your Look** / थिम छान्नुहोस् | One-tap preview of **Akshar Parchment**, **Himalayan Night**, **AMOLED Night**, and **Material You** (with system Auto Day/Night option). |
@@ -145,7 +145,7 @@ All settings strings ship with **100% parity in English (`values`) and Nepali (`
 | **Dictionary & Personal Words** / शब्दकोश | Manage locally learned words, custom shortcuts/phrases, clear learned history, import/export user dictionary. |
 | **Clipboard & Privacy** / क्लिपबोर्ड र गोपनीयता | Local clipboard history retention & auto-clean timer, Android 13+ sensitive item protection (`#3375`), manual Incognito Mode, clear all local data button, plain-language Privacy Promise summary. |
 | **Nepali Utilities** / नेपाली उपकरण | Bikram Sambat (BS) <-> AD converter defaults, date format (`२०८३/०९/०४` vs `४ पुस २०८३`), stylish text presets. |
-| **Optional Online & AI Tools** / ऐच्छिक अनलाइन उपकरण *(`full` flavor ONLY)* | All OFF by default: Voice Typing (`ne-NP`), Handwriting Recognition download, Translation provider opt-in, GIF Search opt-in, Face Landmarker opt-in — each showing exact data-flow disclosure and one-tap revoke. *(Section completely omitted in `offline` flavor.)* |
+| **Optional Online & AI Tools** / ऐच्छिक अनलाइन उपकरण *(`full` flavor ONLY)* | All OFF by default: Voice Typing (`ne-NP`), Handwriting Recognition download, Translation provider opt-in, GIF Search opt-in, Face Landmarker opt-in - each showing exact data-flow disclosure and one-tap revoke. *(Section completely omitted in `offline` flavor.)* |
 | **Backup & Restore** / ब्याकअप र रिस्टोर | Local encrypted/JSON export and import of settings, layouts, custom themes, and user dictionary. |
 | **About & Licenses** / बारेमा र इजाजतपत्र | Akshar version & build flavor (`offline`/`full`), GitHub repository link, Apache-2.0 license, FlorisBoard upstream attribution, `AboutLibraries` third-party licenses. |
 

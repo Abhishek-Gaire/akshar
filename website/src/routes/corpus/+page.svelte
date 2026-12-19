@@ -115,7 +115,7 @@
 	<div class="stack-md">
 		<h2>Community Growth Targets (Adjustable Milestones)</h2>
 		<p>
-			Targets are living community milestones—never fabricated statistics. Every verified record is
+			Targets are living community milestones - never fabricated statistics. Every verified record is
 			published transparently in the repository.
 		</p>
 		<div class="table-wrap">

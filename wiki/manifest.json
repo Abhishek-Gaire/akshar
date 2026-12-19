@@ -1,0 +1,602 @@
+{
+  "schema_version": "1.0",
+  "project": "Akshar (अक्षर)",
+  "tagline": "Your language. Your keyboard. Your privacy.",
+  "repository": "Rajsitaula/akshar",
+  "repo_url": "https://github.com/Rajsitaula/akshar",
+  "wiki_url": "https://github.com/Rajsitaula/akshar/wiki",
+  "wiki_git_url": "https://github.com/Rajsitaula/akshar.wiki.git",
+  "default_branch": "main",
+  "chrome_files": [
+    "_Sidebar.md",
+    "_Footer.md"
+  ],
+  "generated_blocks": [
+    "home-status",
+    "home-status-ne",
+    "installation-releases",
+    "installation-releases-ne",
+    "layouts-matrix",
+    "permissions-matrix",
+    "engine-apis",
+    "corpus-catalog",
+    "benchmark-datasets",
+    "sdk-apis",
+    "android-toolchain",
+    "ios-targets",
+    "test-suites",
+    "releases-table",
+    "development-progress-snapshot",
+    "changelog-recent"
+  ],
+  "bilingual_pairs": [
+    {
+      "en": "Home",
+      "ne": "Home-ne"
+    },
+    {
+      "en": "Getting-Started",
+      "ne": "Getting-Started-ne"
+    },
+    {
+      "en": "Installation",
+      "ne": "Installation-ne"
+    },
+    {
+      "en": "Keyboard-Layouts",
+      "ne": "Keyboard-Layouts-ne"
+    },
+    {
+      "en": "Romanized-Nepali",
+      "ne": "Romanized-Nepali-ne"
+    },
+    {
+      "en": "Bakaman-Keyboard",
+      "ne": "Bakaman-Keyboard-ne"
+    },
+    {
+      "en": "Offline-Privacy",
+      "ne": "Offline-Privacy-ne"
+    },
+    {
+      "en": "FAQ",
+      "ne": "FAQ-ne"
+    },
+    {
+      "en": "Linguistic-Contributions",
+      "ne": "Linguistic-Contributions-ne"
+    }
+  ],
+  "sidebar": [
+    {
+      "group": "Start Here",
+      "items": [
+        {
+          "slug": "Home",
+          "label": "Home"
+        },
+        {
+          "slug": "Home-ne",
+          "label": "नेपाली (Home)"
+        },
+        {
+          "slug": "Getting-Started",
+          "label": "Getting Started"
+        },
+        {
+          "slug": "Installation",
+          "label": "Installation"
+        },
+        {
+          "slug": "FAQ",
+          "label": "FAQ"
+        }
+      ]
+    },
+    {
+      "group": "Using Akshar",
+      "items": [
+        {
+          "slug": "Features",
+          "label": "Features"
+        },
+        {
+          "slug": "Keyboard-Layouts",
+          "label": "Keyboard Layouts"
+        },
+        {
+          "slug": "Romanized-Nepali",
+          "label": "Romanized Nepali"
+        },
+        {
+          "slug": "Bakaman-Keyboard",
+          "label": "Bakaman Keyboard"
+        },
+        {
+          "slug": "Offline-Privacy",
+          "label": "Offline Privacy"
+        },
+        {
+          "slug": "Troubleshooting",
+          "label": "Troubleshooting"
+        }
+      ]
+    },
+    {
+      "group": "Akshar Ecosystem",
+      "items": [
+        {
+          "slug": "Akshar-Keyboard",
+          "label": "Akshar Keyboard"
+        },
+        {
+          "slug": "Akshar-Engine",
+          "label": "Akshar Engine"
+        },
+        {
+          "slug": "Akshar-Corpus",
+          "label": "Akshar Corpus"
+        },
+        {
+          "slug": "Akshar-Lab",
+          "label": "Akshar Lab"
+        },
+        {
+          "slug": "Akshar-Benchmark",
+          "label": "Akshar Benchmark"
+        },
+        {
+          "slug": "Akshar-SDK",
+          "label": "Akshar SDK"
+        }
+      ]
+    },
+    {
+      "group": "Development",
+      "items": [
+        {
+          "slug": "Architecture",
+          "label": "Architecture"
+        },
+        {
+          "slug": "Android-Development",
+          "label": "Android Development"
+        },
+        {
+          "slug": "iOS-Development",
+          "label": "iOS Development"
+        },
+        {
+          "slug": "Build-From-Source",
+          "label": "Build From Source"
+        },
+        {
+          "slug": "Testing",
+          "label": "Testing"
+        },
+        {
+          "slug": "Roadmap",
+          "label": "Roadmap"
+        },
+        {
+          "slug": "Development-Progress",
+          "label": "Development Progress"
+        },
+        {
+          "slug": "Releases",
+          "label": "Releases"
+        }
+      ]
+    },
+    {
+      "group": "Community",
+      "items": [
+        {
+          "slug": "Contributing",
+          "label": "Contributing"
+        },
+        {
+          "slug": "Linguistic-Contributions",
+          "label": "Linguistic Contributions"
+        },
+        {
+          "slug": "AI-Assisted-Development",
+          "label": "AI-Assisted Development"
+        },
+        {
+          "slug": "Governance",
+          "label": "Governance"
+        }
+      ]
+    },
+    {
+      "group": "Project Information",
+      "items": [
+        {
+          "slug": "Licensing",
+          "label": "Licensing"
+        },
+        {
+          "slug": "Security",
+          "label": "Security"
+        },
+        {
+          "slug": "Upstream-FlorisBoard",
+          "label": "Upstream FlorisBoard"
+        },
+        {
+          "slug": "Changelog",
+          "label": "Changelog"
+        }
+      ]
+    }
+  ],
+  "nepali_quick_links": [
+    {
+      "slug": "Home-ne",
+      "label": "गृहपृष्ठ (Home)"
+    },
+    {
+      "slug": "Getting-Started-ne",
+      "label": "सुरुवात (Getting Started)"
+    },
+    {
+      "slug": "Installation-ne",
+      "label": "स्थापना (Installation)"
+    },
+    {
+      "slug": "Keyboard-Layouts-ne",
+      "label": "किबोर्ड लेआउटहरू"
+    },
+    {
+      "slug": "Romanized-Nepali-ne",
+      "label": "रोमनाइज्ड नेपाली"
+    },
+    {
+      "slug": "Bakaman-Keyboard-ne",
+      "label": "बकमान किबोर्ड"
+    },
+    {
+      "slug": "Offline-Privacy-ne",
+      "label": "अफलाइन गोपनीयता"
+    },
+    {
+      "slug": "FAQ-ne",
+      "label": "बारम्बार सोधिने प्रश्नहरू"
+    },
+    {
+      "slug": "Linguistic-Contributions-ne",
+      "label": "भाषिक योगदान"
+    }
+  ],
+  "pages": [
+    {
+      "slug": "Home",
+      "file": "Home.md",
+      "title": "Akshar (अक्षर) Wiki",
+      "lang": "en",
+      "group": "Start Here",
+      "counterpart": "Home-ne"
+    },
+    {
+      "slug": "Home-ne",
+      "file": "Home-ne.md",
+      "title": "अक्षर (Akshar) विकी",
+      "lang": "ne",
+      "group": "Start Here",
+      "counterpart": "Home"
+    },
+    {
+      "slug": "Getting-Started",
+      "file": "Getting-Started.md",
+      "title": "Getting Started",
+      "lang": "en",
+      "group": "Start Here",
+      "counterpart": "Getting-Started-ne"
+    },
+    {
+      "slug": "Getting-Started-ne",
+      "file": "Getting-Started-ne.md",
+      "title": "सुरुवात (Getting Started)",
+      "lang": "ne",
+      "group": "Start Here",
+      "counterpart": "Getting-Started"
+    },
+    {
+      "slug": "Installation",
+      "file": "Installation.md",
+      "title": "Installation",
+      "lang": "en",
+      "group": "Start Here",
+      "counterpart": "Installation-ne"
+    },
+    {
+      "slug": "Installation-ne",
+      "file": "Installation-ne.md",
+      "title": "स्थापना (Installation)",
+      "lang": "ne",
+      "group": "Start Here",
+      "counterpart": "Installation"
+    },
+    {
+      "slug": "FAQ",
+      "file": "FAQ.md",
+      "title": "Frequently Asked Questions",
+      "lang": "en",
+      "group": "Start Here",
+      "counterpart": "FAQ-ne"
+    },
+    {
+      "slug": "FAQ-ne",
+      "file": "FAQ-ne.md",
+      "title": "बारम्बार सोधिने प्रश्नहरू (FAQ)",
+      "lang": "ne",
+      "group": "Start Here",
+      "counterpart": "FAQ"
+    },
+    {
+      "slug": "Features",
+      "file": "Features.md",
+      "title": "Features",
+      "lang": "en",
+      "group": "Using Akshar",
+      "counterpart": null
+    },
+    {
+      "slug": "Keyboard-Layouts",
+      "file": "Keyboard-Layouts.md",
+      "title": "Keyboard Layouts",
+      "lang": "en",
+      "group": "Using Akshar",
+      "counterpart": "Keyboard-Layouts-ne"
+    },
+    {
+      "slug": "Keyboard-Layouts-ne",
+      "file": "Keyboard-Layouts-ne.md",
+      "title": "किबोर्ड लेआउटहरू (Keyboard Layouts)",
+      "lang": "ne",
+      "group": "Using Akshar",
+      "counterpart": "Keyboard-Layouts"
+    },
+    {
+      "slug": "Romanized-Nepali",
+      "file": "Romanized-Nepali.md",
+      "title": "Romanized Nepali",
+      "lang": "en",
+      "group": "Using Akshar",
+      "counterpart": "Romanized-Nepali-ne"
+    },
+    {
+      "slug": "Romanized-Nepali-ne",
+      "file": "Romanized-Nepali-ne.md",
+      "title": "रोमनाइज्ड नेपाली (Romanized Nepali)",
+      "lang": "ne",
+      "group": "Using Akshar",
+      "counterpart": "Romanized-Nepali"
+    },
+    {
+      "slug": "Bakaman-Keyboard",
+      "file": "Bakaman-Keyboard.md",
+      "title": "Bakaman Keyboard",
+      "lang": "en",
+      "group": "Using Akshar",
+      "counterpart": "Bakaman-Keyboard-ne"
+    },
+    {
+      "slug": "Bakaman-Keyboard-ne",
+      "file": "Bakaman-Keyboard-ne.md",
+      "title": "बकमान किबोर्ड (Bakaman Keyboard)",
+      "lang": "ne",
+      "group": "Using Akshar",
+      "counterpart": "Bakaman-Keyboard"
+    },
+    {
+      "slug": "Offline-Privacy",
+      "file": "Offline-Privacy.md",
+      "title": "Offline Privacy",
+      "lang": "en",
+      "group": "Using Akshar",
+      "counterpart": "Offline-Privacy-ne"
+    },
+    {
+      "slug": "Offline-Privacy-ne",
+      "file": "Offline-Privacy-ne.md",
+      "title": "अफलाइन गोपनीयता (Offline Privacy)",
+      "lang": "ne",
+      "group": "Using Akshar",
+      "counterpart": "Offline-Privacy"
+    },
+    {
+      "slug": "Troubleshooting",
+      "file": "Troubleshooting.md",
+      "title": "Troubleshooting",
+      "lang": "en",
+      "group": "Using Akshar",
+      "counterpart": null
+    },
+    {
+      "slug": "Akshar-Keyboard",
+      "file": "Akshar-Keyboard.md",
+      "title": "Akshar Keyboard",
+      "lang": "en",
+      "group": "Akshar Ecosystem",
+      "counterpart": null
+    },
+    {
+      "slug": "Akshar-Engine",
+      "file": "Akshar-Engine.md",
+      "title": "Akshar Engine",
+      "lang": "en",
+      "group": "Akshar Ecosystem",
+      "counterpart": null
+    },
+    {
+      "slug": "Akshar-Corpus",
+      "file": "Akshar-Corpus.md",
+      "title": "Akshar Corpus",
+      "lang": "en",
+      "group": "Akshar Ecosystem",
+      "counterpart": null
+    },
+    {
+      "slug": "Akshar-Lab",
+      "file": "Akshar-Lab.md",
+      "title": "Akshar Lab",
+      "lang": "en",
+      "group": "Akshar Ecosystem",
+      "counterpart": null
+    },
+    {
+      "slug": "Akshar-Benchmark",
+      "file": "Akshar-Benchmark.md",
+      "title": "Akshar Benchmark",
+      "lang": "en",
+      "group": "Akshar Ecosystem",
+      "counterpart": null
+    },
+    {
+      "slug": "Akshar-SDK",
+      "file": "Akshar-SDK.md",
+      "title": "Akshar SDK",
+      "lang": "en",
+      "group": "Akshar Ecosystem",
+      "counterpart": null
+    },
+    {
+      "slug": "Architecture",
+      "file": "Architecture.md",
+      "title": "Architecture",
+      "lang": "en",
+      "group": "Development",
+      "counterpart": null
+    },
+    {
+      "slug": "Android-Development",
+      "file": "Android-Development.md",
+      "title": "Android Development",
+      "lang": "en",
+      "group": "Development",
+      "counterpart": null
+    },
+    {
+      "slug": "iOS-Development",
+      "file": "iOS-Development.md",
+      "title": "iOS Development",
+      "lang": "en",
+      "group": "Development",
+      "counterpart": null
+    },
+    {
+      "slug": "Build-From-Source",
+      "file": "Build-From-Source.md",
+      "title": "Build From Source",
+      "lang": "en",
+      "group": "Development",
+      "counterpart": null
+    },
+    {
+      "slug": "Testing",
+      "file": "Testing.md",
+      "title": "Testing",
+      "lang": "en",
+      "group": "Development",
+      "counterpart": null
+    },
+    {
+      "slug": "Roadmap",
+      "file": "Roadmap.md",
+      "title": "Roadmap",
+      "lang": "en",
+      "group": "Development",
+      "counterpart": null
+    },
+    {
+      "slug": "Development-Progress",
+      "file": "Development-Progress.md",
+      "title": "Development Progress",
+      "lang": "en",
+      "group": "Development",
+      "counterpart": null
+    },
+    {
+      "slug": "Releases",
+      "file": "Releases.md",
+      "title": "Releases",
+      "lang": "en",
+      "group": "Development",
+      "counterpart": null
+    },
+    {
+      "slug": "Contributing",
+      "file": "Contributing.md",
+      "title": "Contributing",
+      "lang": "en",
+      "group": "Community",
+      "counterpart": null
+    },
+    {
+      "slug": "Linguistic-Contributions",
+      "file": "Linguistic-Contributions.md",
+      "title": "Linguistic Contributions",
+      "lang": "en",
+      "group": "Community",
+      "counterpart": "Linguistic-Contributions-ne"
+    },
+    {
+      "slug": "Linguistic-Contributions-ne",
+      "file": "Linguistic-Contributions-ne.md",
+      "title": "भाषिक योगदान (Linguistic Contributions)",
+      "lang": "ne",
+      "group": "Community",
+      "counterpart": "Linguistic-Contributions"
+    },
+    {
+      "slug": "AI-Assisted-Development",
+      "file": "AI-Assisted-Development.md",
+      "title": "AI-Assisted Development",
+      "lang": "en",
+      "group": "Community",
+      "counterpart": null
+    },
+    {
+      "slug": "Governance",
+      "file": "Governance.md",
+      "title": "Governance",
+      "lang": "en",
+      "group": "Community",
+      "counterpart": null
+    },
+    {
+      "slug": "Licensing",
+      "file": "Licensing.md",
+      "title": "Licensing",
+      "lang": "en",
+      "group": "Project Information",
+      "counterpart": null
+    },
+    {
+      "slug": "Security",
+      "file": "Security.md",
+      "title": "Security",
+      "lang": "en",
+      "group": "Project Information",
+      "counterpart": null
+    },
+    {
+      "slug": "Upstream-FlorisBoard",
+      "file": "Upstream-FlorisBoard.md",
+      "title": "Upstream FlorisBoard",
+      "lang": "en",
+      "group": "Project Information",
+      "counterpart": null
+    },
+    {
+      "slug": "Changelog",
+      "file": "Changelog.md",
+      "title": "Changelog",
+      "lang": "en",
+      "group": "Project Information",
+      "counterpart": null
+    }
+  ]
+}

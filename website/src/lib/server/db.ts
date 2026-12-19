@@ -560,7 +560,7 @@ export class InMemoryContributionStore implements ContributionStore {
 				romanizedInput: 'sajilo',
 				devanagariText: 'सजिलो',
 				alternativeSpellings: ['सजिलै'],
-				meaningPos: 'adjective — easy, simple, convenient',
+				meaningPos: 'adjective - easy, simple, convenient',
 				usageExample: 'यो किबोर्ड चलाउन धेरै सजिलो छ।',
 				sentenceTag: null,
 				contextNote: 'Common everyday Nepali adjective.',

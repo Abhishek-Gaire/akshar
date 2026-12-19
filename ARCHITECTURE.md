@@ -1,6 +1,6 @@
 # Akshar Ecosystem Architecture
 
-**Akshar (अक्षर)** — *"Your language. Your keyboard. Your privacy."*
+**Akshar (अक्षर)** - *"Your language. Your keyboard. Your privacy."*
 
 Akshar is an independent, community-driven, open-source **Nepali language technology ecosystem** built around six interconnected components inside a single cohesive monorepo (`https://github.com/Rajsitaula/akshar`) that preserves [FlorisBoard](https://github.com/florisboard/florisboard)'s upstream Git history and Apache License 2.0 obligations.
 
@@ -16,8 +16,8 @@ flowchart LR
     Lab -->|"Validated + Human-Verified"| Corpus["Akshar Corpus (corpus/ + tools/corpus/)"]
     Corpus -->|"Reproducible Offline Packages"| DictPipe["Dictionary Pipeline (tools/dict-pipeline/)"]
     DictPipe -->|"Versioned TSV + SHA-256"| Engine["Akshar Engine (core/nepali-linguistics/)"]
-    Engine -->|"JVM / Android"| Android["Akshar Keyboard — Android (app/)"]
-    Engine -->|"NepaliLinguisticsKit XCFramework"| iOS["Akshar Keyboard — iOS (ios/)"]
+    Engine -->|"JVM / Android"| Android["Akshar Keyboard - Android (app/)"]
+    Engine -->|"NepaliLinguisticsKit XCFramework"| iOS["Akshar Keyboard - iOS (ios/)"]
     Engine -->|"Public KMP / Swift APIs"| SDK["Akshar SDK (sdk/)"]
     Engine -->|"Offline Evaluation"| Bench["Akshar Benchmark (benchmarks/)"]
     Bench -. "Measured Quality Feedback" .-> Engine
@@ -65,7 +65,7 @@ Community Contributions (Akshar Lab)
   → Human Verification & Moderation (Pending → Verified / Disputed / Rejected)
   → Akshar Corpus (Tier-Isolated Versioned Datasets + Manifests)
   → Reproducible Compilation (tools/corpus + tools/dict-pipeline → SHA-256 Offline Package)
-  → Akshar Engine (:core:nepali-linguistics — 100% Offline Runtime)
+  → Akshar Engine (:core:nepali-linguistics - 100% Offline Runtime)
   → Automated Benchmarks & Leakage Gates (benchmarks/)
   → Versioned Keyboard & SDK Releases (Strict Offline & Full Editions)
 ```
@@ -74,18 +74,18 @@ Key invariants enforced across the pipeline:
 
 1. **Zero unverified direct merges:** Public Akshar Lab submissions enter a `pending` state and require independent community confirmations or trusted reviewer approval before export into Akshar Corpus.
 2. **Strict provenance separation:** `human-verified`, `imported`, `generated`, and `experimental` datasets are tracked separately in `corpus/manifests/`. Unverified AI-generated vocabulary is never silently merged into production dictionaries.
-3. **Offline-first package consumption:** Akshar Keyboard consumes versioned, SHA-256-verified offline dictionary packages with rollback metadata — never querying the community contribution database directly.
+3. **Offline-first package consumption:** Akshar Keyboard consumes versioned, SHA-256-verified offline dictionary packages with rollback metadata - never querying the community contribution database directly.
 4. **Strict Offline Edition invariance:** The `offline` Android flavor (`app/src/main/AndroidManifest.xml` + `offline` flavor) is CI-verified to contain **zero `INTERNET`** and **zero `RECORD_AUDIO`** permissions. Optional connected features (e.g., `SpeechRecognizer` voice typing) are isolated exclusively to the `full` flavor (`app/src/full/AndroidManifest.xml`).
 
 ---
 
 ## 4. Related Governance & Technical Specifications
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Detailed Android IME & FlorisBoard baseline module architecture
-- [docs/LANGUAGE_ENGINE.md](docs/LANGUAGE_ENGINE.md) — Romanized transliteration, phonetic lattice, and prediction specification
-- [docs/NEPALI_LAYOUTS.md](docs/NEPALI_LAYOUTS.md) — Traditional Bakaman, Preeti-style, Romanized, and Direct Alphabet specifications
-- [docs/CORPUS_GOVERNANCE.md](docs/CORPUS_GOVERNANCE.md) — Dataset provenance, licensing, PII filtering, and release/rollback lifecycle
-- [docs/LAB_MODERATION.md](docs/LAB_MODERATION.md) — Akshar Lab submission moderation, spam/Turnstile defenses, and reviewer rules
-- [docs/BENCHMARK_METHODOLOGY.md](docs/BENCHMARK_METHODOLOGY.md) — Public evaluation protocol and Google Gboard comparison standards
-- [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) — Keyboard & ecosystem security threat model and mitigations
-- [docs/UPSTREAM.md](docs/UPSTREAM.md) — Upstream FlorisBoard tracking and separation of independent policies
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - Detailed Android IME & FlorisBoard baseline module architecture
+- [docs/LANGUAGE_ENGINE.md](docs/LANGUAGE_ENGINE.md) - Romanized transliteration, phonetic lattice, and prediction specification
+- [docs/NEPALI_LAYOUTS.md](docs/NEPALI_LAYOUTS.md) - Traditional Bakaman, Preeti-style, Romanized, and Direct Alphabet specifications
+- [docs/CORPUS_GOVERNANCE.md](docs/CORPUS_GOVERNANCE.md) - Dataset provenance, licensing, PII filtering, and release/rollback lifecycle
+- [docs/LAB_MODERATION.md](docs/LAB_MODERATION.md) - Akshar Lab submission moderation, spam/Turnstile defenses, and reviewer rules
+- [docs/BENCHMARK_METHODOLOGY.md](docs/BENCHMARK_METHODOLOGY.md) - Public evaluation protocol and Google Gboard comparison standards
+- [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) - Keyboard & ecosystem security threat model and mitigations
+- [docs/UPSTREAM.md](docs/UPSTREAM.md) - Upstream FlorisBoard tracking and separation of independent policies

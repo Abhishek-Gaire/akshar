@@ -38,7 +38,7 @@ Reimplementing these algorithms independently in Kotlin (Android) and Swift (iOS
 
 ## Options Considered
 
-| Criterion | Option 1: Kotlin Multiplatform (`:core:nepali-linguistics`) — **Selected** | Option 2: Rust Core (JNI + UniFFI / Swift C-FFI) | Option 3: C++ Core (JNI + Objective-C++) | Option 4: Separate Kotlin + Swift Engines |
+| Criterion | Option 1: Kotlin Multiplatform (`:core:nepali-linguistics`) - **Selected** | Option 2: Rust Core (JNI + UniFFI / Swift C-FFI) | Option 3: C++ Core (JNI + Objective-C++) | Option 4: Separate Kotlin + Swift Engines |
 | :--- | :--- | :--- | :--- | :--- |
 | **Android Integration** | Zero JNI/FFI boundary; direct Kotlin calls into `:app` `NlpManager` & `Composer` | JNI bridge overhead + NDK + Rust cross-targets for 4 ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`) | JNI + CMake + NDK across 4 ABIs | Native |
 | **iOS Integration** | Compiles via Kotlin/Native to `NepaliLinguisticsKit.xcframework` consumed by Swift `UIInputViewController` | Static library + XCFramework + UniFFI/C bindings | Objective-C++ wrapper + XCFramework | Native |
@@ -69,7 +69,7 @@ flowchart TD
 
 ### Design Rules for `:core:nepali-linguistics`
 1. **Strict `commonMain` Purity**: Zero Android (`android.*`) or UIKit/Foundation imports in `commonMain`. Platform-specific file/asset mapping (e.g., `AssetManager` / `FileChannel.map` on Android, `NSBundle` / `mmap` on iOS) sits behind tiny `expect`/`actual` byte-buffer readers.
-2. **Binary-First, Allocation-Light Data Structures**: Lexicon dictionaries, n-gram tables, and transliteration graphs MUST be stored as compact, versioned binary blobs queried via indexed `ByteArray` / primitive `IntArray` or memory-mapped readers — NEVER deserialized into tens of thousands of boxed Kotlin objects on startup.
+2. **Binary-First, Allocation-Light Data Structures**: Lexicon dictionaries, n-gram tables, and transliteration graphs MUST be stored as compact, versioned binary blobs queried via indexed `ByteArray` / primitive `IntArray` or memory-mapped readers - NEVER deserialized into tens of thousands of boxed Kotlin objects on startup.
 3. **Deterministic Golden Test Suite**: Every Devanagari composition rule, Romanized transliteration case, backspace boundary, and BS calendar date conversion is verified by platform-independent Kotest / `kotlin.test` suites run on both JVM and Apple targets.
 4. **Optional Native Escape Hatch (Rust/C++)**: Rust (or C++) is explicitly **not** adopted as the primary core today. It remains a documented performance escape hatch **only if** real-device profiling demonstrates that an allocation-tuned KMP engine cannot satisfy either:
    - The **< 30 ms** p95 suggestion/transliteration latency target on entry-level Android hardware, or

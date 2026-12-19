@@ -1,0 +1,74 @@
+# Development Progress
+
+This page provides an honest, auditable engineering snapshot of **Akshar (अक्षर)** across all six ecosystem pillars.
+
+> [!IMPORTANT]
+> **Truthfulness & Maturity Statement:**
+> Akshar is in **active Alpha development** and is **NOT yet production-ready**. Passing unit tests across Kotlin, Python, and TypeScript validates implemented code paths, but does **not** constitute production readiness: broad physical-device OEM/app QA, corpus frequency calibration with human-verified Nepali data, physical-device latency/memory benchmarks against Google Gboard, public website deployment, and native iOS UI remain incomplete or planned.
+
+---
+
+## Status Vocabulary
+
+- **`Completed`** - Implemented, verified in automated CI, and merged on `main`.
+- **`In development`** - Core code landed or actively being built; calibration, QA, or integration work remains.
+- **`Experimental`** - Early working feature shipped for testing with known limitations.
+- **`Planned`** - Scoped on the [Roadmap](Roadmap); implementation not yet started.
+- **`Blocked`** - Waiting on explicit owner approval, external infrastructure, or physical hardware measurements.
+- **`Deprecated`** - Scheduled for removal or replacement.
+
+---
+
+## Live Verified Metrics & Milestones Snapshot
+
+<!-- AKSHAR:GENERATED:START id="development-progress-snapshot" -->
+| Area | Current Verified State | Source |
+| :--- | :--- | :--- |
+| **App Version & Editions** | `0.2.0-alpha.1` (`offline` Strict Offline + `full` Full Edition, `minSdk` `26`) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
+| **Default Keyboard Modes** | 4 default subtypes (` - `, ` - `, ` - `, ` - `) | [`AksharDefaultSubtypes.kt`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/kotlin/dev/patrickgold/florisboard/ime/core/AksharDefaultSubtypes.kt) |
+| **Shared KMP Engine** | 19 public APIs (`JVM` + `NepaliLinguisticsKit` Apple XCFramework) | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
+| **Bundled Dictionaries** | 50,000 Nepali (imported MPP, LGPL-2.1) + 58,000 English (SCOWL) - provisional frequencies | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
+| **Corpus Human-Verified Nepali Words** | 0 / 100,000 target (imported: 50,000) | [`corpus/manifests/catalog.json`](https://github.com/Rajsitaula/akshar/blob/main/corpus/manifests/catalog.json) |
+| **Benchmark Seed Dataset** | 215 / 5,000 target (`seed-v1`, provisional awaiting linguist review) | [`benchmarks/datasets/MANIFEST.json`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/datasets/MANIFEST.json) |
+| **Automated Tests** | 29 test files (265 test cases) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **Last Completed `Akshar CI` (`main`)** | [`success`](https://github.com/Rajsitaula/akshar/actions/runs/50462567663) at `898f5e78` (2026-12-19) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **Tracked Open Issues** | 0 open (0 `release-blocker`, 0 `good first issue`, 0 `help wanted`) | [GitHub Issues](https://github.com/Rajsitaula/akshar/issues) |
+<!-- AKSHAR:GENERATED:END id="development-progress-snapshot" -->
+
+---
+
+## Ecosystem Pillar Status Breakdown
+
+*(Human-maintained qualitative engineering breakdown; preserved across automatic Wiki synchronizations.)*
+
+| Ecosystem Pillar / Component | Status | Verified State on `main` | Remaining Gaps / Next Gates |
+| :--- | :--- | :--- | :--- |
+| **Akshar Keyboard - Android Core (`app/`)** | `In development` | Android Alpha (`v0.1.0-alpha.1` & `v0.2.0-alpha.1` published); Bakaman + Preeti shift variant, Romanized, Direct Alphabet, English QWERTY, Flag Language Switch, 1-tap undo, personal dictionary bridge, Nepali Utilities, Text Editing Panel, flavor-isolated Voice Typing (`full`), clipboard/ZipUtils/Devtools/backup hardening; CI builds `offlineDebug` & `fullDebug` with zero `INTERNET`/`RECORD_AUDIO` verified in `offline` | Broad physical-device QA matrix (OEMs, WebView, WhatsApp/Messenger/banking apps), swipe/gesture typing, Phase 4 expressive features, TalkBack audit, release signing |
+| **Akshar Keyboard - Offline Handwriting** | `Experimental` | Pure-Kotlin `$P`-style multi-stroke Devanagari & English canvas recognizer (`StrokeTemplateHandwritingRecognizer` + unit tests) | Accuracy tuning on complex Devanagari strokes & physical-device ergonomics |
+| **Akshar Keyboard - iOS (`ios/`)** | `Planned` | Shared KMP `NepaliLinguisticsKit` verified on `macos-latest` CI (`iosArm64` + `iosSimulatorArm64Test`); Swift bridge & ViewModel scaffolded (`AksharLinguisticsBridge.swift`, `AksharKeyboardViewModel.swift`) | Xcode project, native UIKit keyboard view, SwiftUI companion app, physical-iPhone Instruments Jetsam profiling (`<= 20 MB` RSS), TestFlight |
+| **Akshar Engine (`core/nepali-linguistics/`)** | `In development` | 14 public API families; **104 unit tests** passing on Linux JVM & macOS iOS Simulator; ~59 µs binary-search prefix lookup on 50k Nepali words; zero `java.*` imports in `commonMain` | Ongoing Romanized ranking refinement once human-verified corpus & frequency calibration arrive; planned `.akd` binary `mmap` trie for large iOS/Android scale |
+| **Akshar Corpus & Dictionaries (`corpus/`, `tools/`)** | `In development` | 8 JSON Schemas, 4 trust tiers, 7 manifests, multi-format CSV/TSV/JSON/JSONL/TXT CLI (19 corpus tests + 6 dict-pipeline tests); imported 50k MPP `ne_NP` (LGPL-2.1) & 58k SCOWL `en_US` (Permissive) replacing unattributed `data.json` | **Provisional data notice:** 1,575-word starter lexicon (+ 110 bigrams) is provisional/generated; 50k MPP & 58k SCOWL frequencies are provisional; 0 human-verified community words/pairs/sentences ingested yet; awaiting future owner-supplied & community-verified datasets |
+| **Akshar Lab & Website (`website/`)** | `Blocked` *(Code: `Completed`, Hosting: `Blocked`)* | Bilingual SvelteKit 2 + Svelte 5 + TypeScript + PostgreSQL + Docker app with 21 page routes, 9 API endpoints, Turnstile, rate limiter, PII filter, moderation state machine, `/admin`, `/playground`, **15 Vitest tests**, passing CI (`check`/`test`/`build`) | Public production deployment awaits project owner domain selection and hosting infrastructure approval |
+| **Akshar Benchmark (`benchmarks/`)** | `In development` | 16-category methodology, **215 curated seed items** (`0.1.0-seed`, CC0-1.0, `provisional_seed_awaiting_linguist_review`), leakage checker, CER/WER/Top-1/Top-3/FAR evaluator, **17 unit tests** passing CI | JVM CLI runner hooking `:core:nepali-linguistics` into CI; linguist review & expansion from 215 seed items toward 5,000 target; physical-device Akshar Offline vs. Google Gboard (Offline/Online separate) runs (`NOT_MEASURED` today) |
+| **Akshar SDK (`sdk/`)** | `In development` | `README.md`, `API_STABILITY.md`, `LICENSING.md`, Kotlin/JVM & Swift integration examples, static `NepaliLinguisticsKit.xcframework` | `0.x` API stabilization; Kotlin Binary Compatibility Validator; Maven Central / Swift Package publishing (`1.0` target) |
+| **Android Macrobenchmark (`:benchmark`)** | `Blocked` | Commented out in `settings.gradle.kts`; currently targets `compileSdk = 34` / Java 8 | Upgrade to `compileSdk = 36` / AGP `9.0.0` / JVM 11 and execute on physical Android hardware |
+
+---
+
+## Key Epistemic Disclosures
+
+1. **Dictionaries & Lexicon Provenance:**
+   - No personal Nepali dictionary has been supplied by the project owner yet.
+   - The built-in ~1,575-word starter lexicon (`akshar-starter-lexicon-v1`) is **provisional / generated** (`generated` tier).
+   - The bundled 50,000-word Nepali (`mpp-ne-np-v1`, LGPL-2.1-only) and 58,000-word English (`scowl-en-us-v1`, SCOWL Permissive) dictionaries are **imported** third-party datasets carrying `"provisional_frequencies": true` until calibrated with open/verified corpora.
+2. **Benchmarks & Google Gboard Comparisons:**
+   - Zero physical-device Akshar vs. Gboard accuracy, latency, memory, or battery numbers have been measured yet. Every unmeasured metric stays strictly `NOT_MEASURED`.
+3. **Website & Akshar Lab Hosting:**
+   - `website/` is fully implemented and verified in CI, but is **not yet deployed** on a live public domain.
+
+---
+
+## Related Wiki Pages & Source Links
+
+- **Wiki:** [Roadmap](Roadmap) · [Releases](Releases) · [Changelog](Changelog) · [Testing](Testing) · [Akshar Benchmark](Akshar-Benchmark)
+- **Repository & Tracking:** [GitHub Milestones](https://github.com/Rajsitaula/akshar/milestones) · [GitHub Projects](https://github.com/Rajsitaula/akshar/projects) · [`docs/PROJECT_MANAGEMENT.md`](https://github.com/Rajsitaula/akshar/blob/main/docs/PROJECT_MANAGEMENT.md) · [`README.md`](https://github.com/Rajsitaula/akshar/blob/main/README.md) · [`ROADMAP.md`](https://github.com/Rajsitaula/akshar/blob/main/ROADMAP.md) · [`corpus/manifests/catalog.json`](https://github.com/Rajsitaula/akshar/blob/main/corpus/manifests/catalog.json) · [`benchmarks/datasets/MANIFEST.json`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/datasets/MANIFEST.json)

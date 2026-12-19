@@ -1,6 +1,6 @@
 # Upstream Provenance, Baseline Selection & Sync Guide
 
-**Akshar (अक्षर)** — *"Your language. Your keyboard. Your privacy."* — is an independent, free, open-source, advertisement-free, privacy-first Nepali-first keyboard derived from [FlorisBoard](https://florisboard.org) under the [Apache License 2.0](../LICENSE).
+**Akshar (अक्षर)** - *"Your language. Your keyboard. Your privacy."* - is an independent, free, open-source, advertisement-free, privacy-first Nepali-first keyboard derived from [FlorisBoard](https://florisboard.org) under the [Apache License 2.0](../LICENSE).
 
 - **Akshar Repository**: `https://github.com/Rajsitaula/akshar`
 - **Upstream Project**: [FlorisBoard](https://florisboard.org) (`https://github.com/florisboard/florisboard.git`)
@@ -130,7 +130,7 @@ Akshar will formally re-evaluate migrating its Android layout layer to `k3lp` **
 Akshar is an independent Apache-2.0-licensed derivative and maintains its own transparent **[Akshar AI Policy](../AI_POLICY.md)** (*"Built with AI. Maintained by humans. Open to everyone."*). Within Akshar (`https://github.com/Rajsitaula/akshar`), both human-written and responsibly reviewed AI-assisted contributions are welcome subject to human accountability, automated testing, security/privacy checks, and license verification. Akshar continues building on FlorisBoard's Apache-2.0 foundation without changing upstream base solely due to differing contributor policies.
 
 > [!CAUTION]
-> **CRITICAL UPSTREAM BOUNDARY — FLORISBOARD'S INDEPENDENT HUMAN-ONLY `AI_POLICY.md`**
+> **CRITICAL UPSTREAM BOUNDARY - FLORISBOARD'S INDEPENDENT HUMAN-ONLY `AI_POLICY.md`**
 >
 > Upstream FlorisBoard enforces its own independent, strict human-only [AI Policy](https://github.com/florisboard/florisboard/blob/main/AI_POLICY.md) (preserved for transparency in this repository's Git history at commit `2a44855c` via `git show 2a44855c:AI_POLICY.md`) prohibiting AI-generated code, commits, pull requests, documentation, code comments, and GitHub issues on `florisboard/florisboard`.
 >

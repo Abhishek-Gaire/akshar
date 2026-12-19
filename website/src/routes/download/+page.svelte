@@ -130,7 +130,7 @@ sha256sum akshar-v0.1.0-alpha.1-full-debug.apk
 	<div class="grid-2">
 		<div class="card stack-sm">
 			<span class="badge">iOS Roadmap (Honest Status)</span>
-			<h3>iOS &amp; iPadOS — Upcoming</h3>
+			<h3>iOS &amp; iPadOS - Upcoming</h3>
 			<p>
 				There is <strong>no iOS download yet</strong>. Akshar’s shared Kotlin Multiplatform core
 				(<code>:core:nepali-linguistics</code>) already compiles with Apple target definitions

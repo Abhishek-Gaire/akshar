@@ -9,8 +9,8 @@
 	let { data }: Props = $props();
 
 	const sixPointConsent = [
-		'Explicitly disabled by default — zero background or silent collection.',
-		'Strictly restricted to the Full Edition — Strict Offline Edition never declares android.permission.INTERNET.',
+		'Explicitly disabled by default - zero background or silent collection.',
+		'Strictly restricted to the Full Edition - Strict Offline Edition never declares android.permission.INTERNET.',
 		'User sees and reviews the exact individual word or Romanized pair before approving.',
 		'Explicit CC0-1.0 public-domain license notice shown prior to any voluntary share.',
 		'Automatic exclusion of sensitive fields, passwords, PINs, OTPs, emails, phone numbers, and Incognito sessions.',
@@ -27,7 +27,7 @@
 		<span class="eyebrow">Non-Negotiable Privacy Commitment</span>
 		<h1>Privacy Policy</h1>
 		<p class="lead">
-			A keyboard sees everything you write. Akshar treats privacy as an architectural invariant—not
+			A keyboard sees everything you write. Akshar treats privacy as an architectural invariant - not
 			marketing copy.
 		</p>
 	</div>
@@ -61,7 +61,7 @@
 			<p>
 				In the <strong>Full Edition</strong>, connected features (such as voice typing via your
 				device’s system <code>SpeechRecognizer</code> or optional downloadable models) remain
-				<strong>disabled by default</strong> and activate only on explicit user tap—never in the
+				<strong>disabled by default</strong> and activate only on explicit user tap - never in the
 				background, never in password/PIN fields, and never in Incognito mode.
 			</p>
 		</div>
@@ -88,7 +88,7 @@
 			<li><strong>Preference Cookies Only:</strong> Switching EN/नेपाली or Light/Dark mode sets two strictly functional first-party cookies (<code>akshar_lang</code>, <code>akshar_theme</code>).</li>
 			<li><strong>Romanized Playground:</strong> Runs 100% locally inside your browser tab; nothing typed into the playground is sent to our servers.</li>
 			<li><strong>Voluntary Akshar Lab Submissions:</strong> Entries you intentionally submit under CC0-1.0 (transliteration pairs, dictionary words, sentences) become public linguistic data once verified. Automated server-side PII filters block emails, phone numbers, card numbers, and secrets.</li>
-			<li><strong>Anti-Spam Protection:</strong> When Cloudflare Turnstile is enabled in production, Turnstile verifies submission requests to prevent automated spam; IP addresses are used solely in memory for sliding-window rate limiting and salted HMAC voter de-duplication—never stored raw alongside public corpus exports.</li>
+			<li><strong>Anti-Spam Protection:</strong> When Cloudflare Turnstile is enabled in production, Turnstile verifies submission requests to prevent automated spam; IP addresses are used solely in memory for sliding-window rate limiting and salted HMAC voter de-duplication - never stored raw alongside public corpus exports.</li>
 		</ul>
 		<div style="padding-top: 0.4rem;">
 			<a

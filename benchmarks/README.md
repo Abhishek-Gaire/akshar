@@ -1,9 +1,9 @@
 # Akshar (अक्षर) Benchmark Suite
 
-Reproducible, dependency-free (Python 3 stdlib) evaluation harness, curated seed benchmark datasets, and leakage-prevention tooling for **Akshar (अक्षर)** — evaluated against human-verified Nepali linguistic ground truth with **Google Gboard** as the primary external black-box quality comparator.
+Reproducible, dependency-free (Python 3 stdlib) evaluation harness, curated seed benchmark datasets, and leakage-prevention tooling for **Akshar (अक्षर)** - evaluated against human-verified Nepali linguistic ground truth with **Google Gboard** as the primary external black-box quality comparator.
 
 > [!IMPORTANT]
-> **Dataset Status (`0.1.0-seed` / `seed-v1`):** The datasets currently in [`datasets/`](datasets/) contain **215 curated seed items** (`status: provisional_seed_awaiting_linguist_review`, license `CC0-1.0`). This is an **initial curated seed** toward Akshar's **5,000-example human-verified benchmark target** — not a completed 5,000-example benchmark.
+> **Dataset Status (`0.1.0-seed` / `seed-v1`):** The datasets currently in [`datasets/`](datasets/) contain **215 curated seed items** (`status: provisional_seed_awaiting_linguist_review`, license `CC0-1.0`). This is an **initial curated seed** toward Akshar's **5,000-example human-verified benchmark target** - not a completed 5,000-example benchmark.
 >
 > **Integrity Rule:** Never use Google Gboard outputs as ground truth, never scrape proprietary suggestions, and never fabricate scores. Unmeasured metrics MUST remain `NOT_MEASURED`. See [`docs/BENCHMARK_METHODOLOGY.md`](../docs/BENCHMARK_METHODOLOGY.md) for the full 16-category protocol.
 

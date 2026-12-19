@@ -9,11 +9,11 @@
 
 ## Context
 
-Akshar's promise is *"Your language. Your keyboard. Your privacy."* Keyboards observe everything a person writes — messages, searches, notes, and personal correspondence — making trust and verifiability paramount.
+Akshar's promise is *"Your language. Your keyboard. Your privacy."* Keyboards observe everything a person writes - messages, searches, notes, and personal correspondence - making trust and verifiability paramount.
 
 At the same time, Nepali keyboard users span two legitimate needs:
 1. **Strict Offline / FOSS / Zero-Network Users**: Users installing via F-Droid, IzzyOnDroid, or GitHub Releases who want cryptographic and OS-enforced proof that the keyboard holds **no `INTERNET` permission** and bundles **no proprietary SDKs**.
-2. **Mainstream Convenience Users**: Users who still refuse ads, tracking, and keystroke telemetry, but wish to **explicitly opt in** to optional productivity features that require either network access or downloadable ML models — such as Nepali online voice recognition (`ne-NP`), Devanagari handwriting recognition, in-keyboard translation, GIF search, or on-device face-landmark emoji effects.
+2. **Mainstream Convenience Users**: Users who still refuse ads, tracking, and keystroke telemetry, but wish to **explicitly opt in** to optional productivity features that require either network access or downloadable ML models - such as Nepali online voice recognition (`ne-NP`), Devanagari handwriting recognition, in-keyboard translation, GIF search, or on-device face-landmark emoji effects.
 
 Forcing `INTERNET` permission or proprietary binaries onto all users would violate F-Droid inclusion rules and erode privacy-first trust. Conversely, banning optional opt-in tools outright would force mainstream Nepali users back toward ad-supported, closed-source keyboards.
 
@@ -35,7 +35,7 @@ Forcing `INTERNET` permission or proprietary binaries onto all users would viola
 
 ## Decision
 
-We adopt a Gradle `distribution` flavor dimension with two product flavors — **`offline`** and **`full`** — wired cleanly through provider interfaces so core keyboard code never hard-codes proprietary or network dependencies.
+We adopt a Gradle `distribution` flavor dimension with two product flavors - **`offline`** and **`full`** - wired cleanly through provider interfaces so core keyboard code never hard-codes proprietary or network dependencies.
 
 ```mermaid
 flowchart TD
@@ -87,7 +87,7 @@ flowchart TD
 
 ### Positive
 - Delivers verifiable, OS-enforced offline privacy for security-conscious users and full eligibility for F-Droid and IzzyOnDroid.
-- Preserves feature parity for all core Nepali typing, theming, emoji, stickers, clipboard, and utilities across both flavors — users never pay a "core typing tax" for choosing `offline`.
+- Preserves feature parity for all core Nepali typing, theming, emoji, stickers, clipboard, and utilities across both flavors - users never pay a "core typing tax" for choosing `offline`.
 - Isolates third-party SDK churn and licensing differences cleanly inside optional `:feature:*` modules in `full`.
 
 ### Negative & Mitigations

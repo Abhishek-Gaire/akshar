@@ -13,7 +13,7 @@
 		{
 			badge: 'Legacy Muscle Memory',
 			title: 'Preeti-Style Half-Consonant Mode',
-			desc: 'Dedicated Preeti half-consonant shift variant (nepali_bakaman_preeti) plus optional visual-order pre-base इ-कार (ि) reordering—while always emitting 100% clean, standard Unicode Devanagari.'
+			desc: 'Dedicated Preeti half-consonant shift variant (nepali_bakaman_preeti) plus optional visual-order pre-base इ-कार (ि) reordering - while always emitting 100% clean, standard Unicode Devanagari.'
 		},
 		{
 			badge: 'Phonetic AI-Free Local Engine',
@@ -43,7 +43,7 @@
 		{
 			badge: 'Privacy Hardening',
 			title: 'Clipboard Privacy & Sensitive-Field Protection',
-			desc: 'Respects Android EXTRA_IS_SENSITIVE, password/PIN input types, IME_FLAG_NO_PERSONALIZED_LEARNING, and Incognito mode—suppressing learning and sensitive capture.'
+			desc: 'Respects Android EXTRA_IS_SENSITIVE, password/PIN input types, IME_FLAG_NO_PERSONALIZED_LEARNING, and Incognito mode - suppressing learning and sensitive capture.'
 		},
 		{
 			badge: 'Full Edition (Optional)',
@@ -106,7 +106,7 @@
 		<h1>{pickText(prefs.locale, 'Designed for real Nepali typing', 'वास्तविक नेपाली टाइपिङका लागि निर्मित')}</h1>
 		<p class="lead">
 			From professional Bakaman and Preeti journalists to everyday bilingual Romanized Nepali
-			messaging, Akshar treats Devanagari as a first-class script—not an afterthought.
+			messaging, Akshar treats Devanagari as a first-class script - not an afterthought.
 		</p>
 	</div>
 </section>
@@ -126,7 +126,7 @@
 		<div>
 			<h2>Strict Offline Edition vs. Full Edition</h2>
 			<p>
-				Two Android builds from one open-source codebase—so privacy-first users get an OS-enforced
+				Two Android builds from one open-source codebase - so privacy-first users get an OS-enforced
 				zero-network guarantee while mainstream users can opt into voice or handwriting tools.
 			</p>
 		</div>

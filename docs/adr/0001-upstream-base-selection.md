@@ -25,7 +25,7 @@ Before introducing Akshar branding or Nepali linguistic engines, we audited thre
 | :--- | :--- | :--- | :--- |
 | **Commit Title** | `Merge pull request #3384 from florisboard/fix/multiline-web-editor-state-quirks` | `Release v0.5.2` | `Rename and Refine Bengali Layout for Better Accuracy and Clarity (#2762)` |
 | **Next Upstream Commit** | Current `upstream/main` tip | Post-0.5.2 `0.6.0` development | `860bb4c2` (2026-07-02): `Impl base skeleton code for k3lp integration` |
-| **Snapshot Dependencies** | Yes — `org.k3lp:k3lp-core:1fc45d5-SNAPSHOT` | Yes — `dev.patrickgold.jetpref:...:20251119T222500Z-SNAPSHOT` | **None (zero `-SNAPSHOT` dependencies)** |
+| **Snapshot Dependencies** | Yes - `org.k3lp:k3lp-core:1fc45d5-SNAPSHOT` | Yes - `dev.patrickgold.jetpref:...:20251119T222500Z-SNAPSHOT` | **None (zero `-SNAPSHOT` dependencies)** |
 | **Android SDK / Preview Risk** | `compileSdk = 37`, `targetSdk = 37` (preview SDK); Material 3 `1.5.0-alpha29` | Older toolchain & SDK baseline | `compileSdk = 36`, `targetSdk = 36`, `minSdk = 26` (released SDKs) |
 | **Core Toolchain** | Experimental K3LP + Compose Multiplatform alpha wiring | Older LiveData patterns; no AGP 9 / Gradle 9.4.1 | AGP `9.0.0`, Gradle `9.4.1`, Kotlin `2.3.20`, KSP `2.3.5`, Compose BOM `2026.03.01`, `jetpref = 0.3.0`, Room `2.8.4`, Coil `3.4.0`, `material-kolor = 4.1.1`, AboutLibraries `14.0.1`, Kotest `6.1.11`, JDK `17`, NDK `29.0.14206865`, CMake `4.1.2`, Rust `1.93.0` |
 | **Layout Engine Status** | Mid-rewrite on `k3lp` (Unicode CLDR Keyboard3 alpha); hardcoded to a single German `qwertz.xml`; legacy JSON layouts, subtype switching, `SubtypeEditorScreen`, swipe gestures, composers, and NLP hooks disconnected or commented out | Working JSON layout engine | **Complete, working JSON layout engine**: `LayoutManager`, `KeyboardManager`, `EditorInstance`, `MultiTextKeyData`, `CaseSelector`, `PopupMappingComponent`, `charactersMod`, `Composer` (`WithRules`), `SubtypeEditorScreen`, `SwipeGesture` |
@@ -44,7 +44,7 @@ Before introducing Akshar branding or Nepali linguistic engines, we audited thre
 
 ### Option 1: Track `upstream/main` (`d92cf488`) Directly
 - **Pros**: Includes the latest editor/clipboard fixes (`#3303`, `#3375`, `#3378`, `#3384`) and M3 Expressive UI experiments.
-- **Cons**: Unusable as a shipping keyboard base right now — hardcoded to German `qwertz.xml`, subtype switching and `SubtypeEditorScreen` are broken/disconnected, legacy JSON layouts and composers are unwired, depends on `org.k3lp:k3lp-core:1fc45d5-SNAPSHOT`, Material 3 `1.5.0-alpha29`, and Android SDK 37 preview. Breaks build reproducibility and blocks Nepali layout implementation.
+- **Cons**: Unusable as a shipping keyboard base right now - hardcoded to German `qwertz.xml`, subtype switching and `SubtypeEditorScreen` are broken/disconnected, legacy JSON layouts and composers are unwired, depends on `org.k3lp:k3lp-core:1fc45d5-SNAPSHOT`, Material 3 `1.5.0-alpha29`, and Android SDK 37 preview. Breaks build reproducibility and blocks Nepali layout implementation.
 
 ### Option 2: Fork from Stable Release Tag `v0.5.2` (`2e820602`)
 - **Pros**: Tagged upstream release.

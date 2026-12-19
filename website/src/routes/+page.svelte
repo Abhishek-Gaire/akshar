@@ -31,8 +31,8 @@
 			badge: pickText(prefs.locale, 'Android Alpha · iOS Planned', 'एन्ड्रोइड अल्फा · iOS योजना'),
 			desc: pickText(
 				prefs.locale,
-				'Traditional Bakaman, Preeti-style mode, smart Romanized Nepali, Direct Alphabet, and English QWERTY—built on FlorisBoard’s Apache-2.0 foundation with Strict Offline & Full editions.',
-				'परम्परागत बकमान, प्रीति शैली, स्मार्ट रोमनाइज्ड नेपाली, प्रत्यक्ष वर्णमाला र अङ्ग्रेजी QWERTY — पूर्ण अफलाइन र पूर्ण संस्करणसहित।'
+				'Traditional Bakaman, Preeti-style mode, smart Romanized Nepali, Direct Alphabet, and English QWERTY - built on FlorisBoard’s Apache-2.0 foundation with Strict Offline & Full editions.',
+				'परम्परागत बकमान, प्रीति शैली, स्मार्ट रोमनाइज्ड नेपाली, प्रत्यक्ष वर्णमाला र अङ्ग्रेजी QWERTY - पूर्ण अफलाइन र पूर्ण संस्करणसहित।'
 			)
 		},
 		{
@@ -43,7 +43,7 @@
 			desc: pickText(
 				prefs.locale,
 				'Shared offline KMP linguistic core (:core:nepali-linguistics) for NFC Devanagari composition, akshara-safe deletion, Bakaman mapping, phonetic transliteration, Bikram Sambat & Preeti tools.',
-				'साझा अफलाइन KMP भाषिक कोर — देवनागरी संयोजन, अक्षर-सुरक्षित मेटाउने प्रणाली, बकमान म्यापिङ, रोमनाइज्ड र विक्रम संवत् उपकरण।'
+				'साझा अफलाइन KMP भाषिक कोर - देवनागरी संयोजन, अक्षर-सुरक्षित मेटाउने प्रणाली, बकमान म्यापिङ, रोमनाइज्ड र विक्रम संवत् उपकरण।'
 			)
 		},
 		{
@@ -53,7 +53,7 @@
 			badge: 'CC0-1.0 · Audited',
 			desc: pickText(
 				prefs.locale,
-				'Transparent, license-audited Nepali lexicons, informal Romanized chat mappings, and natural bilingual sentences—strictly separating verified open data from provisional starter sets.',
+				'Transparent, license-audited Nepali lexicons, informal Romanized chat mappings, and natural bilingual sentences - strictly separating verified open data from provisional starter sets.',
 				'पारदर्शी र लाइसेन्स-प्रमाणित नेपाली शब्दकोष, च्याट रोमनाइज्ड जोडी र प्राकृतिक द्विभाषी वाक्यहरूको खुला भण्डार।'
 			)
 		},
@@ -94,7 +94,7 @@
 </script>
 
 <svelte:head>
-	<title>Akshar (अक्षर) — {t.tagline}</title>
+	<title>Akshar (अक्षर) - {t.tagline}</title>
 </svelte:head>
 
 <section class="hero">

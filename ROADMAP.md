@@ -1,9 +1,9 @@
-# Roadmap — Akshar (अक्षर) Ecosystem & Keyboard
+# Roadmap - Akshar (अक्षर) Ecosystem & Keyboard
 
 **Tagline:** *Your language. Your keyboard. Your privacy.*  
 **Primary External Quality Benchmark:** Google Gboard *(evaluated against human-verified Nepali ground truth)*
 
-This living roadmap tracks the complete **Akshar (अक्षर) Nepali Language Technology Ecosystem** — **Akshar Keyboard**, **Akshar Engine**, **Akshar Corpus**, **Akshar Lab & Website**, **Akshar Benchmark**, and **Akshar SDK** — under our accelerated, milestone-driven parallel development strategy.
+This living roadmap tracks the complete **Akshar (अक्षर) Nepali Language Technology Ecosystem** - **Akshar Keyboard**, **Akshar Engine**, **Akshar Corpus**, **Akshar Lab & Website**, **Akshar Benchmark**, and **Akshar SDK** - under our accelerated, milestone-driven parallel development strategy.
 
 > [!IMPORTANT]
 > **Milestone-driven delivery & honesty:** Timelines are ambitious targets, not rigid waiting periods. Quality, linguistic accuracy, privacy, and licensing compliance are never sacrificed for dates. We never market experimental features as production-ready or fabricate benchmark scores.
@@ -12,11 +12,11 @@ This living roadmap tracks the complete **Akshar (अक्षर) Nepali Langua
 
 ## Engineering Attention Allocation
 
-- **~40%** — Romanized Nepali transliteration accuracy & natural spelling variation handling
-- **~25%** — Nepali & bilingual word prediction, spelling correction, and conservative autocorrection
-- **~15%** — Keyboard UI/UX, responsiveness, layouts, and physical-device polish
-- **~10%** — Akshar Corpus, Akshar Lab, and official bilingual website
-- **~10%** — Additional productivity, expressive features, SDK, and iOS preparation
+- **~40%** - Romanized Nepali transliteration accuracy & natural spelling variation handling
+- **~25%** - Nepali & bilingual word prediction, spelling correction, and conservative autocorrection
+- **~15%** - Keyboard UI/UX, responsiveness, layouts, and physical-device polish
+- **~10%** - Akshar Corpus, Akshar Lab, and official bilingual website
+- **~10%** - Additional productivity, expressive features, SDK, and iOS preparation
 
 ---
 
@@ -34,26 +34,26 @@ This living roadmap tracks the complete **Akshar (अक्षर) Nepali Langua
 
 ## Completed & Active Milestones
 
-### Phase 0 — Project Foundation — ✅ Completed
+### Phase 0 - Project Foundation - ✅ Completed
 - [x] Clone FlorisBoard (`2a44855c`), preserve full Git history, configure `origin` (`Rajsitaula/akshar`) and `upstream` (`florisboard/florisboard`).
 - [x] Establish **Akshar (अक्षर)** branding, adaptive icon, coexistence ID (`org.akshar.keyboard` / `.debug`), `ui://akshar/` deep links, independent `AI_POLICY.md`, and complete governance/architecture/security/licensing docs + ADRs `0001`–`0004`.
 - [x] Configure GitHub Actions CI, issue/PR templates, and verify baseline green build.
 
-### Phase 1 — Functional Android Alpha (`v0.1.0-alpha.1`) — ✅ Published on GitHub Releases
+### Phase 1 - Functional Android Alpha (`v0.1.0-alpha.1`) - ✅ Published on GitHub Releases
 - [x] Remove license-conflicting `han.sqlite3` (7.43 MB) and configure `offline` / `full` Gradle product flavors.
 - [x] Build shared KMP `:core:nepali-linguistics` (`DevanagariScript`, `DevanagariUnicodeComposer`, `DevanagariDeletionEngine`, `BakamanKeyMapper`, provisional starter `NepaliCoreLexicon`, `RomanizedNepaliTransliterator`, `NepaliWordPredictor`).
 - [x] Ship Traditional Bakaman (`nepali_bakaman` + `nepali_bakaman_preeti`), Romanized Nepali (`nepali_romanized`), Direct Nepali Alphabet (`nepali_alphabet`), English QWERTY, Nepali numerals/symbols, 4 Akshar Snygg themes, and full Nepali UI localization (`values-ne`).
 - [x] Publish official GitHub Pre-Release [`v0.1.0-alpha.1`](https://github.com/Rajsitaula/akshar/releases/tag/v0.1.0-alpha.1) with direct installable `.apk` files and `SHA256SUMS.txt`.
 - [ ] Complete broad physical-device QA matrix across Android OEMs and target apps (ongoing with project owner & community).
 
-### Phase 2 — Akshar Engine, Open Dictionaries & Language Intelligence — ✅ Core Implemented (Ready for `v0.2.0-alpha.1`)
+### Phase 2 - Akshar Engine, Open Dictionaries & Language Intelligence - ✅ Core Implemented (`v0.2.0-alpha.1` Published)
 - [x] Build reproducible, license-audited dictionary pipeline (`tools/dict-pipeline/`) generating **50,000-word Nepali** (LibreOffice/MPP `ne_NP`, LGPL-2.1) and **58,000-word English** (SCOWL `en_US`, Permissive) dictionaries, replacing unattributed upstream `ime/dict/data.json`, with `--extra-nepali`/`--extra-bigrams`/`--blocklist` hooks for future curated imports.
 - [x] Upgrade `:core:nepali-linguistics` with `AksharDictionaryLoader`, binary-search sorted indices (~59 µs prefix lookup), `UserLexiconOverlay` (personal words, shortcuts, blocklist, private-session-safe rejection learning), `EnglishWordEngine`, conservative `NepaliAutocorrectEngine`, `BikramSambatCalendar` (1970–2100 BS), clean-room `PreetiUnicodeConverter`, `NepaliSnippets`, and `XCFramework("NepaliLinguisticsKit")` (104 unit tests).
 - [x] Wire shared `AksharLinguisticsStore`, personal dictionary Room/System DB bridge (excluded from cloud backup), 1-tap Backspace correction/transliteration undo, real autocorrect toggle, and **Flag Language Switch** (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵अ`, `🇺🇸`) + Spacebar long-press system keyboard picker UX.
 - [x] Verify `:core:nepali-linguistics` compiles and passes tests for **iOS** on `macos-latest` CI (`iosArm64` + `iosSimulatorArm64Test` + `NepaliLinguisticsKit`).
 - [ ] Incorporate owner-provided & community-verified Nepali frequency/Romanized/bigram datasets as they become available via Akshar Corpus & Lab.
 
-### Phase 3 — Productivity, Privacy Hardening & Nepali Utilities — ✅ Core Implemented
+### Phase 3 - Productivity, Privacy Hardening & Nepali Utilities - ✅ Core Implemented
 - [x] Harden Clipboard Manager & `NlpManager` (suppress capture, media cloning, and smartbar suggestions in Incognito, password/PIN fields, and `EXTRA_IS_SENSITIVE` on API 26–36).
 - [x] Harden `ZipUtils` against Zip-Slip & streamed Zip-Bombs (+ unit tests) and guard all `Devtools` routes/deep links/overlays behind `BuildConfig.DEBUG`.
 - [x] Implement flavor-isolated **Voice Typing** (`full` flavor only for `RECORD_AUDIO`; strict-offline privacy notice + system voice handoff in `offline`; blocked in password fields).
@@ -61,7 +61,7 @@ This living roadmap tracks the complete **Akshar (अक्षर) Nepali Langua
 - [x] Implement Devanagari akshara-safe **Text Editing Panel** and **Nepali Utilities Panel** (Bikram Sambat date picker, Nepali snippets, `१२३↔123` converter, clean-room Preeti↔Unicode converter).
 - [ ] Re-enable and tune **Gesture / Swipe Typing** for English & Romanized Nepali (never interfering with Bakaman taps).
 
-### Ecosystem Launch — Akshar Corpus, Lab, Website, Benchmark & SDK — ✅ Foundations Implemented
+### Ecosystem Launch - Akshar Corpus, Lab, Website, Benchmark & SDK - ✅ Foundations Implemented
 - [x] **Akshar Corpus (`corpus/`, `tools/corpus/`):** 8 JSON Schemas, 4-tier provenance separation, multi-format CSV/TSV/JSON/JSONL/TXT CLI with NFC normalization, PII filtering, conflict resolution, and SHA-256 package manifests with rollback metadata (19 tests).
 - [x] **Akshar Benchmark (`benchmarks/`):** 16-category methodology, 215 curated seed items (`0.1.0-seed` toward 5,000 target), leakage checker, CER/WER/Top-1/Top-3/FAR metrics engine, and Gboard physical-device comparison template (17 tests).
 - [x] **Official Website & Akshar Lab (`website/`):** Bilingual Nepali/English SvelteKit + TypeScript + PostgreSQL + Docker app with all 21 routes, env-configurable domain, Cloudflare Turnstile, rate limiter, PII validator, moderation state machine, protected `/admin` dashboard, and interactive `/playground` with engine parity tests.
@@ -69,17 +69,24 @@ This living roadmap tracks the complete **Akshar (अक्षर) Nepali Langua
 - [ ] Wire JVM CLI benchmark runner executing `:core:nepali-linguistics` directly against `benchmarks/datasets/` in CI and publish baseline measured Akshar Engine numbers.
 - [ ] Deploy Akshar Website & Lab once owner selects a domain and approves hosting infrastructure.
 
-### Phase 4 — Modern Expressive Features (Next)
+### Phase 4 - Modern Expressive Features (Next)
 - [ ] Nepali Emoji Search via Unicode CLDR v48 `annotations/ne.xml`.
 - [ ] Original openly licensed Nepali cultural sticker packs + custom sticker creator + offline Devanagari text-to-sticker generator (SIL OFL-1.1 fonts).
 - [ ] Stylish English Unicode text converter (with accessibility warnings and Devanagari guard).
 - [ ] Pluggable opt-in Translation panel (on-device IndicTrans2 MIT / OPUS-MT CC-BY or user API key) and ad-free replaceable GIF provider interface.
 
-### Phase 5 — Polish, Accessibility & Android Stable v1.0
+### Phase 5 - Polish, Accessibility & Android Stable v1.0
 - [ ] Animated reaction stickers, advanced theme polish, foldable/tablet/split polish, full Nepali + English TalkBack accessibility audit, and low-end device profiling.
 - [ ] Physical-device comparative benchmark runs against Gboard (offline & online separately) with published reproducible reports.
 - [ ] Public Android Beta, security/privacy/license audits, SBOM, Google Play, GitHub Release, and F-Droid Strict Offline submission → **Android v1.0**.
 
-### Phases 6–8 — Parallel Native iOS App & Stable v1.0
+### Phases 6–8 - Parallel Native iOS App & Stable v1.0
 - [ ] Build native Swift `UIInputViewController` keyboard extension + SwiftUI companion app over the CI-verified `NepaliLinguisticsKit.xcframework` (zero Full Access required for offline typing, Jetsam <= 30–48 MB budget).
 - [ ] TestFlight beta, App Store compliance review, and **iOS v1.0** sharing the same Akshar Corpus packages and cross-platform regression tests.
+
+---
+
+## Live Tracking & Public Documentation
+
+- **GitHub Wiki (Self-Updating, Bilingual):** [Akshar Wiki](https://github.com/Rajsitaula/akshar/wiki) · [Development Progress](https://github.com/Rajsitaula/akshar/wiki/Development-Progress)
+- **GitHub Milestones & Issues:** [Milestones](https://github.com/Rajsitaula/akshar/milestones) · [GitHub Projects](https://github.com/Rajsitaula/akshar/projects) · [Project Management Guide](docs/PROJECT_MANAGEMENT.md)

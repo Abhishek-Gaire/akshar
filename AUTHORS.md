@@ -4,7 +4,7 @@
 
 ## Project Founder & Maintainer
 
-- **Raj (`@Rajsitaula`)** — Project initiator, product direction, and lead maintainer.
+- **Raj (`@Rajsitaula`)** - Project initiator, product direction, and lead maintainer.
 
 ## Upstream Foundation Authors
 

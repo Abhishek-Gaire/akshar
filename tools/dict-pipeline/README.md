@@ -2,7 +2,7 @@
 
 > Pure Python 3 standard-library pipeline (zero `pip` dependencies) that builds, cleans, normalizes, and cryptographically verifies Akshar's bundled Nepali (`ne_NP`) and English (`en_US`) dictionary assets.
 
-## 1. Quick Start — Reproducible Build & Verification
+## 1. Quick Start - Reproducible Build & Verification
 
 Run from the repository root:
 
@@ -31,14 +31,14 @@ The pipeline supports clean, repeatable overlays for owner-curated or community-
 
 ### Custom Nepali Unigram Wordlist (`--extra-nepali`)
 Pass `--extra-nepali` one or more times with either:
-- **TSV format (`word<TAB>freq[<TAB>flags]`)** — sets/overrides the entry's quantized frequency (`1..255`) and ORs any optional flags bitmask:
+- **TSV format (`word<TAB>freq[<TAB>flags]`)** - sets/overrides the entry's quantized frequency (`1..255`) and ORs any optional flags bitmask:
   ```tsv
   # Comment lines starting with # are ignored
   मुस्ताङ	225	0
   राराताल	215	0
   अक्षर	250	0
   ```
-- **Plain text format (`.txt`, one word per line)** — inserts new words at frequency `210` or boosts existing words to at least `210`:
+- **Plain text format (`.txt`, one word per line)** - inserts new words at frequency `210` or boosts existing words to at least `210`:
   ```text
   मुस्ताङ
   राराताल
@@ -84,9 +84,9 @@ Akshar maintains strict license boundary separation between application source c
   - `word`: Strictly valid NFC Devanagari (`U+0900..U+097F` plus valid medial `U+200C`/`U+200D` such as eyelash-ra `र्‍`). Zero Latin characters, zero HTML/ASCII punctuation, zero fake vowels or double matras.
   - `freq`: Integer `1..255` quantized log-frequency tier. Currently `"provisional_frequencies": true` pending future open-corpus calibration (IndicCorp / Leipzig).
   - `flags`: Integer bitmask:
-    - `0` — standard dictionary entry
-    - `1` (`1 << 0`) — `OFFENSIVE_OR_NOSUGGEST` (suppress from unsolicited predictions)
-    - `2` (`1 << 1`) — `LIVING_VARIANT` (secondary living orthographic variant retained alongside standard Nepal Academy form)
+    - `0` - standard dictionary entry
+    - `1` (`1 << 0`) - `OFFENSIVE_OR_NOSUGGEST` (suppress from unsolicited predictions)
+    - `2` (`1 << 1`) - `LIVING_VARIANT` (secondary living orthographic variant retained alongside standard Nepal Academy form)
 
 ### `app/src/main/assets/ime/dict/en_US/akshar_en_v1.tsv`
 - Encoding: UTF-8 (no BOM), Unix `\n` line endings.

@@ -1,6 +1,6 @@
-# Akshar (अक्षर) — Testing, Linguistic Quality & Benchmarking Strategy
+# Akshar (अक्षर) - Testing, Linguistic Quality & Benchmarking Strategy
 
-> **Akshar (अक्षर)** — *"Your language. Your keyboard. Your privacy."*  
+> **Akshar (अक्षर)** - *"Your language. Your keyboard. Your privacy."*  
 > A Nepali keyboard succeeds or fails on **Devanagari correctness, transliteration naturalness, zero-lag typing on affordable phones, and verifiable privacy guarantees**. Every claim MUST be backed by automated tests or honestly reported real measurements.
 
 ---
@@ -85,7 +85,7 @@ Every release MUST pass exact UTF-16/UTF-8 composition, round-trip editing, and 
 | 10 | `अन्तर्राष्ट्रिय` | Half-nasal (`न्त`) + **Reph** (`र् + र`) + triple conjunct (`ष् + ट् + र` = `ष्ट्र`) + pre-base `ि` |
 | 11 | `संविधान` | Anusvara (`ं`) + pre-base `ि` + `ा` |
 | 12 | `राष्ट्रपति` | Triple conjunct `ष्ट्र` (`ष् + ट् + र`) + pre-base `ि` |
-| 13 | `अक्षर` | Brand name — `क्ष` (`क् + ष`) ligature |
+| 13 | `अक्षर` | Brand name - `क्ष` (`क् + ष`) ligature |
 | 14 | `छुट्टी` | Geminate retroflex conjunct (`ट् + ट` = `ट्ट`) + `ु` + `ी` |
 | 15 | `उत्कृष्ट` | Half-`त` (`त् + क`) + vocalic `ृ` + `ष्ट` (`ष् + ट`) |
 | 16 | `गर्छन्` | **Reph** (`र् + छ`) + word-final explicit **halanta** (`न्`) |
@@ -191,7 +191,7 @@ Every Beta and Release Candidate MUST pass manual + scripted typing, Devanagari 
 | 15 | **Android `WebView`** | Hybrid web apps (e.g., Nepali government portals, Lok Sewa forms) Devanagari input fidelity |
 
 #### 11.2 Device Tier Matrix
-- **Tier 1 (Affordable Nepal Mass-Market — Primary Performance Target)**: 3–4 GB RAM, entry-level MediaTek/Snapdragon SoC, Android 10–12 (API 29–31), 60 Hz display.
+- **Tier 1 (Affordable Nepal Mass-Market - Primary Performance Target)**: 3–4 GB RAM, entry-level MediaTek/Snapdragon SoC, Android 10–12 (API 29–31), 60 Hz display.
 - **Tier 2 (Mid-Range)**: 6–8 GB RAM, Android 13–14 (API 33–34), 90–120 Hz display.
 - **Tier 3 (Flagship & Foldable / Tablet)**: 12+ GB RAM, Android 15–16 (API 35–36), large screen / split keyboard.
 - **iOS Companion (Weeks 6–14)**: iPhone SE (tight 48–60 MB Keyboard Extension memory ceiling!) + modern Pro iPhone on iOS 17+.

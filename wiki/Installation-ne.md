@@ -1,0 +1,109 @@
+🌐 **Language:** [English](Installation) | **नेपाली**
+
+> [!NOTE]
+> **अनुवाद स्थिति (Translation Status):** यो नेपाली पृष्ठ प्रारम्भिक सामुदायिक मस्यौदा हो र नेपाली भाषी समीक्षकहरूद्वारा समीक्षाधीन छ। प्राविधिक शब्द, कमाण्ड र फाइल पथहरू अङ्ग्रेजी मूल संस्करणअनुसार यथावत् राखिएका छन्। सुधारका लागि [भाषा योगदान](Linguistic-Contributions-ne) हेर्नुहोस्।
+
+# अक्षर (Akshar) इन्स्टलेसन गाइड
+
+अक्षर किबोर्ड हाल **Android Alpha pre-release APK** का रूपमा सिधै GitHub Releases बाट वितरण गरिन्छ (कुनै खाता वा लगइन आवश्यक पर्दैन)।
+
+> [!NOTE]
+> **Alpha सफ्टवेयर सूचना:** अक्षर अझै सक्रिय प्रारम्भिक विकास चरणमा छ र **production-ready छैन**। Debug pre-release को प्याकेज ID `org.akshar.keyboard.debug` भएकाले यो Gboard र FlorisBoard सँगै बिना कुनै अवरोध इन्स्टल हुन्छ।
+
+---
+
+## प्रणाली आवश्यकताहरू (System Requirements)
+
+| प्लेटफर्म | आवश्यकता / स्थिति |
+| :--- | :--- |
+| **Android** | Android 8.0 Oreo वा सोभन्दा नयाँ (`minSdk = 26`, `targetSdk = 36`) |
+| **प्याकेज ID (Alpha Debug)** | `org.akshar.keyboard.debug` *(FlorisBoard र Gboard सँगै चल्ने)* |
+| **प्याकेज ID (प्रस्तावित Stable)** | `org.akshar.keyboard` |
+| **Google Play / F-Droid** | **योजनामा (Planned)** - Beta / v1.0 चरणमा प्रकाशित गरिनेछ |
+| **iOS** | **योजनामा (Planned)** - साझा KMP इन्जिन (`NepaliLinguisticsKit.xcframework`) macOS CI मा प्रमाणित छ; मूल iOS किबोर्ड एप अझै TestFlight/App Store मा उपलब्ध छैन ([iOS Development](iOS-Development)) |
+
+---
+
+## कुन संस्करण छान्ने? Strict Offline बनाम Full
+
+अक्षर एउटै खुला-स्रोत कोडबेसबाट दुई Android संस्करणमा तयार हुन्छ ([ADR-0004](https://github.com/Rajsitaula/akshar/blob/main/docs/adr/0004-distribution-variants-offline-vs-full.md)):
+
+| तुलना | Strict Offline संस्करण (`offline`) *(सिफारिस गरिएको)* | Full संस्करण (`full`) |
+| :--- | :--- | :--- |
+| **`INTERNET` अनुमति** | **छैन (ABSENT)** *(CI द्वारा प्रमाणित)* | **हाल छैन** *(भविष्यका ऐच्छिक जडित सुविधाका लागि मात्र सुरक्षित)* |
+| **`RECORD_AUDIO` अनुमति** | **छैन (ABSENT)** *(CI द्वारा प्रमाणित)* | **घोषित** *(केवल Voice Typing का लागि ऐच्छिक अनुमति)* |
+| **नेपाली र अङ्ग्रेजी मूल टाइपिङ** | १००% अफलाइन | १००% अफलाइन |
+| **बकमान, रोमनाइज्ड, वर्णमाला, QWERTY** | समावेश | समावेश |
+| **शब्दकोश, सुझाव र व्यक्तिगत शब्दकोश** | समावेश (१००% अफलाइन) | समावेश (१००% अफलाइन) |
+| **हस्तलेखन, टेक्स्ट एडिटिङ, विक्रम संवत्, प्रीति उपकरण** | समावेश (१००% अफलाइन) | समावेश (१००% अफलाइन) |
+| **इन-किबोर्ड भ्वाइस टाइपिङ (`ne-NP` / `en-US`)** | छैन *(अफलाइन सूचना र सिस्टम भ्वाइस विकल्प देखाइन्छ)* | समावेश *(ट्याप गरेपछि मात्र; पासवर्ड फिल्डमा बन्द)* |
+| **विज्ञापन, ट्र्याकिङ र खाता** | **शून्य** | **शून्य** |
+
+---
+
+## प्रमाणित रिलिज र सिधा डाउनलोड लिंकहरू
+
+<!-- AKSHAR:GENERATED:START id="installation-releases-ne" -->
+- **न्यूनतम आवश्यकता:** Android 8.0+ (API `26`+), वर्तमान स्रोत संस्करण `0.2.0-alpha.1` (प्रारम्भिक अल्फा - अझै उत्पादन-तयार होइन)।
+- **आधिकारिक रिलिज पृष्ठ:** [GitHub Releases](https://github.com/Rajsitaula/akshar/releases) (रिलिज नोट्स: [`CHANGELOG.md`](https://github.com/Rajsitaula/akshar/blob/main/CHANGELOG.md))।
+
+**नवीनतम प्रकाशित प्रि-रिलिज:** [`v0.2.0-alpha.1`](https://github.com/Rajsitaula/akshar/releases/tag/v0.2.0-alpha.1) (2026-12-19)
+
+| फाइल | आकार | डाउनलोड |
+| :--- | ---: | :--- |
+| `SHA256SUMS.txt` | 209 B | [डाउनलोड](https://github.com/Rajsitaula/akshar/releases/download/v0.2.0-alpha.1/SHA256SUMS.txt) |
+| `akshar-v0.2.0-alpha.1-full-debug.apk` | 33.6 MB | [डाउनलोड](https://github.com/Rajsitaula/akshar/releases/download/v0.2.0-alpha.1/akshar-v0.2.0-alpha.1-full-debug.apk) |
+| `akshar-v0.2.0-alpha.1-offline-debug.apk` | 33.6 MB | [डाउनलोड](https://github.com/Rajsitaula/akshar/releases/download/v0.2.0-alpha.1/akshar-v0.2.0-alpha.1-offline-debug.apk) |
+<!-- AKSHAR:GENERATED:END id="installation-releases-ne" -->
+
+---
+
+## Android फोनमा APK इन्स्टल गर्ने विधि
+
+### तरिका १: सिधै फोनबाट इन्स्टल गर्नुहोस्
+1. माथिको तालिकाबाट **Strict Offline** वा **Full** `.apk` फाइल डाउनलोड गर्नुहोस्।
+2. ब्राउजरको Downloads वा File Manager बाट डाउनलोड भएको `.apk` खोल्नुहोस्।
+3. Android ले **Install unknown apps** अनुमति मागेमा उक्त ब्राउजर वा File Manager का लागि अनुमति दिनुहोस् (इन्स्टलपछि पुनः बन्द गर्न सकिन्छ)।
+4. **Install** मा ट्याप गर्नुहोस्।
+5. **Akshar (अक्षर)** एप खोलेर **[सुरुवात गाइड](Getting-Started-ne)** अनुसार सेटअप पूरा गर्नुहोस्।
+
+### तरिका २: कम्प्युटरबाट `adb` प्रयोग गरेर
+```bash
+adb install -r akshar-v0.2.0-alpha.1-offline-debug.apk
+```
+
+---
+
+## APK फाइलको शुद्धता (`SHA256SUMS.txt`) जाँच्नुहोस्
+
+इन्स्टल गर्नुअघि डाउनलोड भएको APK आधिकारिक GitHub Release सँग मिल्छ कि मिल्दैन भनेर जाँच्न सकिन्छ:
+
+### Linux वा macOS मा
+```bash
+sha256sum -c --ignore-missing SHA256SUMS.txt
+# macOS विकल्प:
+shasum -a 256 -c --ignore-missing SHA256SUMS.txt
+```
+
+### Windows (PowerShell) मा
+```powershell
+Get-FileHash .\akshar-v0.2.0-alpha.1-offline-debug.apk -Algorithm SHA256
+Get-Content .\SHA256SUMS.txt
+```
+दुवै SHA-256 मान अक्षरशः मिल्नुपर्छ।
+
+---
+
+## अपडेट गर्ने वा संस्करण फेर्ने तरिका
+
+- **एउटै रिलिज शृङ्खलामा अपडेट:** यदि नयाँ GitHub Release APK इन्स्टल गर्दा signature नमिल्ने सन्देश आयो भने (जस्तै आफैँले स्रोत कोडबाट बनाएको APK पछि GitHub Release इन्स्टल गर्दा), पहिले पुरानो `org.akshar.keyboard.debug` अनइन्स्टल गरी नयाँ APK इन्स्टल गर्नुहोस्।
+- **Full बाट Strict Offline मा जान:** अनुमतिहरू सफा रूपमा रिसेट गर्न पहिले पुरानो एप अनइन्स्टल गरी Strict Offline APK इन्स्टल गर्नुहोस्।
+- **स्रोत कोडबाट आफैँ बिल्ड गर्न:** **[Build From Source](Build-From-Source)** हेर्नुहोस्।
+
+---
+
+## अर्को चरण
+
+- किबोर्ड सक्रिय गरी प्रयोग सुरु गर्नुहोस्: **[सुरुवात गाइड](Getting-Started-ne)**
+- गोपनीयता र अनुमतिहरू बुझ्नुहोस्: **[अफलाइन र गोपनीयता](Offline-Privacy-ne)**
+- समस्या आएमा: **[Troubleshooting](Troubleshooting)**

@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Remember Akshar's core principle: **build a great, privacy-first Nepali keyboard—not a super app.**
+        Remember Akshar's core principle: **build a great, privacy-first Nepali keyboard-not a super app.**
   - type: textarea
     id: problem
     attributes:

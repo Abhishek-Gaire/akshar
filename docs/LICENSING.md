@@ -1,6 +1,6 @@
-# Akshar (अक्षर) — Licensing, Provenance & Compliance Audit
+# Akshar (अक्षर) - Licensing, Provenance & Compliance Audit
 
-> **Akshar (अक्षर)** — *"Your language. Your keyboard. Your privacy."*  
+> **Akshar (अक्षर)** - *"Your language. Your keyboard. Your privacy."*  
 > Repository: `https://github.com/Rajsitaula/akshar`  
 > License: **Apache License, Version 2.0** (`SPDX-License-Identifier: Apache-2.0`)
 
@@ -121,7 +121,7 @@ The module [`:lib:native`](../lib/native/src/main/rust/Cargo.toml) builds a stat
 
 | Asset / Source Path | Upstream Source | License | Required Attribution Action |
 | --- | --- | --- | --- |
-| `app/src/main/assets/ime/media/emoji/*.txt` (`root`, `en`, `de`, `es`, `fr`, `it`, `pt`) | Unicode CLDR v48 | `Unicode-3.0` | **[VERIFIED — ADDED IN PHASE 0]** Dedicated attribution entry added in [`app/src/main/config/libraries/unicode-cldr.json`](../app/src/main/config/libraries/unicode-cldr.json) + [`app/src/main/config/licenses/unicode-3.0.json`](../app/src/main/config/licenses/unicode-3.0.json) and `THIRD_PARTY_NOTICES.md`. |
+| `app/src/main/assets/ime/media/emoji/*.txt` (`root`, `en`, `de`, `es`, `fr`, `it`, `pt`) | Unicode CLDR v48 | `Unicode-3.0` | **[VERIFIED - ADDED IN PHASE 0]** Dedicated attribution entry added in [`app/src/main/config/libraries/unicode-cldr.json`](../app/src/main/config/libraries/unicode-cldr.json) + [`app/src/main/config/licenses/unicode-3.0.json`](../app/src/main/config/licenses/unicode-3.0.json) and `THIRD_PARTY_NOTICES.md`. |
 | `ic_accessibility_one_handed.xml`, `inline_autofill_chip_bg.xml`, `lib/compose/.../KeyboardForwardDelete.kt` | Android Open Source Project (AOSP) | `Apache-2.0` | Preserve AOSP file headers and include AOSP attribution in `NOTICE`. |
 | `ic_incognito*.xml` | Pictogrammers Material Design Icons | `Apache-2.0` | Covered by [`app/src/main/config/libraries/pictogrammers-material-icons.json`](../app/src/main/config/libraries/pictogrammers-material-icons.json). |
 | Material Symbols / Icons | Google Material Icons | `Apache-2.0` | Covered by [`app/src/main/config/libraries/google-material-icons.json`](../app/src/main/config/libraries/google-material-icons.json). |
@@ -147,7 +147,7 @@ Every external asset introduced into Akshar MUST be recorded in a checked-in pro
 | --- | --- | --- | --- |
 | **1. Source Code** | `Apache-2.0`, `MIT`, `BSD-2/3-Clause`, `ISC`, `MPL-2.0` (file-level, clearly isolated) | `GPL-*`, `AGPL-*`, `SSPL`, proprietary source in Offline Edition | Kotlin/KMP modules, Swift iOS host, Rust crates (if retained) |
 | **2. Linguistic Corpora & Dictionaries** | `CC0-1.0`, `MIT`, `Apache-2.0`, `BSD-*`, `CC-BY-4.0`, `CC-BY-SA-4.0` (when dictionary data is clearly separated as standalone data pack with share-alike attribution), public domain | Unattributed scrapes (`data.json`), `CC BY-NC-*`, proprietary dictionaries, GPL-encumbered tables (`han.sqlite3`) | Nepali frequency lexicon, n-gram tables, transliteration gold pairs, replacement English lexicon |
-| **3. ML Model Weights** | `MIT`, `Apache-2.0`, `CC-BY-4.0`, `CC0-1.0` (for open downloadable packs); proprietary SDKs strictly isolated to opt-in Full Edition only | **`CC BY-NC-4.0`** (e.g., **Meta NLLB-200** — explicitly excluded), non-redistributable weights | IndicTrans2 Distilled-200M (`MIT`), OPUS-MT (`CC-BY-4.0`), MediaPipe `face_landmarker.task` (`Apache-2.0`), Vosk/Whisper (`Apache-2.0`/`MIT`) |
+| **3. ML Model Weights** | `MIT`, `Apache-2.0`, `CC-BY-4.0`, `CC0-1.0` (for open downloadable packs); proprietary SDKs strictly isolated to opt-in Full Edition only | **`CC BY-NC-4.0`** (e.g., **Meta NLLB-200** - explicitly excluded), non-redistributable weights | IndicTrans2 Distilled-200M (`MIT`), OPUS-MT (`CC-BY-4.0`), MediaPipe `face_landmarker.task` (`Apache-2.0`), Vosk/Whisper (`Apache-2.0`/`MIT`) |
 | **4. Fonts** | `OFL-1.1` (SIL Open Font License), `Apache-2.0`, `UFL` | Proprietary/OEM-extracted fonts, unlicensed Devanagari fonts | Noto Sans Devanagari (`OFL-1.1`), Mukta (`OFL-1.1`) if bundled |
 | **5. Artwork, Stickers & Audio** | Original Akshar creations (`Apache-2.0` or `CC-BY-4.0`), `CC0-1.0`, `Apache-2.0`, `MIT` | Scraped memes/stickers, unlicensed cultural illustrations, proprietary icon packs | Nepali festival/cultural sticker packs, key-click sound assets, app icons |
 
