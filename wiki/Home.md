@@ -16,28 +16,26 @@ Welcome to the official wiki of **Akshar (अक्षर)** - an independent, c
 <!-- AKSHAR:GENERATED:START id="home-status" -->
 | Metric | Current Verified Value | Source |
 | :--- | :--- | :--- |
-| **Current Version** | `0.2.0-alpha.1` (versionCode `2`, Early Alpha - not yet production-ready) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
-| **Latest Published Release** | [`v0.2.0-alpha.1`](https://github.com/Rajsitaula/akshar/releases/tag/v0.2.0-alpha.1) (2026-12-19, 3 verified asset(s)) | [GitHub Releases](https://github.com/Rajsitaula/akshar/releases) |
-| **Latest `Akshar CI` (`main`)** | [`success`](https://github.com/Rajsitaula/akshar/actions/runs/50462567663) at `898f5e78` (2026-12-19) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **Current Version** | `0.3.0-alpha.1` (versionCode `3`, Early Alpha - not yet production-ready) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **Application ID** | `org.akshar.keyboard` (`.debug` suffix on debug builds) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **Android Support** | Android 8.0+ (`minSdk` `26`, `targetSdk` `36`, `compileSdk` `36`) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **Strict Offline Permissions** | Zero `INTERNET`, zero `RECORD_AUDIO` (`2` manifest permissions) | [`app/src/main/AndroidManifest.xml`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/AndroidManifest.xml) |
 | **Bundled Open Dictionaries** | 50,000 Nepali words (LGPL-2.1) + 58,000 English words (SCOWL Permissive), provisional frequencies | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
-| **Shared KMP Engine API** | 19 public declarations (`JVM` + `NepaliLinguisticsKit` XCFramework) | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
+| **Shared KMP Engine API** | 20 public declarations (`JVM` + `NepaliLinguisticsKit` XCFramework) | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
 | **Benchmark Seed Suite** | 215 provisional seed items (target: 5,000) | [`benchmarks/datasets/MANIFEST.json`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/datasets/MANIFEST.json) |
-| **Automated Test Suites** | 29 test files (265 test cases across KMP, Android, Python, Website) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
-| **Source Snapshot** | Commit `898f5e78` (2026-12-19) | [898f5e78](https://github.com/Rajsitaula/akshar/commit/898f5e78bbe398e7ad70c9b437f57f70bb53c649) |
+| **Automated Test Suites** | 37 test files (330 test cases across KMP, Android, Python, Website) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **Source Snapshot** | Commit `54a12ae1` (2026-12-19) | [54a12ae1](https://github.com/Rajsitaula/akshar/commit/54a12ae1e022ef785de9495f92433336245d425b) |
 <!-- AKSHAR:GENERATED:END id="home-status" -->
 
 ---
 
 ## Download Android Alpha
 
-Download the verified `v0.2.0-alpha.1` pre-release directly from GitHub Releases (no account or login required):
+Download the verified `v0.3.0-alpha.1` pre-release directly from GitHub Releases (no account or login required):
 
-- **[Strict Offline Edition (`akshar-v0.2.0-alpha.1-offline-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.2.0-alpha.1/akshar-v0.2.0-alpha.1-offline-debug.apk)** - *Recommended:* CI-verified zero `INTERNET` and zero `RECORD_AUDIO` permissions.
-- **[Full Edition (`akshar-v0.2.0-alpha.1-full-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.2.0-alpha.1/akshar-v0.2.0-alpha.1-full-debug.apk)** - Includes optional opt-in features such as Voice Typing (`RECORD_AUDIO` isolated strictly to `full`).
-- **[Release Notes & `SHA256SUMS.txt`](https://github.com/Rajsitaula/akshar/releases/tag/v0.2.0-alpha.1)** | **[All GitHub Releases](https://github.com/Rajsitaula/akshar/releases)**
+- **[Strict Offline Edition (`akshar-v0.3.0-alpha.1-offline-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.3.0-alpha.1/akshar-v0.3.0-alpha.1-offline-debug.apk)** - *Recommended:* CI-verified zero `INTERNET` and zero `RECORD_AUDIO` permissions.
+- **[Full Edition (`akshar-v0.3.0-alpha.1-full-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.3.0-alpha.1/akshar-v0.3.0-alpha.1-full-debug.apk)** - Includes optional opt-in features such as Voice Typing (`RECORD_AUDIO` isolated strictly to `full`).
+- **[Release Notes & `SHA256SUMS.txt`](https://github.com/Rajsitaula/akshar/releases/tag/v0.3.0-alpha.1)** | **[All GitHub Releases](https://github.com/Rajsitaula/akshar/releases)**
 
 Need step-by-step install instructions? Read **[Installation](Installation)** and **[Getting Started](Getting-Started)**.
 
@@ -87,8 +85,9 @@ Statuses reflect the verified repository state on `main`:
 | **Devanagari-Safe Text Editing Panel & Clipboard Privacy Hardening** | Available *(on `main`)* | 100% Offline | [Features](Features) |
 | **Offline Handwriting Recognition** | Experimental *(on `main`)* | 100% Offline | [Features](Features) |
 | **Voice Typing (`ne-NP` / `en-US`)** | Available *(Full Edition only)* | Online (`ne-NP`) | [Offline & Privacy](Offline-Privacy) |
-| **Nepali Emoji Search (CLDR), Original Stickers, Translation & Swipe Tuning** | Planned *(Phase 4–5)* | Mostly Offline | [Roadmap](Roadmap) |
-| **Native iOS Keyboard App (`UIInputViewController` + SwiftUI)** | Planned *(KMP core verified)* | Offline Core | [iOS Development](iOS-Development) |
+| **Offline CLDR Nepali Emoji Search, Swipe Typing, Stylish Text & Offline Phrase Translation** | Available *(Alpha, `v0.3.0-alpha.1`)* | 100% Offline | [Features](Features) |
+| **Original Nepali Stickers, Custom Sticker Creator & Physical-Device Gboard Benchmarks** | Planned *(Phase 4-5)* | Mostly Offline | [Roadmap](Roadmap) |
+| **Native iOS Keyboard App (`UIInputViewController` + SwiftUI)** | Deferred *(KMP core verified)* | Offline Core | [iOS Development](iOS-Development) |
 
 Explore the complete capability breakdown in **[Features](Features)**.
 

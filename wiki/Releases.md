@@ -10,12 +10,13 @@ Official Android pre-release APKs and SHA-256 checksums for **Akshar (अक्�
 ## Release History
 
 <!-- AKSHAR:GENERATED:START id="releases-table" -->
-| Tag | Channel | Published | Verified Assets | Release Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| [`v0.2.0-alpha.1`](https://github.com/Rajsitaula/akshar/releases/tag/v0.2.0-alpha.1) | Pre-Release | 2026-12-19 | [`SHA256SUMS.txt`](https://github.com/Rajsitaula/akshar/releases/download/v0.2.0-alpha.1/SHA256SUMS.txt) (209 B)<br>[`akshar-v0.2.0-alpha.1-full-debug.apk`](https://github.com/Rajsitaula/akshar/releases/download/v0.2.0-alpha.1/akshar-v0.2.0-alpha.1-full-debug.apk) (33.6 MB)<br>[`akshar-v0.2.0-alpha.1-offline-debug.apk`](https://github.com/Rajsitaula/akshar/releases/download/v0.2.0-alpha.1/akshar-v0.2.0-alpha.1-offline-debug.apk) (33.6 MB) | [`v0.2.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.2.0-alpha.1.md) |
-| [`v0.1.0-alpha.1`](https://github.com/Rajsitaula/akshar/releases/tag/v0.1.0-alpha.1) | Pre-Release | 2026-12-19 | [`SHA256SUMS.txt`](https://github.com/Rajsitaula/akshar/releases/download/v0.1.0-alpha.1/SHA256SUMS.txt) (209 B)<br>[`akshar-v0.1.0-alpha.1-full-debug.apk`](https://github.com/Rajsitaula/akshar/releases/download/v0.1.0-alpha.1/akshar-v0.1.0-alpha.1-full-debug.apk) (32.9 MB)<br>[`akshar-v0.1.0-alpha.1-offline-debug.apk`](https://github.com/Rajsitaula/akshar/releases/download/v0.1.0-alpha.1/akshar-v0.1.0-alpha.1-offline-debug.apk) (32.9 MB) | [`v0.1.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.1.0-alpha.1.md) |
+| Tag | Channel | Expected Artifacts (per release notes) | Release Notes |
+| :--- | :--- | :--- | :--- |
+| `v0.3.0-alpha.1` | Pre-Release | `akshar-v0.3.0-alpha.1-full-debug.apk`, `akshar-v0.3.0-alpha.1-offline-debug.apk` | [`v0.3.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.3.0-alpha.1.md) |
+| `v0.2.0-alpha.1` | Pre-Release | `akshar-v0.2.0-alpha.1-full-debug.apk`, `akshar-v0.2.0-alpha.1-offline-debug.apk` | [`v0.2.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.2.0-alpha.1.md) |
+| `v0.1.0-alpha.1` | Pre-Release | `akshar-v0.1.0-alpha.1-full-debug.apk`, `akshar-v0.1.0-alpha.1-offline-debug.apk` | [`v0.1.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.1.0-alpha.1.md) |
 
-*Data fetched from GitHub Releases API (drafts excluded; only uploaded non-empty assets linked). Full index: [GitHub Releases](https://github.com/Rajsitaula/akshar/releases).*
+*Generated from local repository release notes (offline mode). Check live published binaries on [GitHub Releases](https://github.com/Rajsitaula/akshar/releases).*
 <!-- AKSHAR:GENERATED:END id="releases-table" -->
 
 *(Note: Historical Git tags from `v0.1.0` through `v0.6.0-alpha02` without Akshar's `-alpha.N` suffix are preserved upstream FlorisBoard tags retained from baseline commit `2a44855c` for transparent Git history.)*

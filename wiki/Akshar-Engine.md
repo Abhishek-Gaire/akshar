@@ -37,7 +37,7 @@ Passing `-Pakshar.kmpOnly=true` to Gradle builds and tests `:core:nepali-linguis
 - **Module:** `:core:nepali-linguistics` ([`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts))
 - **JVM Target:** `JVM_11`
 - **Apple XCFramework:** `NepaliLinguisticsKit.xcframework` (`isStatic = true`), targets: `iosArm64`, `iosSimulatorArm64`, `iosX64`
-- **Public API Count:** 19 top-level declarations in `org.akshar.linguistics`
+- **Public API Count:** 20 top-level declarations in `org.akshar.linguistics`
 
 | Declaration | Kind | Source File | Summary |
 | :--- | :--- | :--- | :--- |
@@ -54,6 +54,7 @@ Passing `-Pakshar.kmpOnly=true` to Gradle builds and tests `:core:nepali-linguis
 | `EnglishWordEngine` | `class` | [`EnglishWordEngine.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/EnglishWordEngine.kt) | Pure-Kotlin English word engine for the bilingual (Nepali–English) keyboard: prefix completion, bigram next-word prediction and **conserv... |
 | `NepaliAutocorrectEngine` | `class` | [`NepaliAutocorrectEngine.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/NepaliAutocorrectEngine.kt) | Spelling correction for Devanagari typed directly (Bakaman/Traditional or a Devanagari layout). |
 | `NepaliCoreLexicon` | `class` | [`NepaliCoreLexicon.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/NepaliCoreLexicon.kt) | Nepali lexicon: words with a frequency weight (1..1000), optional Romanized aliases and flags, plus word bigrams for next-word prediction. |
+| `NepaliMorphologyEngine` | `object` | [`NepaliMorphologyEngine.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/NepaliMorphologyEngine.kt) | Rule-driven Nepali morphological decomposition and inflection engine for both Devanagari and Romanized input. |
 | `NepaliSnippets` | `object` | [`NepaliSnippets.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/NepaliSnippets.kt) | Ready-made Nepali text snippets for a snippet/clipboard panel: greetings, honorifics, formal letter-writing and administrative phrases, a... |
 | `NepaliWordPredictor` | `class` | [`NepaliWordPredictor.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/NepaliWordPredictor.kt) | Conservative Devanagari word completion and next-word prediction for the traditional (Bakaman) layout. |
 | `PreetiUnicodeConverter` | `object` | [`PreetiUnicodeConverter.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/PreetiUnicodeConverter.kt) | Clean-room converter between legacy **Preeti** font text (ASCII codes rendered as Nepali glyphs) and standard Nepali Unicode. |

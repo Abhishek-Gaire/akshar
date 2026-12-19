@@ -44,16 +44,16 @@
 ## प्रमाणित रिलिज र सिधा डाउनलोड लिंकहरू
 
 <!-- AKSHAR:GENERATED:START id="installation-releases-ne" -->
-- **न्यूनतम आवश्यकता:** Android 8.0+ (API `26`+), वर्तमान स्रोत संस्करण `0.2.0-alpha.1` (प्रारम्भिक अल्फा - अझै उत्पादन-तयार होइन)।
+- **न्यूनतम आवश्यकता:** Android 8.0+ (API `26`+), वर्तमान स्रोत संस्करण `0.3.0-alpha.1` (प्रारम्भिक अल्फा - अझै उत्पादन-तयार होइन)।
 - **आधिकारिक रिलिज पृष्ठ:** [GitHub Releases](https://github.com/Rajsitaula/akshar/releases) (रिलिज नोट्स: [`CHANGELOG.md`](https://github.com/Rajsitaula/akshar/blob/main/CHANGELOG.md))।
 
-**नवीनतम प्रकाशित प्रि-रिलिज:** [`v0.2.0-alpha.1`](https://github.com/Rajsitaula/akshar/releases/tag/v0.2.0-alpha.1) (2026-12-19)
+| ट्याग | च्यानल | रिलिज नोट्स |
+| :--- | :--- | :--- |
+| `v0.3.0-alpha.1` | अल्फा प्रि-रिलिज | [`v0.3.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.3.0-alpha.1.md) |
+| `v0.2.0-alpha.1` | अल्फा प्रि-रिलिज | [`v0.2.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.2.0-alpha.1.md) |
+| `v0.1.0-alpha.1` | अल्फा प्रि-रिलिज | [`v0.1.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.1.0-alpha.1.md) |
 
-| फाइल | आकार | डाउनलोड |
-| :--- | ---: | :--- |
-| `SHA256SUMS.txt` | 209 B | [डाउनलोड](https://github.com/Rajsitaula/akshar/releases/download/v0.2.0-alpha.1/SHA256SUMS.txt) |
-| `akshar-v0.2.0-alpha.1-full-debug.apk` | 33.6 MB | [डाउनलोड](https://github.com/Rajsitaula/akshar/releases/download/v0.2.0-alpha.1/akshar-v0.2.0-alpha.1-full-debug.apk) |
-| `akshar-v0.2.0-alpha.1-offline-debug.apk` | 33.6 MB | [डाउनलोड](https://github.com/Rajsitaula/akshar/releases/download/v0.2.0-alpha.1/akshar-v0.2.0-alpha.1-offline-debug.apk) |
+*प्रमाणित APK र `SHA256SUMS.txt` सधैं आधिकारिक [GitHub Releases](https://github.com/Rajsitaula/akshar/releases) पृष्ठबाट मात्र डाउनलोड गर्नुहोस्।*
 <!-- AKSHAR:GENERATED:END id="installation-releases-ne" -->
 
 ---

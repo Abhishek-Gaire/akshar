@@ -20,25 +20,25 @@
 <!-- AKSHAR:GENERATED:START id="home-status-ne" -->
 | विवरण | प्रमाणित वर्तमान अवस्था | स्रोत |
 | :--- | :--- | :--- |
-| **हालको संस्करण** | `0.2.0-alpha.1` (प्रारम्भिक अल्फा - अझै उत्पादन-तयार होइन) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
+| **हालको संस्करण** | `0.3.0-alpha.1` (प्रारम्भिक अल्फा - अझै उत्पादन-तयार होइन) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **एप्लिकेसन आईडी** | `org.akshar.keyboard` (डिबग बिल्डमा `.debug`) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **एन्ड्रोइड समर्थन** | Android 8.0+ (`minSdk` `26`, `targetSdk` `36`) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **कठोर अफलाइन अनुमति** | `INTERNET` र `RECORD_AUDIO` शून्य (2 अनुमति मात्र) | [`app/src/main/AndroidManifest.xml`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/AndroidManifest.xml) |
 | **खुला शब्दकोश** | 50,000 नेपाली (LGPL-2.1) + 58,000 अंग्रेजी (SCOWL) शब्द (अस्थायी आवृत्ति सहित) | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
-| **साझा KMP इन्जिन** | 19 सार्वजनिक API (`JVM` + `NepaliLinguisticsKit`) | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
+| **साझा KMP इन्जिन** | 20 सार्वजनिक API (`JVM` + `NepaliLinguisticsKit`) | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
 | **बेन्चमार्क बीज सेट** | 215 बीज परीक्षण उदाहरण (लक्ष्य: 5,000) | [`benchmarks/datasets/MANIFEST.json`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/datasets/MANIFEST.json) |
-| **स्वचालित परीक्षणहरू** | 29 परीक्षण फाइलहरू (265 परीक्षण केसहरू) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **स्वचालित परीक्षणहरू** | 37 परीक्षण फाइलहरू (330 परीक्षण केसहरू) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
 <!-- AKSHAR:GENERATED:END id="home-status-ne" -->
 
 ---
 
 ## Android Alpha डाउनलोड गर्नुहोस्
 
-प्रमाणित `v0.2.0-alpha.1` pre-release सिधै GitHub Releases बाट डाउनलोड गर्नुहोस् (कुनै खाता वा लगइन आवश्यक पर्दैन):
+प्रमाणित `v0.3.0-alpha.1` pre-release सिधै GitHub Releases बाट डाउनलोड गर्नुहोस् (कुनै खाता वा लगइन आवश्यक पर्दैन):
 
-- **[Strict Offline संस्करण (`akshar-v0.2.0-alpha.1-offline-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.2.0-alpha.1/akshar-v0.2.0-alpha.1-offline-debug.apk)** - *सिफारिस गरिएको:* `INTERNET` र `RECORD_AUDIO` अनुमति पूर्णतः नभएको संस्करण।
-- **[Full संस्करण (`akshar-v0.2.0-alpha.1-full-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.2.0-alpha.1/akshar-v0.2.0-alpha.1-full-debug.apk)** - ऐच्छिक Voice Typing जस्ता सुविधासहित (`RECORD_AUDIO` केवल `full` मा सीमित)।
-- **[रिलिज नोट र `SHA256SUMS.txt`](https://github.com/Rajsitaula/akshar/releases/tag/v0.2.0-alpha.1)** | **[सबै GitHub Releases](https://github.com/Rajsitaula/akshar/releases)**
+- **[Strict Offline संस्करण (`akshar-v0.3.0-alpha.1-offline-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.3.0-alpha.1/akshar-v0.3.0-alpha.1-offline-debug.apk)** - *सिफारिस गरिएको:* `INTERNET` र `RECORD_AUDIO` अनुमति पूर्णतः नभएको संस्करण।
+- **[Full संस्करण (`akshar-v0.3.0-alpha.1-full-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.3.0-alpha.1/akshar-v0.3.0-alpha.1-full-debug.apk)** - ऐच्छिक Voice Typing जस्ता सुविधासहित (`RECORD_AUDIO` केवल `full` मा सीमित)।
+- **[रिलिज नोट र `SHA256SUMS.txt`](https://github.com/Rajsitaula/akshar/releases/tag/v0.3.0-alpha.1)** | **[सबै GitHub Releases](https://github.com/Rajsitaula/akshar/releases)**
 
 चरणबद्ध मद्दतका लागि **[इन्स्टलेसन गाइड](Installation-ne)** र **[सुरुवात गाइड](Getting-Started-ne)** पढ्नुहोस्।
 

@@ -27,21 +27,9 @@
 <section class="container stack-lg">
 	<article class="card stack-sm">
 		<div class="row-wrap" style="justify-content: space-between;">
-			<h2 style="margin: 0;">Unreleased - Phase 2/3 &amp; Akshar Ecosystem</h2>
-			<span class="badge badge-amber">Active Development</span>
-		</div>
-		<ul class="clean-list">
-			<li>Expanded <code>:core:nepali-linguistics</code> with external dictionary loading (<code>AksharDictionaryLoader</code>), conservative autocorrection (<code>NepaliAutocorrectEngine</code>), personal dictionary overlay (<code>UserLexiconOverlay</code>), English word engine (<code>EnglishWordEngine</code>), <code>BikramSambatCalendar</code>, <code>PreetiUnicodeConverter</code>, and <code>NepaliSnippets</code>.</li>
-			<li>Launched the bilingual <strong>Akshar Website &amp; Akshar Language Lab</strong> (SvelteKit 2 + Svelte 5 + PostgreSQL + Docker) featuring the browser Romanized Nepali Playground, CC0-1.0 submission forms, community verification queue, and protected admin moderation &amp; verified-only JSONL export.</li>
-			<li>Established open Corpus governance, reproducible Benchmark methodology, and cross-platform SDK packaging documentation.</li>
-		</ul>
-	</article>
-
-	<article class="card stack-sm">
-		<div class="row-wrap" style="justify-content: space-between;">
-			<h2 style="margin: 0;">{CURRENT_RELEASE_TAG} - Functional Android Alpha (Phase 1)</h2>
+			<h2 style="margin: 0;">{CURRENT_RELEASE_TAG} - Wave 1 Engine, Consistent Height &amp; Settings Overhaul</h2>
 			<div class="row-wrap">
-				<span class="badge badge-forest">Published Pre-Release</span>
+				<span class="badge badge-forest">Latest Pre-Release</span>
 				<a
 					href={releasePageUrl(data.siteConfig.githubRepoUrl)}
 					target="_blank"
@@ -53,10 +41,33 @@
 			</div>
 		</div>
 		<ul class="clean-list">
-			<li>Published verified <strong>Strict Offline Edition</strong> (<code>akshar-v0.1.0-alpha.1-offline-debug.apk</code>, zero <code>INTERNET</code> permission) and <strong>Full Edition</strong> (<code>akshar-v0.1.0-alpha.1-full-debug.apk</code>) with SHA-256 checksums.</li>
-			<li>Implemented shared KMP core <code>:core:nepali-linguistics</code> (Devanagari NFC composition, code-point-step deletion preserving atomic emoji ZWJ deletion, 47-key Bakaman + 11 Preeti shift overrides, provisional starter lexicon &amp; Romanized phonetic lattice).</li>
-			<li>Shipped Traditional Bakaman, Preeti half-consonant mode, Romanized Nepali, Direct Nepali Alphabet, English QWERTY, dedicated Nepali numeral/symbol sets, 4 original Nepali Snygg themes, and 1,015/1,015 Nepali companion UI translations.</li>
-			<li>Fixed upstream Devanagari IME issues (locale capitalization, composing state, multi-codepoint conjunct keys, phantom spacing after combining marks) and removed license-conflicting <code>han.sqlite3</code>.</li>
+			<li>Upgraded offline Romanized Nepali intelligence with dual-path <code>x -&gt; छ</code> / <code>क्ष</code>, <code>NepaliMorphologyEngine</code> (vibhakti &amp; verb participles), 2-word trigram context, local user bigram learning, and virama/nasal/conjunct autocorrect (lifting seed Romanized sentence Top-1 from 73.33% to 86.67% and spelling correction Top-1 from 65% to 95% at 0.00% false autocorrection).</li>
+			<li>Fixed vertical keyboard height jumping across Bakaman, Preeti, Romanized, English, and Alphabet layouts, and added Settings -&gt; Keyboard -&gt; Layout &amp; Sizing controls (Portrait/Landscape height &amp; width sliders, live preview, layout mode, interactive Resize sync, Reset) backed by <code>ImeWindowConfig</code>.</li>
+			<li>Enabled English &amp; Romanized swipe typing (auto-suppressed on Bakaman/Preeti/Alphabet), bundled 100% offline Unicode CLDR v48 Nepali emoji search (267 emojis), Smartbar 1-tap Undo chip, Stylish English text converter with Devanagari guard, and offline Nepali-English phrase translation.</li>
+			<li>Completed a 16-area Settings &amp; discoverability audit (Nepali UI language picker, consolidated Privacy &amp; Edition controls, Clipboard clear history, Smartbar reset, Preeti preset, and default layout restore).</li>
+		</ul>
+	</article>
+
+	<article class="card stack-sm">
+		<div class="row-wrap" style="justify-content: space-between;">
+			<h2 style="margin: 0;">v0.2.0-alpha.1 - Phase 2/3 &amp; Akshar Ecosystem Foundations</h2>
+			<span class="badge">Published Pre-Release</span>
+		</div>
+		<ul class="clean-list">
+			<li>Shipped 50,000-word Nepali (MPP, LGPL-2.1) and 58,000-word English (SCOWL) offline dictionaries, Flag Language Switch UX, personal dictionary bridge, 1-tap Backspace undo, voice typing (Full Edition), offline handwriting, Devanagari text editing, Bikram Sambat &amp; Preeti tools, and clipboard/ZipUtils/Devtools privacy hardening.</li>
+			<li>Launched Akshar Corpus, Akshar Benchmark, bilingual Akshar Website &amp; Language Lab, Akshar SDK docs, and the self-updating 41-page GitHub Wiki.</li>
+		</ul>
+	</article>
+
+	<article class="card stack-sm">
+		<div class="row-wrap" style="justify-content: space-between;">
+			<h2 style="margin: 0;">v0.1.0-alpha.1 - Functional Android Alpha (Phase 1)</h2>
+			<span class="badge">Published Pre-Release</span>
+		</div>
+		<ul class="clean-list">
+			<li>Published first verified <strong>Strict Offline Edition</strong> and <strong>Full Edition</strong> APKs with SHA-256 checksums.</li>
+			<li>Implemented shared KMP core <code>:core:nepali-linguistics</code>, Traditional Bakaman, Preeti half-shift mode, Romanized Nepali, Direct Nepali Alphabet, English QWERTY, 4 original Nepali Snygg themes, and 1,015/1,015 Nepali companion UI translations.</li>
+			<li>Fixed upstream Devanagari IME issues and removed license-conflicting <code>han.sqlite3</code>.</li>
 		</ul>
 	</article>
 

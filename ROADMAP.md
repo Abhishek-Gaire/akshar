@@ -60,21 +60,22 @@ This living roadmap tracks the complete **Akshar (अक्षर) Nepali Langua
 - [x] Implement flavor-isolated **Voice Typing** (`full` flavor only for `RECORD_AUDIO`; strict-offline privacy notice + system voice handoff in `offline`; blocked in password fields).
 - [x] Implement 100% offline pure-Kotlin **Handwriting Recognition** canvas (`StrokeTemplateHandwritingRecognizer` + unit tests).
 - [x] Implement Devanagari akshara-safe **Text Editing Panel** and **Nepali Utilities Panel** (Bikram Sambat date picker, Nepali snippets, `१२३↔123` converter, clean-room Preeti↔Unicode converter).
-- [ ] Re-enable and tune **Gesture / Swipe Typing** for English & Romanized Nepali (never interfering with Bakaman taps).
+- [x] Re-enable and tune **Gesture / Swipe Typing** for English & Romanized Nepali (`AksharSwipeTypingPolicy`, automatically suppressed on Bakaman, Preeti, and Direct Alphabet) (`v0.3.0-alpha.1`).
+- [x] Stabilize multi-layout keyboard height across Bakaman, Preeti, Romanized, English, and Alphabet (`FlorisImeSizing.effectiveSizingRowCount`) and surface **Keyboard Height, Width & Layout Mode** controls under Settings -> Keyboard -> Layout & Sizing synced with `ImeWindowConfig` (`v0.3.0-alpha.1`).
 
 ### Ecosystem Launch - Akshar Corpus, Lab, Website, Benchmark & SDK - ✅ Foundations Implemented
 - [x] **Akshar Corpus (`corpus/`, `tools/corpus/`):** 8 JSON Schemas, 4-tier provenance separation, multi-format CSV/TSV/JSON/JSONL/TXT CLI with NFC normalization, PII filtering, conflict resolution, and SHA-256 package manifests with rollback metadata (19 tests).
 - [x] **Akshar Benchmark (`benchmarks/`):** 16-category methodology, 215 curated seed items (`0.1.0-seed` toward 5,000 target), leakage checker, CER/WER/Top-1/Top-3/FAR metrics engine, and Gboard physical-device comparison template (17 tests).
 - [x] **Official Website & Akshar Lab (`website/`):** Bilingual Nepali/English SvelteKit + TypeScript + PostgreSQL + Docker app with all 21 routes, env-configurable domain, Cloudflare Turnstile, rate limiter, PII validator, moderation state machine, protected `/admin` dashboard, and interactive `/playground` with engine parity tests.
 - [x] **Akshar SDK & iOS Architecture (`sdk/`, `ios/`):** SemVer stability policy, licensing playbooks, Kotlin & Swift integration examples, and Swift `NepaliLinguisticsKit` bridge scaffold.
-- [ ] Wire JVM CLI benchmark runner executing `:core:nepali-linguistics` directly against `benchmarks/datasets/` in CI and publish baseline measured Akshar Engine numbers.
+- [x] Wire JVM CLI benchmark runner (`:core:nepali-linguistics:runBenchmark`) executing directly against `benchmarks/datasets/` in CI with Wave 1 baseline comparison ([`benchmarks/reports/wave1-vs-v0.2.0-baseline.md`](benchmarks/reports/wave1-vs-v0.2.0-baseline.md)) and 9 automated non-regression gates (`v0.3.0-alpha.1`).
 - [ ] Deploy Akshar Website & Lab once owner selects a domain and approves hosting infrastructure.
 
-### Phase 4 - Modern Expressive Features (Next)
-- [ ] Nepali Emoji Search via Unicode CLDR v48 `annotations/ne.xml`.
+### Phase 4 - Modern Expressive Features (In Development - Initial Features in `v0.3.0-alpha.1`)
+- [x] 100% offline Nepali Emoji Search via Unicode CLDR v48 `annotations/ne.xml` (`akshar_emoji_ne.tsv`, 267 emojis, Devanagari + Romanized + English search) (`v0.3.0-alpha.1`).
 - [ ] Original openly licensed Nepali cultural sticker packs + custom sticker creator + offline Devanagari text-to-sticker generator (SIL OFL-1.1 fonts).
-- [ ] Stylish English Unicode text converter (with accessibility warnings and Devanagari guard).
-- [ ] Pluggable opt-in Translation panel (on-device IndicTrans2 MIT / OPUS-MT CC-BY or user API key) and ad-free replaceable GIF provider interface.
+- [x] Stylish English Unicode text converter (8 styles, TalkBack accessibility warnings, strict Devanagari pass-through guard) (`v0.3.0-alpha.1`).
+- [x] Strict-Offline-safe pluggable Translation panel with 146-phrase offline Nepali-English lookup & password/Incognito privacy gate (`v0.3.0-alpha.1`); optional on-device neural translation & ad-free GIF provider planned next.
 
 ### Phase 5 - Polish, Accessibility & Android Stable v1.0
 - [ ] Animated reaction stickers, advanced theme polish, foldable/tablet/split polish, full Nepali + English TalkBack accessibility audit, and low-end device profiling.

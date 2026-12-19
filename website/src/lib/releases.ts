@@ -11,7 +11,7 @@ export interface ReleaseArtifact {
 	highlightsNe: string[];
 }
 
-export const CURRENT_RELEASE_TAG = 'v0.2.0-alpha.1';
+export const CURRENT_RELEASE_TAG = 'v0.3.0-alpha.1';
 
 export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 	{
@@ -20,20 +20,20 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 		nameNe: 'पूर्ण अफलाइन संस्करण (डिबग अल्फा)',
 		badgeEn: 'Zero INTERNET permission',
 		badgeNe: 'शून्य इन्टरनेट अनुमति',
-		filename: 'akshar-v0.2.0-alpha.1-offline-debug.apk',
-		sha256: 'eaacc80c88fb4424d04a2ce7c926e95a13597957c32d0b6e9943f1b11dfb82fd',
+		filename: 'akshar-v0.3.0-alpha.1-offline-debug.apk',
+		sha256: 'fdaa9add2bd5ca6757a39d557041e3ff9ba2b304f831ef30a59db78297af4fcb',
 		internetPermission: false,
 		highlightsEn: [
-			'CI-verified absence of android.permission.INTERNET in merged manifest',
-			'Zero proprietary SDKs - built for privacy-first & F-Droid-aligned distribution',
-			'Full Traditional Bakaman, Preeti-style mode, Romanized Nepali, Direct Alphabet & English QWERTY',
-			'100% on-device Devanagari composition, offline predictions, clipboard & Bikram Sambat utilities'
+			'CI-verified absence of android.permission.INTERNET and RECORD_AUDIO in merged manifest',
+			'Wave 1 offline Nepali engine (x->छ/क्ष, morphology, trigrams, 95% seed spelling correction at 0% FAR)',
+			'Consistent multi-layout keyboard height + Settings Height/Width/Layout Mode controls synced with Resize',
+			'English & Romanized swipe typing, offline CLDR Nepali emoji search, handwriting, stylish text & offline phrase translation'
 		],
 		highlightsNe: [
-			'मर्ज गरिएको म्यानिफेस्टमा android.permission.INTERNET पूर्ण रूपमा अनुपस्थित (CI प्रमाणित)',
-			'कुनै प्रोप्राइटरी SDK बिना - गोपनीयता-केन्द्रित र F-Droid अनुकूल निर्माण',
-			'परम्परागत बकमान, प्रीति शैली, रोमनाइज्ड नेपाली, प्रत्यक्ष वर्णमाला र अङ्ग्रेजी QWERTY',
-			'पूर्ण अफलाइन देवनागरी संयोजन, शब्द सुझाव, क्लिपबोर्ड र विक्रम संवत् उपकरण'
+			'मर्ज गरिएको म्यानिफेस्टमा INTERNET र RECORD_AUDIO अनुमति पूर्णतः अनुपस्थित (CI प्रमाणित)',
+			'वेभ १ अफलाइन नेपाली इन्जिन (x->छ/क्ष, रूपविज्ञान, ट्राइग्राम र शून्य गलत अटोकरेक्ट)',
+			'लेआउट बदल्दा स्थिर किबोर्ड उचाइ तथा सेटिङमा उचाइ/चौडाइ/मोड नियन्त्रण',
+			'स्वाइप टाइपिङ, अफलाइन CLDR नेपाली इमोजी खोज, हस्तलेखन, शैलीकृत पाठ र अफलाइन वाक्यांश अनुवाद'
 		]
 	},
 	{
@@ -42,8 +42,8 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 		nameNe: 'पूर्ण संस्करण (डिबग अल्फा)',
 		badgeEn: 'Optional connected features',
 		badgeNe: 'ऐच्छिक जडित सुविधाहरू',
-		filename: 'akshar-v0.2.0-alpha.1-full-debug.apk',
-		sha256: '1b96d7b724f0be165faea09d5e6f9fc96ab6696dec7cd287424c2c71e1cef5fd',
+		filename: 'akshar-v0.3.0-alpha.1-full-debug.apk',
+		sha256: '3ae3788165619b9782b165c87b02e7dd70c52384c8da1cee99b929ae0a8b2bf0',
 		internetPermission: true,
 		highlightsEn: [
 			'Includes everything in Strict Offline Edition plus optional connected capabilities',
