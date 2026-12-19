@@ -26,7 +26,7 @@ Audited directly from [settings.gradle.kts](../settings.gradle.kts), [app/build.
 
 | Module | Status in `settings.gradle.kts` | Namespace / Role | Verified Responsibilities & Engineering Notes |
 | :--- | :--- | :--- | :--- |
-| **`:app`** | Active | `dev.patrickgold.florisboard` (working `applicationId` configurable as `org.akshar.keyboard.dev` via `projectApplicationId`) | Android IME (`FlorisImeService`), spellchecker (`FlorisSpellCheckerService`), Jetpack Compose companion app (`FlorisAppActivity`), Room DBs (clipboard & user dictionary), `JetPref` datastore, `NlpManager`, `LayoutManager`, `KeyboardManager`, `EditorInstance`, `ImeWindowController`, `ThemeManager`, `ExtensionManager`, `FlorisEmojiCompat`. |
+| **`:app`** | Active | `dev.patrickgold.florisboard` (working `applicationId` configurable as `org.akshar.keyboard` via `projectApplicationId`) | Android IME (`FlorisImeService`), spellchecker (`FlorisSpellCheckerService`), Jetpack Compose companion app (`FlorisAppActivity`), Room DBs (clipboard & user dictionary), `JetPref` datastore, `NlpManager`, `LayoutManager`, `KeyboardManager`, `EditorInstance`, `ImeWindowController`, `ThemeManager`, `ExtensionManager`, `FlorisEmojiCompat`. |
 | **`:lib:android`** | Active | Android utility library | Android SDK version guards, system service wrappers (vibrator, clipboard, package manager helpers). |
 | **`:lib:color`** | Active | Color & palette engine | Color models, WCAG/tonal utilities, Material You dynamic palette generation via `material-kolor` (`4.1.1`). |
 | **`:lib:compose`** | Active | Compose UI primitives | Shared Compose components, modifiers, and geometry helpers used by both IME views and companion settings screens. |

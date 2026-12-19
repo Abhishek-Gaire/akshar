@@ -28,7 +28,7 @@ Before any stable public release, Akshar must satisfy all seven release gates:
 ### Day 1 — Project Foundation (Phase 0) — ✅ Completed
 - [x] Clone [FlorisBoard](https://github.com/florisboard/florisboard) preserving full Git history and configure `upstream` remote.
 - [x] Audit upstream codebase, dependencies, assets, and privacy surface; select stable pre-`k3lp` baseline commit `2a44855c` ([ADR-0001](docs/adr/0001-upstream-base-selection.md)).
-- [x] Establish **Akshar (अक्षर)** branding, original adaptive vector icon, configurable coexistence package ID (`org.akshar.keyboard.dev`), and `ui://akshar/` deep links.
+- [x] Establish **Akshar (अक्षर)** branding, original adaptive vector icon, configurable coexistence package ID (`org.akshar.keyboard`), and `ui://akshar/` deep links.
 - [x] Author public `README.md`, `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, `AUTHORS.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `PRIVACY.md`, `GOVERNANCE.md`, `CHANGELOG.md`, and `ROADMAP.md`.
 - [x] Complete technical foundation docs: `ARCHITECTURE.md`, `UPSTREAM.md`, `LICENSING.md`, `DATA_SOURCES.md`, `NEPALI_LAYOUTS.md`, `specs/layouts/bakaman_mpp_traditional.json`, `LANGUAGE_ENGINE.md`, `IOS.md`, `THREAT_MODEL.md`, `TESTING.md`, `EXTERNAL_SERVICES.md`, `COMPATIBILITY.md`, `UI_UX_DESIGN.md`, `BACKLOG.md`, and ADRs `0001`–`0004`.
 - [x] Configure GitHub Actions CI (`.github/workflows/android.yml`), issue/PR templates, labels, Issues, and Discussions on public repository `https://github.com/Rajsitaula/akshar`.

@@ -22,7 +22,7 @@ Akshar is an independent open-source derivative of FlorisBoard hosted at `https:
 
 ### Verified Identifiers (Upstream Baseline `2a44855c` vs. Current Working Akshar Configuration)
 Audited from [gradle.properties](../../gradle.properties), [app/build.gradle.kts](../../app/build.gradle.kts), and [app/src/main/AndroidManifest.xml](../../app/src/main/AndroidManifest.xml):
-- Upstream `applicationId` was `dev.patrickgold.florisboard` (with `.debug`, `.beta`, `.bench` suffixes); Akshar now parameterizes `applicationId = projectApplicationId` with `projectApplicationId=org.akshar.keyboard.dev` (`projectVersionCode=1`, `projectVersionName=0.1.0-dev`).
+- Upstream `applicationId` was `dev.patrickgold.florisboard` (with `.debug`, `.beta`, `.bench` suffixes); Akshar now parameterizes `applicationId = projectApplicationId` with `projectApplicationId=org.akshar.keyboard` (`projectVersionCode=1`, `projectVersionName=0.1.0-dev`).
 - Internal Kotlin `namespace` remains `dev.patrickgold.florisboard`.
 - Deep link intent filter on `FlorisAppActivity` has been updated from `ui://florisboard/` to `ui://akshar/` (`scheme="ui"`, `host="akshar"`, `pathPrefix="/"`).
 - ContentProvider authorities remain parameterized via `${applicationId}`:
@@ -38,7 +38,7 @@ Audited from [gradle.properties](../../gradle.properties), [app/build.gradle.kts
 | :--- | :--- | :--- |
 | **Display Name & Tagline** | **Akshar (अक्षर)** — *"Your language. Your keyboard. Your privacy."* | Approved working brand |
 | **Public Git Repository** | `https://github.com/Rajsitaula/akshar` | Verified |
-| **Working Android `applicationId`** | `org.akshar.keyboard.dev` (configurable via `projectApplicationId` in [gradle.properties](../../gradle.properties)) | **Temporary working dev ID** — pending owner approval for permanent production ID |
+| **Working Android `applicationId`** | `org.akshar.keyboard` (configurable via `projectApplicationId` in [gradle.properties](../../gradle.properties)) | **Temporary working dev ID** — pending owner approval for permanent production ID |
 | **Deep Link Scheme / Host** | `ui://akshar/` (updated from `ui://florisboard/`) | Working decision (re-verify if brand domain changes) |
 | **Internal Kotlin Namespace (`:app`)** | Retain `dev.patrickgold.florisboard` initially in existing derived files | Accepted to minimize upstream cherry-pick conflicts |
 | **New Akshar Modules Namespace** | `org.akshar.*` (e.g., `org.akshar.linguistics`, `org.akshar.feature.*`) | Accepted |
@@ -50,10 +50,10 @@ Audited from [gradle.properties](../../gradle.properties), [app/build.gradle.kts
 
 ## Decision
 
-1. **Configurable Working Application ID (`org.akshar.keyboard.dev`)**:
-   - Configure `projectApplicationId=org.akshar.keyboard.dev` in [gradle.properties](../../gradle.properties) and wire `app/build.gradle.kts` to read it for `defaultConfig.applicationId`.
+1. **Configurable Working Application ID (`org.akshar.keyboard`)**:
+   - Configure `projectApplicationId=org.akshar.keyboard` in [gradle.properties](../../gradle.properties) and wire `app/build.gradle.kts` to read it for `defaultConfig.applicationId`.
    - Retain distinct build-type suffixes (`.debug`, `.beta`, `.bench`) and flavor suffixes where appropriate so Akshar installs side-by-side with FlorisBoard and across its own variants.
-   - Treat `org.akshar.keyboard.dev` explicitly as a **temporary working development identifier**. No public store listing (Google Play, F-Droid, IzzyOnDroid, Apple App Store) may be published under `.dev`; switching to the permanent production `applicationId` requires a single owner-approved change prior to first public store release.
+   - Treat `org.akshar.keyboard` explicitly as a **temporary working development identifier**. No public store listing (Google Play, F-Droid, IzzyOnDroid, Apple App Store) may be published under `.dev`; switching to the permanent production `applicationId` requires a single owner-approved change prior to first public store release.
 
 2. **Deep Links & Provider Isolation**:
    - Update all internal app deep links and manifest intent filters from `ui://florisboard/` to `ui://akshar/`.
@@ -82,5 +82,5 @@ Audited from [gradle.properties](../../gradle.properties), [app/build.gradle.kts
 - Zero risk of accidentally locking an unapproved package ID into Google Play or F-Droid.
 
 ### Negative & Mitigations
-- **Internal class/package names still say `florisboard`**: Visible only to developers and Android's internal component name (`org.akshar.keyboard.dev/dev.patrickgold.florisboard.FlorisImeService`), never to end users in the UI. Mitigated by documenting this explicitly for contributors and keeping all user-facing strings, deep links (`ui://akshar/`), icons, and themes 100% Akshar-branded.
-- **Pre-release migration from `org.akshar.keyboard.dev` to production ID**: Early alpha/dev testers installing the `.dev` APK will install the production release as a separate app and can migrate settings via Akshar's Backup & Restore archive. Mitigated by documenting `.dev` clearly in pre-release notes and gating production store submission on an explicit Owner Release Sign-Off checklist.
+- **Internal class/package names still say `florisboard`**: Visible only to developers and Android's internal component name (`org.akshar.keyboard/dev.patrickgold.florisboard.FlorisImeService`), never to end users in the UI. Mitigated by documenting this explicitly for contributors and keeping all user-facing strings, deep links (`ui://akshar/`), icons, and themes 100% Akshar-branded.
+- **Pre-release migration from `org.akshar.keyboard` to production ID**: Early alpha/dev testers installing the `.dev` APK will install the production release as a separate app and can migrate settings via Akshar's Backup & Restore archive. Mitigated by documenting `.dev` clearly in pre-release notes and gating production store submission on an explicit Owner Release Sign-Off checklist.

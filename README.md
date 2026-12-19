@@ -210,7 +210,7 @@ Akshar is currently in **Phase 0 (early development)**. No public stable release
 - **F-Droid:** Strict Offline Edition will be evaluated for F-Droid submission prior to Android v1.0.
 - **Manual APK Installation (Development Preview):**
   1. Download the `akshar-debug.apk` artifact from the latest passing [Akshar CI workflow run](https://github.com/Rajsitaula/akshar/actions/workflows/android.yml), or build from source below.
-  2. Install the APK on an Android 8.0+ device *(uses working package ID `org.akshar.keyboard.dev.debug`, so it installs cleanly alongside FlorisBoard and other keyboards)*.
+  2. Install the APK on an Android 8.0+ device *(uses working package ID `org.akshar.keyboard.debug`, so it installs cleanly alongside FlorisBoard and other keyboards)*.
   3. Open **Akshar** and follow the onboarding wizard, or go to **Android Settings → System → Languages & input → On-screen keyboard → Manage on-screen keyboards** and enable **Akshar**.
   4. Select **Akshar** from the system input method picker.
 
@@ -248,7 +248,7 @@ cd akshar
 # 2. (Optional) Add upstream FlorisBoard remote for tracking upstream fixes
 git remote add upstream https://github.com/florisboard/florisboard.git
 
-# 3. Build the debug APK (uses working package ID org.akshar.keyboard.dev.debug)
+# 3. Build the debug APK (uses working package ID org.akshar.keyboard.debug)
 ./gradlew assembleDebug
 
 # 4. Run JVM unit tests

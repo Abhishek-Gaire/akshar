@@ -40,7 +40,7 @@ git clone https://github.com/Rajsitaula/akshar.git
 cd akshar
 git remote add upstream https://github.com/florisboard/florisboard.git
 
-# Build debug APK (installs side-by-side as org.akshar.keyboard.dev.debug)
+# Build debug APK (installs side-by-side as org.akshar.keyboard.debug)
 ./gradlew assembleDebug
 
 # Run unit tests
