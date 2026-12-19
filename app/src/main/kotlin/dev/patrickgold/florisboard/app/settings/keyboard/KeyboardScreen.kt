@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,6 +18,7 @@
 package dev.patrickgold.florisboard.app.settings.keyboard
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
@@ -28,6 +30,7 @@ import dev.patrickgold.florisboard.ime.smartbar.IncognitoDisplayMode
 import dev.patrickgold.florisboard.ime.text.key.KeyHintMode
 import dev.patrickgold.florisboard.ime.text.key.UtilityKeyAction
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
+import dev.patrickgold.jetpref.datastore.model.collectAsState
 import dev.patrickgold.jetpref.datastore.ui.DialogSliderPreference
 import dev.patrickgold.jetpref.datastore.ui.ExperimentalJetPrefDatastoreUi
 import dev.patrickgold.jetpref.datastore.ui.ListPreference
@@ -45,6 +48,9 @@ fun KeyboardScreen() = FlorisScreen {
     val navController = LocalNavController.current
 
     content {
+        val audioEnabled by prefs.inputFeedback.audioEnabled.collectAsState()
+        val hapticEnabled by prefs.inputFeedback.hapticEnabled.collectAsState()
+
         SwitchPreference(
             prefs.keyboard.numberRow,
             title = stringRes(R.string.pref__keyboard__number_row__label),
@@ -76,6 +82,11 @@ fun KeyboardScreen() = FlorisScreen {
             entries = enumDisplayEntriesOf(UtilityKeyAction::class),
             visibleIf = { prefs.keyboard.utilityKeyEnabled isEqualTo true },
         )
+        Preference(
+            title = stringRes(R.string.akshar__keyboard__languages_shortcut__label),
+            summary = stringRes(R.string.akshar__keyboard__languages_shortcut__summary),
+            onClick = { navController.navigate(Routes.Settings.Localization) },
+        )
         ListPreference(
             prefs.keyboard.spaceBarMode,
             title = stringRes(R.string.pref__keyboard__space_bar_mode__label),
@@ -86,17 +97,6 @@ fun KeyboardScreen() = FlorisScreen {
             title = stringRes(R.string.pref__keyboard__capitalization_behavior__label),
             entries = enumDisplayEntriesOf(CapitalizationBehavior::class),
         )
-        DialogSliderPreference(
-            primaryPref = prefs.keyboard.fontSizeMultiplierPortrait,
-            secondaryPref = prefs.keyboard.fontSizeMultiplierLandscape,
-            title = stringRes(R.string.pref__keyboard__font_size_multiplier__label),
-            primaryLabel = stringRes(R.string.screen_orientation__portrait),
-            secondaryLabel = stringRes(R.string.screen_orientation__landscape),
-            valueLabel = { stringRes(R.string.unit__percent__symbol, "v" to it) },
-            min = 50,
-            max = 150,
-            stepIncrement = 5,
-        )
         ListPreference(
             listPref = prefs.keyboard.incognitoDisplayMode,
             title = stringRes(R.string.pref__keyboard__incognito_indicator__label),
@@ -104,10 +104,17 @@ fun KeyboardScreen() = FlorisScreen {
         )
 
         PreferenceGroup(title = stringRes(R.string.pref__keyboard__group_layout__label)) {
-            ListPreference(
-                prefs.keyboard.landscapeInputUiMode,
-                title = stringRes(R.string.pref__keyboard__landscape_input_ui_mode__label),
-                entries = enumDisplayEntriesOf(LandscapeInputUiMode::class),
+            AksharWindowSizingPreferences()
+            DialogSliderPreference(
+                primaryPref = prefs.keyboard.fontSizeMultiplierPortrait,
+                secondaryPref = prefs.keyboard.fontSizeMultiplierLandscape,
+                title = stringRes(R.string.pref__keyboard__font_size_multiplier__label),
+                primaryLabel = stringRes(R.string.screen_orientation__portrait),
+                secondaryLabel = stringRes(R.string.screen_orientation__landscape),
+                valueLabel = { stringRes(R.string.unit__percent__symbol, "v" to it) },
+                min = 50,
+                max = 150,
+                stepIncrement = 5,
             )
             DialogSliderPreference(
                 primaryPref = prefs.keyboard.keySpacingVertical,
@@ -120,11 +127,21 @@ fun KeyboardScreen() = FlorisScreen {
                 max = 150,
                 stepIncrement = 5,
             )
+            ListPreference(
+                prefs.keyboard.landscapeInputUiMode,
+                title = stringRes(R.string.pref__keyboard__landscape_input_ui_mode__label),
+                entries = enumDisplayEntriesOf(LandscapeInputUiMode::class),
+            )
         }
 
         PreferenceGroup(title = stringRes(R.string.pref__keyboard__group_keypress__label)) {
             Preference(
                 title = stringRes(R.string.settings__input_feedback__title),
+                summary = stringRes(
+                    R.string.akshar__keyboard__feedback_summary,
+                    "sound" to stringRes(if (audioEnabled) R.string.akshar__state__on else R.string.akshar__state__off),
+                    "vibration" to stringRes(if (hapticEnabled) R.string.akshar__state__on else R.string.akshar__state__off),
+                ),
                 onClick = { navController.navigate(Routes.Settings.InputFeedback) },
             )
             SwitchPreference(

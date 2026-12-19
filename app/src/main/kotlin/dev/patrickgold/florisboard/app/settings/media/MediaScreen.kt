@@ -205,9 +205,19 @@ fun DeleteEmojiHistoryConfirmDialog(
             onConfirm = onConfirm,
         ) {
             if (it.pinned) {
-                Text(stringRes(R.string.action__reset_confirm_message, "name" to "pinned emojis"))
+                Text(
+                    stringRes(
+                        R.string.action__reset_confirm_message,
+                        "name" to stringRes(R.string.akshar__media__pinned_emojis_name),
+                    )
+                )
             } else {
-                Text(stringRes(R.string.action__reset_confirm_message, "name" to "emoji history"))
+                Text(
+                    stringRes(
+                        R.string.action__reset_confirm_message,
+                        "name" to stringRes(R.string.akshar__media__emoji_history_name),
+                    )
+                )
             }
 
         }

@@ -1194,4 +1194,72 @@
     <string name="akshar__translate__quick_phrases">दैनिक उपयोगी वाक्यांशहरू (अनुवाद गर्न ट्याप गर्नुहोस्)</string>
     <string name="akshar__translate__tap_notice">ट्याप गरेपछि मात्र अनुवाद - किस्ट्रोक कहिल्यै स्वतः पठाइँदैन।</string>
 
+    <!-- Akshar keyboard height, layout controls & settings discoverability -->
+    <string name="akshar__home__localization__summary">नेपाली (बकमान, प्रीति, रोमनाइज्ड, वर्णमाला), अङ्ग्रेजी र लेआउट परिवर्तन</string>
+    <string name="akshar__home__theme__summary">दिन र रातका थिम, अक्षर शैली, Material You र कुञ्जी किनारा</string>
+    <string name="akshar__home__keyboard__summary">किबोर्ड उचाइ, चौडाइ, एक-हाते मोड, अङ्क पङ्क्ति, फन्ट आकार, ध्वनि र कम्पन</string>
+    <string name="akshar__home__smartbar__summary">सुझाव पट्टी, १-ट्याप पूर्ववत चिप र द्रुत कार्य उपकरणपट्टी</string>
+    <string name="akshar__home__typing__summary">नेपाली पूर्वानुमान, स्वतः सुधार, स्वाइप टाइपिङ, इन्कग्निटो गोपनीयता र व्यक्तिगत शब्दकोश</string>
+    <string name="akshar__home__gestures__summary">स्वाइप टाइपिङ (अङ्ग्रेजी र रोमनाइज्ड नेपाली), स्पेसबार कर्सर र मेटाउने इशारा</string>
+    <string name="akshar__home__clipboard__summary">क्लिपबोर्ड इतिहास, सुझाव, पासवर्ड र संवेदनशील फिल्ड सुरक्षा</string>
+    <string name="akshar__home__media__summary">इमोजी छनोटकर्ता, अफलाइन नेपाली इमोजी खोज र रङ टोन</string>
+    <string name="akshar__home__extensions__summary">किबोर्ड, थिम र भाषा प्याक एक्सटेन्सन आयात वा व्यवस्थापन गर्नुहोस्</string>
+    <string name="akshar__home__other__summary">एप भाषा (नेपाली / अङ्ग्रेजी), एप थिम, भौतिक किबोर्ड र ब्याकअप</string>
+    <string name="akshar__home__about__summary">संस्करण, अफलाइन संस्करण स्थिति, खुला-स्रोत इजाजतपत्र र FlorisBoard श्रेय</string>
+
+    <string name="akshar__keyboard__height__label">किबोर्ड उचाइ</string>
+    <string name="akshar__keyboard__height__summary">ठाडो (Portrait): {portrait}% / तेर्सो (Landscape): {landscape}%</string>
+    <string name="akshar__keyboard__height__dialog_title">किबोर्ड उचाइ</string>
+    <string name="akshar__keyboard__height__preview_label">प्रत्यक्ष पूर्वावलोकन</string>
+    <string name="akshar__keyboard__height__size_compact">सङ्कुचित</string>
+    <string name="akshar__keyboard__height__size_normal">सामान्य</string>
+    <string name="akshar__keyboard__height__size_tall">अग्लो</string>
+    <string name="akshar__keyboard__height__sync_hint">किबोर्डको प्रत्यक्ष आकार बदल्ने उपकरणसँग समक्रमण हुन्छ। बकमान, रोमनाइज्ड, वर्णमाला र अङ्ग्रेजी बदल्दा उचाइ स्थिर रहन्छ।</string>
+    <string name="akshar__keyboard__width__label">किबोर्ड चौडाइ</string>
+    <string name="akshar__keyboard__width__summary">ठाडो (Portrait): {portrait}% / तेर्सो (Landscape): {landscape}%</string>
+    <string name="akshar__keyboard__width__dialog_title">किबोर्ड चौडाइ</string>
+    <string name="akshar__keyboard__layout_mode__label">किबोर्ड लेआउट मोड</string>
+    <string name="akshar__keyboard__layout_mode__standard">सामान्य (पूर्ण चौडाइ)</string>
+    <string name="akshar__keyboard__layout_mode__one_handed_left">एक-हाते (बायाँ)</string>
+    <string name="akshar__keyboard__layout_mode__one_handed_right">एक-हाते (दायाँ)</string>
+    <string name="akshar__keyboard__layout_mode__floating">फ्लोटिङ किबोर्ड</string>
+    <string name="akshar__keyboard__layout_mode__hint">किबोर्डको स्मार्टबार द्रुत कार्यबाट पनि जुनसुकै बेला बदल्न सकिन्छ।</string>
+    <string name="akshar__keyboard__interactive_resize__label">स्क्रिनमै प्रत्यक्ष आकार बदल्नुहोस्</string>
+    <string name="akshar__keyboard__interactive_resize__summary">प्रत्यक्ष ह्यान्डलसहित पूर्वावलोकन किबोर्ड खोल्नुहोस् (द्रुत कार्य -> आकार बदल्नुहोस् मा पनि उपलब्ध)</string>
+    <string name="akshar__keyboard__reset_layout__label">किबोर्ड आकार र स्थान रिसेट गर्नुहोस्</string>
+    <string name="akshar__keyboard__reset_layout__summary_custom">पूर्वनिर्धारित उचाइ, चौडाइ, प्याडिङ र लेआउट मोडमा फर्काउनुहोस्</string>
+    <string name="akshar__keyboard__reset_layout__summary_default">हाल पूर्वनिर्धारित उचाइ, चौडाइ र लेआउट मोड प्रयोग भइरहेको छ</string>
+    <string name="akshar__keyboard__reset_layout__confirm_message">ठाडो र तेर्सो दुवै मोडका लागि किबोर्ड उचाइ, चौडाइ, प्याडिङ र एक-हाते/फ्लोटिङ मोड पूर्वनिर्धारितमा फर्काउने हो?</string>
+    <string name="akshar__keyboard__reset_layout__toast">किबोर्ड आकार र स्थान पूर्वनिर्धारितमा रिसेट गरियो</string>
+    <string name="akshar__keyboard__languages_shortcut__label">भाषा र लेआउट परिवर्तन</string>
+    <string name="akshar__keyboard__languages_shortcut__summary">लेआउट बदल्न झन्डा कुञ्जी थिच्नुहोस्; प्रणाली किबोर्डका लागि स्पेसबार लामो थिच्नुहोस्</string>
+    <string name="akshar__keyboard__feedback_summary">ध्वनि: {sound} / कम्पन: {vibration}</string>
+    <string name="akshar__state__on">सक्रिय</string>
+    <string name="akshar__state__off">बन्द</string>
+
+    <string name="akshar__glide__info">स्वाइप टाइपिङ अङ्ग्रेजी QWERTY र रोमनाइज्ड नेपालीमा अफलाइन चल्छ (देवनागरी शब्दहरू दिन्छ)। बकमान, प्रीति र नेपाली वर्णमालामा गल्ती स्वाइप रोक्न स्वतः बन्द रहन्छ।</string>
+    <string name="akshar__glide__show_preview__summary">यसका लागि टाइपिङ सेटिङमा शब्द सुझाव सक्रिय हुनुपर्छ</string>
+    <string name="akshar__typing__swipe_shortcut__summary_enabled">अङ्ग्रेजी र रोमनाइज्ड नेपालीमा सक्रिय - मिलाउन ट्याप गर्नुहोस्</string>
+    <string name="akshar__typing__swipe_shortcut__summary_disabled">बन्द - स्वाइप टाइपिङ सक्रिय गर्न ट्याप गर्नुहोस्</string>
+    <string name="akshar__typing__auto_space_note">विराम चिह्नपछि स्वतः खाली ठाउँ प्रयोगात्मक सुविधा हो र केही एपमा अनपेक्षित व्यवहार देखाउन सक्छ।</string>
+    <string name="akshar__typing__dictionary_summary">व्यक्तिगत नेपाली र अङ्ग्रेजी शब्दहरू तथा पाठ सर्टकट व्यवस्थापन गर्नुहोस्</string>
+    <string name="akshar__privacy__group_title">गोपनीयता र संस्करण</string>
+    <string name="akshar__privacy__edition_offline">अक्षर Strict Offline संस्करण - शून्य इन्टरनेट र माइक्रोफोन अनुमति। सबै नेपाली रूपान्तरण, सुझाव, इमोजी खोज र शब्दकोश १००% तपाईंको उपकरणमै रहन्छन्।</string>
+    <string name="akshar__privacy__edition_full">अक्षर Full संस्करण - पूर्वनिर्धारित रूपमा शून्य इन्टरनेट अनुमति; माइक्रोफोन केवल तपाईंले आवाज टाइपिङ छान्दा मात्र प्रयोग हुन्छ। पासवर्ड, PIN र इन्कग्निटो सत्र कहिल्यै सिकिँदैनन्।</string>
+    <string name="akshar__privacy__clipboard_link_summary">क्लिपबोर्ड इतिहास र संवेदनशील फिल्ड सुरक्षा मिलाउनुहोस्</string>
+    <string name="akshar__clipboard__privacy_note">गोपनीयता सुरक्षा सक्रिय: पासवर्ड, PIN, इन्कग्निटो सत्र र प्रणालीद्वारा संवेदनशील चिह्नित क्लिपहरू कहिल्यै क्लिपबोर्ड इतिहासमा बचत वा सुझाव गरिँदैनन्।</string>
+    <string name="akshar__clipboard__advanced_group">उन्नत क्लिपबोर्ड समक्रमण</string>
+    <string name="akshar__clipboard__clear_history__label">क्लिपबोर्ड इतिहास मेटाउनुहोस्</string>
+    <string name="akshar__clipboard__clear_history__summary">क्लिपबोर्ड इतिहासका सबै पिन नगरिएका वस्तुहरू हटाउनुहोस्</string>
+    <string name="akshar__clipboard__clear_history__confirm">क्लिपबोर्ड इतिहासका सबै पिन नगरिएका वस्तुहरू हटाउने हो?</string>
+    <string name="akshar__clipboard__clear_history__toast">क्लिपबोर्ड इतिहास मेटाइयो</string>
+    <string name="akshar__smartbar__tips">किबोर्डको स्मार्टबारबाट (> -> थप -> पुन:क्रम) जुनसुकै बेला उपकरणपट्टी आइकन मिलाउन सकिन्छ। कुनै पनि स्वतः रूपान्तरण वा सुधारपछि १-ट्याप पूर्ववत चिप स्वतः देखा पर्छ।</string>
+    <string name="akshar__smartbar__reset_actions__confirm">स्मार्टबार द्रुत कार्य उपकरणपट्टीलाई अक्षरको पूर्वनिर्धारित लेआउटमा फर्काउने हो?</string>
+    <string name="akshar__localization__restore_defaults__label">पूर्वनिर्धारित नेपाली र अङ्ग्रेजी लेआउट फर्काउनुहोस्</string>
+    <string name="akshar__localization__restore_defaults__summary">बकमान, रोमनाइज्ड नेपाली, वर्णमाला र अङ्ग्रेजी (US) उपलब्ध छन् भनी सुनिश्चित गर्नुहोस्</string>
+    <string name="akshar__localization__restore_defaults__toast">पूर्वनिर्धारित अक्षर लेआउटहरू फर्काइयो</string>
+    <string name="akshar__swipe_action__show_subtype_picker">अक्षर लेआउट छनोटकर्ता देखाउनुहोस्</string>
+    <string name="akshar__media__pinned_emojis_name">पिन गरिएका इमोजीहरू</string>
+    <string name="akshar__media__emoji_history_name">इमोजी इतिहास</string>
+
 </resources>

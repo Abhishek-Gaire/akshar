@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,18 +17,32 @@
 
 package dev.patrickgold.florisboard.app.settings.clipboard
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.enumDisplayEntriesOf
+import dev.patrickgold.florisboard.clipboardManager
 import dev.patrickgold.florisboard.ime.clipboard.CLIPBOARD_HISTORY_NUM_GRID_COLUMNS_AUTO
 import dev.patrickgold.florisboard.ime.clipboard.ClipboardSyncBehavior
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.jetpref.datastore.ui.DialogSliderPreference
 import dev.patrickgold.jetpref.datastore.ui.ExperimentalJetPrefDatastoreUi
 import dev.patrickgold.jetpref.datastore.ui.ListPreference
+import dev.patrickgold.jetpref.datastore.ui.Preference
 import dev.patrickgold.jetpref.datastore.ui.PreferenceGroup
 import dev.patrickgold.jetpref.datastore.ui.SwitchPreference
+import dev.patrickgold.jetpref.material.ui.JetPrefAlertDialog
 import org.florisboard.lib.android.AndroidVersion
+import org.florisboard.lib.android.showShortToastSync
+import org.florisboard.lib.compose.FlorisInfoCard
 import org.florisboard.lib.compose.pluralsRes
 import org.florisboard.lib.compose.stringRes
 
@@ -37,23 +52,14 @@ fun ClipboardScreen() = FlorisScreen {
     title = stringRes(R.string.settings__clipboard__title)
     previewFieldVisible = true
 
+    val context = LocalContext.current
+    val clipboardManager by context.clipboardManager()
+    var showClearHistoryConfirm by remember { mutableStateOf(false) }
+
     content {
-        SwitchPreference(
-            prefs.clipboard.useInternalClipboard,
-            title = stringRes(R.string.pref__clipboard__use_internal_clipboard__label),
-            summary = stringRes(R.string.pref__clipboard__use_internal_clipboard__summary),
-        )
-        ListPreference(
-            prefs.clipboard.syncToFloris,
-            title = stringRes(R.string.pref__clipboard__sync_from_system_clipboard__label),
-            entries = enumDisplayEntriesOf(ClipboardSyncBehavior::class),
-            enabledIf = { prefs.clipboard.useInternalClipboard isEqualTo true },
-        )
-        ListPreference(
-            prefs.clipboard.syncToSystem,
-            title = stringRes(R.string.pref__clipboard__sync_to_system_clipboard__label),
-            entries = enumDisplayEntriesOf(ClipboardSyncBehavior::class),
-            enabledIf = { prefs.clipboard.useInternalClipboard isEqualTo true },
+        FlorisInfoCard(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            text = stringRes(R.string.akshar__clipboard__privacy_note),
         )
 
         PreferenceGroup(title = stringRes(R.string.pref__clipboard__group_clipboard_suggestion__label)) {
@@ -159,6 +165,48 @@ fun ClipboardScreen() = FlorisScreen {
                 summary = stringRes(R.string.pref__clipboard__clear_primary_clip_affects_history_if_unpinned__summary),
                 enabledIf = { prefs.clipboard.historyEnabled isEqualTo true },
             )
+            Preference(
+                title = stringRes(R.string.akshar__clipboard__clear_history__label),
+                summary = stringRes(R.string.akshar__clipboard__clear_history__summary),
+                enabledIf = { prefs.clipboard.historyEnabled isEqualTo true },
+                onClick = { showClearHistoryConfirm = true },
+            )
+        }
+
+        PreferenceGroup(title = stringRes(R.string.akshar__clipboard__advanced_group)) {
+            SwitchPreference(
+                prefs.clipboard.useInternalClipboard,
+                title = stringRes(R.string.pref__clipboard__use_internal_clipboard__label),
+                summary = stringRes(R.string.pref__clipboard__use_internal_clipboard__summary),
+            )
+            ListPreference(
+                prefs.clipboard.syncToFloris,
+                title = stringRes(R.string.pref__clipboard__sync_from_system_clipboard__label),
+                entries = enumDisplayEntriesOf(ClipboardSyncBehavior::class),
+                enabledIf = { prefs.clipboard.useInternalClipboard isEqualTo true },
+            )
+            ListPreference(
+                prefs.clipboard.syncToSystem,
+                title = stringRes(R.string.pref__clipboard__sync_to_system_clipboard__label),
+                entries = enumDisplayEntriesOf(ClipboardSyncBehavior::class),
+                enabledIf = { prefs.clipboard.useInternalClipboard isEqualTo true },
+            )
+        }
+    }
+
+    if (showClearHistoryConfirm) {
+        JetPrefAlertDialog(
+            title = stringRes(R.string.akshar__clipboard__clear_history__label),
+            confirmLabel = stringRes(R.string.action__yes),
+            dismissLabel = stringRes(R.string.action__no),
+            onConfirm = {
+                clipboardManager.clearHistory()
+                context.showShortToastSync(R.string.akshar__clipboard__clear_history__toast)
+                showClearHistoryConfirm = false
+            },
+            onDismiss = { showClearHistoryConfirm = false },
+        ) {
+            Text(text = stringRes(R.string.akshar__clipboard__clear_history__confirm))
         }
     }
 }

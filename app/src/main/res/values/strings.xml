@@ -179,9 +179,7 @@
     <string name="pref__theme__sunset_time__label" comment="Label of the sunset time preference">Sunset time</string>
     <string name="pref__theme__day" comment="Label of the day group (day means light theme)">Day theme</string>
     <string name="pref__theme__night" comment="Label of the night group (night means dark theme)">Night theme</string>
-    <string name="pref__theme__theme_accent_color__label" comment="Label of accent color preference in Theme">
-        Accent color (Material You themes)
-    </string>
+    <string name="pref__theme__theme_accent_color__label" comment="Label of accent color preference in Theme">Accent color (Material You themes)</string>
     <string name="settings__theme_manager__title_manage" comment="Title of the theme manager screen for managing installed and custom themes">Manage installed themes</string>
     <string name="pref__theme__source_assets" comment="Label for the theme source field">Akshar App Assets</string>
     <string name="pref__theme__source_internal" comment="Label for the theme source field">Internal Storage</string>
@@ -452,21 +450,21 @@
     <string name="pref__keyboard__number_row__summary" comment="Preference summary">Show a number row above the character layout</string>
     <string name="pref__keyboard__hinted_number_row_mode__label" comment="Preference title">Hinted number row</string>
     <string name="pref__keyboard__hinted_symbols_mode__label" comment="Preference title">Hinted symbols</string>
-    <string name="pref__keyboard__utility_key_enabled__label" comment="Preference title">Show utility key</string>
-    <string name="pref__keyboard__utility_key_enabled__summary" comment="Preference summary">Shows a configurable utility key next to space bar</string>
-    <string name="pref__keyboard__utility_key_action__label" comment="Preference title">Utility key action</string>
+    <string name="pref__keyboard__utility_key_enabled__label" comment="Preference title">Language switch key</string>
+    <string name="pref__keyboard__utility_key_enabled__summary" comment="Preference summary">Show the flag/layout switch button next to the space bar (tap to switch layouts, long-press for layout picker)</string>
+    <string name="pref__keyboard__utility_key_action__label" comment="Preference title">Language switch key action</string>
     <string name="pref__keyboard__space_bar_mode__label" comment="Preference title">Spacebar label</string>
     <string name="pref__keyboard__capitalization_behavior__label" comment="Preference title">Capitalization behavior</string>
-    <string name="pref__keyboard__font_size_multiplier__label" comment="Preference title">Font size multiplier</string>
-    <string name="pref__keyboard__group_layout__label" comment="Preference group title">Layout</string>
+    <string name="pref__keyboard__font_size_multiplier__label" comment="Preference title">Key font size</string>
+    <string name="pref__keyboard__group_layout__label" comment="Preference group title">Layout &amp; Sizing</string>
     <string name="pref__keyboard__landscape_input_ui_mode__label" comment="Preference value">Landscape fullscreen input</string>
-    <string name="pref__keyboard__key_spacing__label" comment="Preference title">Key spacing factor</string>
+    <string name="pref__keyboard__key_spacing__label" comment="Preference title">Key spacing</string>
     <string name="pref__keyboard__group_keypress__label" comment="Preference group title">Key press</string>
-    <string name="pref__keyboard__popup_enabled__label" comment="Preference title">Popup Visibility</string>
-    <string name="pref__keyboard__popup_enabled__summary" comment="Preference summary">Show popup when you press a key</string>
+    <string name="pref__keyboard__popup_enabled__label" comment="Preference title">Key press popup</string>
+    <string name="pref__keyboard__popup_enabled__summary" comment="Preference summary">Show a larger character popup when pressing a key</string>
     <string name="pref__keyboard__merge_hint_popups_enabled__label" comment="Preference title">Accents include symbol popups</string>
     <string name="pref__keyboard__merge_hint_popups_enabled__summary" comment="Preference summary">Adds symbol popups to the default layout\'s accents</string>
-    <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Long key press delay</string>
+    <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Key long-press delay</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">Space bar switches to characters</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">Automatically switches back to characters when in symbols or numeric</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">Incognito indicator</string>
@@ -548,9 +546,9 @@
     <string name="settings__udm__dialog__locale_error_invalid" comment="Error label for the language code in the user dictionary add/edit dialog">This language code does not conform to the expected syntax. The code must either be a language only (like en), a language and country (like en_US) or a language, country, and script (like en_US-script).</string>
 
     <string name="settings__gestures__title" comment="Title of Gestures screen">Gestures &amp; Glide typing</string>
-    <string name="pref__glide__title" comment="Preference group title">Glide typing</string>
-    <string name="pref__glide__enabled__label" comment="Preference title">Enable glide typing</string>
-    <string name="pref__glide__enabled__summary" comment="Preference summary">Type in a word by sliding your finger through its letters</string>
+    <string name="pref__glide__title" comment="Preference group title">Swipe (glide) typing</string>
+    <string name="pref__glide__enabled__label" comment="Preference title">Enable swipe typing</string>
+    <string name="pref__glide__enabled__summary" comment="Preference summary">Slide across letters on English QWERTY and Romanized Nepali (auto-disabled on Bakaman, Preeti, and Alphabet)</string>
     <string name="pref__glide__show_trail__label" comment="Preference title">Show glide trail</string>
     <string name="pref__glide__show_trail__summary" comment="Preference summary">Will disappear after each word</string>
     <string name="pref__glide_trail_fade_duration">Glide trail fade time</string>
@@ -631,7 +629,7 @@
 
     <string name="setup__grant_notification_permission__title">Permit Crash Report Notifications</string>
     <string name="setup__grant_notification_permission__description">As of Android 13+, apps must ask for permission to
-        send notifications. In Florisboard, this is only used to open a crash report screen in the event of a crash.
+        send notifications. In {app_name}, this is only used to open a crash report screen in the event of a crash.
         This permission can be changed at any time in the system settings.
     </string>
     <string name="setup__grant_notification_permission__btn">Grant Permission</string>
@@ -1213,5 +1211,73 @@
     <string name="akshar__translate__not_found">No exact offline phrase match for \"{query}\". Try a shorter phrase or pick a quick everyday phrase below.</string>
     <string name="akshar__translate__quick_phrases">Quick Everyday Phrases (Tap to Translate)</string>
     <string name="akshar__translate__tap_notice">Manual tap-to-translate only - keystrokes are never auto-transmitted.</string>
+
+    <!-- Akshar keyboard height, layout controls & settings discoverability -->
+    <string name="akshar__home__localization__summary">Nepali (Bakaman, Preeti, Romanized, Alphabet), English &amp; layout switching</string>
+    <string name="akshar__home__theme__summary">Day &amp; night themes, Akshar styles, Material You &amp; key borders</string>
+    <string name="akshar__home__keyboard__summary">Keyboard height, width, one-handed mode, number row, font size, sound &amp; vibration</string>
+    <string name="akshar__home__smartbar__summary">Candidate suggestion strip, 1-tap undo chip &amp; quick action toolbar</string>
+    <string name="akshar__home__typing__summary">Nepali predictions, autocorrect, swipe typing, incognito privacy &amp; personal dictionary</string>
+    <string name="akshar__home__gestures__summary">Swipe typing (English &amp; Romanized Nepali), spacebar cursor &amp; delete gestures</string>
+    <string name="akshar__home__clipboard__summary">Clipboard history, suggestions, password &amp; sensitive-field protection</string>
+    <string name="akshar__home__media__summary">Emoji picker, offline Nepali emoji search &amp; skin tones</string>
+    <string name="akshar__home__extensions__summary">Import or manage keyboard, theme &amp; language pack extensions</string>
+    <string name="akshar__home__other__summary">App language (Nepali / English), theme, physical keyboard &amp; backup</string>
+    <string name="akshar__home__about__summary">Version, offline edition status, open-source licenses &amp; FlorisBoard credits</string>
+
+    <string name="akshar__keyboard__height__label">Keyboard height</string>
+    <string name="akshar__keyboard__height__summary">Portrait: {portrait}% / Landscape: {landscape}%</string>
+    <string name="akshar__keyboard__height__dialog_title">Keyboard height</string>
+    <string name="akshar__keyboard__height__preview_label">Live preview</string>
+    <string name="akshar__keyboard__height__size_compact">Compact</string>
+    <string name="akshar__keyboard__height__size_normal">Normal</string>
+    <string name="akshar__keyboard__height__size_tall">Tall</string>
+    <string name="akshar__keyboard__height__sync_hint">Synced with the keyboard\'s live Resize tool. Height stays consistent when switching between Bakaman, Romanized, Alphabet, and English.</string>
+    <string name="akshar__keyboard__width__label">Keyboard width</string>
+    <string name="akshar__keyboard__width__summary">Portrait: {portrait}% / Landscape: {landscape}%</string>
+    <string name="akshar__keyboard__width__dialog_title">Keyboard width</string>
+    <string name="akshar__keyboard__layout_mode__label">Keyboard layout mode</string>
+    <string name="akshar__keyboard__layout_mode__standard">Standard (full width)</string>
+    <string name="akshar__keyboard__layout_mode__one_handed_left">One-handed (left)</string>
+    <string name="akshar__keyboard__layout_mode__one_handed_right">One-handed (right)</string>
+    <string name="akshar__keyboard__layout_mode__floating">Floating keyboard</string>
+    <string name="akshar__keyboard__layout_mode__hint">Also toggleable anytime from the keyboard\'s Smartbar Quick Actions.</string>
+    <string name="akshar__keyboard__interactive_resize__label">Resize interactively on screen</string>
+    <string name="akshar__keyboard__interactive_resize__summary">Open the preview keyboard with live drag handles (also available via Quick Actions -> Resize)</string>
+    <string name="akshar__keyboard__reset_layout__label">Reset keyboard size &amp; position</string>
+    <string name="akshar__keyboard__reset_layout__summary_custom">Restore default height, width, padding &amp; layout mode</string>
+    <string name="akshar__keyboard__reset_layout__summary_default">Currently using default height, width &amp; layout mode</string>
+    <string name="akshar__keyboard__reset_layout__confirm_message">Reset keyboard height, width, padding, and one-handed/floating mode back to default for portrait and landscape?</string>
+    <string name="akshar__keyboard__reset_layout__toast">Keyboard size and position reset to default</string>
+    <string name="akshar__keyboard__languages_shortcut__label">Languages &amp; layout switching</string>
+    <string name="akshar__keyboard__languages_shortcut__summary">Tap flag key to cycle layouts; long-press spacebar for Android keyboard picker</string>
+    <string name="akshar__keyboard__feedback_summary">Sound: {sound} / Vibration: {vibration}</string>
+    <string name="akshar__state__on">On</string>
+    <string name="akshar__state__off">Off</string>
+
+    <string name="akshar__glide__info">Swipe typing works offline on English QWERTY and Romanized Nepali (producing ranked Devanagari words). It is automatically disabled on Traditional Bakaman, Preeti, and Direct Nepali Alphabet to prevent accidental swipes.</string>
+    <string name="akshar__glide__show_preview__summary">Requires word suggestions to be enabled in Typing settings</string>
+    <string name="akshar__typing__swipe_shortcut__summary_enabled">Enabled for English &amp; Romanized Nepali - tap to configure</string>
+    <string name="akshar__typing__swipe_shortcut__summary_disabled">Disabled - tap to enable swipe typing</string>
+    <string name="akshar__typing__auto_space_note">Auto-space after punctuation is experimental and may behave unexpectedly in some apps. Share feedback on GitHub Discussions if needed.</string>
+    <string name="akshar__typing__dictionary_summary">Manage personal Nepali &amp; English words and text shortcuts</string>
+    <string name="akshar__privacy__group_title">Privacy &amp; Edition</string>
+    <string name="akshar__privacy__edition_offline">Akshar Strict Offline Edition - Zero internet &amp; microphone permissions. All Nepali transliteration, predictions, emoji search &amp; dictionary data stay 100% on your device.</string>
+    <string name="akshar__privacy__edition_full">Akshar Full Edition - Zero internet permission by default; microphone used only for explicit opt-in voice typing. Passwords, PINs, and Incognito sessions never learn or record text.</string>
+    <string name="akshar__privacy__clipboard_link_summary">Configure clipboard history &amp; sensitive-field protection</string>
+    <string name="akshar__clipboard__privacy_note">Privacy protection active: Passwords, PINs, Incognito sessions, and system-marked sensitive clips are never stored in clipboard history or shown as suggestions.</string>
+    <string name="akshar__clipboard__advanced_group">Advanced clipboard sync</string>
+    <string name="akshar__clipboard__clear_history__label">Clear clipboard history</string>
+    <string name="akshar__clipboard__clear_history__summary">Delete all unpinned items from clipboard history</string>
+    <string name="akshar__clipboard__clear_history__confirm">Clear all unpinned items from clipboard history?</string>
+    <string name="akshar__clipboard__clear_history__toast">Clipboard history cleared</string>
+    <string name="akshar__smartbar__tips">Customize toolbar icons anytime via the keyboard Smartbar (> -> More -> Reorder). After any automatic transliteration or correction, a 1-tap Undo chip appears automatically.</string>
+    <string name="akshar__smartbar__reset_actions__confirm">Reset the Smartbar quick action toolbar back to Akshar\'s default layout?</string>
+    <string name="akshar__localization__restore_defaults__label">Restore default Nepali &amp; English layouts</string>
+    <string name="akshar__localization__restore_defaults__summary">Ensure Bakaman, Romanized Nepali, Direct Alphabet &amp; English (US) are available</string>
+    <string name="akshar__localization__restore_defaults__toast">Default Akshar layouts restored</string>
+    <string name="akshar__swipe_action__show_subtype_picker">Show Akshar layout picker</string>
+    <string name="akshar__media__pinned_emojis_name">pinned emojis</string>
+    <string name="akshar__media__emoji_history_name">emoji history</string>
 
 </resources>

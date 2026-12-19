@@ -91,6 +91,8 @@ fun OtherScreen() = FlorisScreen {
             entries = listPrefEntries {
                 listOf(
                     "auto",
+                    "ne",
+                    "en",
                     "ar",
                     "bg",
                     "bs",
@@ -100,7 +102,6 @@ fun OtherScreen() = FlorisScreen {
                     "da",
                     "de",
                     "el",
-                    "en",
                     "eo",
                     "es",
                     "fa",

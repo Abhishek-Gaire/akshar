@@ -60,13 +60,15 @@ fun ImportExtensionBox(navController: NavController) {
                 .fillMaxWidth()
                 .padding(horizontal = 6.dp),
         ) {
-            FlorisTextButton(
-                onClick = {
-                    context.launchUrl("https://${BuildConfig.FLADDONS_STORE_URL}/")
-                },
-                icon = Icons.Default.Shop,
-                text = stringRes(id = R.string.ext__home__visit_store),
-            )
+            if (!BuildConfig.IS_OFFLINE_EDITION) {
+                FlorisTextButton(
+                    onClick = {
+                        context.launchUrl("https://${BuildConfig.FLADDONS_STORE_URL}/")
+                    },
+                    icon = Icons.Default.Shop,
+                    text = stringRes(id = R.string.ext__home__visit_store),
+                )
+            }
             Spacer(modifier = Modifier.weight(1f))
             FlorisTextButton(
                 onClick = {
@@ -90,19 +92,21 @@ fun UpdateBox(extensionIndex: List<Extension>) {
             text = stringRes(id = R.string.ext__update_box__internet_permission_hint),
             style = MaterialTheme.typography.bodySmall,
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 6.dp),
-        ) {
-            FlorisTextButton(
-                onClick = {
-                    context.launchUrl(extensionIndex.generateUpdateUrl())
-                },
-                icon = Icons.Outlined.FileDownload,
-                text = stringRes(id = R.string.ext__update_box__search_for_updates)
-            )
-            Spacer(modifier = Modifier.weight(1f))
+        if (!BuildConfig.IS_OFFLINE_EDITION) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 6.dp),
+            ) {
+                FlorisTextButton(
+                    onClick = {
+                        context.launchUrl(extensionIndex.generateUpdateUrl())
+                    },
+                    icon = Icons.Outlined.FileDownload,
+                    text = stringRes(id = R.string.ext__update_box__search_for_updates)
+                )
+                Spacer(modifier = Modifier.weight(1f))
+            }
         }
     }
 }

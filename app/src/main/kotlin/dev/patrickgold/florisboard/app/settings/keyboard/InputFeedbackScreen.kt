@@ -83,11 +83,12 @@ fun InputFeedbackScreen() = FlorisScreen {
                 title = stringRes(R.string.pref__input_feedback__audio_feat_gesture_swipe__label),
                 summary = stringRes(R.string.pref__input_feedback__any_feat_gesture_swipe__summary),
                 enabledIf = { prefs.inputFeedback.audioEnabled isEqualTo true },
+                visibleIf = { false },
             )
             SwitchPreference(
                 prefs.inputFeedback.audioFeatGestureMovingSwipe,
                 title = stringRes(R.string.pref__input_feedback__audio_feat_gesture_moving_swipe__label),
-                summary = stringRes(R.string.pref__input_feedback__audio_feat_gesture_moving_swipe__label),
+                summary = stringRes(R.string.pref__input_feedback__any_feat_gesture_moving_swipe__summary),
                 enabledIf = { prefs.inputFeedback.audioEnabled isEqualTo true },
             )
         }
@@ -180,11 +181,12 @@ fun InputFeedbackScreen() = FlorisScreen {
                 title = stringRes(R.string.pref__input_feedback__haptic_feat_gesture_swipe__label),
                 summary = stringRes(R.string.pref__input_feedback__any_feat_gesture_swipe__summary),
                 enabledIf = { prefs.inputFeedback.hapticEnabled isEqualTo true },
+                visibleIf = { false },
             )
             SwitchPreference(
                 prefs.inputFeedback.hapticFeatGestureMovingSwipe,
                 title = stringRes(R.string.pref__input_feedback__haptic_feat_gesture_moving_swipe__label),
-                summary = stringRes(R.string.pref__input_feedback__audio_feat_gesture_moving_swipe__label),
+                summary = stringRes(R.string.pref__input_feedback__any_feat_gesture_moving_swipe__summary),
                 enabledIf = { prefs.inputFeedback.hapticEnabled isEqualTo true },
             )
         }

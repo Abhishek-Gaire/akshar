@@ -108,56 +108,67 @@ fun HomeScreen() = FlorisScreen {
         Preference(
             icon = Icons.Default.Language,
             title = stringRes(R.string.settings__localization__title),
+            summary = stringRes(R.string.akshar__home__localization__summary),
             onClick = { navController.navigate(Routes.Settings.Localization) },
         )
         Preference(
             icon = Icons.Outlined.Palette,
             title = stringRes(R.string.settings__theme__title),
+            summary = stringRes(R.string.akshar__home__theme__summary),
             onClick = { navController.navigate(Routes.Settings.Theme) },
         )
         Preference(
             icon = Icons.Outlined.Keyboard,
             title = stringRes(R.string.settings__keyboard__title),
+            summary = stringRes(R.string.akshar__home__keyboard__summary),
             onClick = { navController.navigate(Routes.Settings.Keyboard) },
         )
         Preference(
             icon = Icons.Default.SmartButton,
             title = stringRes(R.string.settings__smartbar__title),
+            summary = stringRes(R.string.akshar__home__smartbar__summary),
             onClick = { navController.navigate(Routes.Settings.Smartbar) },
         )
         Preference(
             icon = Icons.Default.Spellcheck,
             title = stringRes(R.string.settings__typing__title),
+            summary = stringRes(R.string.akshar__home__typing__summary),
             onClick = { navController.navigate(Routes.Settings.Typing) },
         )
         Preference(
             icon = Icons.Default.Gesture,
             title = stringRes(R.string.settings__gestures__title),
+            summary = stringRes(R.string.akshar__home__gestures__summary),
             onClick = { navController.navigate(Routes.Settings.Gestures) },
         )
         Preference(
             icon = Icons.AutoMirrored.Outlined.Assignment,
             title = stringRes(R.string.settings__clipboard__title),
+            summary = stringRes(R.string.akshar__home__clipboard__summary),
             onClick = { navController.navigate(Routes.Settings.Clipboard) },
         )
         Preference(
             icon = Icons.Default.SentimentSatisfiedAlt,
             title = stringRes(R.string.settings__media__title),
+            summary = stringRes(R.string.akshar__home__media__summary),
             onClick = { navController.navigate(Routes.Settings.Media) },
         )
         Preference(
             icon = Icons.Default.Extension,
             title = stringRes(R.string.ext__home__title),
+            summary = stringRes(R.string.akshar__home__extensions__summary),
             onClick = { navController.navigate(Routes.Ext.Home) },
         )
         Preference(
             icon = Icons.Outlined.Build,
             title = stringRes(R.string.settings__other__title),
+            summary = stringRes(R.string.akshar__home__other__summary),
             onClick = { navController.navigate(Routes.Settings.Other) },
         )
         Preference(
             icon = Icons.Outlined.Info,
             title = stringRes(R.string.about__title),
+            summary = stringRes(R.string.akshar__home__about__summary),
             onClick = { navController.navigate(Routes.Settings.About) },
         )
     }

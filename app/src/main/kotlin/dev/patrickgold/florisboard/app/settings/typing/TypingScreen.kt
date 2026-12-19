@@ -21,7 +21,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
+import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.filled.Contacts
+import androidx.compose.material.icons.filled.Gesture
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.SpaceBar
 import androidx.compose.material3.Card
@@ -34,12 +36,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import dev.patrickgold.florisboard.BuildConfig
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
 import dev.patrickgold.florisboard.app.enumDisplayEntriesOf
 import dev.patrickgold.florisboard.ime.keyboard.IncognitoMode
 import dev.patrickgold.florisboard.ime.nlp.SpellingLanguageMode
+import dev.patrickgold.florisboard.ime.smartbar.IncognitoDisplayMode
 import dev.patrickgold.florisboard.lib.compose.FlorisHyperlinkText
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.jetpref.datastore.model.collectAsState
@@ -49,6 +53,7 @@ import dev.patrickgold.jetpref.datastore.ui.Preference
 import dev.patrickgold.jetpref.datastore.ui.PreferenceGroup
 import dev.patrickgold.jetpref.datastore.ui.SwitchPreference
 import org.florisboard.lib.android.AndroidVersion
+import org.florisboard.lib.compose.FlorisInfoCard
 import org.florisboard.lib.compose.stringRes
 
 @OptIn(ExperimentalJetPrefDatastoreUi::class)
@@ -60,6 +65,8 @@ fun TypingScreen() = FlorisScreen {
     val navController = LocalNavController.current
 
     content {
+        val glideEnabled by prefs.glide.enabled.collectAsState()
+
         PreferenceGroup(title = stringRes(R.string.pref__suggestion__title)) {
             SwitchPreference(
                 prefs.suggestion.enabled,
@@ -78,11 +85,17 @@ fun TypingScreen() = FlorisScreen {
                 summary = stringRes(R.string.pref__suggestion__api30_inline_suggestions_enabled__summary),
                 visibleIf = { AndroidVersion.ATLEAST_API30_R },
             )
-            ListPreference(
-                prefs.suggestion.incognitoMode,
-                icon = ImageVector.vectorResource(id = R.drawable.ic_incognito),
-                title = stringRes(R.string.pref__suggestion__incognito_mode__label),
-                entries = enumDisplayEntriesOf(IncognitoMode::class),
+            Preference(
+                icon = Icons.Default.Gesture,
+                title = stringRes(R.string.pref__glide__title),
+                summary = stringRes(
+                    if (glideEnabled) {
+                        R.string.akshar__typing__swipe_shortcut__summary_enabled
+                    } else {
+                        R.string.akshar__typing__swipe_shortcut__summary_disabled
+                    },
+                ),
+                onClick = { navController.navigate(Routes.Settings.Gestures) },
             )
         }
 
@@ -107,13 +120,7 @@ fun TypingScreen() = FlorisScreen {
             if (isAutoSpacePunctuationEnabled) {
                 Card(modifier = Modifier.padding(8.dp)) {
                     Column(modifier = Modifier.padding(8.dp)) {
-                        Text(
-                            text = """
-                                Auto-space after punctuation is an experimental feature which may break or behave
-                                unexpectedly. If you want, please give feedback about it in below linked feedback
-                                thread. This helps a lot in improving this feature. Thanks!
-                            """.trimIndent().replace('\n', ' '),
-                        )
+                        Text(text = stringRes(R.string.akshar__typing__auto_space_note))
                         FlorisHyperlinkText(
                             text = "Feedback discussions (GitHub)",
                             url = "https://github.com/Rajsitaula/akshar/discussions",
@@ -130,6 +137,36 @@ fun TypingScreen() = FlorisScreen {
                 prefs.correction.doubleSpacePeriod,
                 title = stringRes(R.string.pref__correction__double_space_period__label),
                 summary = stringRes(R.string.pref__correction__double_space_period__summary),
+            )
+        }
+
+        PreferenceGroup(title = stringRes(R.string.akshar__privacy__group_title)) {
+            FlorisInfoCard(
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                text = stringRes(
+                    if (BuildConfig.IS_OFFLINE_EDITION) {
+                        R.string.akshar__privacy__edition_offline
+                    } else {
+                        R.string.akshar__privacy__edition_full
+                    },
+                ),
+            )
+            ListPreference(
+                prefs.suggestion.incognitoMode,
+                icon = ImageVector.vectorResource(id = R.drawable.ic_incognito),
+                title = stringRes(R.string.pref__suggestion__incognito_mode__label),
+                entries = enumDisplayEntriesOf(IncognitoMode::class),
+            )
+            ListPreference(
+                listPref = prefs.keyboard.incognitoDisplayMode,
+                title = stringRes(R.string.pref__keyboard__incognito_indicator__label),
+                entries = enumDisplayEntriesOf(IncognitoDisplayMode::class),
+            )
+            Preference(
+                icon = Icons.AutoMirrored.Outlined.Assignment,
+                title = stringRes(R.string.settings__clipboard__title),
+                summary = stringRes(R.string.akshar__privacy__clipboard_link_summary),
+                onClick = { navController.navigate(Routes.Settings.Clipboard) },
             )
         }
 
@@ -165,6 +202,7 @@ fun TypingScreen() = FlorisScreen {
             Preference(
                 icon = Icons.AutoMirrored.Filled.LibraryBooks,
                 title = stringRes(R.string.settings__dictionary__title),
+                summary = stringRes(R.string.akshar__typing__dictionary_summary),
                 onClick = { navController.navigate(Routes.Settings.Dictionary) },
             )
         }

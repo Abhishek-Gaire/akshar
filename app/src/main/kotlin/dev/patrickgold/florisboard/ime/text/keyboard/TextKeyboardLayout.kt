@@ -244,21 +244,21 @@ fun TextKeyboardLayout(
             keyboard, keyboardWidth, keyboardHeight, keyMarginH, keyMarginV,
             keyboardRowBaseHeight, evaluator
         ) {
+            val rowCount = keyboard.rowCount.coerceAtLeast(1)
+            // Keep vertical margins proportional on denser 5-6 row layouts (Traditional Bakaman,
+            // Preeti, Direct Nepali Alphabet) so keys fill the consistent keyboard height cleanly.
+            val effectiveKeyMarginV = if (rowCount > 4) {
+                keyMarginV * (4f / rowCount)
+            } else {
+                keyMarginV
+            }
             TextKey(data = TextKeyData.UNSPECIFIED).also { desiredKey ->
                 desiredKey.touchBounds.apply {
                     width = keyboardWidth / 10f
-                    height = when (keyboard.mode) {
-                        KeyboardMode.CHARACTERS,
-                        KeyboardMode.NUMERIC_ADVANCED,
-                        KeyboardMode.SYMBOLS,
-                        KeyboardMode.SYMBOLS2 -> {
-                            (keyboardHeight / keyboard.rowCount)
-                                .coerceAtMost(keyboardRowBaseHeight.toPx() * 1.12f)
-                        }
-                        else -> keyboardRowBaseHeight.toPx()
-                    }
+                    height = (keyboardHeight / rowCount)
+                        .coerceAtMost(keyboardRowBaseHeight.toPx() * 1.12f)
                 }
-                desiredKey.visibleBounds.applyFrom(desiredKey.touchBounds).deflateBy(keyMarginH, keyMarginV)
+                desiredKey.visibleBounds.applyFrom(desiredKey.touchBounds).deflateBy(keyMarginH, effectiveKeyMarginV)
                 keyboard.layout(keyboardWidth, keyboardHeight, desiredKey, true)
             }
         }

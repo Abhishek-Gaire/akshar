@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,7 +27,6 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -35,15 +35,28 @@ import dev.patrickgold.florisboard.ime.nlp.NlpInlineAutofill
 import dev.patrickgold.florisboard.ime.smartbar.ExtendedActionsPlacement
 import dev.patrickgold.florisboard.ime.smartbar.InlineSuggestionsChipMargin
 import dev.patrickgold.florisboard.ime.smartbar.SmartbarLayout
-import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyboard
 import dev.patrickgold.florisboard.ime.window.LocalWindowController
-import dev.patrickgold.florisboard.keyboardManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 
 private val LocalKeyboardRowBaseHeight = compositionLocalOf { 65.dp }
 private val LocalSmartbarHeight = compositionLocalOf { 40.dp }
 
 object FlorisImeSizing {
+    internal const val BASELINE_ROW_COUNT: Int = 4
+    internal const val NUMBER_ROW_COUNT: Int = 5
+
+    /**
+     * Returns a layout-invariant effective row count for total keyboard container height.
+     *
+     * Keeping total height dependent only on the user's keyboard height setting and optional
+     * number row (rather than each subtype's internal character row count) prevents vertical
+     * jumping when switching between 4-row layouts (English QWERTY, Romanized Nepali) and 5-row
+     * layouts (Traditional Bakaman, Preeti, Direct Nepali Alphabet).
+     */
+    internal fun effectiveSizingRowCount(numberRowEnabled: Boolean): Int {
+        return if (numberRowEnabled) NUMBER_ROW_COUNT else BASELINE_ROW_COUNT
+    }
+
     val keyboardRowBaseHeight: Dp
         @Composable
         @ReadOnlyComposable
@@ -56,26 +69,17 @@ object FlorisImeSizing {
 
     @Composable
     fun keyboardUiHeight(): Dp {
-        val context = LocalContext.current
-        val keyboardManager by context.keyboardManager()
-        val evaluator by keyboardManager.activeEvaluator.collectAsState()
-        val lastCharactersEvaluator by keyboardManager.lastCharactersEvaluator.collectAsState()
-        val rowCount = when (evaluator.keyboard.mode) {
-            KeyboardMode.CHARACTERS,
-            KeyboardMode.NUMERIC_ADVANCED,
-            KeyboardMode.SYMBOLS,
-            KeyboardMode.SYMBOLS2 -> lastCharactersEvaluator.keyboard as TextKeyboard
-            else -> evaluator.keyboard as TextKeyboard
-        }.rowCount.coerceAtLeast(4)
-        return (keyboardRowBaseHeight * rowCount)
+        val rowCount by rowCountAsState()
+        return keyboardRowBaseHeight * rowCount
     }
 
     @Composable
     fun rowCountAsState(): State<Int> {
-        val context = LocalContext.current
-        val keyboardManager by context.keyboardManager()
-        val lastCharactersEvaluator by keyboardManager.lastCharactersEvaluator.collectAsState()
-        return remember { derivedStateOf { (lastCharactersEvaluator.keyboard as TextKeyboard).rowCount } }
+        val prefs by FlorisPreferenceStore
+        val numberRowState = prefs.keyboard.numberRow.collectAsState()
+        return remember(numberRowState) {
+            derivedStateOf { effectiveSizingRowCount(numberRowState.value) }
+        }
     }
 
     @Composable
