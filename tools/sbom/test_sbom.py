@@ -235,19 +235,43 @@ class TestCycloneDxSbomAndCompliance(unittest.TestCase):
     def test_apk_packaging_validator_accepts_complete_and_rejects_forbidden_assets(self) -> None:
         prov = json.loads((REPO_ROOT / "docs" / "ASSET_PROVENANCE.json").read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as tmp:
-            good_apk = Path(tmp) / "good-offline.apk"
-            bad_apk = Path(tmp) / "bad-offline.apk"
+            tdir = Path(tmp)
+            good_apk = tdir / "good-offline.apk"
+            bad_apk = tdir / "bad-offline.apk"
 
             ab_payload = json.dumps(
                 {
-                    "libraries": [{"uniqueId": uid} for uid in prov["required_aboutlibraries_ids"]],
+                    "libraries": [
+                        {
+                            "uniqueId": uid,
+                            "licenses": ["unknown-data-license"] if uid == "nepali-extended-headwords" else ["Apache-2.0"],
+                        }
+                        for uid in prov["required_aboutlibraries_ids"]
+                    ],
                     "licenses": {},
                 }
             ).encode("utf-8")
 
-            def build_apk(target: Path, include_han: bool = False, include_icu: bool = False) -> None:
+            def build_apk(
+                target: Path,
+                include_han: bool = False,
+                include_icu: bool = False,
+                include_unattributed: bool = False,
+                include_unknown_meta_inf: bool = False,
+            ) -> None:
                 ab_ids = list(prov["required_aboutlibraries_ids"]) + (["icu4c"] if include_icu else [])
-                ab_bytes = json.dumps({"libraries": [{"uniqueId": u} for u in ab_ids], "licenses": {}}).encode("utf-8")
+                ab_bytes = json.dumps(
+                    {
+                        "libraries": [
+                            {
+                                "uniqueId": u,
+                                "licenses": ["unknown-data-license"] if u == "nepali-extended-headwords" else ["Apache-2.0"],
+                            }
+                            for u in ab_ids
+                        ],
+                        "licenses": {},
+                    }
+                ).encode("utf-8")
                 with zipfile.ZipFile(target, "w") as zf:
                     for rel in (
                         "license/project_license.txt",
@@ -265,18 +289,76 @@ class TestCycloneDxSbomAndCompliance(unittest.TestCase):
                         "ime/emoji/PROVENANCE.json",
                     ):
                         zf.write(REPO_ROOT / "app" / "src" / "main" / "assets" / rel, f"assets/{rel}")
+                    zf.writestr("classes.dex", b"dex\n035\x00")
                     zf.writestr("lib/arm64-v8a/libfl_native.so", b"ELF")
+                    zf.writestr("META-INF/androidx.core_core-ktx.version", b"1.18.0\n")
+                    if include_unknown_meta_inf:
+                        zf.writestr("META-INF/com.mystery_hidden-sdk.version", b"9.9.9\n")
                     zf.writestr("res/raw/aboutlibraries.json", ab_bytes if include_icu else ab_payload)
                     if include_han:
                         zf.writestr("assets/ime/languagepack/org.florisboard.hanshapebasedbasicpack/han.sqlite3", b"SQLite")
+                    if include_unattributed:
+                        zf.writestr("assets/ime/mystery/unattributed_blob.bin", b"secret")
 
             build_apk(good_apk)
-            self.assertEqual(val.validate_apk_packaging(good_apk, "offline", REPO_ROOT), [])
+            aapt2_off = tdir / "off-perms.txt"
+            aapt2_off.write_text(
+                "package: org.akshar.keyboard.debug\n"
+                "uses-permission: name='android.permission.VIBRATE'\n"
+                "uses-permission: name='android.permission.POST_NOTIFICATIONS'\n",
+                encoding="utf-8",
+            )
+            fake_graph = {
+                "schema_version": "1.0.0",
+                "variant": "offlineDebug",
+                "flavor": "offline",
+                "build_type": "debug",
+                "is_offline_edition": True,
+                "application_id": "org.akshar.keyboard.debug",
+                "version_name": "0.4.0-alpha.1",
+                "version_code": 4,
+                "root_key": "project::app",
+                "project_modules": [":app", ":lib:native"],
+                "maven_dependencies": [
+                    {
+                        "coordinate": "androidx.core:core-ktx:1.18.0",
+                        "group": "androidx.core",
+                        "artifact": "core-ktx",
+                        "version": "1.18.0",
+                        "file": "core-ktx-1.18.0.aar",
+                        "sha256": "a" * 64,
+                        "size_bytes": 12345,
+                    }
+                ],
+                "dependency_graph": {"project::app": [":lib:native", "maven:androidx.core:core-ktx:1.18.0"]},
+            }
+            g_off = tdir / "graph-off.json"
+            g_off.write_text(json.dumps(fake_graph), encoding="utf-8")
 
-            build_apk(bad_apk, include_han=True, include_icu=True)
-            errs = val.validate_apk_packaging(bad_apk, "offline", REPO_ROOT)
+            good_bom = gen.generate_android_sbom(
+                repo_root=REPO_ROOT,
+                edition="offline",
+                build_type="debug",
+                version="0.4.0-alpha.1",
+                timestamp="2026-12-19T12:00:00Z",
+                gradle_graph_path=g_off,
+                aapt2_permissions_path=aapt2_off,
+                apk_path=good_apk,
+            )
+            rprops = val.props_to_dict(good_bom["metadata"]["component"])
+            self.assertEqual(rprops["akshar:apk_contents_verified"], "true")
+            self.assertEqual(rprops["akshar:manifest_permission_source"], "apk-aapt2-dump-permissions")
+            self.assertEqual(rprops["akshar:apk_native_abis"], "arm64-v8a")
+            self.assertEqual(rprops["akshar:apk_font_file_count"], "0")
+            self.assertEqual(rprops["akshar:apk_sticker_file_count"], "0")
+            self.assertEqual(val.validate_apk_packaging(good_apk, "offline", REPO_ROOT, sbom=good_bom), [])
+
+            build_apk(bad_apk, include_han=True, include_icu=True, include_unattributed=True, include_unknown_meta_inf=True)
+            errs = val.validate_apk_packaging(bad_apk, "offline", REPO_ROOT, sbom=good_bom)
             self.assertTrue(any("han.sqlite3" in e for e in errs), f"Expected han.sqlite3 failure: {errs}")
             self.assertTrue(any("icu4c" in e for e in errs), f"Expected stale icu4c failure: {errs}")
+            self.assertTrue(any("unattributed asset" in e for e in errs), f"Expected unattributed asset failure: {errs}")
+            self.assertTrue(any("com.mystery:hidden-sdk" in e for e in errs), f"Expected META-INF mismatch failure: {errs}")
 
 
 if __name__ == "__main__":

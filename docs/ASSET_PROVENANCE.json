@@ -127,7 +127,7 @@
         "ime/dict/ne_NP/akshar_ne_v1.akd"
       ],
       "license_spdx": null,
-      "license_name": "Composite: LGPL-2.1-only (MPP base) + CC-BY-4.0 (Leipzig frequencies/bigrams) + Unknown Data License (owner-authorized headword-only extraction)",
+      "license_name": "Composite: LGPL-2.1-only (MPP base) + CC-BY-4.0 (Leipzig frequencies/bigrams) + Unknown Data License (unresolved exception; owner override 2026-12-19 is not an open-source license or legal clearance)",
       "license_status": "composite-with-owner-override",
       "copyright": "Madan Puraskar Pustakalaya (LGPL-2.1); University of Leipzig (CC-BY-4.0); Nepal Academy / bikashpadhikari headwords (unknown data license, owner override 2026-12-19)",
       "source_url": "https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json",
@@ -155,7 +155,7 @@
           "id": "nepali-extended-headwords",
           "name": "Extended Nepali Headword Vocabulary (sabdakosh.json word field only; zero definitions)",
           "license_spdx": null,
-          "license_name": "Unknown Data License (repo MIT covers code only; no written permission obtained; owner override 2026-12-19)",
+          "license_name": "Unknown Data License (unresolved exception: repo MIT covers code only; no written permission or legal clearance; owner override 2026-12-19 is not an open-source license)",
           "license_status": "unknown-owner-override",
           "source_url": "https://github.com/bikashpadhikari/nepali-brihat-sabdakosh-json",
           "underlying_work": "Nepal Academy Nepali Brihat Sabdakosh (extracted from a third-party Android app)",

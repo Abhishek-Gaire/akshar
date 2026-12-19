@@ -293,6 +293,10 @@ def validate_android_sbom_pair(
                     errors.append(f"{ref}: must declare definitions_included=false")
                 if cprops.get("akshar:provenance:redistribution_permission_obtained") != "false":
                     errors.append(f"{ref}: must declare redistribution_permission_obtained=false")
+                if cprops.get("akshar:provenance:legal_clearance_obtained") != "false":
+                    errors.append(f"{ref}: must declare legal_clearance_obtained=false")
+                if cprops.get("akshar:provenance:is_open_source_license") != "false":
+                    errors.append(f"{ref}: must declare is_open_source_license=false")
                 for lic_obj in comp.get("licenses", []):
                     lic = lic_obj.get("license", {})
                     if lic.get("id") in ("MIT", "LGPL-2.1-only", "Apache-2.0"):
@@ -451,12 +455,21 @@ def validate_repo_assets_and_notices(repo_root: Path) -> List[str]:
     return errors
 
 
-def validate_apk_packaging(apk_path: Path, edition: str, repo_root: Path) -> List[str]:
+def validate_apk_packaging(
+    apk_path: Path,
+    edition: str,
+    repo_root: Path,
+    sbom: Optional[Dict[str, Any]] = None,
+) -> List[str]:
     errors: List[str] = []
     if not apk_path.is_file():
         return [f"{edition} APK not found: {apk_path}"]
 
     prov = json.loads((repo_root / "docs" / "ASSET_PROVENANCE.json").read_text(encoding="utf-8"))
+    all_declared_globs: List[str] = []
+    for grp in prov.get("bundled_asset_groups", []):
+        all_declared_globs.extend(grp.get("asset_globs", []))
+
     required_asset_entries = [
         "assets/license/project_license.txt",
         "assets/license/notice.txt",
@@ -478,25 +491,76 @@ def validate_apk_packaging(apk_path: Path, edition: str, repo_root: Path) -> Lis
             if req not in names:
                 errors.append(f"{edition} APK missing required bundled notice/asset: {req}")
 
-        # Verify license & NOTICE byte-for-byte match root repository files
+        # Verify license, NOTICE, and primary dictionary/emoji files byte-for-byte match source repo
         if "assets/license/project_license.txt" in names:
             if sha256_bytes(zf.read("assets/license/project_license.txt")) != sha256_file(repo_root / "LICENSE"):
                 errors.append(f"{edition} APK assets/license/project_license.txt does not match root LICENSE")
         if "assets/license/notice.txt" in names:
             if sha256_bytes(zf.read("assets/license/notice.txt")) != sha256_file(repo_root / "NOTICE"):
                 errors.append(f"{edition} APK assets/license/notice.txt does not match root NOTICE")
+        for checked_asset in (
+            "ime/dict/ne_NP/akshar_ne_v1.akd",
+            "ime/dict/ne_NP/akshar_ne_v1.tsv",
+            "ime/dict/en_US/akshar_en_v1.tsv",
+            "ime/dict/data.json",
+            "ime/emoji/akshar_emoji_ne.tsv",
+        ):
+            apk_entry = f"assets/{checked_asset}"
+            repo_file = repo_root / "app" / "src" / "main" / "assets" / checked_asset
+            if apk_entry in names and repo_file.is_file():
+                if sha256_bytes(zf.read(apk_entry)) != sha256_file(repo_file):
+                    errors.append(f"{edition} APK {apk_entry} SHA-256 differs from source asset")
 
-        # Verify zero forbidden assets inside APK
+        # Verify 100% of files under assets/ inside the built APK are covered & zero forbidden assets exist
         forbidden_globs = prov.get("forbidden_asset_globs", [])
+        unattributed_apk_assets: List[str] = []
         for name in sorted(names):
-            if name.startswith("assets/"):
+            if name.startswith("assets/") and not name.endswith("/"):
                 rel_asset = name[len("assets/") :]
                 if match_any_glob(rel_asset, forbidden_globs):
                     errors.append(f"{edition} APK contains forbidden asset: {name}")
+                if not match_any_glob(rel_asset, all_declared_globs):
+                    unattributed_apk_assets.append(rel_asset)
+        if unattributed_apk_assets:
+            errors.append(f"{edition} APK contains unattributed asset(s): {unattributed_apk_assets[:10]}")
 
-        # Verify libfl_native.so native artifact is packaged
-        if not any(n.startswith("lib/") and n.endswith("/libfl_native.so") for n in names):
+        # Verify shipped native .so libraries match expected allowlist (libfl_native.so + androidx graphics path / datastore if any)
+        so_files = sorted(n for n in names if n.startswith("lib/") and n.endswith(".so"))
+        if not any(n.endswith("/libfl_native.so") for n in so_files):
             errors.append(f"{edition} APK missing expected native library lib/*/libfl_native.so")
+        for so in so_files:
+            if "icu" in so.lower() or "han" in so.lower():
+                errors.append(f"{edition} APK contains unexpected native library: {so}")
+
+        # Cross-check built APK contents against SBOM when provided
+        if sbom is not None:
+            root = sbom["metadata"]["component"]
+            rprops = props_to_dict(root)
+            apk_sha = sha256_file(apk_path)
+            sbom_hashes = [h.get("content") for h in root.get("hashes", []) if h.get("alg") == "SHA-256"]
+            if apk_sha not in sbom_hashes:
+                errors.append(f"{edition} SBOM root SHA-256 {sbom_hashes} does not match built APK {apk_sha}")
+            if rprops.get("akshar:apk_contents_verified") != "true":
+                errors.append(f"{edition} SBOM must record akshar:apk_contents_verified=true when built with APK")
+            # Cross-check META-INF/*.version shipped Maven artifacts against SBOM Maven components
+            sbom_maven_coords = {
+                f"{c.get('group')}:{c.get('name')}".lower()
+                for c in sbom.get("components", [])
+                if c.get("purl", "").startswith("pkg:maven/")
+            }
+            if sbom_maven_coords and rprops.get("akshar:dependency_source") == "gradle-resolved-runtime-classpath":
+                missing_meta_inf: List[str] = []
+                for name in sorted(names):
+                    if name.startswith("META-INF/") and name.endswith(".version"):
+                        stem = name[len("META-INF/") : -len(".version")]
+                        if "_" in stem:
+                            grp, art = stem.split("_", 1)
+                            if f"{grp}:{art}".lower() not in sbom_maven_coords:
+                                missing_meta_inf.append(f"{grp}:{art}")
+                if missing_meta_inf:
+                    errors.append(
+                        f"{edition} APK ships META-INF/*.version artifacts missing from SBOM: {missing_meta_inf[:10]}"
+                    )
 
         # Verify bundled AboutLibraries JSON inside APK contains every required in-app acknowledgement
         ab_json = None
@@ -514,13 +578,22 @@ def validate_apk_packaging(apk_path: Path, edition: str, repo_root: Path) -> Lis
         if ab_json is None:
             errors.append(f"{edition} APK missing compiled AboutLibraries JSON resource (res/raw/aboutlibraries.json)")
         else:
-            bundled_ids = {lib.get("uniqueId") for lib in ab_json.get("libraries", []) if isinstance(lib, dict)}
+            libs_by_id = {
+                lib.get("uniqueId"): lib
+                for lib in ab_json.get("libraries", [])
+                if isinstance(lib, dict) and lib.get("uniqueId")
+            }
             for req_id in prov.get("required_aboutlibraries_ids", []):
-                if req_id not in bundled_ids:
+                if req_id not in libs_by_id:
                     errors.append(f"{edition} APK in-app AboutLibraries JSON missing required entry: {req_id}")
             for forb_id in prov.get("forbidden_aboutlibraries_ids", []):
-                if forb_id in bundled_ids:
+                if forb_id in libs_by_id:
                     errors.append(f"{edition} APK in-app AboutLibraries JSON still contains stale entry: {forb_id}")
+            hw_lib = libs_by_id.get("nepali-extended-headwords")
+            if hw_lib is not None:
+                hw_lics = hw_lib.get("licenses", [])
+                if any(bad in hw_lics for bad in ("MIT", "LGPL-2.1", "lgpl-2.1", "Apache-2.0")):
+                    errors.append(f"{edition} APK AboutLibraries mislabels nepali-extended-headwords with {hw_lics}")
 
     return errors
 
@@ -566,9 +639,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             all_errors.append("Website SBOM missing required runtime dependency 'pg'")
 
     if args.offline_apk:
-        all_errors.extend(validate_apk_packaging(args.offline_apk, "offline", repo_root))
+        all_errors.extend(validate_apk_packaging(args.offline_apk, "offline", repo_root, sbom=offline_bom))
     if args.full_apk:
-        all_errors.extend(validate_apk_packaging(args.full_apk, "full", repo_root))
+        all_errors.extend(validate_apk_packaging(args.full_apk, "full", repo_root, sbom=full_bom))
 
     if all_errors:
         print(f"[COMPLIANCE FAILED] {len(all_errors)} issue(s) found:", file=sys.stderr)

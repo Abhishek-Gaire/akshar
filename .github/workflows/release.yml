@@ -212,7 +212,10 @@ jobs:
           ./gradlew "$OFF_TASK" "$FULL_TASK" --stacktrace
           test -n "$OFF_MANIFEST"
           test -n "$FULL_MANIFEST"
-          mkdir -p release-assets
+          BUILD_TOOLS_DIR="$ANDROID_HOME/build-tools/36.0.0"
+          mkdir -p release-assets /tmp/akshar-release-perms
+          "$BUILD_TOOLS_DIR/aapt2" dump permissions "$OFF_APK" > /tmp/akshar-release-perms/offline-aapt2-permissions.txt
+          "$BUILD_TOOLS_DIR/aapt2" dump permissions "$FULL_APK" > /tmp/akshar-release-perms/full-aapt2-permissions.txt
           rm -rf /tmp/akshar-release-sbom-repro
           for OUT_DIR in release-assets /tmp/akshar-release-sbom-repro; do
             python3 -B tools/sbom/generate_sbom.py all \
@@ -222,12 +225,14 @@ jobs:
               --full-gradle-graph "$FULL_GRAPH" \
               --offline-manifest "$OFF_MANIFEST" \
               --full-manifest "$FULL_MANIFEST" \
+              --offline-aapt2-permissions /tmp/akshar-release-perms/offline-aapt2-permissions.txt \
+              --full-aapt2-permissions /tmp/akshar-release-perms/full-aapt2-permissions.txt \
               --offline-apk "$OFF_APK" \
               --full-apk "$FULL_APK" \
               --output-dir "$OUT_DIR"
           done
           diff -u release-assets/SBOM_SHA256SUMS.txt /tmp/akshar-release-sbom-repro/SBOM_SHA256SUMS.txt
-          rm -rf /tmp/akshar-release-sbom-repro release-assets/SBOM_SHA256SUMS.txt
+          rm -rf /tmp/akshar-release-sbom-repro /tmp/akshar-release-perms release-assets/SBOM_SHA256SUMS.txt
           python3 -B tools/sbom/validate_compliance.py \
             --offline-sbom "release-assets/akshar-${TAG}-offline-${VARIANT}.cdx.json" \
             --full-sbom "release-assets/akshar-${TAG}-full-${VARIANT}.cdx.json" \

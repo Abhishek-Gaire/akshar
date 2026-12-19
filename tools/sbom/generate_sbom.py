@@ -610,11 +610,91 @@ def parse_manifest_permissions(manifest_paths: Sequence[Path]) -> List[str]:
     return sorted(perms)
 
 
+def parse_aapt2_permissions(aapt2_path: Path) -> List[str]:
+    """Parses `aapt2 dump permissions <apk>` output into sorted permission names."""
+    perms: Set[str] = set()
+    if not aapt2_path.is_file():
+        return []
+    for raw in aapt2_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        m = re.search(r"uses-permission:\s+name='([^']+)'", raw)
+        if m:
+            perms.add(m.group(1))
+    return sorted(perms)
+
+
+def inspect_apk_actual_contents(apk_path: Path) -> Dict[str, Any]:
+    """Reads actual shipped files inside the compiled APK ZIP archive."""
+    native_libs_by_abi: Dict[str, Dict[str, str]] = {}
+    asset_hashes: Dict[str, str] = {}
+    meta_inf_versions: Dict[str, str] = {}
+    dex_files: List[str] = []
+    font_files: List[str] = []
+    sticker_files: List[str] = []
+    total_assets = 0
+
+    with zipfile.ZipFile(apk_path, "r") as zf:
+        for name in sorted(zf.namelist()):
+            if name.endswith("/"):
+                continue
+            if re.match(r"^classes\d*\.dex$", name):
+                dex_files.append(name)
+            elif name.startswith("lib/") and name.endswith(".so"):
+                parts = name.split("/")
+                if len(parts) == 3:
+                    abi, lib_name = parts[1], parts[2]
+                    digest = hashlib.sha256(zf.read(name)).hexdigest()
+                    native_libs_by_abi.setdefault(abi, {})[lib_name] = digest
+            elif name.startswith("assets/"):
+                total_assets += 1
+                rel = name[len("assets/") :]
+                lower = rel.lower()
+                if lower.endswith((".ttf", ".otf", ".woff", ".woff2")):
+                    font_files.append(rel)
+                if "sticker" in lower and lower.endswith((".png", ".webp", ".gif", ".svg")):
+                    sticker_files.append(rel)
+                if rel in (
+                    "license/project_license.txt",
+                    "license/notice.txt",
+                    "ime/dict/ne_NP/akshar_ne_v1.akd",
+                    "ime/dict/ne_NP/akshar_ne_v1.tsv",
+                    "ime/dict/ne_NP/LICENSE_LGPL-2.1.txt",
+                    "ime/dict/ne_NP/README_ne_NP.txt",
+                    "ime/dict/ne_NP/PROVENANCE.json",
+                    "ime/dict/en_US/akshar_en_v1.tsv",
+                    "ime/dict/en_US/README_en_US.txt",
+                    "ime/dict/en_US/PROVENANCE.json",
+                    "ime/dict/data.json",
+                    "ime/emoji/akshar_emoji_ne.tsv",
+                    "ime/emoji/PROVENANCE.json",
+                ):
+                    asset_hashes[rel] = hashlib.sha256(zf.read(name)).hexdigest()
+            elif name.startswith("META-INF/") and name.endswith(".version"):
+                coord_key = name[len("META-INF/") : -len(".version")]
+                ver_text = zf.read(name).decode("utf-8", errors="ignore").strip()
+                if ver_text:
+                    meta_inf_versions[coord_key] = ver_text
+
+    return {
+        "apk_sha256": sha256_file(apk_path),
+        "apk_size_bytes": apk_path.stat().st_size,
+        "dex_count": len(dex_files),
+        "native_abis": sorted(native_libs_by_abi.keys()),
+        "native_libs": {abi: dict(sorted(libs.items())) for abi, libs in sorted(native_libs_by_abi.items())},
+        "total_asset_files": total_assets,
+        "asset_hashes": dict(sorted(asset_hashes.items())),
+        "font_files": sorted(font_files),
+        "sticker_files": sorted(sticker_files),
+        "meta_inf_versions": dict(sorted(meta_inf_versions.items())),
+    }
+
+
 def extract_aboutlibraries_from_apk(apk_path: Path) -> Optional[Dict[str, Any]]:
     with zipfile.ZipFile(apk_path, "r") as zf:
         candidates = [n for n in zf.namelist() if n == "res/raw/aboutlibraries.json"]
         if not candidates:
-            candidates = [n for n in zf.namelist() if n.startswith("res/") and n.endswith(".json")]
+            candidates = sorted(
+                n for n in zf.namelist() if (n.startswith("res/") and n.endswith(".json")) or n.startswith("res/raw/")
+            )
         for name in candidates:
             try:
                 data = json.loads(zf.read(name).decode("utf-8"))
@@ -755,6 +835,7 @@ def generate_android_sbom(
     gradle_graph_path: Optional[Path] = None,
     aboutlibraries_path: Optional[Path] = None,
     merged_manifest_path: Optional[Path] = None,
+    aapt2_permissions_path: Optional[Path] = None,
     apk_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     if edition not in ("offline", "full"):
@@ -779,7 +860,12 @@ def generate_android_sbom(
         ab_data = extract_aboutlibraries_from_apk(apk_path)
     ab_index = index_aboutlibraries(ab_data)
 
-    if merged_manifest_path and merged_manifest_path.is_file():
+    apk_info = inspect_apk_actual_contents(apk_path) if (apk_path and apk_path.is_file()) else None
+
+    if aapt2_permissions_path and aapt2_permissions_path.is_file():
+        manifest_perms = parse_aapt2_permissions(aapt2_permissions_path)
+        perm_source = "apk-aapt2-dump-permissions"
+    elif merged_manifest_path and merged_manifest_path.is_file():
         manifest_perms = parse_manifest_permissions([merged_manifest_path])
         perm_source = str(merged_manifest_path.relative_to(repo_root)) if merged_manifest_path.is_relative_to(repo_root) else merged_manifest_path.name
     else:
@@ -828,10 +914,26 @@ def generate_android_sbom(
         "licenses": [{"license": {"id": "Apache-2.0"}}],
         "properties": root_props,
     }
-    if apk_path and apk_path.is_file():
-        root_comp["hashes"] = [{"alg": "SHA-256", "content": sha256_file(apk_path)}]
-        root_props.append({"name": "akshar:apk_filename", "value": apk_path.name})
-        root_props.append({"name": "akshar:apk_size_bytes", "value": str(apk_path.stat().st_size)})
+    if apk_path and apk_path.is_file() and apk_info is not None:
+        root_comp["hashes"] = [{"alg": "SHA-256", "content": apk_info["apk_sha256"]}]
+        unique_so = sorted({lib for libs in apk_info["native_libs"].values() for lib in libs.keys()})
+        root_props.extend(
+            [
+                {"name": "akshar:apk_contents_verified", "value": "true"},
+                {"name": "akshar:apk_filename", "value": apk_path.name},
+                {"name": "akshar:apk_size_bytes", "value": str(apk_info["apk_size_bytes"])},
+                {"name": "akshar:apk_dex_count", "value": str(apk_info["dex_count"])},
+                {"name": "akshar:apk_native_abis", "value": ",".join(apk_info["native_abis"])},
+                {"name": "akshar:apk_native_libs", "value": ",".join(unique_so)},
+                {"name": "akshar:apk_asset_file_count", "value": str(apk_info["total_asset_files"])},
+                {"name": "akshar:apk_font_file_count", "value": str(len(apk_info["font_files"]))},
+                {"name": "akshar:apk_sticker_file_count", "value": str(len(apk_info["sticker_files"]))},
+                {"name": "akshar:apk_meta_inf_version_count", "value": str(len(apk_info["meta_inf_versions"]))},
+                {"name": "akshar:apk_aboutlibraries_count", "value": str(len(ab_index))},
+            ]
+        )
+    else:
+        root_props.append({"name": "akshar:apk_contents_verified", "value": "false"})
 
     components: List[Dict[str, Any]] = []
     dep_map: Dict[str, Set[str]] = {root_ref: set()}
@@ -921,6 +1023,15 @@ def generate_android_sbom(
 
     # 3. Android-ELF-linked Rust crates compiled into libfl_native.so
     rust_components, rust_dep_map, rust_root_ref = build_rust_components(repo_root, android_elf_only=True)
+    if apk_info is not None:
+        so_props = [
+            {"name": f"akshar:apk_so_sha256:{abi}:libfl_native.so", "value": libs["libfl_native.so"]}
+            for abi, libs in sorted(apk_info["native_libs"].items())
+            if "libfl_native.so" in libs
+        ]
+        for rc in rust_components:
+            if rc["bom-ref"] == rust_root_ref:
+                rc.setdefault("properties", []).extend(so_props)
     components.extend(rust_components)
     for rref, rtargets in rust_dep_map.items():
         dep_map.setdefault(rref, set()).update(rtargets)
@@ -986,17 +1097,18 @@ def generate_android_sbom(
             "externalReferences": [{"type": "website", "url": grp["source_url"]}] if grp.get("source_url") else [],
             "properties": props_list,
         }
-        # Attach cryptographic SHA-256 of primary shipped data artifact when applicable
+        # Attach cryptographic SHA-256 directly from built APK bytes when available (else PROVENANCE.json)
+        apk_assets = apk_info["asset_hashes"] if apk_info is not None else {}
         if gid == "nepali-hunspell-mpp-base":
-            comp["hashes"] = [{"alg": "SHA-256", "content": ne_prov["outputs"]["akshar_ne_v1.tsv"]["sha256"]}]
+            comp["hashes"] = [{"alg": "SHA-256", "content": apk_assets.get("ime/dict/ne_NP/akshar_ne_v1.tsv", ne_prov["outputs"]["akshar_ne_v1.tsv"]["sha256"])}]
         elif gid == "nepali-compiled-akd1-lexicon":
-            comp["hashes"] = [{"alg": "SHA-256", "content": ne_prov["outputs"]["akshar_ne_v1.akd"]["sha256"]}]
+            comp["hashes"] = [{"alg": "SHA-256", "content": apk_assets.get("ime/dict/ne_NP/akshar_ne_v1.akd", ne_prov["outputs"]["akshar_ne_v1.akd"]["sha256"])}]
             props_list.append({"name": "akshar:akd1_word_count", "value": str(ne_prov["outputs"]["akshar_ne_v1.akd"]["entries"])})
             props_list.append({"name": "akshar:akd1_payload_crc32", "value": str(ne_prov["outputs"]["akshar_ne_v1.akd"]["payload_crc32"])})
         elif gid == "scowl-en-us-dictionary":
-            comp["hashes"] = [{"alg": "SHA-256", "content": en_prov["outputs"]["akshar_en_v1.tsv"]["sha256"]}]
+            comp["hashes"] = [{"alg": "SHA-256", "content": apk_assets.get("ime/dict/en_US/akshar_en_v1.tsv", en_prov["outputs"]["akshar_en_v1.tsv"]["sha256"])}]
         elif gid == "unicode-cldr-nepali-emoji-annotations":
-            comp["hashes"] = [{"alg": "SHA-256", "content": emoji_prov["outputs"]["akshar_emoji_ne.tsv"]["sha256"]}]
+            comp["hashes"] = [{"alg": "SHA-256", "content": apk_assets.get("ime/emoji/akshar_emoji_ne.tsv", emoji_prov["outputs"]["akshar_emoji_ne.tsv"]["sha256"])}]
 
         components.append(comp)
         dep_map[root_ref].add(bom_ref)
@@ -1026,6 +1138,8 @@ def generate_android_sbom(
                         {"name": "akshar:provenance:fields_extracted", "value": ",".join(hw_info["fields_extracted"])},
                         {"name": "akshar:provenance:definitions_included", "value": "false"},
                         {"name": "akshar:provenance:redistribution_permission_obtained", "value": "false"},
+                        {"name": "akshar:provenance:legal_clearance_obtained", "value": "false"},
+                        {"name": "akshar:provenance:is_open_source_license", "value": "false"},
                         {"name": "akshar:provenance:owner_override_date", "value": str(sub.get("owner_override_date", "2026-12-19"))},
                     ]
                 )
@@ -1110,6 +1224,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_android.add_argument("--gradle-graph", type=Path, default=None)
     p_android.add_argument("--aboutlibraries-json", type=Path, default=None)
     p_android.add_argument("--merged-manifest", type=Path, default=None)
+    p_android.add_argument("--aapt2-permissions", type=Path, default=None)
     p_android.add_argument("--apk", type=Path, default=None)
     p_android.add_argument("--output", type=Path, required=True)
 
@@ -1126,6 +1241,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_all.add_argument("--full-gradle-graph", type=Path, default=None)
     p_all.add_argument("--offline-manifest", type=Path, default=None)
     p_all.add_argument("--full-manifest", type=Path, default=None)
+    p_all.add_argument("--offline-aapt2-permissions", type=Path, default=None)
+    p_all.add_argument("--full-aapt2-permissions", type=Path, default=None)
     p_all.add_argument("--offline-apk", type=Path, default=None)
     p_all.add_argument("--full-apk", type=Path, default=None)
     p_all.add_argument("--output-dir", type=Path, required=True)
@@ -1146,6 +1263,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             gradle_graph_path=args.gradle_graph,
             aboutlibraries_path=args.aboutlibraries_json,
             merged_manifest_path=args.merged_manifest,
+            aapt2_permissions_path=args.aapt2_permissions,
             apk_path=args.apk,
         )
         digest = write_json(args.output, bom)
@@ -1180,6 +1298,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     timestamp=timestamp,
                     gradle_graph_path=args.offline_gradle_graph,
                     merged_manifest_path=args.offline_manifest,
+                    aapt2_permissions_path=args.offline_aapt2_permissions,
                     apk_path=args.offline_apk,
                 ),
             ),
@@ -1193,6 +1312,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     timestamp=timestamp,
                     gradle_graph_path=args.full_gradle_graph,
                     merged_manifest_path=args.full_manifest,
+                    aapt2_permissions_path=args.full_aapt2_permissions,
                     apk_path=args.full_apk,
                 ),
             ),
