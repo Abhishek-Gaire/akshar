@@ -292,8 +292,12 @@ class TestCycloneDxSbomAndCompliance(unittest.TestCase):
                     zf.writestr("classes.dex", b"dex\n035\x00")
                     zf.writestr("lib/arm64-v8a/libfl_native.so", b"ELF")
                     zf.writestr("META-INF/androidx.core_core-ktx.version", b"1.18.0\n")
+                    zf.writestr("META-INF/androidx.lifecycle_lifecycle-common.version", b"2.9.0\n")
+                    zf.writestr("META-INF/kotlinx_coroutines_android.version", b"1.10.2\n")
+                    zf.writestr("META-INF/kotlinx_coroutines_core.version", b"1.10.2\n")
                     if include_unknown_meta_inf:
                         zf.writestr("META-INF/com.mystery_hidden-sdk.version", b"9.9.9\n")
+                        zf.writestr("META-INF/mystery_hidden_sdk.version", b"1.0.0\n")
                     zf.writestr("res/raw/aboutlibraries.json", ab_bytes if include_icu else ab_payload)
                     if include_han:
                         zf.writestr("assets/ime/languagepack/org.florisboard.hanshapebasedbasicpack/han.sqlite3", b"SQLite")
@@ -328,9 +332,44 @@ class TestCycloneDxSbomAndCompliance(unittest.TestCase):
                         "file": "core-ktx-1.18.0.aar",
                         "sha256": "a" * 64,
                         "size_bytes": 12345,
-                    }
+                    },
+                    {
+                        "coordinate": "androidx.lifecycle:lifecycle-common-jvm:2.9.0",
+                        "group": "androidx.lifecycle",
+                        "artifact": "lifecycle-common-jvm",
+                        "version": "2.9.0",
+                        "file": "lifecycle-common-jvm-2.9.0.jar",
+                        "sha256": "c" * 64,
+                        "size_bytes": 23456,
+                    },
+                    {
+                        "coordinate": "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2",
+                        "group": "org.jetbrains.kotlinx",
+                        "artifact": "kotlinx-coroutines-android",
+                        "version": "1.10.2",
+                        "file": "kotlinx-coroutines-android-1.10.2.jar",
+                        "sha256": "d" * 64,
+                        "size_bytes": 34567,
+                    },
+                    {
+                        "coordinate": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.10.2",
+                        "group": "org.jetbrains.kotlinx",
+                        "artifact": "kotlinx-coroutines-core-jvm",
+                        "version": "1.10.2",
+                        "file": "kotlinx-coroutines-core-jvm-1.10.2.jar",
+                        "sha256": "e" * 64,
+                        "size_bytes": 45678,
+                    },
                 ],
-                "dependency_graph": {"project::app": [":lib:native", "maven:androidx.core:core-ktx:1.18.0"]},
+                "dependency_graph": {
+                    "project::app": [
+                        "project::lib:native",
+                        "maven:androidx.core:core-ktx:1.18.0",
+                        "maven:androidx.lifecycle:lifecycle-common-jvm:2.9.0",
+                        "maven:org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2",
+                        "maven:org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.10.2",
+                    ]
+                },
             }
             g_off = tdir / "graph-off.json"
             g_off.write_text(json.dumps(fake_graph), encoding="utf-8")
@@ -359,6 +398,7 @@ class TestCycloneDxSbomAndCompliance(unittest.TestCase):
             self.assertTrue(any("icu4c" in e for e in errs), f"Expected stale icu4c failure: {errs}")
             self.assertTrue(any("unattributed asset" in e for e in errs), f"Expected unattributed asset failure: {errs}")
             self.assertTrue(any("com.mystery:hidden-sdk" in e for e in errs), f"Expected META-INF mismatch failure: {errs}")
+            self.assertTrue(any("mystery_hidden_sdk" in e for e in errs), f"Expected underscore META-INF mismatch failure: {errs}")
 
 
 if __name__ == "__main__":

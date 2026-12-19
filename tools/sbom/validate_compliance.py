@@ -455,6 +455,34 @@ def validate_repo_assets_and_notices(repo_root: Path) -> List[str]:
     return errors
 
 
+def _match_meta_inf_version_stem(
+    stem: str,
+    sbom_maven_coords: Set[str],
+    sbom_maven_artifacts: Set[str],
+) -> Tuple[bool, str]:
+    """Matches an APK META-INF/<stem>.version entry against resolved SBOM Maven components.
+
+    Supports both standard AndroidX/Google `<group>_<artifact>.version` naming
+    (e.g., `androidx.core_core-ktx.version`, including KMP `-jvm`/`-android` variants)
+    and artifact-only underscore naming used by JetBrains kotlinx libraries
+    (e.g., `kotlinx_coroutines_core.version` -> `kotlinx-coroutines-core-jvm`).
+    """
+    if "_" in stem:
+        prefix, rest = stem.split("_", 1)
+        if "." in prefix:
+            grp = prefix.lower()
+            art = rest.lower()
+            candidates = (f"{grp}:{art}", f"{grp}:{art}-jvm", f"{grp}:{art}-android")
+            if any(c in sbom_maven_coords for c in candidates):
+                return True, f"{prefix}:{rest}"
+            return False, f"{prefix}:{rest}"
+    hyp_art = stem.replace("_", "-").lower()
+    art_candidates = (hyp_art, f"{hyp_art}-jvm", f"{hyp_art}-android")
+    if any(a in sbom_maven_artifacts for a in art_candidates):
+        return True, hyp_art
+    return False, stem
+
+
 def validate_apk_packaging(
     apk_path: Path,
     edition: str,
@@ -548,15 +576,21 @@ def validate_apk_packaging(
                 for c in sbom.get("components", [])
                 if c.get("purl", "").startswith("pkg:maven/")
             }
+            sbom_maven_artifacts = {
+                str(c.get("name", "")).lower()
+                for c in sbom.get("components", [])
+                if c.get("purl", "").startswith("pkg:maven/")
+            }
             if sbom_maven_coords and rprops.get("akshar:dependency_source") == "gradle-resolved-runtime-classpath":
                 missing_meta_inf: List[str] = []
                 for name in sorted(names):
                     if name.startswith("META-INF/") and name.endswith(".version"):
                         stem = name[len("META-INF/") : -len(".version")]
-                        if "_" in stem:
-                            grp, art = stem.split("_", 1)
-                            if f"{grp}:{art}".lower() not in sbom_maven_coords:
-                                missing_meta_inf.append(f"{grp}:{art}")
+                        matched, label = _match_meta_inf_version_stem(
+                            stem, sbom_maven_coords, sbom_maven_artifacts
+                        )
+                        if not matched:
+                            missing_meta_inf.append(label)
                 if missing_meta_inf:
                     errors.append(
                         f"{edition} APK ships META-INF/*.version artifacts missing from SBOM: {missing_meta_inf[:10]}"
