@@ -178,6 +178,36 @@ jobs:
             --markdown-out build/benchmark/report.md
           cat build/benchmark/report.md
           cat build/benchmark/report.md >> "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY'
+          import json
+          r = json.load(open("build/benchmark/report.json", encoding="utf-8"))
+          res = r["results"]
+          rw, rs, sc, uc = res["romanized_words"], res["romanized_sentences"], res["spelling_correction"], res["unicode_composition"]
+          hw = r["system_and_hardware_metrics"]
+          summary = {
+              "rw_top1": rw.get("top1_accuracy"),
+              "rw_top3": rw.get("top3_accuracy"),
+              "rw_top5": rw.get("top5_accuracy"),
+              "rw_cer": rw.get("cer"),
+              "rw_eng_pres": rw.get("english_preservation_rate"),
+              "rw_cats": {k: v["top1_accuracy"] for k, v in rw.get("categories", {}).items()},
+              "rs_top1": rs.get("top1_accuracy"),
+              "rs_top3": rs.get("top3_accuracy"),
+              "rs_cer": rs.get("cer"),
+              "rs_wer": rs.get("wer"),
+              "sc_top1": sc.get("correction_top1_accuracy"),
+              "sc_top3": sc.get("correction_top3_accuracy"),
+              "sc_far": sc.get("false_autocorrection_rate"),
+              "uc_exact": uc.get("exact_match_rate"),
+              "next_top1": hw.get("contextual_next_word_top1"),
+              "next_top3": hw.get("contextual_next_word_top3"),
+              "cold_start_ms": hw.get("cold_start_p50_ms"),
+              "rw_p50_ms": rw.get("latency", {}).get("p50_ms"),
+              "rw_p95_ms": rw.get("latency", {}).get("p95_ms"),
+              "heap_mb": hw.get("memory_rss_mb"),
+          }
+          print("::notice title=Akshar Engine Benchmark Summary::" + json.dumps(summary, sort_keys=True))
+          PY
 
       - name: Upload Akshar Engine Benchmark Report
         uses: actions/upload-artifact@v7

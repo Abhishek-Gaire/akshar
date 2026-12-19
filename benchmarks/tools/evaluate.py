@@ -601,14 +601,15 @@ def render_markdown(report: Mapping[str, Any]) -> str:
             "",
             "## 4. Romanized Words Per-Category Breakdown",
             "",
-            "| Category | Items | Top-1 | Top-3 | CER |",
-            "| :--- | ---: | ---: | ---: | ---: |",
+            "| Category | Items | Top-1 | Top-3 | Top-5 | CER |",
+            "| :--- | ---: | ---: | ---: | ---: | ---: |",
         ])
         for cat, stats in rw["categories"].items():
             lines.append(
                 f"| `{cat}` | {stats['items']} | "
                 f"{_fmt(stats['top1_accuracy'], pct=True)} | "
                 f"{_fmt(stats['top3_accuracy'], pct=True)} | "
+                f"{_fmt(stats.get('top5_accuracy'), pct=True)} | "
                 f"{_fmt(stats['cer'])} |"
             )
 
@@ -679,6 +680,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         default=None,
         help="Optional output file path (prints to stdout when omitted)",
     )
+    parser.add_argument(
+        "--json-out",
+        type=Path,
+        default=None,
+        help="Optional path to also write JSON report",
+    )
+    parser.add_argument(
+        "--markdown-out",
+        type=Path,
+        default=None,
+        help="Optional path to also write Markdown report",
+    )
     args = parser.parse_args(argv)
 
     device_info_obj: Optional[Dict[str, Any]] = None
@@ -693,15 +706,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         device_info=device_info_obj,
     )
 
-    if args.format == "json":
-        rendered = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
-    else:
-        rendered = render_markdown(report)
+    json_rendered = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+    md_rendered = render_markdown(report)
 
+    if args.json_out is not None:
+        args.json_out.parent.mkdir(parents=True, exist_ok=True)
+        args.json_out.write_text(json_rendered, encoding="utf-8")
+    if args.markdown_out is not None:
+        args.markdown_out.parent.mkdir(parents=True, exist_ok=True)
+        args.markdown_out.write_text(md_rendered, encoding="utf-8")
+
+    rendered = json_rendered if args.format == "json" else md_rendered
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered, encoding="utf-8")
-    else:
+    elif args.json_out is None and args.markdown_out is None:
         sys.stdout.write(rendered)
     return 0
 
