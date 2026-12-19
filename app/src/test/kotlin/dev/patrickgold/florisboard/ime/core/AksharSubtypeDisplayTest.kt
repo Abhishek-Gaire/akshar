@@ -16,6 +16,7 @@
 
 package dev.patrickgold.florisboard.ime.core
 
+import dev.patrickgold.florisboard.ime.keyboard.SpaceBarMode
 import dev.patrickgold.florisboard.lib.FlorisLocale
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,6 +26,49 @@ class AksharSubtypeDisplayTest {
     @Test
     fun `flagBadge returns Nepal flag for Traditional Bakaman`() {
         assertEquals("🇳🇵", AksharSubtypeDisplay.flagBadge(AksharDefaultSubtypes.TRADITIONAL_BAKAMAN))
+    }
+
+    @Test
+    fun `flagBadge returns distinct Nepal flag with प for Preeti Half-Shift`() {
+        assertEquals("🇳🇵प", AksharSubtypeDisplay.flagBadge(AksharDefaultSubtypes.PREETI_HALF_SHIFT))
+        assertEquals(
+            AksharSubtypeDisplay.BADGE_PREETI,
+            AksharSubtypeDisplay.flagBadge(AksharDefaultSubtypes.PREETI_HALF_SHIFT),
+        )
+    }
+
+    @Test
+    fun `flagBadge is distinct across all six Akshar presets`() {
+        val badges = AksharDefaultSubtypes.ALL_KNOWN_PRESETS.map { AksharSubtypeDisplay.flagBadge(it) }
+        assertEquals(
+            AksharDefaultSubtypes.ALL_KNOWN_PRESETS.size,
+            badges.distinct().size,
+            "All 6 Akshar presets must have distinct Smartbar flag badges, got $badges",
+        )
+    }
+
+    @Test
+    fun `spaceBarWatermark returns अक्षर for Nepali layouts and uppercase AKSHAR for English`() {
+        val nepaliPresets = listOf(
+            AksharDefaultSubtypes.TRADITIONAL_BAKAMAN,
+            AksharDefaultSubtypes.PREETI_HALF_SHIFT,
+            AksharDefaultSubtypes.ROMANIZED_NEPALI,
+            AksharDefaultSubtypes.UNICODE_PHONETIC,
+            AksharDefaultSubtypes.DIRECT_NEPALI_ALPHABET,
+        )
+        for (preset in nepaliPresets) {
+            assertEquals(
+                "अक्षर",
+                AksharSubtypeDisplay.spaceBarWatermark(preset),
+                "Expected Devanagari watermark for ${preset.layoutMap.characters.componentId}",
+            )
+        }
+        assertEquals(
+            "AKSHAR",
+            AksharSubtypeDisplay.spaceBarWatermark(AksharDefaultSubtypes.ENGLISH_QWERTY),
+            "Expected uppercase AKSHAR watermark for English QWERTY",
+        )
+        assertTrue(SpaceBarMode.entries.contains(SpaceBarMode.BRAND_WATERMARK))
     }
 
     @Test

@@ -1090,6 +1090,7 @@
     <string name="enum__snygg_level__developer" comment="Enum value label">Developer</string>
     <string name="enum__snygg_level__developer__description" comment="Enum value description">All properties are shown, properties and rules are displayed as written in the stylesheet file itself.</string>
 
+    <string name="enum__space_bar_mode__brand_watermark" comment="Enum value label">Subtle Akshar brand (अक्षर / AKSHAR)</string>
     <string name="enum__space_bar_mode__nothing" comment="Enum value label">No label</string>
     <string name="enum__space_bar_mode__current_language" comment="Enum value label">Current language</string>
     <string name="enum__space_bar_mode__space_bar_key" comment="Enum value label">␣</string>
@@ -1311,5 +1312,28 @@
     <string name="akshar__swipe_action__show_subtype_picker">Show Akshar layout picker</string>
     <string name="akshar__media__pinned_emojis_name">pinned emojis</string>
     <string name="akshar__media__emoji_history_name">emoji history</string>
+    <string name="akshar__home__guide__title">Quick Guide &amp; Shortcuts</string>
+    <string name="akshar__home__guide__summary">Flag switching, Shift+Enter, ZWJ/ZWNJ, BS dates, snippets &amp; emoji search</string>
+    <string name="akshar__guide__title">Akshar Quick Guide</string>
+    <string name="akshar__guide__skip_btn">Skip</string>
+    <string name="akshar__guide__hero_title">You\'re ready to type with Akshar</string>
+    <string name="akshar__guide__hero_subtitle">Here is what each key and toolbar button does. Try them live in the typing box below.</string>
+    <string name="akshar__guide__flag_switch__title">Switch layouts &amp; keyboards</string>
+    <string name="akshar__guide__flag_switch__summary">Tap the top-right flag badge (🇳🇵 Bakaman, 🇳🇵प Preeti, 🇺🇸→🇳🇵 Romanized, 🇳🇵य Unicode Phonetic, 🇳🇵अ Alphabet, 🇺🇸 English) to switch layouts. Long-press the flag to pick or manage layouts. Long-press the Spacebar to switch to another keyboard app.</string>
+    <string name="akshar__guide__shift_enter__title">Long-press Enter = Shift+Enter</string>
+    <string name="akshar__guide__shift_enter__summary">Tap Enter normally to submit or start a new paragraph. Hold Enter to send Shift+Enter - inserts a soft line break in Word/Docs or a newline in chat apps without sending.</string>
+    <string name="akshar__guide__zwj_zwnj__title">Devanagari Joiner (ZWJ / ZWNJ)</string>
+    <string name="akshar__guide__zwj_zwnj__summary">On direct Nepali layouts, the ▸|◂ key left of Enter inserts ZWJ for half-forms like गर्‍यो. Long-press or Shift it (◂|▸) to insert ZWNJ to keep conjuncts separate (e.g. क्‌ष).</string>
+    <string name="akshar__guide__bs_date__title">Bikram Sambat (BS) Date &amp; Converter</string>
+    <string name="akshar__guide__bs_date__summary">Tap the Calendar icon in the top toolbar to insert today\'s BS date in Nepali or English with 1 tap, or convert any BS and AD date completely offline.</string>
+    <string name="akshar__guide__snippets__title">Pre-formatted Texts, Preeti &amp; Stylish</string>
+    <string name="akshar__guide__snippets__summary">Inside the Calendar utilities panel, switch tabs for ready-to-insert Nepali greetings &amp; formal templates, offline Preeti ↔ Unicode conversion, and Stylish English text.</string>
+    <string name="akshar__guide__emoji__title">Offline Nepali &amp; English Emoji Search</string>
+    <string name="akshar__guide__emoji__summary">Tap the Smiley icon on the toolbar to browse emojis and search offline in Nepali, Romanized Nepali (like \"khusi\", \"maya\", \"namaste\"), or English.</string>
+    <string name="akshar__guide__toolbar__title">More Tools in the Top Bar</string>
+    <string name="akshar__guide__toolbar__summary">Use the top bar and ··· menu for Clipboard History (with password privacy), Devanagari Handwriting, Text Editing cursor pad, One-Handed / Live Resize, and Voice Typing (Full Edition).</string>
+    <string name="akshar__guide__manage_layouts_btn">Manage Layouts</string>
+    <string name="akshar__guide__height_settings_btn">Keyboard Height</string>
+    <string name="akshar__guide__done_btn">Start Using Akshar</string>
 
 </resources>

@@ -18,6 +18,7 @@ package dev.patrickgold.florisboard.app.settings
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Gesture
@@ -105,6 +106,12 @@ fun HomeScreen() = FlorisScreen {
                 }
             }
         }*/
+        Preference(
+            icon = Icons.AutoMirrored.Filled.HelpOutline,
+            title = stringRes(R.string.akshar__home__guide__title),
+            summary = stringRes(R.string.akshar__home__guide__summary),
+            onClick = { navController.navigate(Routes.Settings.QuickGuide(fromSetup = false)) },
+        )
         Preference(
             icon = Icons.Default.Language,
             title = stringRes(R.string.settings__localization__title),

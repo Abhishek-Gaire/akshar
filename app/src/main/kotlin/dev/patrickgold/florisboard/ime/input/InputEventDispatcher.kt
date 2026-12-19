@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2022-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -93,6 +94,10 @@ class InputEventDispatcher private constructor(private val repeatableKeyCodes: I
         }
     }
 
+    private suspend fun isCurrentPressedKey(code: Int, info: PressedKeyInfo): Boolean {
+        return pressedKeys.withLock { it.get(code) === info }
+    }
+
     fun sendDown(
         data: KeyData,
         onLongPress: () -> Boolean = { false },
@@ -106,17 +111,36 @@ class InputEventDispatcher private constructor(private val repeatableKeyCodes: I
                 pressedKeyInfo.job = scope.launch {
                     val longPressDelay = determineLongPressDelay(data)
                     delay(longPressDelay)
-                    val longPressResult = withContext(Dispatchers.Main) { onLongPress() }
-                    if (longPressResult) {
-                        pressedKeyInfo.blockUp = true
-                    } else if (repeatableKeyCodes.contains(data.code)) {
+                    // Set blockUp synchronously on Dispatchers.Main inside the same turn as
+                    // onLongPress() so an immediate finger-up on Main cannot race with
+                    // Dispatchers.Default and fire a duplicate normal key-up (e.g. Enter after
+                    // Shift+Enter).
+                    val longPressResult = withContext(Dispatchers.Main) {
+                        if (!isActive || !isCurrentPressedKey(data.code, pressedKeyInfo)) {
+                            return@withContext false
+                        }
+                        onLongPress().also { blocked ->
+                            if (blocked) {
+                                pressedKeyInfo.blockUp = true
+                            }
+                        }
+                    }
+                    if (!longPressResult && repeatableKeyCodes.contains(data.code)) {
                         val repeatData = determineRepeatData(data)
                         val repeatDelay = determineRepeatDelay(repeatData)
                         while (isActive) {
-                            val onRepeatResult = withContext(Dispatchers.Main) { onRepeat() }
+                            val onRepeatResult = withContext(Dispatchers.Main) {
+                                if (!isActive || !isCurrentPressedKey(data.code, pressedKeyInfo)) {
+                                    return@withContext false
+                                }
+                                onRepeat().also { repeated ->
+                                    if (repeated) {
+                                        pressedKeyInfo.blockUp = true
+                                    }
+                                }
+                            }
                             if (onRepeatResult) {
                                 keyEventReceiver?.onInputKeyRepeat(repeatData)
-                                pressedKeyInfo.blockUp = true
                             }
                             delay(repeatDelay)
                         }
@@ -227,7 +251,7 @@ class InputEventDispatcher private constructor(private val repeatableKeyCodes: I
     data class PressedKeyInfo(
         val eventTimeDown: Long,
         var job: Job? = null,
-        var blockUp: Boolean = false,
+        @Volatile var blockUp: Boolean = false,
     ) {
         fun cancelJobs() {
             job?.cancel()

@@ -16,10 +16,13 @@
 
 package dev.patrickgold.florisboard.ime.keyboard
 
+import dev.patrickgold.florisboard.ime.input.InputEventDispatcher
 import dev.patrickgold.florisboard.ime.popup.ExceptionsForKeyCodes
 import dev.patrickgold.florisboard.ime.text.key.KeyCode
 import dev.patrickgold.florisboard.ime.text.key.KeyType
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
+import dev.patrickgold.florisboard.ime.text.keyboard.shouldCancelTouchUpAfterLongPress
+import dev.patrickgold.florisboard.ime.text.keyboard.shouldIgnoreTouchMoveAfterLongPress
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -50,5 +53,41 @@ class AksharEnterLongPressTest {
             KeyCode.ENTER in ExceptionsForKeyCodes,
             "KeyCode.ENTER must not be in ExceptionsForKeyCodes so long-press Enter directly dispatches Shift+Enter",
         )
+    }
+
+    @Test
+    fun `long-press Enter cancels finger-up and ignores thumb drift so regular Enter never double-fires`() {
+        assertTrue(
+            shouldCancelTouchUpAfterLongPress(isUpBlocked = true, isShowingExtendedPopup = false),
+            "Finger lift after direct Shift+Enter long-press must cancel Enter instead of firing key-up",
+        )
+        assertTrue(
+            shouldIgnoreTouchMoveAfterLongPress(isUpBlocked = true, isShowingExtendedPopup = false),
+            "Thumb drift after Shift+Enter long-press must not cancel and re-press Enter",
+        )
+        assertFalse(
+            shouldCancelTouchUpAfterLongPress(isUpBlocked = false, isShowingExtendedPopup = false),
+            "Normal tap on Enter (not blocked by long-press) must dispatch regular Enter normally",
+        )
+        assertFalse(
+            shouldIgnoreTouchMoveAfterLongPress(isUpBlocked = false, isShowingExtendedPopup = false),
+            "Normal touch move before long-press must remain enabled",
+        )
+        assertFalse(
+            shouldCancelTouchUpAfterLongPress(isUpBlocked = true, isShowingExtendedPopup = true),
+            "Character keys with an open extended popup must still commit the selected popup key on finger lift",
+        )
+        assertFalse(
+            shouldIgnoreTouchMoveAfterLongPress(isUpBlocked = true, isShowingExtendedPopup = true),
+            "Extended popup drag selection must still track finger movement",
+        )
+    }
+
+    @Test
+    fun `PressedKeyInfo blockUp defaults false and marks up blocked immediately`() {
+        val info = InputEventDispatcher.PressedKeyInfo(eventTimeDown = 1234L)
+        assertFalse(info.blockUp)
+        info.blockUp = true
+        assertTrue(info.blockUp)
     }
 }

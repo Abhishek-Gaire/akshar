@@ -1081,6 +1081,7 @@
     <string name="enum__snygg_level__developer">विकासकर्ता</string>
     <string name="enum__snygg_level__developer__description">सबै गुणहरू देखाइन्छन्, गुण र नियमहरू स्टाइलसिट फाइलमा लेखिएझैँ हुबहु देखाइन्छन्।</string>
 
+    <string name="enum__space_bar_mode__brand_watermark">सूक्ष्म अक्षर ब्रान्ड (अक्षर / AKSHAR)</string>
     <string name="enum__space_bar_mode__nothing">लेबल नदेखाउने</string>
     <string name="enum__space_bar_mode__current_language">हालको भाषा</string>
     <string name="enum__space_bar_mode__space_bar_key">␣</string>
@@ -1293,5 +1294,28 @@
     <string name="akshar__swipe_action__show_subtype_picker">अक्षर लेआउट छनोटकर्ता देखाउनुहोस्</string>
     <string name="akshar__media__pinned_emojis_name">पिन गरिएका इमोजीहरू</string>
     <string name="akshar__media__emoji_history_name">इमोजी इतिहास</string>
+    <string name="akshar__home__guide__title">द्रुत गाइड र सर्टकटहरू</string>
+    <string name="akshar__home__guide__summary">झन्डा स्विच, Shift+Enter, ZWJ/ZWNJ, वि.सं. मिति, स्निपेट र इमोजी खोज</string>
+    <string name="akshar__guide__title">अक्षर द्रुत गाइड</string>
+    <string name="akshar__guide__skip_btn">छोड्नुहोस्</string>
+    <string name="akshar__guide__hero_title">तपाईं अक्षरबाट टाइप गर्न तयार हुनुहुन्छ</string>
+    <string name="akshar__guide__hero_subtitle">प्रत्येक कुञ्जी र उपकरणपट्टी बटनले के गर्छ यहाँ हेर्नुहोस्। तलको टाइपिङ बक्समा प्रत्यक्ष अभ्यास गर्नुहोस्।</string>
+    <string name="akshar__guide__flag_switch__title">लेआउट र किबोर्ड बदल्नुहोस्</string>
+    <string name="akshar__guide__flag_switch__summary">लेआउट बदल्न माथि दायाँको झन्डा बटन (🇳🇵 बकमान, 🇳🇵प प्रीति, 🇺🇸→🇳🇵 रोमनाइज्ड, 🇳🇵य युनिकोड ध्वन्यात्मक, 🇳🇵अ वर्णमाला, 🇺🇸 अङ्ग्रेजी) ट्याप गर्नुहोस्। लेआउट छान्न वा व्यवस्थापन गर्न झन्डा लामो थिच्नुहोस्। अर्को किबोर्ड एप छान्न स्पेसबार लामो थिच्नुहोस्।</string>
+    <string name="akshar__guide__shift_enter__title">Enter लामो थिच्दा = Shift+Enter</string>
+    <string name="akshar__guide__shift_enter__summary">सामान्य Enter थिच्दा सन्देश पठाउने वा नयाँ अनुच्छेद सुरु हुन्छ। Enter लामो थिच्दा Shift+Enter जान्छ - Word/Docs मा नरम लाइन ब्रेक वा च्याट एपमा सन्देश नपठाई नयाँ पङ्क्ति थप्छ।</string>
+    <string name="akshar__guide__zwj_zwnj__title">देवनागरी संयोजक (ZWJ / ZWNJ)</string>
+    <string name="akshar__guide__zwj_zwnj__summary">प्रत्यक्ष नेपाली लेआउटमा Enter को बायाँ रहेको ▸|◂ कुञ्जीले गर्‍यो जस्ता आधा रूपका लागि ZWJ थप्छ। लामो थिच्दा वा Shift गर्दा (◂|▸) संयुक्त अक्षर छुट्ट्याउन ZWNJ (जस्तै क्‌ष) थप्छ।</string>
+    <string name="akshar__guide__bs_date__title">विक्रम संवत् (वि.सं.) मिति र रूपान्तरक</string>
+    <string name="akshar__guide__bs_date__summary">माथिल्लो उपकरणपट्टीको पात्रो (Calendar) आइकन ट्याप गरी आजको वि.सं. मिति नेपाली वा अङ्ग्रेजीमा १ ट्यापमै थप्नुहोस्, वा कुनै पनि वि.सं. र इ.सं. मिति अफलाइन रूपान्तरण गर्नुहोस्।</string>
+    <string name="akshar__guide__snippets__title">तयारी पाठ, प्रीति रूपान्तरक र स्टाइलिस</string>
+    <string name="akshar__guide__snippets__summary">पात्रो उपकरण प्यानलभित्र ट्याब बदलेर तयारी नेपाली अभिवादन र औपचारिक ढाँचा, अफलाइन प्रीति ↔ युनिकोड रूपान्तरण र स्टाइलिस अङ्ग्रेजी पाठ प्रयोग गर्नुहोस्।</string>
+    <string name="akshar__guide__emoji__title">अफलाइन नेपाली र अङ्ग्रेजी इमोजी खोज</string>
+    <string name="akshar__guide__emoji__summary">उपकरणपट्टीको मुस्कान (Smiley) आइकन ट्याप गरी इमोजी हेर्नुहोस् र नेपाली, रोमनाइज्ड नेपाली (जस्तै \"khusi\", \"maya\", \"namaste\") वा अङ्ग्रेजीमा अफलाइन खोज्नुहोस्।</string>
+    <string name="akshar__guide__toolbar__title">माथिल्लो पट्टीका थप उपकरणहरू</string>
+    <string name="akshar__guide__toolbar__summary">क्लिपबोर्ड इतिहास (पासवर्ड सुरक्षासहित), देवनागरी हस्तलेखन, पाठ सम्पादन कर्सर प्याड, एक-हाते / प्रत्यक्ष आकार परिवर्तन र आवाज टाइपिङ (Full संस्करण) का लागि माथिल्लो पट्टी र ··· मेनु प्रयोग गर्नुहोस्।</string>
+    <string name="akshar__guide__manage_layouts_btn">लेआउट व्यवस्थापन</string>
+    <string name="akshar__guide__height_settings_btn">किबोर्ड उचाइ</string>
+    <string name="akshar__guide__done_btn">अक्षर प्रयोग सुरु गर्नुहोस्</string>
 
 </resources>

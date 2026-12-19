@@ -520,6 +520,10 @@ private val ENUM_DISPLAY_ENTRIES = mapOf<Pair<KClass<*>, String>, @Composable ()
     SpaceBarMode::class to DEFAULT to {
         listPrefEntries {
             entry(
+                key = SpaceBarMode.BRAND_WATERMARK,
+                label = stringRes(R.string.enum__space_bar_mode__brand_watermark),
+            )
+            entry(
                 key = SpaceBarMode.NOTHING,
                 label = stringRes(R.string.enum__space_bar_mode__nothing),
             )

@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Post-Setup Quick Guide, Subtle Spacebar Branding & Long-Press Enter Fix
+- **Interactive Post-Setup Quick Guide (`AksharGuideScreen`, `SetupScreen`, `HomeScreen`, `Routes`):**
+  - Automatically displays a guided keyboard tour with a live **"Try out your setup"** preview box right after completing setup (and re-openable anytime from **Settings Home -> Quick Guide & Shortcuts**).
+  - Covers Flag layout switching & long-press Spacebar keyboard switching, long-press Enter (`Shift+Enter`), Devanagari `▸|◂` ZWJ / `◂|▸` ZWNJ key, Bikram Sambat (BS) date & offline converter, pre-formatted snippets/Preeti/Stylish utilities, offline Nepali/Romanized/English emoji search, and Smartbar toolbar tools, localized in both English and Nepali (`AksharGuideTopicsTest`).
+- **Whisper-Subtle Spacebar Watermark & Distinct Preeti Badge (`SpaceBarMode`, `AksharSubtypeDisplay`, `TextKeyboardLayout`, `AppPrefs`):**
+  - Replaced verbose layout strings on the Spacebar with a barely-visible (`alpha = 0.28f`) **`अक्षर`** watermark on Nepali layouts and uppercase **`AKSHAR`** on English/Latin layouts as the new default `SpaceBarMode.BRAND_WATERMARK` (with `No label`, `Current language`, and `␣` still selectable in **Settings -> Keyboard**).
+  - Gave Preeti Half-Shift its own distinct Smartbar flag badge **`🇳🇵प`** so all 6 Akshar layouts are distinguishable from the flag button alone (`AksharSubtypeDisplayTest`).
+- **Fixed Long-Press Enter Double-Firing (`Shift+Enter` + Regular `Enter`) (`InputEventDispatcher`, `TextKeyboardLayout`):**
+  - Fixed a race condition where `PressedKeyInfo.blockUp` was set asynchronously on `Dispatchers.Default` (without `@Volatile`) after `withContext(Dispatchers.Main) { onLongPress() }`, allowing finger release right after the long-press haptic buzz to cancel the job before `blockUp` was set and fire regular `Enter` after `Shift+Enter`.
+  - Marked `PressedKeyInfo.blockUp` `@Volatile`, set it synchronously inside `Dispatchers.Main` (and before dispatching `SHIFT_ENTER`), guarded `onTouchMoveInternal` against canceling and re-pressing Enter on slight thumb drift after long-press completes, and ensured `onTouchUpInternal` cancels blocked long-press keys even when `computedData` recomputes (`AksharEnterLongPressTest`).
+
 ---
 
 ## [0.5.0-alpha.1] - 2026-12-19

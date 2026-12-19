@@ -63,6 +63,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -391,16 +392,36 @@ private fun TextKeyButton(
         val isTelPadKey = key.computedData.type == KeyType.NUMERIC && evaluator.keyboard.mode == KeyboardMode.PHONE
         key.label?.let { label ->
             var customLabel = label
-            if (key.computedData.code == KeyCode.SPACE) {
+            var isSubtleBrandWatermark = false
+            if (key.computedData.code == KeyCode.SPACE || key.computedData.code == KeyCode.CJK_SPACE) {
                 val prefs by FlorisPreferenceStore
                 val spaceBarMode by prefs.keyboard.spaceBarMode.collectAsState()
                 when (spaceBarMode) {
                     SpaceBarMode.NOTHING -> return@let
+                    SpaceBarMode.BRAND_WATERMARK -> {
+                        customLabel = AksharSubtypeDisplay.spaceBarWatermark(evaluator.subtype)
+                        isSubtleBrandWatermark = true
+                    }
                     SpaceBarMode.CURRENT_LANGUAGE -> {}
                     SpaceBarMode.SPACE_BAR_KEY -> customLabel = "␣"
                 }
             }
-            if (key.computedData.code == KeyCode.LANGUAGE_SWITCH || isNepaliJoinerKey) {
+            if (isSubtleBrandWatermark) {
+                val isLatinWatermark = customLabel == AksharSubtypeDisplay.SPACE_WATERMARK_LATIN
+                Text(
+                    modifier = Modifier
+                        .wrapContentSize()
+                        .padding(horizontal = 4.dp)
+                        .align(Alignment.Center),
+                    text = customLabel,
+                    color = LocalContentColor.current.copy(alpha = 0.28f),
+                    fontSize = if (isLatinWatermark) 11.sp else 13.sp,
+                    letterSpacing = if (isLatinWatermark) 2.5.sp else 0.5.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            } else if (key.computedData.code == KeyCode.LANGUAGE_SWITCH || isNepaliJoinerKey) {
                 val badgeFontSize = when {
                     isNepaliJoinerKey -> 15.sp
                     customLabel.contains("\u2192") -> 11.sp
@@ -666,6 +687,9 @@ private class TextKeyboardLayoutController(
                             false
                         }
                         KeyCode.ENTER -> {
+                            // Mark up blocked immediately before dispatching Shift+Enter so no
+                            // synchronous or subsequent touch-up on Main can fire regular Enter.
+                            pointer.pressedKeyInfo?.blockUp = true
                             if (inputEventDispatcher.isUninterruptedEventSequence(key.computedData)) {
                                 inputEventDispatcher.sendDownUp(TextKeyData.SHIFT_ENTER)
                                 inputFeedbackController?.keyLongPress(key.computedData)
@@ -721,6 +745,14 @@ private class TextKeyboardLayoutController(
                     onTouchCancelInternal(event, pointer)
                     onTouchDownInternal(event, pointer)
                 }
+            } else if (shouldIgnoreTouchMoveAfterLongPress(
+                    isUpBlocked = pointer.pressedKeyInfo?.blockUp == true,
+                    isShowingExtendedPopup = popupUiController.isShowingExtendedPopup,
+                )
+            ) {
+                // Direct long-press action (e.g. Shift+Enter) or repeat already consumed this
+                // touch. Ignore slight thumb movement before finger release so we do not cancel
+                // and re-press the key (or an adjacent key), which would fire regular Enter.
             } else {
                 if ((event.getX(pointer.index) < activeKey.visibleBounds.left - 0.1f * activeKey.visibleBounds.width)
                     || (event.getX(pointer.index) > activeKey.visibleBounds.right + 0.1f * activeKey.visibleBounds.width)
@@ -736,6 +768,7 @@ private class TextKeyboardLayoutController(
 
     private fun onTouchUpInternal(event: MotionEvent, pointer: TouchPointer) {
         flogDebug(LogTopic.TEXT_KEYBOARD_VIEW) { "pointer=$pointer" }
+        val isUpBlocked = pointer.pressedKeyInfo?.blockUp == true
         pointer.pressedKeyInfo?.cancelJobs()
         pointer.pressedKeyInfo = null
 
@@ -748,26 +781,34 @@ private class TextKeyboardLayoutController(
         val activeKey = pointer.activeKey
         if (initialKey != null && activeKey != null) {
             activeKey.isPressed = false
+            val shouldCancelOnUp = shouldCancelTouchUpAfterLongPress(
+                isUpBlocked = isUpBlocked,
+                isShowingExtendedPopup = popupUiController.isShowingExtendedPopup,
+            )
             if (popupUiController.isSuitableForPopups(activeKey)) {
-                val retData = popupUiController.getActiveKeyData(activeKey)
-                if (retData != null && !pointer.hasTriggeredGestureMove) {
-                    if (retData == activeKey.computedData) {
-                        if (activeKey.computedData != activeKey.computedDataOnDown) {
-                            inputEventDispatcher.sendCancel(activeKey.computedDataOnDown)
-                            inputEventDispatcher.sendDownUp(activeKey.computedData)
+                if (shouldCancelOnUp) {
+                    inputEventDispatcher.sendCancel(activeKey.computedDataOnDown)
+                } else {
+                    val retData = popupUiController.getActiveKeyData(activeKey)
+                    if (retData != null && !pointer.hasTriggeredGestureMove) {
+                        if (retData == activeKey.computedData) {
+                            if (activeKey.computedData != activeKey.computedDataOnDown) {
+                                inputEventDispatcher.sendCancel(activeKey.computedDataOnDown)
+                                inputEventDispatcher.sendDownUp(activeKey.computedData)
+                            } else {
+                                inputEventDispatcher.sendUp(activeKey.computedDataOnDown)
+                            }
                         } else {
-                            inputEventDispatcher.sendUp(activeKey.computedDataOnDown)
+                            inputEventDispatcher.sendCancel(activeKey.computedDataOnDown)
+                            inputEventDispatcher.sendDownUp(retData)
                         }
                     } else {
                         inputEventDispatcher.sendCancel(activeKey.computedDataOnDown)
-                        inputEventDispatcher.sendDownUp(retData)
                     }
-                } else {
-                    inputEventDispatcher.sendCancel(activeKey.computedDataOnDown)
                 }
                 popupUiController.hide()
             } else {
-                if (pointer.hasTriggeredGestureMove) {
+                if (pointer.hasTriggeredGestureMove || shouldCancelOnUp) {
                     inputEventDispatcher.sendCancel(activeKey.computedDataOnDown)
                 } else {
                     if (activeKey.computedData != activeKey.computedDataOnDown) {
@@ -1096,3 +1137,21 @@ private class TextKeyboardLayoutController(
         }
     }
 }
+
+/**
+ * Returns true when touch-move drift after a completed long-press or repeat action must be ignored
+ * so the controller does not cancel and re-press the key (or an adjacent key) before finger lift.
+ */
+internal fun shouldIgnoreTouchMoveAfterLongPress(
+    isUpBlocked: Boolean,
+    isShowingExtendedPopup: Boolean,
+): Boolean = isUpBlocked && !isShowingExtendedPopup
+
+/**
+ * Returns true when finger release must cancel the down key rather than dispatching key-up or
+ * re-firing a recomputed key (preventing e.g. regular Enter from firing after Shift+Enter).
+ */
+internal fun shouldCancelTouchUpAfterLongPress(
+    isUpBlocked: Boolean,
+    isShowingExtendedPopup: Boolean,
+): Boolean = isUpBlocked && !isShowingExtendedPopup

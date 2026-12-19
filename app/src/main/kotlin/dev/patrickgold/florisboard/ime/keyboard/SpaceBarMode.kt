@@ -18,6 +18,7 @@ package dev.patrickgold.florisboard.ime.keyboard
 
 enum class SpaceBarMode {
     NOTHING,
+    BRAND_WATERMARK,
     CURRENT_LANGUAGE,
     SPACE_BAR_KEY;
 }

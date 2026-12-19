@@ -21,7 +21,8 @@ import dev.patrickgold.florisboard.lib.FlorisLocale
 /**
  * Computes Akshar's visual flag/mode badges and clear human-readable labels for each keyboard
  * subtype so users can immediately distinguish:
- * - Traditional Nepali Bakaman / Preeti (`🇳🇵`)
+ * - Traditional Nepali Bakaman (`🇳🇵`)
+ * - Preeti Half-Shift (`🇳🇵प`)
  * - Romanized Nepali (`🇺🇸→🇳🇵`)
  * - Nepali Unicode Phonetic (`🇳🇵य`)
  * - Direct Nepali Alphabet (`🇳🇵अ`)
@@ -30,23 +31,40 @@ import dev.patrickgold.florisboard.lib.FlorisLocale
 object AksharSubtypeDisplay {
     const val FLAG_NEPAL = "\uD83C\uDDF3\uD83C\uDDF5"       // 🇳🇵
     const val FLAG_US = "\uD83C\uDDFA\uD83C\uDDF8"          // 🇺🇸
+    const val BADGE_PREETI = "${FLAG_NEPAL}प"                // 🇳🇵प
     const val BADGE_ROMANIZED = "$FLAG_US\u2192$FLAG_NEPAL" // 🇺🇸→🇳🇵
     const val BADGE_UNICODE_PHONETIC = "${FLAG_NEPAL}य"     // 🇳🇵य
     const val BADGE_ALPHABET = "${FLAG_NEPAL}अ"             // 🇳🇵अ
 
+    const val SPACE_WATERMARK_NEPALI = "अक्षर"
+    const val SPACE_WATERMARK_LATIN = "AKSHAR"
+
     /**
-     * Compact flag/mode badge rendered on the bottom-row Language Switch key
+     * Compact flag/mode badge rendered on the Smartbar Language Switch button
      * (replacing the generic monochrome globe icon).
      */
     fun flagBadge(subtype: Subtype): String {
         val layoutId = subtype.layoutMap.characters.componentId
         return when (layoutId) {
-            "nepali_bakaman", "nepali_bakaman_preeti" -> FLAG_NEPAL
+            "nepali_bakaman" -> FLAG_NEPAL
+            "nepali_bakaman_preeti" -> BADGE_PREETI
             "nepali_romanized" -> BADGE_ROMANIZED
             "nepali_unicode_phonetic" -> BADGE_UNICODE_PHONETIC
             "nepali_alphabet" -> BADGE_ALPHABET
             else -> flagForLocale(subtype.primaryLocale)
         }
+    }
+
+    /**
+     * Whisper-subtle Spacebar brand watermark: "अक्षर" on Nepali layouts and uppercase "AKSHAR"
+     * on English/Latin layouts, keeping the Spacebar clean while the Smartbar flag button shows
+     * the exact active keyboard mode.
+     */
+    fun spaceBarWatermark(subtype: Subtype): String {
+        val layoutId = subtype.layoutMap.characters.componentId
+        val isNepali = layoutId.startsWith("nepali_") ||
+            subtype.primaryLocale.language.equals("ne", ignoreCase = true)
+        return if (isNepali) SPACE_WATERMARK_NEPALI else SPACE_WATERMARK_LATIN
     }
 
     /**
@@ -87,7 +105,7 @@ object AksharSubtypeDisplay {
         val layoutId = subtype.layoutMap.characters.componentId
         return when (layoutId) {
             "nepali_bakaman" -> "$FLAG_NEPAL नेपाली - बकमान (Traditional Bakaman)"
-            "nepali_bakaman_preeti" -> "$FLAG_NEPAL नेपाली - प्रीति/बकमान (Preeti Half-Shift)"
+            "nepali_bakaman_preeti" -> "$BADGE_PREETI नेपाली - प्रीति/बकमान (Preeti Half-Shift)"
             "nepali_romanized" -> "$BADGE_ROMANIZED नेपाली - Romanized (English → Nepali)"
             "nepali_unicode_phonetic" -> "$BADGE_UNICODE_PHONETIC नेपाली - युनिकोड ध्वन्यात्मक (Unicode Phonetic)"
             "nepali_alphabet" -> "$BADGE_ALPHABET नेपाली - वर्णमाला (Direct Alphabet)"
