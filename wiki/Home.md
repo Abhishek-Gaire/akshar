@@ -24,11 +24,11 @@ Welcome to the official wiki of **Akshar (अक्षर)** - an independent, c
 | **Application ID** | `org.akshar.keyboard` (`.debug` suffix on debug builds) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **Android Support** | Android 8.0+ (`minSdk` `26`, `targetSdk` `36`, `compileSdk` `36`) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **Strict Offline Permissions** | Zero `INTERNET`, zero `RECORD_AUDIO` (`2` manifest permissions) | [`app/src/main/AndroidManifest.xml`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/AndroidManifest.xml) |
-| **Bundled Open Dictionaries** | 50,000 Nepali words (LGPL-2.1) + 58,000 English words (SCOWL Permissive), provisional frequencies | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
+| **Bundled Offline Dictionaries** | 136,940 Nepali words (50,000 MPP LGPL-2.1 base + extended headwords, Leipzig CC-BY-4.0 frequencies) + 58,000 English words (SCOWL Permissive) | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
 | **Shared KMP Engine API** | 21 public declarations (`JVM` + `NepaliLinguisticsKit` XCFramework) | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
 | **Benchmark Seed Suite** | 215 provisional seed items (target: 5,000) | [`benchmarks/datasets/MANIFEST.json`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/datasets/MANIFEST.json) |
-| **Automated Test Suites** | 45 test files (395 test cases across KMP, Android, Python, Website) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
-| **Source Snapshot** | Commit `3befc7f4` (2026-12-19) | [3befc7f4](https://github.com/Rajsitaula/akshar/commit/3befc7f428a70678b10d1314b549bc9816a5c2cc) |
+| **Automated Test Suites** | 45 test files (397 test cases across KMP, Android, Python, Website) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **Source Snapshot** | Commit `984e7a4d` (2026-12-19) | [984e7a4d](https://github.com/Rajsitaula/akshar/commit/984e7a4dceac0716abe70e8c60c21e9da07fea07) |
 <!-- AKSHAR:GENERATED:END id="home-status" -->
 
 ---

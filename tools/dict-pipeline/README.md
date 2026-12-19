@@ -125,7 +125,13 @@ python3 tools/dict-pipeline/process_vocabulary.py \
   - `single_words.txt`, `compounds.txt`, `multi_word_expressions.txt`, `rejected.tsv`, `processing_report.json`, `processing_report.md`, and `PROVENANCE_TEMPLATE.json` (`"redistribution_confirmed": false` by default).
 
 ### Compiling & Verifying Compact `AKD1` v1 Binary Lexicons (`.akd`)
-`build_dictionaries.py` automatically compiles `app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.akd` strictly from verified LGPL-2.1 MPP data (`akshar_ne_v1.tsv`). To compile or verify a standalone/local evaluation `.akd` (kept strictly inside gitignored `local-datasets/` unless redistribution rights are confirmed):
+`build_dictionaries.py` compiles `app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.akd` (`136,940` Nepali words, `8,324` MWE/bigram heads) by merging the `50,000`-word MPP `LGPL-2.1` base (`akshar_ne_v1.tsv`) with the normalized headword-only sources and Leipzig `nep_news_2020_100K` (`CC-BY-4.0`) aggregate frequency/bigram tables under `tools/dict-pipeline/sources/nepali_extended/` (see `sources/nepali_extended/README.md` for concise provenance). To rebuild only `akshar_ne_v1.akd` offline from committed sources:
+
+```bash
+python3 tools/dict-pipeline/build_dictionaries.py --rebuild-akd-only
+```
+
+To compile or verify a standalone local `.akd` overlay:
 
 ```bash
 python3 tools/dict-pipeline/akd_compiler.py \
@@ -133,12 +139,13 @@ python3 tools/dict-pipeline/akd_compiler.py \
   --extra-words local-datasets/my-dataset/single_words.txt \
   --extra-compounds local-datasets/my-dataset/compounds.txt \
   --extra-mwes local-datasets/my-dataset/multi_word_expressions.txt \
+  --corpus-freq tools/dict-pipeline/sources/nepali_extended/leipzig_nep_news_2020_100k_freq.tsv.gz \
   --output local-datasets/my-dataset/akshar_ne_local.akd \
   --verify
 ```
 
-- **No invented frequencies:** Unranked extended headwords receive a uniform neutral baseline weight (`35`) with `FLAG_EXTENDED_VOCABULARY` (`bit 2 = 4`) and optional `FLAG_COMPOUND` (`bit 3 = 8`), while verified base frequency entries keep their calibrated weights.
-- **Local-only Android build overlay (optional):** Pass `-Pakshar.localNepaliAkd=/abs/path/to/local.akd` to Gradle to bundle a private local overlay (`ime/dict/ne_NP/akshar_ne_local.akd`) without modifying `src/main/assets/` or committing unconfirmed data to Git.
+- **Empirical calibration with conservative fallback:** Words attested at threshold in Leipzig `nep_news_2020_100K` (`count >= 5`, or `>= 20` for 1-2 character extended headwords) receive empirical log-scaled frequencies (`1..1000`); unattested extended headwords keep a uniform neutral baseline weight (`35`) with `FLAG_EXTENDED_VOCABULARY` (`bit 2 = 4`) and optional `FLAG_COMPOUND` (`bit 3 = 8`).
+- **Local-only Android build overlay (optional):** Pass `-Pakshar.localNepaliAkd=/abs/path/to/local.akd` to Gradle to bundle a private local overlay (`ime/dict/ne_NP/akshar_ne_local.akd`) without modifying `src/main/assets/`.
 
 ### `PROVENANCE.json` (in `ne_NP/` and `en_US/`)
-Records upstream URLs, raw input SHA-256 hashes, output SHA-256 hashes (including `akshar_ne_v1.akd` CRC-32 and byte sizes), word-count breakdowns (`unique_valid_roots`, `affix_expanded_words`, `total_words`), license metadata, attribution notices, and `"provisional_frequencies": true`.
+Records upstream URLs, raw input SHA-256 hashes, output SHA-256 hashes (including `akshar_ne_v1.akd` CRC-32, byte sizes, and component counts), license metadata, attribution notices, and separate project-owner integration decision records.

@@ -68,6 +68,41 @@ class AksharBinaryLexicon private constructor(
 
     val byteSize: Int get() = bytes.size
 
+    /**
+     * Compact O(1) lookup table packing `(freq shl 8) or flags` per `wordId` (`4 * wordCount` bytes,
+     * ~0.52 MB for 136k entries). Built lazily on first posting/prefix query in a single linear pass
+     * so posting-list ranking avoids repeated front-coded block decoding.
+     */
+    private val wordMetaTable: IntArray by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        buildWordMetaTable()
+    }
+
+    private fun buildWordMetaTable(): IntArray {
+        val table = IntArray(wordCount)
+        val blockCount = wordBlockOffsets.size
+        var id = 0
+        for (b in 0 until blockCount) {
+            var pos = wordDataStart + wordBlockOffsets[b]
+            val entriesInBlock = minOf(blockSize, wordCount - b * blockSize)
+            for (j in 0 until entriesInBlock) {
+                if (j == 0) {
+                    val p = readUVarintPacked(bytes, pos)
+                    pos = unpackedPos(p) + unpackedValue(p)
+                } else {
+                    val pShared = readUVarintPacked(bytes, pos)
+                    pos = unpackedPos(pShared)
+                    val pSuf = readUVarintPacked(bytes, pos)
+                    pos = unpackedPos(pSuf) + unpackedValue(pSuf)
+                }
+                val freq = readUInt16BE(bytes, pos).coerceIn(1, AksharDictionaryLoader.MAX_FREQUENCY)
+                val flags = bytes[pos + 2].toInt() and 0xFF
+                pos += 3
+                table[id++] = (freq shl 8) or flags
+            }
+        }
+        return table
+    }
+
     /** `true` when [word] (canonical Devanagari) is present in the binary word table. */
     operator fun contains(word: String): Boolean = wordId(word) >= 0
 
@@ -238,7 +273,7 @@ class AksharBinaryLexicon private constructor(
         if (looseKeyPrefix.isEmpty() || limit <= 0 || sec.keyCount == 0) return emptyList()
         val prefixUtf8 = looseKeyPrefix.encodeToByteArray()
         val startBlock = findFirstPrefixBlock(sec.dataStart, sec.blockOffsets, prefixUtf8)
-        val seenIds = HashSet<Int>()
+        val metaTable = wordMetaTable
         val bestMeta = ArrayList<WordMeta>(minOf(limit, 64))
         var buf = ByteArray(64)
         val blockCount = sec.blockOffsets.size
@@ -294,10 +329,29 @@ class AksharBinaryLexicon private constructor(
                     val delta = unpackedValue(pd)
                     pos = unpackedPos(pd)
                     wordId = if (pIdx == 0) delta else wordId + delta
-                    if (wordId in 0 until wordCount && seenIds.add(wordId)) {
-                        val packed = readWordMetaPacked(wordId)
-                        val meta = WordMeta(wordId, unpackMetaFreq(packed), unpackMetaFlags(packed))
-                        insertRankedMeta(bestMeta, meta, limit)
+                    if (wordId in 0 until wordCount) {
+                        val packed = metaTable[wordId]
+                        val freq = packed ushr 8
+                        val flags = packed and 0xFF
+                        val candExt = (flags and DictionaryRow.FLAG_EXTENDED_VOCABULARY) != 0
+                        if (bestMeta.size >= limit) {
+                            val worst = bestMeta[limit - 1]
+                            if (candExt && !worst.isExtendedVocabulary) continue
+                            if (candExt == worst.isExtendedVocabulary) {
+                                if (freq < worst.frequency) continue
+                                if (freq == worst.frequency && wordId >= worst.wordId) continue
+                            }
+                        }
+                        var duplicate = false
+                        for (k in 0 until bestMeta.size) {
+                            if (bestMeta[k].wordId == wordId) {
+                                duplicate = true
+                                break
+                            }
+                        }
+                        if (!duplicate) {
+                            insertRankedMeta(bestMeta, WordMeta(wordId, freq, flags), limit)
+                        }
                     }
                 }
             }
@@ -487,15 +541,26 @@ class AksharBinaryLexicon private constructor(
                 if (postingCount == 0) return emptyList()
                 val bestMeta = ArrayList<WordMeta>(minOf(postingCount, limit))
                 var wordId = 0
+                val metaTable = wordMetaTable
                 for (pIdx in 0 until postingCount) {
                     val pd = readUVarintPacked(bytes, pos)
                     val delta = unpackedValue(pd)
                     pos = unpackedPos(pd)
                     wordId = if (pIdx == 0) delta else wordId + delta
                     if (wordId in 0 until wordCount) {
-                        val packed = readWordMetaPacked(wordId)
-                        val meta = WordMeta(wordId, unpackMetaFreq(packed), unpackMetaFlags(packed))
-                        insertRankedMeta(bestMeta, meta, limit)
+                        val packed = metaTable[wordId]
+                        val freq = packed ushr 8
+                        val flags = packed and 0xFF
+                        val candExt = (flags and DictionaryRow.FLAG_EXTENDED_VOCABULARY) != 0
+                        if (bestMeta.size >= limit) {
+                            val worst = bestMeta[limit - 1]
+                            if (candExt && !worst.isExtendedVocabulary) continue
+                            if (candExt == worst.isExtendedVocabulary) {
+                                if (freq < worst.frequency) continue
+                                if (freq == worst.frequency && wordId >= worst.wordId) continue
+                            }
+                        }
+                        insertRankedMeta(bestMeta, WordMeta(wordId, freq, flags), limit)
                     }
                 }
                 return bestMeta.map { entryAt(it.wordId) }
@@ -555,30 +620,8 @@ class AksharBinaryLexicon private constructor(
         return compareUtf8(bytes, strStart, len, queryUtf8, 0, queryUtf8.size)
     }
 
-    /** Reads `(freq, flags)` for [wordId] without allocating or copying UTF-8 bytes. */
-    private fun readWordMetaPacked(wordId: Int): Long {
-        val blockIdx = wordId / blockSize
-        val targetJ = wordId % blockSize
-        var pos = wordDataStart + wordBlockOffsets[blockIdx]
-        for (j in 0..targetJ) {
-            if (j == 0) {
-                val p = readUVarintPacked(bytes, pos)
-                pos = unpackedPos(p) + unpackedValue(p)
-            } else {
-                val pShared = readUVarintPacked(bytes, pos)
-                pos = unpackedPos(pShared)
-                val pSuf = readUVarintPacked(bytes, pos)
-                pos = unpackedPos(pSuf) + unpackedValue(pSuf)
-            }
-            if (j == targetJ) {
-                val freq = readUInt16BE(bytes, pos).coerceIn(1, AksharDictionaryLoader.MAX_FREQUENCY)
-                val flags = bytes[pos + 2].toInt() and 0xFF
-                return (freq.toLong() shl 8) or flags.toLong()
-            }
-            pos += 3
-        }
-        return 1L shl 8
-    }
+    /** Reads `(freq, flags)` for [wordId] in O(1) via [wordMetaTable] without decoding UTF-8 blocks. */
+    private fun readWordMetaPacked(wordId: Int): Long = wordMetaTable[wordId].toLong() and 0xFFFFFFFFL
 
     private fun skipUVarints(startPos: Int, count: Int): Int {
         var pos = startPos

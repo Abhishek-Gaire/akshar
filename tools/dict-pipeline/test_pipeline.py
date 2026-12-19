@@ -53,7 +53,11 @@ class DictionaryAssetsTest(unittest.TestCase):
 
         prov = json.loads(prov_path.read_text(encoding="utf-8"))
         self.assertEqual(prov["license"], "LGPL-2.1")
-        self.assertTrue(prov["provisional_frequencies"])
+        self.assertFalse(prov["provisional_frequencies"])
+        self.assertIn("extended_akd_sources", prov)
+        ext_src = prov["extended_akd_sources"]["headword_only_vocabulary"]
+        self.assertFalse(ext_src["definitions_or_editorial_content_included"])
+        self.assertFalse(ext_src["redistribution_permission_obtained"])
         self.assertEqual(
             sha256_of(tsv_path),
             prov["outputs"]["akshar_ne_v1.tsv"]["sha256"],
@@ -73,10 +77,13 @@ class DictionaryAssetsTest(unittest.TestCase):
             prov["outputs"]["LICENSE_LGPL-2.1.txt"]["sha256"],
         )
 
-        # Verify AKD1 binary lexicon integrity and parity with TSV
+        # Verify AKD1 binary lexicon integrity, expanded headword coverage, and Leipzig calibration
         akd_info = akd.verify_akd(akd_path)
-        self.assertEqual(akd_info["word_count"], prov["counts"]["total_words"])
-        self.assertIn("LGPL-2.1", akd_info["provenance"])
+        self.assertEqual(akd_info["word_count"], prov["outputs"]["akshar_ne_v1.akd"]["entries"])
+        self.assertGreaterEqual(akd_info["word_count"], 135000)
+        self.assertGreaterEqual(akd_info["mwe_key_count"], 7000)
+        self.assertIn("mpp-ne-np-lgpl2.1", akd_info["provenance"])
+        self.assertIn("leipzig-nep-news-2020-100k-cc-by-4.0", akd_info["provenance"])
         reader = akd.AkdReader.from_path(akd_path)
         nepal_hit = reader.lookup_word("नेपाल")
         self.assertIsNotNone(nepal_hit)
@@ -86,6 +93,19 @@ class DictionaryAssetsTest(unittest.TestCase):
         self.assertTrue(any(w == "हुन्छ" for w, _, _ in reader.lookup_roman("hunxa")))
         self.assertTrue(any(w == "क्षेत्र" for w, _, _ in reader.lookup_roman("xetra")))
         self.assertTrue(any(w == "विचार" for w, _, _ in reader.lookup_deva_skeleton("बिचार")))
+
+        # Verify ZERO dictionary definitions, meanings, grammar annotations, or Latin prose enter AKD1
+        pure_deva_word = re.compile(r"^[\u0900-\u097F\u200C\u200D-]+$")
+        bad_entries = []
+        scanned_count = 0
+        for w, _, _ in reader.iter_words():
+            scanned_count += 1
+            if not pure_deva_word.match(w) or len(w) > 64:
+                bad_entries.append(w)
+                if len(bad_entries) >= 10:
+                    break
+        self.assertEqual(scanned_count, reader.word_count)
+        self.assertEqual(bad_entries, [], f"Non-headword or editorial content found in AKD1: {bad_entries}")
 
         lines = tsv_path.read_text(encoding="utf-8").splitlines()
         self.assertEqual(lines[0], "# akshar-dict-v1 locale=ne-NP license=LGPL-2.1-data")
@@ -205,27 +225,33 @@ class DictionaryAssetsTest(unittest.TestCase):
         total_bytes = sum(p.stat().st_size for p in DICT_DIR.rglob("*") if p.is_file())
         self.assertLess(
             total_bytes,
-            5 * 1024 * 1024,
-            f"Uncompressed dict assets (including both TSV + AKD1) should stay < 5 MB, got {total_bytes} bytes",
+            8 * 1024 * 1024,
+            f"Uncompressed dict assets (including both TSV + expanded 136k AKD1) should stay < 8 MB, got {total_bytes} bytes",
         )
         akd_info = akd.verify_akd(DICT_DIR / "ne_NP" / "akshar_ne_v1.akd")
         self.assertLess(
             akd_info["gzip_bytes"],
-            1 * 1024 * 1024,
-            f"Gzipped public akshar_ne_v1.akd should stay < 1 MB, got {akd_info['gzip_bytes']} bytes",
+            int(2.5 * 1024 * 1024),
+            f"Gzipped public akshar_ne_v1.akd should stay < 2.5 MB, got {akd_info['gzip_bytes']} bytes",
         )
 
     def test_aboutlibraries_configs_valid(self) -> None:
         ne_lib = json.loads((CONFIG_DIR / "libraries" / "nepali-hunspell-mpp.json").read_text(encoding="utf-8"))
         en_lib = json.loads((CONFIG_DIR / "libraries" / "scowl-en-us.json").read_text(encoding="utf-8"))
+        leip_lib = json.loads((CONFIG_DIR / "libraries" / "leipzig-nepali-corpora.json").read_text(encoding="utf-8"))
         lgpl = json.loads((CONFIG_DIR / "licenses" / "lgpl-2.1.json").read_text(encoding="utf-8"))
+        ccby = json.loads((CONFIG_DIR / "licenses" / "cc-by-4.0.json").read_text(encoding="utf-8"))
 
         self.assertEqual(ne_lib["uniqueId"], "nepali-hunspell-mpp")
         self.assertIn("lgpl-2.1", ne_lib["licenses"])
         self.assertEqual(en_lib["uniqueId"], "scowl-en-us")
         self.assertIn("MIT", en_lib["licenses"])
+        self.assertEqual(leip_lib["uniqueId"], "leipzig-nepali-corpora")
+        self.assertIn("cc-by-4.0", leip_lib["licenses"])
         self.assertEqual(lgpl["hash"], "lgpl-2.1")
         self.assertIn("GNU LESSER GENERAL PUBLIC LICENSE", lgpl["content"])
+        self.assertEqual(ccby["hash"], "cc-by-4.0")
+        self.assertIn("Creative Commons Attribution 4.0", ccby["content"])
 
     def test_extra_nepali_blocklist_and_bigrams_merge(self) -> None:
         cache_dir = Path("/tmp/akshar-dict-cache")

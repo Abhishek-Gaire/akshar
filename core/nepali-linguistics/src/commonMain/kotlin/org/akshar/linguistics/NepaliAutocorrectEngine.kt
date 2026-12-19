@@ -268,8 +268,31 @@ class NepaliAutocorrectEngine(private val lexicon: NepaliCoreLexicon = NepaliCor
             return head.take(maxCandidates)
         }
 
+        val exactEntry = lexicon.entry(word)
+        val isUnrankedExtendedOnly = exactEntry != null &&
+            exactEntry.isExtendedVocabulary &&
+            exactEntry.frequency <= UNRANKED_EXTENDED_SUGGEST_MAX_FREQ &&
+            overlay?.isPersonalWord(word) != true
         val valid = isValidWord(word, overlay)
-        val corrections = if (valid) emptyList() else corrections(word, CORRECTION_POOL, allowPossiblyOffensive, overlay)
+        val rawCorrections = if (valid && !isUnrankedExtendedOnly) {
+            emptyList()
+        } else {
+            corrections(word, CORRECTION_POOL, allowPossiblyOffensive, overlay)
+        }
+        val corrections = if (isUnrankedExtendedOnly) {
+            // Unranked rare/archaic headword: never auto-commit (0% FAR), but still surface
+            // a strongly higher-frequency standard core neighbor (e.g. निर्नय -> निर्णय) as a suggestion.
+            val minCoreFreq = maxOf(UNRANKED_EXTENDED_MIN_CORE_FREQ, exactEntry.frequency * 10)
+            rawCorrections.filter { c ->
+                val ce = lexicon.entry(c.word)
+                c.cost <= UNRANKED_EXTENDED_MAX_EDIT_COST &&
+                    ce != null &&
+                    !ce.isExtendedVocabulary &&
+                    ce.frequency >= minCoreFreq
+            }
+        } else {
+            rawCorrections
+        }
 
         fun contextBoost(w: String): Double {
             if (previous == null) return 0.0
@@ -341,11 +364,11 @@ class NepaliAutocorrectEngine(private val lexicon: NepaliCoreLexicon = NepaliCor
             ordered.add(Triple(autoTarget, (ranked.firstOrNull()?.second ?: 3.0) + 1.0, 2))
             ordered.add(Triple(word, verbatimScore, 1))
             for ((w, s) in ranked) if (w != autoTarget) ordered.add(Triple(w, s, 0))
-        } else if (valid) {
+        } else if (valid && corrections.isEmpty()) {
             ordered.add(Triple(word, verbatimScore, 1))
             for ((w, s) in ranked) ordered.add(Triple(w, s, 0))
         } else {
-            // Suggestions only: best correction first, the typed word stays one tap away.
+            // Suggestions only (never auto-committed when valid): best correction first, typed word one tap away.
             val firstCorrection = ranked.firstOrNull()
             if (firstCorrection != null) ordered.add(Triple(firstCorrection.first, firstCorrection.second, 0))
             ordered.add(Triple(word, verbatimScore, 1))
@@ -391,6 +414,9 @@ class NepaliAutocorrectEngine(private val lexicon: NepaliCoreLexicon = NepaliCor
         private const val PREFIX_POOL = 6
         private const val BINARY_SKELETON_POOL = 96
         private const val BINARY_VARIANT_SKELETON_POOL = 48
+        private const val UNRANKED_EXTENDED_SUGGEST_MAX_FREQ = 50
+        private const val UNRANKED_EXTENDED_MIN_CORE_FREQ = 350
+        private const val UNRANKED_EXTENDED_MAX_EDIT_COST = 0.60
 
         private val CONFUSION_GROUPS: List<String> = listOf(
             "\u092C\u0935", // ब व

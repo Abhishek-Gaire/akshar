@@ -103,15 +103,18 @@ class RomanizedNepaliTransliterator(
         val typedExactly = HashSet<String>()
         for (m in lexicon.lookupRomanized(lower)) {
             val isDanglingBoundStem = isDanglingBoundVerbStem(m.entry.word, m.inCoreLexicon)
+            val isUnattestedShortExtended = isUnattestedShortExtendedFragment(m.entry, m.inCoreLexicon)
+            val suppressExactBonus = isDanglingBoundStem || isUnattestedShortExtended
             var s = 4.0 * m.quality * m.quality + 1.2 * frequencyNorm(m.entry.frequency)
             if (m.entry.isExtendedVocabulary) s -= EXTENDED_VOCAB_PENALTY
             if (m.entry.isSecondaryVariant) s -= SECONDARY_VARIANT_PENALTY
             if (isDanglingBoundStem) s -= BOUND_STEM_PENALTY
+            if (isUnattestedShortExtended) s -= UNATTESTED_SHORT_EXTENDED_PENALTY
             if (m.explicitAlias) {
                 s += 1.5
                 hasExplicitNepaliAlias = true
             }
-            if (m.autoExact && !isDanglingBoundStem) {
+            if (m.autoExact && !suppressExactBonus) {
                 s += 0.8
                 hasExactNepaliReading = true
             }
@@ -119,10 +122,10 @@ class RomanizedNepaliTransliterator(
                 val fidelity = NepaliPhonetics.phoneticFidelity(lower, m.entry.word, m.romanization)
                 s += PHONETIC_FIDELITY_WEIGHT * (fidelity - PHONETIC_FIDELITY_PIVOT)
             }
-            if (!isDanglingBoundStem && !m.entry.isExtendedVocabulary && m.quality >= 0.99 && m.entry.frequency >= 120) {
+            if (!suppressExactBonus && !m.entry.isExtendedVocabulary && m.quality >= 0.99 && m.entry.frequency >= 120) {
                 hasStrongNepaliLooseMatch = true
             }
-            if (m.explicitAlias || (m.autoExact && !isDanglingBoundStem)) typedExactly.add(m.entry.word)
+            if (m.explicitAlias || (m.autoExact && !suppressExactBonus)) typedExactly.add(m.entry.word)
             offer(m.entry.word, s)
         }
 
@@ -278,6 +281,7 @@ class RomanizedNepaliTransliterator(
         const val EXTENDED_VOCAB_PREFIX_PENALTY = 0.40
         const val SECONDARY_VARIANT_PENALTY = 0.25
         const val BOUND_STEM_PENALTY = 1.4
+        const val UNATTESTED_SHORT_EXTENDED_PENALTY = 1.0
         const val PHONETIC_FIDELITY_WEIGHT = 2.0
         const val PHONETIC_FIDELITY_PIVOT = 0.85
         const val POSTPOSITION_MA_BOOST = 1.2
@@ -297,6 +301,16 @@ class RomanizedNepaliTransliterator(
             val before = word[word.length - 2]
             // Preserve genuine Sanskrit/Nepali virama-final closed classes ending in न्/स्/त्/द्.
             return before != '\u0928' && before != '\u0938' && before != '\u0924' && before != '\u0926'
+        }
+
+        /**
+         * Identifies unranked 1-2 character reference-dictionary entries (e.g. bare Devanagari
+         * alphabet headwords `ठ`, `थ`, `ड`, `ढ` or unattested two-char fragments `था`, `टा`)
+         * that were not attested at corpus frequency threshold, so they remain selectable in the
+         * strip without hijacking Top-1 over everyday core Nepali words.
+         */
+        private fun isUnattestedShortExtendedFragment(entry: NepaliCoreLexicon.Entry, inCoreLexicon: Boolean): Boolean {
+            return !inCoreLexicon && entry.isExtendedVocabulary && entry.word.length <= 2
         }
 
         /** Words before `ma` that normally introduce a new clause where pronoun `म` ("I") belongs. */

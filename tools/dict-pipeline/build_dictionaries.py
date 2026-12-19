@@ -1246,10 +1246,10 @@ def verify_outputs(output_dir: Path) -> int:
             else:
                 try:
                     akd_info = akd_compiler.verify_akd(akd_path)
-                    expected_words = prov.get("counts", {}).get("total_words")
-                    if expected_words is not None and akd_info["word_count"] != expected_words:
+                    expected_akd_words = prov.get("outputs", {}).get("akshar_ne_v1.akd", {}).get("entries")
+                    if expected_akd_words is not None and akd_info["word_count"] != expected_akd_words:
                         errors.append(
-                            f"{akd_path}: word_count {akd_info['word_count']} != provenance total_words {expected_words}"
+                            f"{akd_path}: word_count {akd_info['word_count']} != provenance akd entries {expected_akd_words}"
                         )
                 except Exception as exc:
                     errors.append(f"AKD verification failed for {akd_path}: {exc}")
@@ -1354,7 +1354,105 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         action="store_true",
         help="Verify generated assets & PROVENANCE.json SHA-256 checksums without downloading or rebuilding.",
     )
+    parser.add_argument(
+        "--rebuild-akd-only",
+        action="store_true",
+        help="Recompile akshar_ne_v1.akd from existing akshar_ne_v1.tsv and tools/dict-pipeline/sources/nepali_extended/ without downloading upstream Hunspell files.",
+    )
     return parser.parse_args(argv)
+
+
+def _extended_source_paths() -> Dict[str, Path]:
+    ext_dir = _PIPELINE_DIR / "sources" / "nepali_extended"
+    return {
+        "headwords": ext_dir / "extended_headwords.txt.gz",
+        "compounds": ext_dir / "extended_compounds.txt.gz",
+        "mwes": ext_dir / "extended_mwe.txt.gz",
+        "leipzig_freq": ext_dir / "leipzig_nep_news_2020_100k_freq.tsv.gz",
+        "leipzig_bigrams": ext_dir / "leipzig_nep_news_2020_100k_bigrams.tsv.gz",
+    }
+
+
+def compile_public_nepali_akd(
+    ne_dir: Path,
+    ne_tsv_path: Path,
+    extra_bigram_path: Optional[Path] = None,
+) -> Tuple[Dict[str, object], Dict[str, object]]:
+    """Compiles app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.akd from MPP base + extended headwords + Leipzig CC-BY-4.0."""
+    ext = _extended_source_paths()
+    ext_words = [ext["headwords"]] if ext["headwords"].is_file() else []
+    ext_compounds = [ext["compounds"]] if ext["compounds"].is_file() else []
+    ext_mwes = [ext["mwes"]] if ext["mwes"].is_file() else []
+    corpus_freqs = [ext["leipzig_freq"]] if ext["leipzig_freq"].is_file() else []
+    bigrams: List[Path] = []
+    if ext["leipzig_bigrams"].is_file():
+        bigrams.append(ext["leipzig_bigrams"])
+    if extra_bigram_path is not None:
+        bigrams.append(extra_bigram_path)
+
+    ne_akd_path = ne_dir / "akshar_ne_v1.akd"
+    akd_stats = akd_compiler.compile_akd_from_files(
+        output_path=ne_akd_path,
+        base_tsv=ne_tsv_path,
+        extended_words=ext_words,
+        extended_compounds=ext_compounds,
+        extended_mwes=ext_mwes,
+        bigrams_tsvs=bigrams,
+        corpus_freq_tsvs=corpus_freqs,
+        provenance_tag="akshar_ne_v1;base=mpp-ne-np-lgpl2.1;extended=headwords-only;freq=leipzig-nep-news-2020-100k-cc-by-4.0",
+    )
+    akd_verify = akd_compiler.verify_akd(ne_akd_path)
+    akd_meta: Dict[str, object] = {
+        "sha256": sha256_file(ne_akd_path),
+        "bytes": ne_akd_path.stat().st_size,
+        "gzip_bytes": akd_stats["gzip_bytes"],
+        "entries": akd_stats["word_count"],
+        "mwe_and_bigram_heads": akd_stats["mwe_key_count"],
+        "corpus_calibrated_core": akd_stats["corpus_calibrated_core"],
+        "corpus_calibrated_extended": akd_stats["corpus_calibrated_extended"],
+        "format": "AKD1-v1",
+        "payload_crc32": akd_verify["payload_crc32"],
+    }
+    ext_meta: Dict[str, object] = {
+        "headword_only_vocabulary": {
+            "upstream_repository": "https://github.com/bikashpadhikari/nepali-brihat-sabdakosh-json",
+            "repository_license_scope": "MIT covers repository code only; underlying dictionary data license is unknown",
+            "underlying_work": "Nepali Brihat Sabdakosh (Nepal Academy), extracted from a third-party Android app",
+            "fields_extracted": ["word"],
+            "definitions_or_editorial_content_included": False,
+            "redistribution_permission_obtained": False,
+            "owner_integration_decision": (
+                "Project owner override (2026-12-19): integrated normalized, deduplicated headword-only "
+                "vocabulary (word field only; zero definitions or editorial content) into offline AKD1 "
+                "for Nepali typing coverage, transliteration, and spelling recognition."
+            ),
+            "files": {
+                k: {
+                    "path": str(ext[k].relative_to(_PIPELINE_DIR.parent.parent)),
+                    "sha256": sha256_file(ext[k]),
+                    "bytes": ext[k].stat().st_size,
+                }
+                for k in ("headwords", "compounds", "mwes")
+                if ext[k].is_file()
+            },
+        },
+        "independent_corpus_calibration": {
+            "source": "University of Leipzig Corpora Collection (nep_news_2020_100K)",
+            "url": "https://downloads.wortschatz-leipzig.de/corpora/nep_news_2020_100K.tar.gz",
+            "license": "CC-BY-4.0",
+            "contents": "Aggregate word frequencies and adjacent word-pair bigram weights only (zero raw sentences)",
+            "files": {
+                k: {
+                    "path": str(ext[k].relative_to(_PIPELINE_DIR.parent.parent)),
+                    "sha256": sha256_file(ext[k]),
+                    "bytes": ext[k].stat().st_size,
+                }
+                for k in ("leipzig_freq", "leipzig_bigrams")
+                if ext[k].is_file()
+            },
+        },
+    }
+    return akd_meta, ext_meta
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -1362,6 +1460,29 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     output_dir: Path = args.output_dir
 
     if args.verify_only:
+        return verify_outputs(output_dir)
+
+    if args.rebuild_akd_only:
+        ne_dir = output_dir / "ne_NP"
+        ne_tsv_path = ne_dir / "akshar_ne_v1.tsv"
+        prov_path = ne_dir / "PROVENANCE.json"
+        prov = json.loads(prov_path.read_text(encoding="utf-8"))
+        akd_meta, ext_meta = compile_public_nepali_akd(ne_dir=ne_dir, ne_tsv_path=ne_tsv_path)
+        prov["generated_date_utc"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+        prov["provisional_frequencies"] = False
+        prov["frequency_note"] = (
+            "Independent empirical Nepali word frequencies and adjacent bigrams calibrated from "
+            "University of Leipzig Corpora Collection (nep_news_2020_100K, CC-BY-4.0), preserving "
+            "Akshar's conversational top tier and conservative floor for unattested rare headwords."
+        )
+        prov["extended_akd_sources"] = ext_meta
+        prov["outputs"]["akshar_ne_v1.akd"] = akd_meta
+        write_json_pretty(prov_path, prov)
+        print(
+            f"[OK] Rebuilt akshar_ne_v1.akd: {akd_meta['entries']:,} words, "
+            f"{akd_meta['mwe_and_bigram_heads']:,} MWE/bigram heads, "
+            f"raw={akd_meta['bytes']/1024:.1f} KB, gzip9={akd_meta['gzip_bytes']/1024:.1f} KB"
+        )
         return verify_outputs(output_dir)
 
     sources = json.loads(args.sources.read_text(encoding="utf-8"))
@@ -1441,23 +1562,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "entries": len(bigram_rows),
         }
 
-    # Compile AKD1 v1 compact binary lexicon strictly from verified LGPL-2.1 akshar_ne_v1.tsv
-    ne_akd_path = ne_dir / "akshar_ne_v1.akd"
-    akd_stats = akd_compiler.compile_akd_from_files(
-        output_path=ne_akd_path,
-        base_tsv=ne_tsv_path,
-        bigrams_tsvs=[bigram_path] if bigram_path is not None else (),
-        provenance_tag="akshar_ne_v1;license=LGPL-2.1-data;source=mpp-ne-np-v1",
+    # Compile AKD1 v1 compact binary lexicon from verified LGPL-2.1 base + extended headwords + Leipzig CC-BY-4.0
+    akd_meta, ext_meta = compile_public_nepali_akd(
+        ne_dir=ne_dir,
+        ne_tsv_path=ne_tsv_path,
+        extra_bigram_path=bigram_path,
     )
-    akd_verify = akd_compiler.verify_akd(ne_akd_path)
-    ne_outputs_meta["akshar_ne_v1.akd"] = {
-        "sha256": sha256_file(ne_akd_path),
-        "bytes": ne_akd_path.stat().st_size,
-        "gzip_bytes": akd_stats["gzip_bytes"],
-        "entries": akd_stats["word_count"],
-        "format": "AKD1-v1",
-        "payload_crc32": akd_verify["payload_crc32"],
-    }
+    ne_outputs_meta["akshar_ne_v1.akd"] = akd_meta
 
     if args.extra_trigrams:
         trigram_rows = build_nepali_trigrams(args.extra_trigrams)
@@ -1498,12 +1609,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "license_spdx": ne_src["license_spdx"],
         "license_boundary": ne_src["license_boundary"],
         "attribution": ne_src["attribution"],
-        "provisional_frequencies": True,
+        "provisional_frequencies": False,
         "frequency_note": (
-            "Quantized 1..255 provisional frequency weighting prioritizing everyday Nepali "
-            "function words, core verbs/pronouns, and Akshar complex validation words "
-            "pending future open corpus frequency calibration (IndicCorp/Leipzig)."
+            "Independent empirical Nepali word frequencies and adjacent bigrams calibrated from "
+            "University of Leipzig Corpora Collection (nep_news_2020_100K, CC-BY-4.0), preserving "
+            "Akshar's conversational top tier and conservative floor for unattested rare headwords."
         ),
+        "extended_akd_sources": ext_meta,
         "living_essentials_note": (
             "Includes a small audited set of Akshar-contributed living Nepal Academy standard "
             "forms (e.g. तपाईं, र, लाई, मलाई, गर्नुहोस्, खान्छ, पिउनु) and secondary living variants "

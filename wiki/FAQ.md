@@ -53,7 +53,7 @@ Android displays this generic system warning for **every** third-party keyboard 
 
 ### Where do Akshar's Nepali and English dictionaries come from?
 We document dictionary provenance transparently:
-- On `main`, the bundled **50,000-word Nepali dictionary** (`akshar_ne_v1.tsv`) is imported from **LibreOffice / Madan Puraskar Pustakalaya (MPP) `ne_NP`** (`LGPL-2.1`), and the **58,000-word English dictionary** (`akshar_en_v1.tsv`) is imported from **SCOWL `en_US`** (Permissive), with provisional frequency weights and SHA-256 `PROVENANCE.json`.
+- The bundled **136,940-word Nepali binary lexicon** (`akshar_ne_v1.akd`) combines the **50,000-word LibreOffice / Madan Puraskar Pustakalaya (MPP) `ne_NP`** base (`LGPL-2.1`), normalized headword-only vocabulary (`word` field only, zero definitions) from `bikashpadhikari/nepali-brihat-sabdakosh-json` (underlying: Nepal Academy's *Nepali Brihat Sabdakosh* from a third-party Android app; MIT covers code only, dictionary data license unknown; integrated by project-owner decision on `2026-12-19`), and empirical frequencies + 12,000 bigrams from **University of Leipzig `nep_news_2020_100K`** (`CC-BY-4.0`), alongside the **58,000-word English SCOWL `en_US`** dictionary (Permissive), all documented with SHA-256 hashes in `PROVENANCE.json`.
 - The smaller ~1,580-word Phase 1 starter lexicon inside `:core:nepali-linguistics` is provisional / auto-generated.
 - As Nepali speakers submit and verify words through **[Akshar Lab](Akshar-Lab)** and **[Akshar Corpus](Akshar-Corpus)**, human-verified frequency and Romanized datasets will cleanly upgrade dictionary accuracy with strict provenance separation.
 

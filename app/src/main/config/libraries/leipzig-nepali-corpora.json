@@ -1,0 +1,15 @@
+{
+  "uniqueId": "leipzig-nepali-corpora",
+  "name": "Leipzig Corpora Collection (Nepali News 2020 100K - Aggregate Frequencies & Bigrams)",
+  "description": "Independent empirical Nepali word frequency counts and adjacent word-pair bigram statistics derived from University of Leipzig Corpora Collection nep_news_2020_100K (aggregate statistics only; zero raw sentences).",
+  "developers": [
+    {
+      "name": "University of Leipzig (ASV / Wortschatz / Leipzig Corpora Collection)",
+      "organisationUrl": "https://wortschatz.uni-leipzig.de"
+    }
+  ],
+  "website": "https://wortschatz.uni-leipzig.de/en/download/Nepali",
+  "licenses": [
+    "cc-by-4.0"
+  ]
+}

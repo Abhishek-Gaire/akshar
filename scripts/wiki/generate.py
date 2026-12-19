@@ -848,17 +848,20 @@ def _fmt_bytes(size: int) -> str:
     return f"{size} B"
 
 
-def _dict_word_counts(facts: dict[str, Any]) -> tuple[int, int]:
+def _dict_word_counts(facts: dict[str, Any]) -> tuple[int, int, int]:
     ne_words = 0
+    ne_base_words = 0
     en_words = 0
     for prov in facts["dict_provenances"]:
         locale = str(prov.get("locale", ""))
         total = int(prov.get("counts", {}).get("total_words", 0))
         if locale.startswith("ne"):
-            ne_words = total
+            ne_base_words = total
+            akd_entries = int(prov.get("outputs", {}).get("akshar_ne_v1.akd", {}).get("entries", 0))
+            ne_words = akd_entries if akd_entries > 0 else total
         elif locale.startswith("en"):
             en_words = total
-    return ne_words, en_words
+    return ne_words, ne_base_words, en_words
 
 
 def render_blocks(facts: dict[str, Any], repo_root: Path) -> dict[str, str]:
@@ -872,7 +875,7 @@ def render_blocks(facts: dict[str, Any], repo_root: Path) -> dict[str, str]:
     compile_sdk = g.get("projectCompileSdk", "36")
     version_code = g.get("projectVersionCode", "unknown")
 
-    ne_words, en_words = _dict_word_counts(facts)
+    ne_words, ne_base_words, en_words = _dict_word_counts(facts)
     kmp_api_count = len(facts["kmp_apis"])
     bench_total = facts["bench_manifest"].get("total_seed_items", 0)
     bench_target = facts["bench_manifest"].get("target_full_benchmark_size", 5000)
@@ -922,7 +925,7 @@ def render_blocks(facts: dict[str, Any], repo_root: Path) -> dict[str, str]:
             f"| **Application ID** | `{app_id}` (`.debug` suffix on debug builds) | {link('gradle.properties')} |",
             f"| **Android Support** | Android 8.0+ (`minSdk` `{min_sdk}`, `targetSdk` `{target_sdk}`, `compileSdk` `{compile_sdk}`) | {link('gradle.properties')} |",
             f"| **Strict Offline Permissions** | {offline_perm_note} (`{len(base_perms)}` manifest permissions) | {link('app/src/main/AndroidManifest.xml')} |",
-            f"| **Bundled Open Dictionaries** | {_fmt_int(ne_words)} Nepali words (LGPL-2.1) + {_fmt_int(en_words)} English words (SCOWL Permissive), provisional frequencies | {link('app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json', '`PROVENANCE.json`')} |",
+            f"| **Bundled Offline Dictionaries** | {_fmt_int(ne_words)} Nepali words ({_fmt_int(ne_base_words)} MPP LGPL-2.1 base + extended headwords, Leipzig CC-BY-4.0 frequencies) + {_fmt_int(en_words)} English words (SCOWL Permissive) | {link('app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json', '`PROVENANCE.json`')} |",
             f"| **Shared KMP Engine API** | {kmp_api_count} public declarations (`JVM` + `{facts['kmp_targets']['xcframework_name']}` XCFramework) | {link('core/nepali-linguistics/build.gradle.kts')} |",
             f"| **Benchmark Seed Suite** | {_fmt_int(bench_total)} provisional seed items (target: {_fmt_int(bench_target)}) | {link('benchmarks/datasets/MANIFEST.json')} |",
             f"| **Automated Test Suites** | {total_test_files} test files ({_fmt_int(total_test_cases)} test cases across KMP, Android, Python, Website) | {link('.github/workflows/android.yml', '`Akshar CI`')} |",
@@ -942,7 +945,7 @@ def render_blocks(facts: dict[str, Any], repo_root: Path) -> dict[str, str]:
             f"| **एप्लिकेसन आईडी** | `{app_id}` (डिबग बिल्डमा `.debug`) | {link('gradle.properties')} |",
             f"| **एन्ड्रोइड समर्थन** | Android 8.0+ (`minSdk` `{min_sdk}`, `targetSdk` `{target_sdk}`) | {link('gradle.properties')} |",
             f"| **कठोर अफलाइन अनुमति** | `INTERNET` र `RECORD_AUDIO` शून्य ({len(base_perms)} अनुमति मात्र) | {link('app/src/main/AndroidManifest.xml')} |",
-            f"| **खुला शब्दकोश** | {_fmt_int(ne_words)} नेपाली (LGPL-2.1) + {_fmt_int(en_words)} अंग्रेजी (SCOWL) शब्द (अस्थायी आवृत्ति सहित) | {link('app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json', '`PROVENANCE.json`')} |",
+            f"| **अफलाइन शब्दकोश** | {_fmt_int(ne_words)} नेपाली ({_fmt_int(ne_base_words)} MPP LGPL-2.1 आधार + विस्तारित शब्द, Leipzig CC-BY-4.0 आवृत्ति) + {_fmt_int(en_words)} अंग्रेजी (SCOWL) | {link('app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json', '`PROVENANCE.json`')} |",
             f"| **साझा KMP इन्जिन** | {kmp_api_count} सार्वजनिक API (`JVM` + `{facts['kmp_targets']['xcframework_name']}`) | {link('core/nepali-linguistics/build.gradle.kts')} |",
             f"| **बेन्चमार्क बीज सेट** | {_fmt_int(bench_total)} बीज परीक्षण उदाहरण (लक्ष्य: {_fmt_int(bench_target)}) | {link('benchmarks/datasets/MANIFEST.json')} |",
             f"| **स्वचालित परीक्षणहरू** | {total_test_files} परीक्षण फाइलहरू ({_fmt_int(total_test_cases)} परीक्षण केसहरू) | {link('.github/workflows/android.yml', '`Akshar CI`')} |",
@@ -1128,7 +1131,7 @@ def render_blocks(facts: dict[str, Any], repo_root: Path) -> dict[str, str]:
         f"| **App Version & Editions** | `{version}` (`offline` Strict Offline + `full` Full Edition, `minSdk` `{min_sdk}`) | {link('gradle.properties')} |",
         f"| **Default Keyboard Modes** | {len(facts['subtypes'])} default subtypes ({subtype_chars_md}) | {link('app/src/main/kotlin/dev/patrickgold/florisboard/ime/core/AksharDefaultSubtypes.kt', '`AksharDefaultSubtypes.kt`')} |",
         f"| **Shared KMP Engine** | {kmp_api_count} public APIs (`JVM` + `{kmp['xcframework_name']}` Apple XCFramework) | {link('core/nepali-linguistics/build.gradle.kts')} |",
-        f"| **Bundled Dictionaries** | {_fmt_int(ne_words)} Nepali (imported MPP, LGPL-2.1) + {_fmt_int(en_words)} English (SCOWL) - provisional frequencies | {link('app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json', '`PROVENANCE.json`')} |",
+        f"| **Bundled Dictionaries** | {_fmt_int(ne_words)} Nepali ({_fmt_int(ne_base_words)} MPP LGPL-2.1 base + extended headwords, Leipzig CC-BY-4.0 frequencies) + {_fmt_int(en_words)} English (SCOWL) | {link('app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json', '`PROVENANCE.json`')} |",
         f"| **Corpus Human-Verified Nepali Words** | {_fmt_int(unique_ne.get('current_human_verified', 0))} / {_fmt_int(unique_ne.get('target', 100000))} target (imported: {_fmt_int(unique_ne.get('current_imported', 0))}) | {link('corpus/manifests/catalog.json')} |",
         f"| **Benchmark Seed Dataset** | {_fmt_int(bench_total)} / {_fmt_int(bench_target)} target (`{facts['bench_manifest'].get('seed_label', 'seed-v1')}`, provisional awaiting linguist review) | {link('benchmarks/datasets/MANIFEST.json')} |",
         f"| **Automated Tests** | {total_test_files} test files ({_fmt_int(total_test_cases)} test cases) | {link('.github/workflows/android.yml', '`Akshar CI`')} |",
@@ -1416,10 +1419,16 @@ def _render_corpus_catalog(facts: dict[str, Any], repo_root: Path) -> str:
             ]
         )
         for prov in facts["dict_provenances"]:
-            words = prov.get("counts", {}).get("total_words", 0)
-            provisional = "Yes" if prov.get("provisional_frequencies", True) else "No"
+            base_words = prov.get("counts", {}).get("total_words", 0)
+            akd_entries = prov.get("outputs", {}).get("akshar_ne_v1.akd", {}).get("entries", 0)
+            words_cell = (
+                f"{_fmt_int(akd_entries)} (`AKD1`; {_fmt_int(base_words)} MPP TSV)"
+                if akd_entries and akd_entries != base_words
+                else _fmt_int(base_words)
+            )
+            provisional = "Yes" if prov.get("provisional_frequencies", True) else "No (Leipzig CC-BY-4.0)"
             lines.append(
-                f"| `{prov.get('locale', '')}` | `{prov.get('dictionary_version', '')}` | {_fmt_int(words)} | `{prov.get('license_spdx') or prov.get('license', '')}` | {provisional} | {link(prov['_rel_path'], '`PROVENANCE.json`')} |"
+                f"| `{prov.get('locale', '')}` | `{prov.get('dictionary_version', '')}` | {words_cell} | `{prov.get('license_spdx') or prov.get('license', '')}` | {provisional} | {link(prov['_rel_path'], '`PROVENANCE.json`')} |"
             )
         lines.append("")
 

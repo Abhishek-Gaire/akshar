@@ -16,12 +16,12 @@ Every word you type passes through Akshar Engine's 5-stage offline pipeline (`Ro
 
 1. **Input Guard (Never Mangles Technical Tokens):** URLs (`https://...`, `www.example.com`, `example.org`), email addresses (`name@example.com`), `@handles`, `#hashtags`, tokens containing digits (`v2`, `3pm`), `snake_case`, and `camelCase` identifiers are preserved verbatim automatically.
 2. **Bilingual Code-Switching:** Common English words used in Nepali conversation (`office`, `meeting`, `email`, `school`, `wifi`, `whatsapp`, `budget`, `project`, and 58,000+ words in the offline SCOWL `EnglishWordEngine` on `main`) stay in English naturally instead of being forced into awkward Devanagari - while words that have explicit Nepali readings (such as `ram` → `राम` or `ma` → `म`) still prioritize Nepali.
-3. **Hybrid Lexicon + Phonetic Syllable Lattice:** Known words match against the offline **50,000-word Nepali dictionary** (on `main`) using explicit aliases, canonical romanizations, and loose phonetic folding. Unseen words, regional terms, and proper names are generated dynamically via `PhoneticSyllableLattice` beam search.
+3. **Hybrid Lexicon + Phonetic Syllable Lattice:** Known words match against the offline **136,940-word Nepali binary lexicon** (`akshar_ne_v1.akd`, calibrated with Leipzig `CC-BY-4.0` frequencies and 12,000 contextual bigrams) using explicit aliases, canonical romanizations, and loose phonetic folding. Unseen words, regional terms, and proper names are generated dynamically via `PhoneticSyllableLattice` beam search.
 4. **Contextual Bigram Boost:** The previous Nepali word boosts likely next-word candidates (e.g., `मेरो` → `नाम`).
 5. **Verbatim Safety Net:** Your raw Latin token is always kept as a 1-tap candidate in the suggestion strip.
 
 > [!NOTE]
-> **Dictionary Provenance Transparency:** On `main`, the 50,000-word Nepali lexicon is imported from LibreOffice/MPP `ne_NP` (`LGPL-2.1`) and the 58,000-word English lexicon from SCOWL (Permissive) with provisional frequency weights. Everyday chat rankings continue to improve as community-verified Nepali pairs are added via **[Akshar Corpus](Akshar-Corpus)** and **[Akshar Lab](Akshar-Lab)**.
+> **Dictionary Provenance Transparency:** Akshar's `136,940`-word Nepali binary lexicon combines the `50,000`-word LibreOffice/MPP `ne_NP` (`LGPL-2.1`) base, normalized headword-only vocabulary (zero definitions, integrated by project-owner decision on `2026-12-19`), and empirical frequencies/bigrams from University of Leipzig `nep_news_2020_100K` (`CC-BY-4.0`), alongside the `58,000`-word English SCOWL lexicon. Everyday chat rankings continue to improve as community-verified Nepali pairs are added via **[Akshar Corpus](Akshar-Corpus)** and **[Akshar Lab](Akshar-Lab)**.
 
 ---
 

@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "catalog_name": "Akshar Corpus Catalog",
   "updated_at_utc": "2026-12-19T00:00:00Z",
-  "truth_policy_notice": "This catalog reports exact, verifiable public inventory counts only. A locally evaluated headword-only extraction from sabdakosh.json (upstream: bikashpadhikari/nepali-brihat-sabdakosh-json; underlying: Nepal Academy's Nepali Brihat Sabdakosh extracted from a third-party Android app; MIT covers code only and dictionary data license is unknown) is preserved under gitignored local-datasets/ and remains strictly blocked from public Git and public APKs (redistribution_confirmed=false) pending written permission from Nepal Academy or legal clearance. Bundled public dictionaries use verified LGPL-2.1 ne_NP (MPP) and SCOWL en_US with provisional frequency weights.",
+  "truth_policy_notice": "This catalog reports exact, verifiable counts and provenance separately from project-owner integration decisions. Akshar's compiled akshar_ne_v1.akd merges the 50,000-word Madan Puraskar Pustakalaya ne_NP base (LGPL-2.1) with 113,417 normalized headwords and 9,966 MWEs (word field only; zero definitions/editorial content) extracted from bikashpadhikari/nepali-brihat-sabdakosh-json (underlying: Nepal Academy's Nepali Brihat Sabdakosh from a third-party Android app; MIT covers code only, dictionary data license unknown, integrated by explicit project-owner decision on 2026-12-19), calibrated with independent empirical frequencies and 12,000 bigrams from University of Leipzig nep_news_2020_100K (CC-BY-4.0).",
   "collection_targets_note": "Targets below are adjustable long-term community goals, NOT completed counts.",
   "schemas": [
     {

@@ -20,7 +20,7 @@ import struct
 import sys
 import zlib
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, Iterable, Iterator, List, Optional, Sequence, Set, Tuple
 
 # AKD1 binary format constants (big-endian fixed ints, unsigned LEB128 varints)
 AKD_MAGIC = b"AKD1"
@@ -592,10 +592,17 @@ def load_base_tsv(path: Path) -> Dict[str, Tuple[int, int]]:
     return scaled_entries
 
 
+def _open_text_auto(path: Path):
+    """Opens plain UTF-8 text or gzip-compressed (.gz) UTF-8 text transparently."""
+    if path.suffix.lower() == ".gz":
+        return gzip.open(path, "rt", encoding="utf-8")
+    return path.open("r", encoding="utf-8")
+
+
 def load_word_list(paths: Sequence[Path]) -> List[str]:
     words: List[str] = []
     for p in paths:
-        with p.open("r", encoding="utf-8") as f:
+        with _open_text_auto(p) as f:
             for raw in f:
                 s = raw.replace("\ufeff", "").strip()
                 if not s or s.startswith("#"):
@@ -604,6 +611,69 @@ def load_word_list(paths: Sequence[Path]) -> List[str]:
                 if w and is_bmp_string(w):
                     words.append(w)
     return words
+
+
+def load_corpus_frequencies(paths: Sequence[Path]) -> Dict[str, int]:
+    """Loads aggregate independent corpus frequency tables (word\\tcount)."""
+    counts: Dict[str, int] = {}
+    for p in paths:
+        with _open_text_auto(p) as f:
+            for raw in f:
+                s = raw.replace("\ufeff", "").strip()
+                if not s or s.startswith("#"):
+                    continue
+                cols = s.split("\t")
+                if len(cols) < 2:
+                    continue
+                w = normalize_devanagari(cols[0].strip())
+                c_raw = cols[1].strip()
+                if not (w and is_bmp_string(w) and c_raw.isdigit()):
+                    continue
+                cnt = int(c_raw)
+                if cnt > 0:
+                    counts[w] = counts.get(w, 0) + cnt
+    return counts
+
+
+def apply_corpus_frequencies(
+    entries: Dict[str, Tuple[int, int]],
+    corpus_counts: Dict[str, int],
+    min_ext_count: int = 5,
+    min_short_ext_count: int = 20,
+) -> Tuple[int, int]:
+    """Calibrates lexicon weights using independent empirical corpus counts.
+
+    - Core (non-extended) entries keep high conversational tiers while lifting
+      corpus-attested everyday words up to 780.
+    - Extended headwords observed at or above attestation threshold (`min_ext_count`,
+      or `min_short_ext_count` for <=2 code-unit tokens) receive empirical weights
+      in 60..760 and clear FLAG_EXTENDED_VOCABULARY.
+    - Rare/unattested extended headwords keep EXTENDED_BASE_FREQUENCY (35) and
+      retain FLAG_EXTENDED_VOCABULARY so they improve recognition without outranking
+      everyday vocabulary.
+    """
+    if not corpus_counts:
+        return 0, 0
+    max_c = max(corpus_counts.values())
+    if max_c <= 0:
+        return 0, 0
+    log_max = math.log10(1.0 + max_c)
+    calibrated_core = 0
+    calibrated_ext = 0
+    for w, (freq, flags) in list(entries.items()):
+        c = corpus_counts.get(w, 0)
+        if c <= 0:
+            continue
+        emp = int(round(60.0 + 700.0 * (math.log10(1.0 + c) / log_max)))
+        if flags & FLAG_EXTENDED_VOCABULARY:
+            threshold = min_short_ext_count if len(w) <= 2 else min_ext_count
+            if c >= threshold:
+                entries[w] = (min(760, emp), flags & ~FLAG_EXTENDED_VOCABULARY)
+                calibrated_ext += 1
+        else:
+            entries[w] = (max(freq, min(780, emp)), flags)
+            calibrated_core += 1
+    return calibrated_core, calibrated_ext
 
 
 def load_mwes(paths: Sequence[Path]) -> Dict[str, Dict[str, int]]:
@@ -615,7 +685,7 @@ def load_mwes(paths: Sequence[Path]) -> Dict[str, Dict[str, int]]:
     """
     transitions: Dict[str, Dict[str, int]] = {}
     for p in paths:
-        with p.open("r", encoding="utf-8") as f:
+        with _open_text_auto(p) as f:
             for raw in f:
                 s = raw.replace("\ufeff", "").strip()
                 if not s or s.startswith("#"):
@@ -641,7 +711,7 @@ def load_mwes(paths: Sequence[Path]) -> Dict[str, Dict[str, int]]:
 def load_bigrams_tsv(paths: Sequence[Path], transitions: Dict[str, Dict[str, int]]) -> None:
     """Merges optional explicit bigram TSV files (word1\\tword2\\tweight) into MWE transitions."""
     for p in paths:
-        with p.open("r", encoding="utf-8") as f:
+        with _open_text_auto(p) as f:
             for raw in f:
                 s = raw.replace("\ufeff", "").strip()
                 if not s or s.startswith("#"):
@@ -1022,10 +1092,11 @@ def compile_akd_from_files(
     extended_compounds: Sequence[Path] = (),
     extended_mwes: Sequence[Path] = (),
     bigrams_tsvs: Sequence[Path] = (),
+    corpus_freq_tsvs: Sequence[Path] = (),
     provenance_tag: str = "",
     block_size: int = AKD_DEFAULT_BLOCK_SIZE,
 ) -> Dict[str, Any]:
-    """Merges base TSV + optional extended vocabularies (no invented frequencies) and writes .akd."""
+    """Merges base TSV + optional extended vocabularies + independent corpus frequencies and writes .akd."""
     entries: Dict[str, Tuple[int, int]] = {}
     base_count = 0
     if base_tsv is not None:
@@ -1051,6 +1122,12 @@ def compile_akd_from_files(
         entries[w] = (EXTENDED_BASE_FREQUENCY, FLAG_EXTENDED_VOCABULARY | FLAG_COMPOUND)
         extended_compounds_added += 1
 
+    calibrated_core = 0
+    calibrated_ext = 0
+    if corpus_freq_tsvs:
+        corpus_counts = load_corpus_frequencies(corpus_freq_tsvs)
+        calibrated_core, calibrated_ext = apply_corpus_frequencies(entries, corpus_counts)
+
     mwe_transitions: Dict[str, Dict[str, int]] = {}
     if extended_mwes:
         mwe_transitions = load_mwes(extended_mwes)
@@ -1070,6 +1147,8 @@ def compile_akd_from_files(
     stats["base_word_count"] = base_count
     stats["extended_words_added"] = extended_words_added
     stats["extended_compounds_added"] = extended_compounds_added
+    stats["corpus_calibrated_core"] = calibrated_core
+    stats["corpus_calibrated_extended"] = calibrated_ext
     stats["gzip_bytes"] = len(gzip.compress(akd_bytes, compresslevel=9))
     return stats
 
@@ -1186,6 +1265,12 @@ class AkdReader:
         in_block = word_id % self.block_size
         w_bytes, freq, flags = self._decode_word_block(b_idx)[in_block]
         return w_bytes.decode("utf-8"), freq, flags
+
+    def iter_words(self) -> Iterator[Tuple[str, int, int]]:
+        """Yields all (word, freq, flags) entries in canonical UTF-8 sorted order."""
+        for b_idx in range(self.word_block_count):
+            for w_bytes, freq, flags in self._decode_word_block(b_idx):
+                yield w_bytes.decode("utf-8"), freq, flags
 
     def lookup_word(self, word: str) -> Optional[Tuple[int, int, int]]:
         """Binary-searches Section 1 for canonical word; returns (word_id, freq, flags) or None."""

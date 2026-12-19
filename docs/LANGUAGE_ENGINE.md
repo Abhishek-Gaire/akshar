@@ -222,15 +222,15 @@ To respect both Android APK budgets and **iOS's strict 30-60 MB Keyboard Extensi
    - **Section 5 (Devanagari Phonetic Skeleton Index):** Canonicalized Devanagari confusable skeletons (`श/ष->स`, `व->ब`, `ण/ञ/ङ->न`, `ट/त`, `ड/द`, vowel-length folding, matra/virama stripping; capped at top 96 words/bucket) powering O(1) candidate lookup for `NepaliAutocorrectEngine` instead of scanning the entire lexicon.
 4. **Section 4 - Multi-Word Expression (MWE) Continuation Table:**
    - Front-coded `first_word -> (next_word, weight)` transitions that boost multi-word Nepali expressions in contextual prediction and transliteration without polluting single-word dictionary validity checks.
-5. **Measured `AKD1` v1 Footprint & Latency (ARM64 Linux JVM Eval, 215-item Akshar Benchmark Suite):**
+5. **Measured `AKD1` v1 Footprint & Latency (ARM64 Linux JVM Eval, 215-item `0.1.0-seed` + 490-item `0.2.0-expanded` Benchmark Suites):**
 
-| Configuration | Words | Raw `.akd` / Gzip-9 | Cold-Start p50 | Heap RSS | Prefix p50 / p95 | Autocorrect p50 / p95 | Romanized Sent. Top-1 / WER |
+| Configuration | Words | Raw `.akd` / Gzip-9 | Cold-Start p50 | Heap RSS | Romanized Word p50 / p95 | Autocorrect p50 / p95 | Romanized Sent. Top-1 / WER |
 | :--- | ---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Before (`akshar_ne_v1.tsv`, LGPL-2.1)** | 50,239 | 1,300.4 KB / 193.0 KB | 2,640.3 ms | 33.45 MB | 0.020 / 0.329 ms | 31.84 / 84.15 ms | 86.67% / 3.47% |
-| **After Public (`akshar_ne_v1.akd`, LGPL-2.1)** | 50,000 | 1,327.2 KB / 626.7 KB | **979.1 ms** | **9.39 MB** | 0.078 / 0.389 ms | **1.55 / 16.59 ms** | 86.67% / 3.47% |
-| **Local Eval (`akshar_ne_sabdakosh_eval.akd`, gitignored)** | 136,940 (+6,163 MWEs) | 4,080.6 KB / 1,937.0 KB | **1,037.3 ms** | **11.44 MB** | 0.143 / 1.044 ms | **1.40 / 10.22 ms** | **90.00% / 2.78%** |
+| **Legacy TSV (`akshar_ne_v1.tsv`, LGPL-2.1)** | 50,239 | 1,300.4 KB / 193.0 KB | 2,640.3 ms | 33.45 MB | - | 31.84 / 84.15 ms | 86.67% / 3.47% |
+| **Baseline `AKD1` (50k MPP, LGPL-2.1)** | 50,000 | 1,327.2 KB / 626.7 KB | 956.3 ms | 9.17 MB | 1.14 / 2.99 ms | 2.08 / 5.98 ms | 100.00% / 0.00% |
+| **Production `AKD1` (136k Headwords + Leipzig `CC-BY-4.0` + O(1) `wordMetaTable`)** | **136,940 (+8,324 MWE/bigram heads)** | **4,255.1 KB / 1,995.3 KB** | **1,055.1 ms** | **13.67 MB** | **1.65 / 3.26 ms** | **1.74 / 7.11 ms** | **100.00% / 0.00%** |
 
-*(All three configurations measured `99.17%` Romanized word Top-1, `100.0%` Top-3, `100.0%` English preservation, `95.0%` spelling correction Top-1, `0.00%` false autocorrection rate, and `100.0%` Unicode composition exact match. Cold-start includes loading the companion 58,000-word English TSV.)*
+*(On the 490-item disjoint `0.2.0-expanded` suite, production `136k + Leipzig` achieves `98.52%` Romanized word Top-1 / `100.0%` English preservation, `98.46%` sentence Top-1 / `0.34%` WER, `100.0%` spelling correction Top-1 / `0.00%` FAR across 50 protected words, `93.33%` contextual Top-1, and `+42.8%` / `+22.7%` relative gains in open-domain sentence next-word prediction Top-1/Top-3. Full report: [`benchmarks/reports/headword-136k-leipzig-evaluation.md`](../benchmarks/reports/headword-136k-leipzig-evaluation.md).)*
 
 ### 4.2 Typo Tolerance - Phonetic Confusions & Layout-Aware Proximity
 

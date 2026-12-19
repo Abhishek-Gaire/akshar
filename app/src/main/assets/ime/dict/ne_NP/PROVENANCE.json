@@ -8,8 +8,8 @@
   "license_spdx": "LGPL-2.1-only",
   "license_boundary": "Separable LGPL-2.1 linguistic data pack; kept strictly separate from Apache-2.0 application source code.",
   "attribution": "Madan Puraskar Pustakalaya (MPP), Patan Dhoka, Lalitpur, Nepal - Contributors: Amar Gurung, Bal Krishna Bal, Basanta Karki, Basanta Shrestha, Ishwor Sharma, Laxmi Prasad Khatiwada, Paras Pradhan, Prajol Shrestha, Subir Pradhanang.",
-  "provisional_frequencies": true,
-  "frequency_note": "Quantized 1..255 provisional frequency weighting prioritizing everyday Nepali function words, core verbs/pronouns, and Akshar complex validation words pending future open corpus frequency calibration (IndicCorp/Leipzig).",
+  "provisional_frequencies": false,
+  "frequency_note": "Independent empirical Nepali word frequencies and adjacent bigrams calibrated from University of Leipzig Corpora Collection (nep_news_2020_100K, CC-BY-4.0), preserving Akshar's conversational top tier and conservative floor for unattested rare headwords.",
   "living_essentials_note": "Includes a small audited set of Akshar-contributed living Nepal Academy standard forms (e.g. तपाईं, र, लाई, मलाई, गर्नुहोस्, खान्छ, पिउनु) and secondary living variants (flags bit 1 / value 2) dedicated compatibly into this LGPL-2.1 data pack.",
   "flags_bitmask": {
     "1": "OFFENSIVE_OR_NOSUGGEST (suppress unsolicited suggestions; never censors explicit typing)",
@@ -66,12 +66,63 @@
       "bytes": 26419
     },
     "akshar_ne_v1.akd": {
-      "sha256": "6647405f17913759c29e8c745d868e86b0d0e2506f07201faa8bedf79375a4f5",
-      "bytes": 1359072,
-      "gzip_bytes": 641747,
-      "entries": 50000,
+      "sha256": "38dc7e0aa0d17a5a65f008119a2a6d800f346ed55bcbc48b84643c1c6d96e70a",
+      "bytes": 4357258,
+      "gzip_bytes": 2043142,
+      "entries": 136940,
+      "mwe_and_bigram_heads": 8324,
+      "corpus_calibrated_core": 15143,
+      "corpus_calibrated_extended": 1412,
       "format": "AKD1-v1",
-      "payload_crc32": "0x0b5f9062"
+      "payload_crc32": "0xa9a19a1b"
+    }
+  },
+  "extended_akd_sources": {
+    "headword_only_vocabulary": {
+      "upstream_repository": "https://github.com/bikashpadhikari/nepali-brihat-sabdakosh-json",
+      "repository_license_scope": "MIT covers repository code only; underlying dictionary data license is unknown",
+      "underlying_work": "Nepali Brihat Sabdakosh (Nepal Academy), extracted from a third-party Android app",
+      "fields_extracted": [
+        "word"
+      ],
+      "definitions_or_editorial_content_included": false,
+      "redistribution_permission_obtained": false,
+      "owner_integration_decision": "Project owner override (2026-12-19): integrated normalized, deduplicated headword-only vocabulary (word field only; zero definitions or editorial content) into offline AKD1 for Nepali typing coverage, transliteration, and spelling recognition.",
+      "files": {
+        "headwords": {
+          "path": "tools/dict-pipeline/sources/nepali_extended/extended_headwords.txt.gz",
+          "sha256": "0cdec25c119e21e3008fe85c9d636fb027d91e10c6ab21447c8a61146ff01476",
+          "bytes": 434129
+        },
+        "compounds": {
+          "path": "tools/dict-pipeline/sources/nepali_extended/extended_compounds.txt.gz",
+          "sha256": "2d9fdd83a25ef6f458cf0505e1265873760d9f1ef0a8e7440af72563fc60b5b0",
+          "bytes": 298
+        },
+        "mwes": {
+          "path": "tools/dict-pipeline/sources/nepali_extended/extended_mwe.txt.gz",
+          "sha256": "0dd0183e2f9f666b7acc996741e26bf71b509f901bd370a0b4fc840016a84443",
+          "bytes": 68335
+        }
+      }
+    },
+    "independent_corpus_calibration": {
+      "source": "University of Leipzig Corpora Collection (nep_news_2020_100K)",
+      "url": "https://downloads.wortschatz-leipzig.de/corpora/nep_news_2020_100K.tar.gz",
+      "license": "CC-BY-4.0",
+      "contents": "Aggregate word frequencies and adjacent word-pair bigram weights only (zero raw sentences)",
+      "files": {
+        "leipzig_freq": {
+          "path": "tools/dict-pipeline/sources/nepali_extended/leipzig_nep_news_2020_100k_freq.tsv.gz",
+          "sha256": "9dbcad28bdf98c27e1b6031bc91417c93f37412a4e403c39bda94f8433b520f8",
+          "bytes": 106409
+        },
+        "leipzig_bigrams": {
+          "path": "tools/dict-pipeline/sources/nepali_extended/leipzig_nep_news_2020_100k_bigrams.tsv.gz",
+          "sha256": "410340606b9c76f8b303d45fb2f67c3cf467cc394b445acb0cb8a70244400000",
+          "bytes": 83934
+        }
+      }
     }
   }
 }

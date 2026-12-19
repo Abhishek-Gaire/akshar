@@ -297,6 +297,49 @@ class AksharBinaryLexiconAndRankingTest {
         }
     }
 
+    @Test
+    fun unrankedExtendedRareVariantOffersHighConfidenceCoreSuggestionWithoutAutoCommit() {
+        val ext = DictionaryRow.FLAG_EXTENDED_VOCABULARY
+        val rows = listOf(
+            DictionaryRow("निर्णय", 750, 0),
+            DictionaryRow("निर्नय", 35, ext),
+            DictionaryRow("कारण", 800, 0),
+            DictionaryRow("कारन", 35, ext),
+        )
+        val lex = AksharDictionaryLoader.loadNepaliBinaryLexicon(
+            AksharBinaryLexicon.encode(rows),
+            base = NepaliCoreLexicon.default(),
+        )
+        val ac = NepaliAutocorrectEngine(lex)
+
+        val nirnaya = ac.suggest("निर्नय", conservativeAutocorrectOptIn = true)
+        assertEquals("निर्णय", nirnaya.first().text, "Expected standard core suggestion first: $nirnaya")
+        assertTrue(nirnaya.none { it.isAutoCommit }, "Valid extended headword must never auto-commit: $nirnaya")
+        assertTrue(nirnaya.any { it.text == "निर्नय" && it.isVerbatim }, "Verbatim form stays one tap away: $nirnaya")
+
+        val karan = ac.suggest("कारन", conservativeAutocorrectOptIn = true)
+        assertEquals("कारण", karan.first().text, "Expected standard core suggestion first: $karan")
+        assertTrue(karan.none { it.isAutoCommit }, "Valid extended headword must never auto-commit: $karan")
+    }
+
+    @Test
+    fun unrankedShortExtendedHeadwordsDoNotHijackCoreRomanizedWords() {
+        val ext = DictionaryRow.FLAG_EXTENDED_VOCABULARY
+        val rows = listOf(
+            DictionaryRow("ठ", 35, ext),
+            DictionaryRow("थ", 35, ext),
+            DictionaryRow("था", 35, ext),
+            DictionaryRow("थाहा", 930, 0),
+        )
+        val lex = AksharDictionaryLoader.loadNepaliBinaryLexicon(
+            AksharBinaryLexicon.encode(rows),
+            base = NepaliCoreLexicon.default(),
+        )
+        val tr = RomanizedNepaliTransliterator(lex)
+        val res = tr.transliterate("tha")
+        assertEquals("थाहा", res.first().text, "Unranked bare letters must not hijack core word: $res")
+    }
+
     // ---------------------------------------------------------------------------------------------
     // 5. Romanized transliteration with binary validation, ambiguity, typo recovery, and OOV names
 
