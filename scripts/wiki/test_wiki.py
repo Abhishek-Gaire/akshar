@@ -164,7 +164,8 @@ class TestGenerateWiki(unittest.TestCase):
             self.assertTrue(body.strip(), f"Block {block_id} rendered empty")
 
         # Spot-check real extracted repository facts
-        self.assertIn("0.2.0-alpha.1", blocks["home-status"])
+        expected_version = generate.parse_properties(REPO_ROOT / "gradle.properties")["projectVersionName"]
+        self.assertIn(expected_version, blocks["home-status"])
         self.assertIn("org.akshar.keyboard", blocks["home-status"])
         self.assertIn("50,000", blocks["home-status"])
         self.assertIn("58,000", blocks["home-status"])
@@ -224,10 +225,11 @@ class TestGenerateWiki(unittest.TestCase):
 
             # Human prose preserved and stale placeholder replaced
             home_text = (out1 / "Home.md").read_text(encoding="utf-8")
+            expected_version = generate.parse_properties(REPO_ROOT / "gradle.properties")["projectVersionName"]
             self.assertIn("Human-authored intro prose for **Akshar (अक्षर) Wiki**", home_text)
             self.assertIn("Human-authored closing notes for Home.", home_text)
             self.assertNotIn("STALE PLACEHOLDER", home_text)
-            self.assertIn("0.2.0-alpha.1", home_text)
+            self.assertIn(expected_version, home_text)
 
             # Fenced code block example in Contributing.md must remain untouched
             contrib_text = (out1 / "Contributing.md").read_text(encoding="utf-8")

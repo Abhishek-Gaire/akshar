@@ -8,14 +8,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Ongoing Wave 2 work: compact binary trie/FST dictionary loading, expanded human-verified Nepali benchmarks, and Akshar Corpus / Akshar Lab dataset ingestion.
+
+---
+
+## [0.3.0-alpha.1] - 2026-12-19
+
+Android Alpha pre-release published on [GitHub Releases](https://github.com/Rajsitaula/akshar/releases/tag/v0.3.0-alpha.1) with Strict Offline (`akshar-v0.3.0-alpha.1-offline-debug.apk`) and Full (`akshar-v0.3.0-alpha.1-full-debug.apk`) APKs plus `SHA256SUMS.txt`.
+
+### Keyboard Height Consistency, Sizing Controls & Settings Discoverability
+- **Fixed Multi-Layout Keyboard Height Jumping (`FlorisImeSizing`, `TextKeyboardLayout`):** Made keyboard container height layout-invariant (`effectiveSizingRowCount` depends strictly on user height preference and Number Row toggle rather than jumping between 4-row English/Romanized and 5-row Bakaman/Preeti/Alphabet layouts), with proportional vertical key margin scaling on 5-6 row layouts.
+- **Settings -> Keyboard -> Layout & Sizing (`KeyboardHeightControls`, `AksharWindowConfigHelper`):** Added independent Portrait & Landscape Keyboard Height sliders with percentage readout, live animated preview, live keyboard sync, and Reset to Default; added Layout Mode selector (Standard, One-Handed Left, One-Handed Right, Floating), Portrait/Landscape Keyboard Width slider, live interactive Resize launcher, and full layout reset - all using `ImeWindowConfig` as the single source of truth with full unit tests (`AksharWindowConfigHelperTest`).
+- **Settings & Discoverability Overhaul:** Re-enabled Swipe (glide) typing controls in `GesturesScreen` + shortcut in `TypingScreen`; consolidated Privacy & Edition disclosure in `TypingScreen`; added Nepali (`ne`) at the top of the app UI language picker (`OtherScreen`); replaced duplicate `"Nepali (Nepal)"` labels in `LocalizationScreen` with `AksharSubtypeDisplay.pickerDisplayName`, added `nepali_bakaman_preeti` preset, and added **Restore default Nepali & English layouts**; added live Sound/Vibration summaries and fixed upstream audio/haptic copy-paste labels (`InputFeedbackScreen`); added **Clear clipboard history** (`ClipboardScreen`) and **Reset Smartbar quick actions** (`SmartbarScreen`); added `HomeScreen` summaries; localized hardcoded strings; and hid external store/update links in Strict Offline Edition (`AddonBox`).
+
 ### Core Engineering Wave 1 - Offline Romanized Nepali, Android Typing UX, Corpus & Lab
 - **Akshar Engine (`:core:nepali-linguistics`, refs #12, #13, #14):**
   - Added dual-path `x -> छ` Nepali chat vs Sanskrit `क्ष` phonetic lookup and context-sensitive `PhoneticSyllableLattice` (including `ae`/`ao`/`ia`/`iu`/`ui`/`eo`/`oe` digraphs and Nepali nasalized vowel endings).
-  - Implemented `NepaliMorphologyEngine` for single/chained nominal vibhakti (`-ko`, `-le`, `-lai`, `-ma`, `-bata`, `-sanga`, `-haru`, `-harulai`, etc.) and productive verb inflections, wired into both `RomanizedNepaliTransliterator` and `NepaliAutocorrectEngine.isValidWord()` to protect valid inflected words from false autocorrection.
+  - Implemented `NepaliMorphologyEngine` for single/chained nominal vibhakti (`-ko`, `-le`, `-lai`, `-ma`, `-bata`, `-sanga`, `-haru`, `-harulai`, etc.) and productive verb inflections/participles (preferring longer verb participle suffixes over shorter nominal postposition collisions and chained `<postposition> + नै`), wired into both `RomanizedNepaliTransliterator` and `NepaliAutocorrectEngine.isValidWord()` to protect valid inflected words from false autocorrection.
   - Added `LexiconTrigrams` (171 trigrams), expanded `LexiconBigrams` (239 bigrams), 2-word trigram context support across transliteration/prediction/autocorrection, and private-session-safe local user bigram learning (`UserLexiconOverlay.recordCommittedBigram`).
   - Improved `NepaliAutocorrectEngine` typo recall with lower Devanagari virama (`0.45`) and nasal (`0.55`) edit costs plus single-step visual/phonetic conjunct rewrites (`ध↔द्य`, `द↔द्व`, `त↔त्त`, `क↔क्क`, `छ↔क्ष`, `ग्य↔ज्ञ`) while preserving `0.00%` False Autocorrection Rate.
-- **Akshar Benchmark (`:core:nepali-linguistics:runBenchmark`, `benchmarks/`, refs #26):**
-  - Implemented JVM benchmark CLI executing `:core:nepali-linguistics` directly against `benchmarks/datasets/` with real 50k Nepali + 58k English dictionaries, cold-start/latency/heap metrics, Top-5 accuracy, and automated CI summary reporting.
+- **Akshar Benchmark (`:core:nepali-linguistics:runBenchmark`, `benchmarks/`, refs #26, #29):**
+  - Implemented JVM benchmark CLI executing `:core:nepali-linguistics` directly against `benchmarks/datasets/` with real 50k Nepali + 58k English dictionaries, cold-start/latency/heap metrics, Top-5 accuracy, `benchmarks/reports/wave1-vs-v0.2.0-baseline.md`, and 9 automated CI non-regression gates.
 - **Android Keyboard UX & Expressive Features (`app/`, refs #16, #17, #19, #20, #21):**
   - Polished candidate strip visual hierarchy, narrow-screen clipping protection, interactive Smartbar 1-tap Undo chip, and bilingual TalkBack accessibility labels.
   - Enabled English + Romanized Nepali swipe/gesture typing routing (`AksharSwipeTypingPolicy`) with automatic swipe suppression on Traditional Bakaman, Preeti Half-Shift, and Direct Alphabet layouts.
@@ -26,6 +39,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Official Website & Akshar Lab (`website/`, refs #24, #25):**
   - Upgraded `/playground` browser engine parity (`x -> छ`, vibhakti, contextual disambiguation, mixed Nepali-English), added 1-click "Report Incorrect Transliteration" pre-fill into `/lab/transliteration`, chip-based alternative spellings, Devanagari helper strip, and side-by-side `/lab/verify` moderation cards.
 - **Priority Revision:** Deferred active native iOS implementation (`#6`, `#30`, `#31`, `#32`) until Android v1.0 and ecosystem maturity while preserving `ios/` scaffolds and KMP compatibility.
+
+---
+
+## [0.2.0-alpha.1] - 2026-12-19
+
+Android Alpha pre-release published on [GitHub Releases](https://github.com/Rajsitaula/akshar/releases/tag/v0.2.0-alpha.1) with Strict Offline (`akshar-v0.2.0-alpha.1-offline-debug.apk`) and Full (`akshar-v0.2.0-alpha.1-full-debug.apk`) APKs plus `SHA256SUMS.txt`.
 
 ### Akshar Ecosystem Expansion & Phase 2 / Phase 3 Implementation
 
