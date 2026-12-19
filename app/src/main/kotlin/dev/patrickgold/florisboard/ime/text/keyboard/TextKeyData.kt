@@ -17,7 +17,6 @@
 
 package dev.patrickgold.florisboard.ime.text.keyboard
 
-import android.icu.lang.UCharacter
 import dev.patrickgold.florisboard.ime.keyboard.AbstractKeyData
 import dev.patrickgold.florisboard.ime.keyboard.ComputingEvaluator
 import dev.patrickgold.florisboard.ime.keyboard.KeyData
@@ -596,16 +595,17 @@ class AutoTextKeyData(
         fun recomputeIfNecessary(locale: FlorisLocale) {
             if (this.locale == locale) return
             this.locale = locale
+            val codeStr = String(Character.toChars(code))
             lower = TextKeyData(
                 type,
-                UCharacter.toString(code).lowercase(locale).codePointAt(0),
+                codeStr.lowercase(locale).codePointAt(0),
                 label.lowercase(locale),
                 groupId,
                 popup,
             )
             upper = TextKeyData(
                 type,
-                UCharacter.toString(code).uppercase(locale).codePointAt(0),
+                codeStr.uppercase(locale).codePointAt(0),
                 label.uppercase(locale),
                 groupId,
                 popup,
