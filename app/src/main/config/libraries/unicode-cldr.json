@@ -1,0 +1,14 @@
+{
+  "uniqueId": "unicode-cldr-v48",
+  "name": "Unicode CLDR v48 Emoji Data",
+  "developers": [
+    {
+      "name": "Unicode, Inc.",
+      "organisationUrl": "https://home.unicode.org"
+    }
+  ],
+  "website": "https://github.com/unicode-org/cldr",
+  "licenses": [
+    "unicode-3.0"
+  ]
+}

@@ -1,76 +1,115 @@
-# Contribution guidelines
+# Contributing to Akshar (अक्षर)
 
-Thanks for considering contributing to FlorisBoard!
+Thank you for your interest in contributing to **Akshar (अक्षर)** — *"Your language. Your keyboard. Your privacy."*
 
-There are several ways to contribute to FlorisBoard. This document provides some general guidelines for each type of contribution.
+Akshar is a community-driven open-source Nepali keyboard built for everyone. We welcome contributions from Android and iOS engineers, Nepali linguists, writers, editors, experienced Bakaman typists, designers, translators, accessibility advocates, security reviewers, and everyday testers.
 
-The FlorisBoard community is international, as such we require all contributions, including issues, pull requests, and participation in the Matrix chat to be in English, follow the [code of conduct](https://github.com/florisboard/florisboard/blob/main/CODE_OF_CONDUCT.md), and adhere to our current [AI Policy](https://github.com/florisboard/florisboard/blob/main/AI_POLICY.md). Contributions not adhering to these requirements will be dismissed. Thanks for making the FlorisBoard community an inclusive and safe space for everyone!
+By participating in this project, you agree to abide by our [Code of Conduct](CODE_OF_CONDUCT.md) and permanent product principles in [GOVERNANCE.md](GOVERNANCE.md).
 
-## Non-code contributions
+---
 
-### Translations
+## Ways to Contribute
 
-To make FlorisBoard accessible in as many languages as possible, the platform [Crowdin](https://crowdin.florisboard.org) is used to crowdsource and manage translations.  The list of languages in Crowdin covers a good range of languages, but feel free to email [florisboard@patrickgold.dev](mailto:florisboard@patrickgold.dev) to request a new language.
+You do not need to write Kotlin or Swift to make Akshar dramatically better:
 
-> [!IMPORTANT]
-> This is the only source of translations - **PRs that add/update translations are not accepted.**
+1. **Nepali Dictionary & Vocabulary Review** — Submit missing Nepali words, inflections, place names, or flag invalid/offensive unsolicited suggestions (must cite original knowledge or legally compatible open sources — never copy proprietary dictionaries or copyrighted archives).
+2. **Romanized Nepali Transliteration** — Report missing phonetic mappings, ambiguous spellings, or poorly ranked candidates using the [Transliteration Issue Template](.github/ISSUE_TEMPLATE/transliteration.yml).
+3. **Traditional Bakaman (बकमान) Layout Validation** — Review key positions, shifted outputs, matras, conjuncts, and mobile ergonomics against muscle memory using the [Bakaman Layout Issue Template](.github/ISSUE_TEMPLATE/bakaman_layout.yml).
+4. **Source Code (Android / KMP / Future iOS)** — Implement layouts, Devanagari Unicode composition, prediction engine components, productivity tools, themes, accessibility improvements, and tests.
+5. **UI Translations** — Help localize Akshar into natural Nepali (`values-ne`) and English directly via pull requests.
+6. **Themes & Original Nepali Stickers** — Design data-driven Snygg themes or create original, openly licensed Nepali cultural sticker packs.
+7. **Testing & Compatibility Reports** — Test alpha/beta APKs on physical Android devices across apps (WhatsApp, Messenger, Chrome, Gmail, Docs, SMS, Banking apps) and report real-world quirks.
+8. **Documentation & Accessibility** — Improve guides, TalkBack descriptions, and developer onboarding docs.
 
-### Bug reporting
+---
 
-Allows us to see where FlorisBoard has flaws and should be improved to maximize stability and user experience. To make this process as smooth as possible, please use the pre-made [bug report template](https://github.com/florisboard/florisboard/issues/new?template=bug_report.yml). This makes it easy for us to understand what the bug is and how to solve it.
+## Development Setup
 
-#### Capturing error logs
+### Prerequisites (Verified Against `gradle/tools.versions.toml`)
+- **JDK:** 17 (Temurin recommended; JVM target 11)
+- **Android SDK:** `compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`, Build Tools `36.0.0`
+- **Android NDK:** `29.0.14206865`
+- **CMake:** `4.1.2` + Ninja
+- **Rust:** `1.93.0` (`rustup` + `cargo` on `PATH`)
+- **Gradle:** `9.4.1` (use `./gradlew`)
+- **RAM:** 16 GB+ recommended for Android Studio / Gradle builds
 
-Logs are captured by FlorisBoard's crash handler, which gives you the ability to copy it to the clipboard and paste it in the crash report [issue template](https://github.com/florisboard/florisboard/issues/new?template=crash_report.yml). This is the preferred way to capture logs.
+### Getting Started
+```bash
+git clone https://github.com/Rajsitaula/akshar.git
+cd akshar
+git remote add upstream https://github.com/florisboard/florisboard.git
 
-Alternatively, you can also use ADB (Android Debug Bridge) to capture the error log. This is recommended for experienced users only.
+# Build debug APK (installs side-by-side as org.akshar.keyboard.dev.debug)
+./gradlew assembleDebug
 
-### Feature proposals
+# Run unit tests
+./gradlew testDebugUnitTest :lib:kotlin:test
+```
 
-Use the feature proposal [issue template](https://github.com/florisboard/florisboard/issues/new?template=feature_request.yml) to suggest a new idea or improvement for this project.
+For reproducible container builds, see [`utils/repr_build/Dockerfile`](utils/repr_build/Dockerfile).
 
-### Feedback
+---
 
-You can [give general feedback](https://github.com/florisboard/florisboard/discussions/new?category=feedback) directly here on GitHub. This is the preferred way to give feedback, as it allows not only for me to read and respond to feedback, but for everyone in this community.
+## Branching & Parallel Workstreams
 
-## Code contributions
+Akshar organizes development into 16 independent workstreams tracked in [docs/BACKLOG.md](docs/BACKLOG.md).
 
-You are always welcome to contribute new features or work on existing issues, there are a lot to choose from :) It is always best to quickly ask if someone is already working on this issue to avoid duplicate issues.
+- Branch from `main` using clear descriptive prefixes:
+  - `feat/<workstream>-<short-name>`
+  - `fix/<area>-<short-name>`
+  - `lang/<dictionary-or-translit-change>`
+  - `docs/<topic>`
+- Keep pull requests focused on a single module or workstream to prevent overlapping edits.
+- Check [GitHub Discussions](https://github.com/Rajsitaula/akshar/discussions) or [Issues](https://github.com/Rajsitaula/akshar/issues) before starting large work.
 
-> [!NOTE]
-> If you intend to implement a bigger feature please coordinate with us so we can prevent that there's a major difference in expected implementation.
+---
 
-If you are overwhelmed by the code don't hesitate to ask for help in the [dev chat](https://matrix.to/#/#florisboard-dev:matrix.org) or the discussions tab! Some issues are also marked as good first issue, which are easy to do tasks.
+## Coding, Licensing & Privacy Standards
 
-### System requirements for development
+### Code Style & Architecture
+- Follow official Kotlin coding conventions (`kotlin.code.style=official`) and `.editorconfig`.
+- Reuse existing FlorisBoard subsystems where appropriate; avoid introducing duplicate frameworks or unnecessary dependencies.
+- Keep platform-independent Nepali linguistic logic free of Android SDK dependencies so it can be shared with iOS via Kotlin Multiplatform (`:core:nepali-linguistics`).
+- Never commit fake buttons, placeholder predictions, nonfunctional settings, or secrets/signing keys.
 
-- Desktop PC with Linux or WSL2 (Windows)
-  - MacOS and Windows without WSL2 probably works too however there's no official support
-- At least 16GB of RAM (because of Android Studio / IntelliJ)
-- The following tools must be installed:
-  - Android Studio (bundles SDK and NDK) or IntelliJ with Android and Compose plugin
-  - Java 17
-  - CMake 3.22+
-  - Clang 15+
-  - Git
-  - [Rust](https://www.rust-lang.org/tools/install)
-- Utilities (optional)
-  - Python 3.10+
-  - Bash, realpath, grep, ...
+### License & Attribution Compliance (Apache License 2.0)
+- **New original files:** Include the Akshar Apache-2.0 copyright header (`Copyright (C) 2026 The Akshar Contributors`).
+- **Modified upstream FlorisBoard files:** **NEVER remove or replace** existing `The FlorisBoard Contributors` or AOSP copyright headers. Add a prominent Apache-2.0 §4(b) modification line directly beneath the original copyright notice:
+  ```kotlin
+  // Modified 2026 by The Akshar Contributors
+  ```
+- **Third-party libraries, datasets, fonts, and models:** Every new dependency or data asset MUST be audited and recorded in `THIRD_PARTY_NOTICES.md`, `docs/LICENSING.md`, and/or `docs/DATA_SOURCES.md` before merging. Never copy proprietary dictionaries, fonts (such as Preeti `.ttf`), artwork, or closed-source code.
 
-> [!IMPORTANT]
-> If using IntelliJ IDEA you have to enable `Future AGP Versions` otherwise AGP 9.0.0 will not work with your IDE.
-> How to do this is described in this [comment on YouTrack](https://youtrack.jetbrains.com/issue/IDEA-348937/2024.1-Beta-missing-option-to-enable-sync-with-future-AGP-versions#focus=Comments-27-11721710.0-0)
+### Privacy & Security Requirements
+- Never add tracking, analytics, advertising SDKs, or unsolicited background network requests.
+- Never log typed text, composing buffers, or clipboard contents.
+- Ensure new typing/productivity features respect password fields, PIN fields, `IME_FLAG_NO_PERSONALIZED_LEARNING`, and Incognito mode.
+- Keep all normal typing features 100% functional in the **Strict Offline Edition** (zero `INTERNET` permission).
 
-### Manual build without Android Studio
+### AI-Assisted Contributions & Human Accountability
+- Akshar welcomes responsible, frontier AI-assisted engineering **with strict human review and accountability**:
+  - The submitting contributor is 100% responsible for verifying correctness, licensing compliance, privacy safety, and test coverage of every line submitted.
+  - All AI-assisted PRs must pass automated tests, static checks, and human review; unreviewed or low-effort submissions will be closed.
+- **Important Upstream Rule:** Upstream [FlorisBoard](https://github.com/florisboard/florisboard) enforces a strict human-only `AI_POLICY.md` prohibiting AI-generated code, commits, PRs, or issues. If you ever submit a bugfix upstream to `florisboard/florisboard`, it **must** be authored entirely by a human in compliance with upstream's rules. See [docs/UPSTREAM.md](docs/UPSTREAM.md).
 
-If you want to manually build the project without Android Studio you must ensure that the Android SDK and NDK are properly installed on your system. Then issue
+---
 
-```./gradlew clean && ./gradlew assembleDebug```
+## Pull Request Checklist
 
-and Gradle should take care of every build task.
+Before opening a pull request, verify:
 
-## Donating
+- [ ] Code builds cleanly (`./gradlew assembleDebug`) and passes unit tests (`./gradlew testDebugUnitTest`).
+- [ ] Every new/changed feature includes appropriate automated tests (including Devanagari Unicode or layout tests where relevant).
+- [ ] Original upstream copyright headers are preserved and modified files carry modification notices.
+- [ ] No secrets, signing keys, API keys, or personal data are committed.
+- [ ] Privacy, accessibility (TalkBack labels), and offline-first invariants are respected.
+- [ ] Relevant documentation (`README.md`, `ROADMAP.md`, `docs/`, `CHANGELOG.md`) is updated to match actual behavior.
 
-You can also show your support by buying me a coffee, so I can stay up all night and chase away bugs or add new cool stuff :)
-See the `Sponsors` button for available options!
+---
+
+## Bug Reports & Privacy Reminder
+
+When filing bugs or linguistic issues:
+- Use the matching template at [Issues → New Issue](https://github.com/Rajsitaula/akshar/issues/new/choose).
+- **Never include passwords, OTPs, personal messages, or private typing history** in screenshots, issue descriptions, or crash logs.

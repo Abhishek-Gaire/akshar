@@ -1,158 +1,411 @@
-<img align="left" width="80" height="80"
-src=".github/repo_icon.png" alt="App icon">
-
-# FlorisBoard [![Crowdin](https://badges.crowdin.net/florisboard/localized.svg)](https://crowdin.florisboard.org) [![Matrix badge](https://img.shields.io/badge/chat-%23florisboard%3amatrix.org-blue)](https://matrix.to/#/#florisboard:matrix.org) [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md) [![FlorisBoard CI](https://github.com/florisboard/florisboard/actions/workflows/android.yml/badge.svg?event=push)](https://github.com/florisboard/florisboard/actions/workflows/android.yml)
-
-**FlorisBoard** is a free and open-source keyboard for Android 8.0+
-devices. It aims at being modern, user-friendly and customizable while
-fully respecting your privacy. Currently in beta state.
-
-<table>
-<tr>
-<th style="text-align: center; width: 50%">
-<h3>Stable <a href="https://github.com/florisboard/florisboard/releases/latest"><img alt="Latest stable release" src="https://img.shields.io/github/v/release/florisboard/florisboard?sort=semver&display_name=tag&color=28a745"></a></h3>
-</th>
-<th style="text-align: center; width: 50%">
-<h3>Preview <a href="https://github.com/florisboard/florisboard/releases"><img alt="Latest preview release" src="https://img.shields.io/github/v/release/florisboard/florisboard?include_prereleases&sort=semver&display_name=tag&color=fd7e14"></a></h3>
-</th>
-</tr>
-<tr>
-<td style="vertical-align: top">
-<p><i>Major versions only</i><br><br>Updates are more polished, new features are matured and tested through to ensure a stable experience.</p>
-</td>
-<td style="vertical-align: top">
-<p><i>Major + Alpha/Beta/Rc versions</i><br><br>Updates contain new features that may not be fully matured yet and bugs are more likely to occur. Allows you to give early feedback.</p>
-</td>
-</tr>
-<tr>
-<td style="vertical-align: top">
-<p>
-<a href="https://apt.izzysoft.de/fdroid/index/apk/dev.patrickgold.florisboard"><img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" height="64" alt="IzzySoft repo badge"></a>
-<a href="https://f-droid.org/packages/dev.patrickgold.florisboard"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" height="64" alt="F-Droid badge"></a>
+<p align="center">
+  <img src=".github/akshar-logo.svg" alt="Akshar (अक्षर) Logo" width="96" height="96">
 </p>
-<p>
 
-**Google Play**: Join the [FlorisBoard Test Group](https://groups.google.com/g/florisboard-closed-beta-test), then visit the [testing page](https://play.google.com/apps/testing/dev.patrickgold.florisboard). Once joined and installed, updates will be delivered like for any other app. ([Store entry](https://play.google.com/store/apps/details?id=dev.patrickgold.florisboard))
+<h1 align="center">Akshar (अक्षर)</h1>
 
+<p align="center">
+  <strong>Your language. Your keyboard. Your privacy.</strong><br>
+  A modern, free, open-source, advertisement-free, and privacy-first Nepali keyboard.
 </p>
-<p>
 
-**Obtainium**: [Auto-import stable config][obtainium_stable]
-
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0"></a>
+  <img src="https://img.shields.io/badge/Platform-Android%208.0%2B%20%7C%20iOS%20(Planned)-3DDC84.svg" alt="Platform: Android 8.0+ | iOS (Planned)">
+  <img src="https://img.shields.io/badge/Language-Kotlin-7F52FF.svg" alt="Language: Kotlin">
+  <a href="https://github.com/Rajsitaula/akshar/actions/workflows/android.yml"><img src="https://github.com/Rajsitaula/akshar/actions/workflows/android.yml/badge.svg" alt="Akshar CI"></a>
+  <img src="https://img.shields.io/badge/Status-Phase%200%20%E2%80%94%20Active%20Development-orange.svg" alt="Status: Active Development">
 </p>
-<p>
 
-**Manual**: Download and install the APK from the release page.
-
-</p>
-</td>
-<td style="vertical-align: top">
-<p><a href="https://apt.izzysoft.de/fdroid/index/apk/dev.patrickgold.florisboard.beta"><img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" height="64" alt="IzzySoft repo badge"></a></p>
-<p>
-
-**Google Play**: Join the [FlorisBoard Test Group](https://groups.google.com/g/florisboard-closed-beta-test), then visit the [preview testing page](https://play.google.com/apps/testing/dev.patrickgold.florisboard.beta). Once joined and installed, updates will be delivered like for any other app. ([Store entry](https://play.google.com/store/apps/details?id=dev.patrickgold.florisboard.beta))
-
-</p>
-<p>
-
-**Obtainium**: [Auto-import preview config][obtainium_preview]
-
-</p>
-<p>
-
-**Manual**: Download and install the APK from the release page.
-
-</p>
-</td>
-</tr>
-</table>
-
-Beginning with v0.7 FlorisBoard will enter the public beta on Google Play.
-
-## Highlighted features
-- Integrated clipboard manager / history
-- Advanced theming support and customization
-- Integrated extension support (still evolving)
-- Emoji keyboard / history / suggestions
-
-> [!IMPORTANT]
-> Word suggestions/spell checking are not included in the current releases
-> and are a major goal for the v0.6 milestone.
-
-Feature roadmap: See [ROADMAP.md](ROADMAP.md)
-
-## Contributing
-Want to contribute to FlorisBoard? That's great to hear! There are lots of
-different ways to help out, please see the [contribution guidelines](CONTRIBUTING.md) for more info.
-
-## Addons Store
-The official [Addons Store](https://beta.addons.florisboard.org) offers the possibility for the community to share and download FlorisBoard extensions.
-Instructions on how to publish addons can be found [here](https://docs.florisboard.org/publishing).
-
-Many thanks to Ali ([@4H1R](https://github.com/4H1R)) for implementing the store!
+---
 
 > [!NOTE]
-> During the initial beta release phase, the Addons Store _will_ only accept theme extensions.
-> Later on we plan to add support for language packs and keyboard extensions.
+> **Project status:** Akshar is currently in **Phase 0 (Foundation)** — active early development. It is **not yet production-ready**. Feature statuses below accurately reflect what works in the current repository versus what is in development or planned.
 
-## List of permissions FlorisBoard requests
-Please refer to this [page](https://docs.florisboard.org/permissions)
-to get more information on this topic.
+## Table of Contents
 
-## APK signing certificate hashes
+- [About](#about)
+- [Why Akshar?](#why-akshar)
+- [Our Principles](#our-principles)
+- [Why FlorisBoard?](#why-florisboard)
+- [How Akshar Works](#how-akshar-works)
+- [Features](#features)
+- [Supported Keyboard Layouts](#supported-keyboard-layouts)
+- [Privacy](#privacy)
+- [Installation](#installation)
+- [Building from Source](#building-from-source)
+- [Project Architecture](#project-architecture)
+- [Nepali Language Engine](#nepali-language-engine)
+- [Accelerated Development Roadmap](#accelerated-development-roadmap)
+- [Contributing & Open Invitation](#contributing--open-invitation)
+- [Reporting Bugs](#reporting-bugs)
+- [Security](#security)
+- [Upstream Acknowledgment](#upstream-acknowledgment)
+- [License](#license)
+- [Acknowledgments](#acknowledgments)
 
-The package names and SHA-256 hashes of the signature certificate are listed below, so you can verify both FlorisBoard variants with apksigner by using `apksigner verify --print-certs florisboard-<version>-<track>.apk` when you download the APK.
-If you have [AppVerifier](https://github.com/soupslurpr/AppVerifier) installed, you can alternatively copy both the package name and the hash of the corresponding track and share them to AppVerifier.
+---
 
-##### Stable track:
+## About
 
-dev.patrickgold.florisboard<br>
-0B:80:71:64:50:8E:AF:EB:1F:BB:81:5B:E7:A2:3C:77:FE:68:9D:94:B1:43:75:C9:9B:DA:A9:B6:57:7F:D6:D6
+**Akshar (अक्षर)** is an independent, community-driven, open-source Nepali-first keyboard designed to deliver traditional Nepali typing precision, modern everyday usability, and uncompromising privacy—without advertisements, promotional notifications, mandatory accounts, or unrelated super-app clutter.
 
-##### Preview track:
+Akshar is built initially for **Android (8.0+ / API 26+)** as an independent derivative of [FlorisBoard](https://github.com/florisboard/florisboard), and is architected from day one around a shared cross-platform Nepali linguistic core to power a future **native iOS keyboard** (Swift / `UIInputViewController` + SwiftUI).
 
-dev.patrickgold.florisboard.beta<br>
-0B:80:71:64:50:8E:AF:EB:1F:BB:81:5B:E7:A2:3C:77:FE:68:9D:94:B1:43:75:C9:9B:DA:A9:B6:57:7F:D6:D6
+Akshar aims to serve casual typists, students, teachers, writers, journalists, editors, government employees, and Nepali-speaking communities worldwide.
 
+---
 
-## Used libraries, components and icons
-* [AndroidX libraries](https://github.com/androidx/androidx) by
-  [Android Jetpack](https://github.com/androidx)
-* [AboutLibraries](https://github.com/mikepenz/AboutLibraries) by
-  [mikepenz](https://github.com/mikepenz)
-* [Google Material icons](https://github.com/google/material-design-icons) by
-  [Google](https://github.com/google)
-* [JetPref preference library](https://github.com/patrickgold/jetpref) by
-  [patrickgold](https://github.com/patrickgold)
-* [KotlinX coroutines library](https://github.com/Kotlin/kotlinx.coroutines) by
-  [Kotlin](https://github.com/Kotlin)
-* [KotlinX serialization library](https://github.com/Kotlin/kotlinx.serialization) by
-  [Kotlin](https://github.com/Kotlin)
+## Why Akshar?
 
-Many thanks to [Nikolay Anzarov](https://www.behance.net/nikolayanzarov) ([@BloodRaven0](https://github.com/BloodRaven0)) for designing and providing the main app icons to this project!
+Nepali users today often face an unnecessary trade-off when choosing a mobile keyboard:
+
+- **Traditional Nepali typing deserves first-class support.** Millions of experienced Nepali typists rely on the traditional **Bakaman (बकमान)** layout for speed and accuracy, yet many modern keyboards omit Bakaman or treat it as an afterthought.
+- **Nepali users deserve linguistically accurate suggestions.** Weak dictionaries, broken Devanagari conjunct handling, and overly aggressive autocorrection disrupt natural Nepali writing—especially formal, literary, and bilingual Nepali–English text.
+- **Modern productivity and expressive features should not cost your privacy.** Clipboard history, text editing, emoji search, Nepali stickers, voice input, and handwriting should work without keystroke tracking or ad-tech SDKs.
+- **Typing in your own language should never come with advertisements.** A keyboard is core system infrastructure, not an ad surface or a super app.
+- **Nepali language technology thrives through open collaboration.** Open dictionaries, transparent transliteration rules, and public linguistic benchmarks let Nepali linguists, writers, and engineers improve Nepali typing together for everyone.
+
+---
+
+## Our Principles
+
+Akshar is governed by permanent product commitments documented in [GOVERNANCE.md](GOVERNANCE.md):
+
+- **Free forever** — free to download and free to use, with no subscriptions, paywalls, or paid theme packs.
+- **No advertisements** — never display ads, sponsored word suggestions, or ad-injected GIF/media feeds.
+- **No mandatory accounts** — install and type immediately with zero registration.
+- **No promotional notifications** — notifications are restricted strictly to essential user-triggered system/error workflows.
+- **No keystroke tracking** — zero analytics SDKs, zero keystroke telemetry, and zero background data harvesting.
+- **Offline-first** — all normal Nepali and English typing, Unicode composition, layouts, predictions, and personalization work without an internet connection.
+- **Community-driven and open-source** — developed transparently under Apache License 2.0 with open linguistic review.
+
+*Note: Optional internet-dependent capabilities planned for later milestones (such as online voice recognition via Android's installed speech service or optional external translation providers) are strictly opt-in, disabled in offline mode, and subject to the availability and policies of their independent providers.*
+
+---
+
+## Why FlorisBoard?
+
+Rather than rebuilding a native Android `InputMethodService` from scratch or wrapping a web/cross-platform UI framework, Akshar builds upon [FlorisBoard](https://github.com/florisboard/florisboard) (baseline commit [`2a44855c`](docs/UPSTREAM.md)):
+
+- **Mature native Android IME foundation** written in Kotlin and Jetpack Compose.
+- **Privacy-first architecture** with **zero `INTERNET` permission** in the baseline manifest and zero tracking SDKs.
+- **Proven customization and theming engine** (`Snygg v2` data-driven JSON stylesheets + Material You dynamic colors).
+- **Working core infrastructure** including multi-layout JSON definitions, floating/one-handed/resizable window modes (`ImeWindowController`), Room-backed clipboard manager with sensitive-item masking, CLDR v48 emoji palette, and AboutLibraries open-source license reporting.
+- **Permissive Apache License 2.0** enabling transparent derivative development and upstream collaboration.
+
+Akshar preserves FlorisBoard's Git history and copyright attribution, reuses working upstream subsystems, and focuses downstream engineering on **Nepali typing layouts (Bakaman, Romanized, Direct Alphabet), Devanagari Unicode composition, the shared Nepali language intelligence engine, and modern productivity/expressive features**. See [docs/UPSTREAM.md](docs/UPSTREAM.md) for a full breakdown of what is upstream versus independently developed.
+
+---
+
+## How Akshar Works
+
+Akshar separates **on-device core typing** (100% offline, zero network access) from **optional user-triggered external services** (strictly opt-in and isolated into a separate Full distribution variant, while a Strict Offline Edition omits the `INTERNET` permission altogether):
+
+```mermaid
+flowchart TD
+    User["User Input (Touch, Hardware Key, Optional Voice/Handwriting)"] --> IME["Native Android IME Service (FlorisBoard Base)"]
+    IME --> Layout["Keyboard Layout Engine (Bakaman, Romanized, Direct, QWERTY, Numpad)"]
+    Layout --> Core["Shared Nepali Linguistic Core (KMP — Planned :core:nepali-linguistics)"]
+
+    subgraph Offline["100% On-Device / Offline Core"]
+        Core --> Unicode["Devanagari Unicode Composer (Matras, Halanta, Reph, Rakar, ZWJ/ZWNJ)"]
+        Core --> Translit["Romanized Nepali Transliteration (FST + Dictionary + Context)"]
+        Core --> Predict["Offline Dictionary, N-gram Prediction & Conservative Autocorrect"]
+        Core --> Personal["Local Personal Dictionary & Learning (Disabled in Sensitive Fields)"]
+        IME --> LocalTools["Local Clipboard, Text Editing, CLDR Emoji, Offline Stickers & Snygg Themes"]
+    end
+
+    Unicode --> IC["Android InputConnection (Target App)"]
+    Translit --> IME
+    Predict --> IME
+
+    subgraph Optional["Optional Opt-In Services (Full Edition Only — Explicit User Trigger)"]
+        Voice["Android SpeechRecognizer (ne-NP)"]
+        Translate["Translation Provider Abstraction (On-Device MIT/CC-BY or User API Key)"]
+        Handwriting["On-Device Handwriting Model (Opt-In Download)"]
+    end
+
+    IME -. "Explicit user tap only" .-> Optional
+```
+
+- **Stays strictly on device:** Every keystroke, Devanagari composition buffer, Romanized transliteration, offline dictionary lookup, personal dictionary, clipboard history, custom themes, text stickers, and preferences.
+- **Never leaves device in sensitive fields:** Password, PIN, and `IME_FLAG_NO_PERSONALIZED_LEARNING` fields disable personalization, clipboard capture, suggestions, and external tools.
+- **External transmission (future opt-in features only):** Only explicitly spoken audio (when tapping Voice) or explicitly selected/entered text (when invoking an online Translation provider) is transmitted—never background keystrokes or surrounding conversations.
+
+---
+
+## Features
+
+Statuses reflect the **verified state of this repository today** (`Available` = implemented and present in the current codebase; `In development` = active current/next milestone; `Planned` = scheduled; `Experimental` = early/disabled; `Device-dependent` / `Platform-restricted` = subject to OS/hardware rules).
+
+| Feature | Android Status | iOS Status | Offline Availability | Notes |
+| --- | --- | --- | --- | --- |
+| **Native IME & Settings App** | Available *(upstream base)* | Planned | 100% Offline | Reused from FlorisBoard (`2a44855c`), rebranded for Akshar coexistence |
+| **English QWERTY** | Available *(upstream base)* | Planned | 100% Offline | Layouts, shift/caps, popups, symbols; predictions planned in Week 2 |
+| **Traditional Nepali Bakaman (बकमान)** | In development *(spec complete)* | Planned | 100% Offline | Full MPP/LTK spec in [docs/NEPALI_LAYOUTS.md](docs/NEPALI_LAYOUTS.md) & [JSON spec](specs/layouts/bakaman_mpp_traditional.json); Days 2–7 |
+| **Romanized Nepali Transliteration** | Planned *(arch complete)* | Planned | 100% Offline | Hybrid FST + dictionary + context ranking; Days 2–7 & Week 2 |
+| **Direct Nepali Alphabet Layout** | Planned | Planned | 100% Offline | Beginner-friendly स्वर/व्यञ्जन layout; Days 2–7 |
+| **Devanagari Unicode Composition** | Planned *(arch complete)* | Planned | 100% Offline | Akshara-aware cursor/deletion, pre-base `ि`, reph/rakar, ZWJ/ZWNJ; Days 2–7 |
+| **Nepali Dictionary & Predictions** | Planned | Planned | 100% Offline | Upstream FlorisBoard has no active NLP prediction; dedicated Akshar engine in Week 2 |
+| **Conservative Autocorrection** | Planned | Planned | 100% Offline | Bakaman defaults to suggestions-only; Week 2 |
+| **Personal Dictionary & Text Expansion** | Experimental *(Room DB exists, unwired)* | Planned | 100% Offline | Upstream Room DB to be wired & hardened in Week 2 |
+| **Bilingual Nepali–English Typing** | Planned | Planned | 100% Offline | Mixed-script preservation + URL/email guard; Week 2 |
+| **Number Pad & Nepali Numerals (०–९)** | Available *(partial — devanagari numRow exists)* | Planned | 100% Offline | Dedicated Nepali/English numpad & digit toggle in Days 2–7 |
+| **Clipboard Manager** | Available *(upstream base)* | Platform-restricted | 100% Offline | Room DB, pins, sensitive masking; incognito capture hardening in Week 3 |
+| **Text Editing Panel & Smartbar** | Available *(upstream base)* | Planned | 100% Offline | Arrows, copy/cut/paste/undo/redo, customizable QuickActions; Devanagari refinement Week 3 |
+| **Gesture Typing & Spacebar Cursor** | Available *(cursor/delete)* / Planned *(swipe typing)* | Planned | 100% Offline | Spacebar cursor & backspace swipe work; glide typing disabled upstream, planned Week 3 |
+| **Voice Typing (`ne-NP`)** | Device-dependent *(external IME switch only today)* | Platform-restricted | Online *(Google `ne-NP` lacks guaranteed offline pack)* | Integrated `SpeechRecognizer` planned Week 3; see [docs/EXTERNAL_SERVICES.md](docs/EXTERNAL_SERVICES.md) |
+| **Handwriting Recognition** | Planned | Planned | On-device opt-in *(Full Edition)* | Evaluates ML Kit Digital Ink (`ne-NP`) isolated from Strict Offline Edition; Week 3 |
+| **Emoji Keyboard & Nepali Search** | Available *(CLDR v48 palette)* / Planned *(Nepali search)* | Planned | 100% Offline | Emoji2 palette works; CLDR `ne.xml` Nepali search planned Week 4 |
+| **Nepali Stickers & Text-to-Sticker** | Planned | Platform-restricted | 100% Offline | Original Nepali cultural packs + offline Devanagari PNG/WebP generator; Week 4 |
+| **GIF Keyboard** | Planned *(provider gated)* | Platform-restricted | Online *(opt-in)* | Tenor shut down June 2026; ad-free replaceable provider interface only; see [docs/EXTERNAL_SERVICES.md](docs/EXTERNAL_SERVICES.md) |
+| **Translation Panel** | Planned | Platform-restricted | On-device opt-in or User API | IndicTrans2 (MIT) / OPUS-MT (CC-BY) / user API key abstraction; Week 4 |
+| **Stylish English Unicode Text** | Planned | Planned | 100% Offline | Latin-only Unicode transforms with accessibility warnings; Week 4 |
+| **Nepali Utilities (BS Date, Preeti Conv.)** | Planned | Planned | 100% Offline | Bikram Sambat 1970–2100 lookup & separate Preeti↔Unicode converter; Week 3 |
+| **Themes & Customization (Snygg v2)** | Available *(upstream base)* | Planned | 100% Offline | 12 built-in themes + Material You + editor; Nepali-inspired Akshar themes in Days 2–7 & Week 5 |
+| **Floating, One-Handed & Tablet Modes** | Available *(upstream base)* | Planned | 100% Offline | `ImeWindowController` floating, drag-to-dock, resize, compact, tablet `ImeFormFactor` |
+| **Animated Stickers & Avatars** | Planned | Planned | On-device opt-in | Simple animated stickers first; optional Apache-2.0 MediaPipe in companion activity; Week 5 |
+| **Strict Offline Edition (No `INTERNET`)** | Available *(zero `INTERNET` permission today)* | Core works without Full Access | 100% Offline | Permanent build flavor commitment; see [ADR-0004](docs/adr/0004-distribution-variants-offline-vs-full.md) |
+
+See [ROADMAP.md](ROADMAP.md) and [docs/BACKLOG.md](docs/BACKLOG.md) for the complete 29-feature matrix and detailed status breakdown.
+
+---
+
+## Supported Keyboard Layouts
+
+Akshar is designed around four primary typing layouts plus dedicated numeric/symbol panels:
+
+1. **Traditional Nepali Bakaman (बकमान)** — First-class MPP/LTK Traditional Unicode layout preserving `ब क म ा न` home-row muscle memory, complete matras, halanta, reph, rakar, conjuncts, Nepali numerals (`०–९`), danda (`।`), double danda (`॥`), ZWJ/ZWNJ, long-press popups, and hardware keyboard mapping. *(Specification completed in [docs/NEPALI_LAYOUTS.md](docs/NEPALI_LAYOUTS.md) and [specs/layouts/bakaman_mpp_traditional.json](specs/layouts/bakaman_mpp_traditional.json); implementation in Days 2–7.)*
+2. **Romanized Nepali** — Phonetic Latin-to-Devanagari transliteration with dictionary ranking, ambiguous spelling support, and mixed Nepali–English preservation (e.g., `namaste → नमस्ते`, `kathmandu → काठमाडौं`, `ma ghar janchhu → म घर जान्छु`). *(Architecture in [docs/LANGUAGE_ENGINE.md](docs/LANGUAGE_ENGINE.md); implementation in Days 2–7 & Week 2.)*
+3. **Direct Nepali Alphabet** — Beginner-friendly vowel/consonant layout designed for children, elderly users, and typists unfamiliar with Bakaman or Romanized input. *(Days 2–7.)*
+4. **English QWERTY** — Full-featured English keyboard inherited from FlorisBoard and enhanced with bilingual prediction, autocorrection, and gesture typing. *(Base layout available now.)*
+5. **Numeric & Symbol Layouts** — Calculator-style number pad, phone/PIN layouts, and quick switching between Nepali (`०–९`) and English (`0–9`) numerals.
+
+*Screenshots will be added once the initial Nepali layouts are implemented and verified on physical Android devices.*
+
+---
+
+## Privacy
+
+A keyboard sees almost everything you type. Akshar treats privacy as an architectural invariant:
+
+- **Zero `INTERNET` permission** in the current baseline and in the permanent **Strict Offline Edition**.
+- **Zero advertising SDKs, analytics SDKs, or keystroke logging.**
+- **No mandatory accounts** and no cloud keystroke sync.
+- **Local-only dictionary, personalization, and clipboard history**, with one-tap clear/reset controls.
+- **Sensitive-field protection:** Detects password, PIN, and `IME_FLAG_NO_PERSONALIZED_LEARNING` fields to disable learning, suggestions, clipboard capture, and external tools.
+- **Transparent opt-in disclosures** for any future optional speech, handwriting, or translation providers.
+
+Read the full truthful privacy documentation in [PRIVACY.md](PRIVACY.md) and our security analysis in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+
+---
+
+## Installation
+
+Akshar is currently in **Phase 0 (early development)**. No public stable releases have been published yet.
+
+- **Google Play:** Planned after Android v1.0 release gates are satisfied.
+- **GitHub Releases:** Upcoming starting with the Android Alpha milestone (Days 2–7).
+- **F-Droid:** Strict Offline Edition will be evaluated for F-Droid submission prior to Android v1.0.
+- **Manual APK Installation (Development Preview):**
+  1. Download the `akshar-debug.apk` artifact from the latest passing [Akshar CI workflow run](https://github.com/Rajsitaula/akshar/actions/workflows/android.yml), or build from source below.
+  2. Install the APK on an Android 8.0+ device *(uses working package ID `org.akshar.keyboard.dev.debug`, so it installs cleanly alongside FlorisBoard and other keyboards)*.
+  3. Open **Akshar** and follow the onboarding wizard, or go to **Android Settings → System → Languages & input → On-screen keyboard → Manage on-screen keyboards** and enable **Akshar**.
+  4. Select **Akshar** from the system input method picker.
+
+*Android displays a standard operating-system security warning whenever you enable any third-party keyboard. Akshar never attempts to bypass OS confirmations; you can verify Akshar's permissions and source code directly in this repository.*
+
+---
+
+## Building from Source
+
+> [!NOTE]
+> Build requirements below are verified directly against [`gradle/tools.versions.toml`](gradle/tools.versions.toml), [`gradle/libs.versions.toml`](gradle/libs.versions.toml), [`gradle.properties`](gradle.properties), and [`.github/workflows/android.yml`](.github/workflows/android.yml). CI builds are verified automatically on GitHub Actions (`ubuntu-latest`); local device/emulator testing should be performed on a capable Android development machine.
+
+### Prerequisites
+
+| Tool | Required Version | Source of Truth |
+| --- | --- | --- |
+| **JDK** | JDK 17 (Temurin recommended; JVM target 11) | `gradle/tools.versions.toml` |
+| **Android SDK** | `compileSdk = 36`, `targetSdk = 36`, `minSdk = 26` | `gradle.properties` |
+| **Android Build Tools** | `36.0.0` | `gradle/tools.versions.toml` |
+| **Android NDK** | `29.0.14206865` | `gradle/tools.versions.toml` |
+| **CMake** | `4.1.2` (with Ninja) | `gradle/tools.versions.toml` |
+| **Rust & `rustup`** | Rust `1.93.0` (`rustup` adds Android targets automatically via CMake) | `gradle/tools.versions.toml`, `lib/native/src/main/rust/CMakeLists.txt` |
+| **Gradle** | `9.4.1` (provided via `./gradlew`) | `gradle/wrapper/gradle-wrapper.properties` |
+| **AGP / Kotlin** | AGP `9.0.0` / Kotlin `2.3.20` | `gradle/libs.versions.toml` |
+
+*System note: A Linux, macOS, or Windows (WSL2) x86_64/arm64 workstation with at least 16 GB RAM is recommended for Android Studio + Gradle builds.*
+
+### Clone and Build
+
+```bash
+# 1. Clone Akshar
+git clone https://github.com/Rajsitaula/akshar.git
+cd akshar
+
+# 2. (Optional) Add upstream FlorisBoard remote for tracking upstream fixes
+git remote add upstream https://github.com/florisboard/florisboard.git
+
+# 3. Build the debug APK (uses working package ID org.akshar.keyboard.dev.debug)
+./gradlew assembleDebug
+
+# 4. Run JVM unit tests
+./gradlew testDebugUnitTest :lib:kotlin:test
+```
+
+### Debug APK Output Path
+
+```text
+app/build/outputs/apk/debug/app-debug.apk
+```
+
+### Reproducible Container Build
+
+Upstream FlorisBoard includes a reproducible Debian Docker build environment in [`utils/repr_build/`](utils/repr_build/Dockerfile) that installs the exact SDK, NDK, CMake, JDK, and Rust versions pinned in `gradle/tools.versions.toml`.
+
+### Troubleshooting
+
+- **`Rust toolchain not found`:** Ensure `~/.cargo/bin` (`rustup` and `cargo`) is on `PATH`. CMake automatically invokes `rustup target add` for the Android ABIs.
+- **AGP 9.0 in IntelliJ IDEA:** Use Android Studio (2025/2026+) or enable `Future AGP Versions` in IntelliJ IDEA settings.
+- **Coexistence / Custom Package ID:** Override `projectApplicationId` in `gradle.properties` or pass `-PprojectApplicationId=your.dev.id` during local builds.
+
+---
+
+## Project Architecture
+
+Akshar retains FlorisBoard's modular native Android structure and introduces clean boundaries for Nepali language intelligence and future cross-platform reuse:
+
+| Module / Directory | Origin | Role |
+| --- | --- | --- |
+| `:app` | Upstream (extended) | Android `InputMethodService`, `SpellCheckerService`, Compose companion settings app, Room DBs (clipboard & user dictionary), layout/NLP/window/theme controllers |
+| `:lib:android` | Upstream | Android SDK compatibility wrappers and API-level guards |
+| `:lib:color` | Upstream | Dynamic Material You (`material-kolor`) and color palettes |
+| `:lib:compose` | Upstream | Shared Jetpack Compose UI primitives and modifiers |
+| `:lib:kotlin` | Upstream | Pure Kotlin JVM utilities (locks, flows, I/O, strings) |
+| `:lib:native` + `libnative/` | Upstream | CMake + Rust JNI bridge (currently a minimal stub; evaluated for removal or future native acceleration) |
+| `:lib:snygg` | Upstream | Data-driven Snygg v2 CSS-like JSON theme engine |
+| `specs/layouts/` | **Akshar original** | Machine-readable Nepali layout definitions (starting with MPP Traditional Bakaman) |
+| `:core:nepali-linguistics` *(planned Week 1–2)* | **Akshar original (KMP)** | Platform-independent Kotlin Multiplatform Devanagari Unicode composer, Romanized transliterator, dictionary/trie, prediction & conservative autocorrection shared with future native iOS |
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/adr/README.md](docs/adr/README.md) for architecture diagrams and Architecture Decision Records.
+
+---
+
+## Nepali Language Engine
+
+Akshar's long-term focus is a dedicated, open, linguistically accurate Nepali language engine rather than bolted-on generic predictions:
+
+- **Devanagari Unicode composition:** Proper handling of pre-base `ि`, post-base matras, halanta (`्`), reph (`र्`), rakar (`्र`), conjuncts, ZWJ/ZWNJ, NFC normalization, and Devanagari-aware deletion/cursor movement.
+- **Multi-stage Romanized transliteration:** Deterministic phonetic lattice generation + dictionary lookup + bigram/trigram contextual ranking + code-switching preservation (never mangling URLs, emails, or intentional English words).
+- **Compact offline dictionaries & statistical prediction:** Reproducible, license-audited pipeline built exclusively from legally usable open sources (MPP `ne_NP` Hunspell, Wikimedia Nepali dumps, IndicCorp, Leipzig Corpora, and community review — see [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)).
+- **Conservative autocorrection:** Suggestions-only by default for Traditional Bakaman; confidence-gated corrections with 1-tap undo and zero aggressive replacement of valid Nepali or proper nouns.
+- **Public linguistic benchmarks:** Versioned evaluation suite separated from training data measuring Top-1/Top-3 accuracy, transliteration accuracy, false autocorrection rate, latency (<30 ms target), and memory footprint.
+
+Read the complete specification in [docs/LANGUAGE_ENGINE.md](docs/LANGUAGE_ENGINE.md) and [docs/TESTING.md](docs/TESTING.md).
+
+---
+
+## Accelerated Development Roadmap
+
+Akshar follows an **accelerated, milestone-driven, parallel development strategy** combining frontier AI-assisted engineering with strict human architectural review, automated testing, and linguistic validation. Timelines below are **ambitious development targets, not rigid commitments**—milestones ship as soon as quality gates pass, and quality/privacy are never sacrificed for dates.
+
+| Target Window | Milestone | Key Deliverables |
+| --- | --- | --- |
+| **Day 1** *(Completed)* | **Project Foundation (Phase 0)** | FlorisBoard-derived repo (`2a44855c`), preserved history & Apache 2.0 licensing, Akshar branding/coexistence, CI pipeline, architecture/ADRs, Bakaman spec, data/service/security audits, public documentation |
+| **Days 2–7** | **Functional Android Alpha** | Traditional Bakaman, Romanized Nepali, Direct Nepali Alphabet, English QWERTY, Devanagari Unicode composition, language switching, Nepali/English numpad, initial Akshar themes, installable Android APK |
+| **Week 2** | **Nepali Language Intelligence** | Reproducible dictionary pipeline, word completion, context-aware suggestions, Romanized candidate ranking, conservative autocorrection, personal dictionary, bilingual typing, linguistic regression suite |
+| **Week 3** | **Productivity** | Hardened clipboard (incognito suppression), Devanagari-safe text editing, voice typing (`ne-NP`), opt-in handwriting, gesture typing, text expansion, Nepali utilities (BS date, Preeti↔Unicode) |
+| **Week 4** | **Modern Expressive Features** | CLDR Nepali emoji search, original Nepali cultural stickers, custom sticker creator, offline text-to-sticker generator, stylish English Unicode text, opt-in translation abstraction, customizable toolbar, ad-free GIF provider interface |
+| **Week 5** | **Advanced Functionality** | Animated reaction stickers, optional MediaPipe companion avatars, advanced themes, one-handed/floating/tablet polish, accessibility audit, low-end performance optimization |
+| **Weeks 6–8** | **Android Stable v1.0** | Public beta, Nepali linguist & typist validation, physical-device compatibility matrix, security/privacy/license audits, SBOM, Google Play & GitHub Releases, F-Droid Strict Offline evaluation |
+| **Weeks 6–10** *(Parallel)* | **Native iOS Foundation** | Swift `UIInputViewController` + SwiftUI companion app + KMP shared linguistic XCFramework (Bakaman, Romanized, Direct, English, Unicode, offline predictions without requiring Full Access) |
+| **Weeks 10–14** | **iOS Beta & Stable v1.0** | TestFlight beta, Jetsam memory profiling, iOS privacy & App Store compliance review, native iOS v1.0 release with shared cross-platform linguistic resources |
+
+See [ROADMAP.md](ROADMAP.md) for the detailed milestone tracker, release gates, and platform parity details.
+
+---
+
+## Contributing & Open Invitation
+
+**Akshar is an open invitation to everyone who cares about Nepali in the digital age.** You do not need to be an Android engineer to make a massive impact:
+
+- **Nepali linguists, writers, editors, and teachers:** Validate Traditional Bakaman ergonomics, review Nepali dictionary words, refine spelling variations, and evaluate transliteration quality.
+- **Experienced Bakaman & Romanized typists:** Test alpha APKs, report muscle-memory discrepancies, and benchmark everyday typing speed.
+- **Android (Kotlin/Compose) & iOS (Swift/SwiftUI) engineers:** Build layouts, KMP linguistic modules, IME polish, and automated tests.
+- **Designers & illustrators:** Craft Nepali-inspired Snygg themes, icons, and original open-licensed Nepali cultural sticker packs.
+- **Translators & documentation writers:** Translate the companion app UI into natural Nepali (`values-ne`) and keep guides accessible.
+- **Security & accessibility reviewers:** Audit privacy guarantees, TalkBack labels, and compatibility across Android devices and apps.
+
+Start here:
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) for workflow, coding standards, linguistic contribution rules, and PR checklists.
+- Review [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations.
+- Join [GitHub Discussions](https://github.com/Rajsitaula/akshar/discussions) to introduce yourself, propose ideas, or coordinate on one of our [16 parallel workstreams](docs/BACKLOG.md).
+
+---
+
+## Reporting Bugs
+
+Please open an issue using our structured [GitHub Issue Templates](https://github.com/Rajsitaula/akshar/issues/new/choose):
+
+- **Traditional Bakaman layout mapping issue** — wrong key position, shift output, conjunct, or muscle-memory break
+- **Romanized transliteration issue** — missing or poorly ranked Devanagari candidate
+- **Nepali word suggestion / autocorrection issue** — missing word, wrong inflection, or unwanted replacement
+- **General bug / crash / Unicode composition / compatibility / performance report**
+
+> [!WARNING]
+> **Protect your privacy when filing issues:** Never include passwords, OTPs, banking details, private messages, or personal typing history in bug reports, screenshots, or logs.
+
+---
+
+## Security
+
+Akshar treats keyboard software as security-critical infrastructure. If you discover a security or privacy vulnerability, please report it privately rather than opening a public issue.
+
+See [SECURITY.md](SECURITY.md) for responsible disclosure instructions via GitHub Private Vulnerability Reporting and [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) for our threat model.
+
+---
+
+## Upstream Acknowledgment
+
+Akshar (अक्षर) is an independent derivative of **[FlorisBoard](https://github.com/florisboard/florisboard)**, a free and open-source Android keyboard licensed under the [Apache License 2.0](https://github.com/florisboard/florisboard/blob/main/LICENSE).
+
+We are deeply grateful to Patrick Goldinger, the FlorisBoard contributors, and the wider open-source community whose engineering provides the Android IME foundation for this project.
+
+- **Original upstream repository:** https://github.com/florisboard/florisboard
+- **Official upstream website:** https://florisboard.org
+- **Upstream license:** Apache License 2.0
+
+*Akshar is independently developed and maintained and is not affiliated with, sponsored by, or endorsed by the FlorisBoard project or its maintainers.*
+
+---
 
 ## License
-```
-Copyright 2020-2026 The FlorisBoard Contributors
 
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
+Akshar's source code is distributed under the **[Apache License, Version 2.0](LICENSE)**, preserving all upstream FlorisBoard copyright notices and adding modification notices on changed files.
 
-http://www.apache.org/licenses/LICENSE-2.0
+Included third-party libraries, linguistic datasets, emoji metadata, fonts, artwork, and optional on-device models may be distributed under their own separate open-source or data licenses and are **not** automatically assumed to share Apache License 2.0.
 
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-```
+Please consult:
 
-Thanks to [The FlorisBoard Contributors](https://github.com/florisboard/florisboard/graphs/contributors) for making this project possible!
+- [LICENSE](LICENSE) — Complete Apache License 2.0 text
+- [NOTICE](NOTICE) — Required attribution and derivative notices
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — Audited third-party dependencies, native crates, and bundled assets
+- [docs/LICENSING.md](docs/LICENSING.md) — Licensing compliance framework, audit status, and SBOM policy
+- [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) — Linguistic dataset, dictionary, font, and model provenance
 
-<!-- BEGIN SECTION: obtainium_links -->
-<!-- auto-generated link templates, do NOT edit by hand -->
-<!-- see fastlane/update-readme.sh -->
-[obtainium_preview]: https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22dev.patrickgold.florisboard.beta%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fflorisboard%2Fflorisboard%22%2C%22author%22%3A%22florisboard%22%2C%22name%22%3A%22FlorisBoard%20Preview%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22preview%5C%22%7D%22%7D%0A
-[obtainium_stable]: https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22dev.patrickgold.florisboard%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fflorisboard%2Fflorisboard%22%2C%22author%22%3A%22florisboard%22%2C%22name%22%3A%22FlorisBoard%20Stable%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22stable%5C%22%7D%22%7D%0A
-<!-- END SECTION: obtainium_links -->
+---
+
+## Acknowledgments
+
+Akshar gratefully acknowledges:
+
+- **The FlorisBoard Contributors** — for creating and maintaining the Apache-2.0 Android keyboard architecture upon which Akshar builds.
+- **Open-source library maintainers** — AndroidX/Jetpack, Kotlin, Compose, JetPref, Coil, MaterialKolor, Cache4k, AboutLibraries, Kotest, Turbine, and Rust `jni-rs`.
+- **Madan Puraskar Pustakalaya (MPP) & Language Technology Kendra (LTK)** — for pioneering Nepali Traditional Unicode layout standardization and open Nepali localization standards.
+- **The Unicode Consortium (CLDR)** — for standardized Devanagari Unicode specifications and CLDR emoji metadata.
+- **The SIL Keyman & FreeDesktop XKB communities** — for open-source keyboard layout references used during cross-verification.
+
+*(Additional community contributors, Nepali linguists, dictionary reviewers, and designers will be credited in [AUTHORS.md](AUTHORS.md) as their verified contributions land.)*

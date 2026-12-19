@@ -1,0 +1,14 @@
+{
+  "uniqueId": "rust-jni-rs",
+  "name": "jni-rs (Rust JNI Bindings)",
+  "developers": [
+    {
+      "name": "jni-rs Contributors",
+      "organisationUrl": "https://github.com/jni-rs/jni-rs"
+    }
+  ],
+  "website": "https://github.com/jni-rs/jni-rs",
+  "licenses": [
+    "Apache-2.0"
+  ]
+}

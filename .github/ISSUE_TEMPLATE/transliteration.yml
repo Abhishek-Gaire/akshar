@@ -1,0 +1,35 @@
+name: Romanized Nepali Transliteration Issue
+description: Report missing, incorrect, or poorly ranked Devanagari candidates when typing Romanized Nepali
+title: "[Transliteration]: "
+labels: ["transliteration", "nepali-language"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Help improve Akshar's Romanized Nepali transliteration and mixed Nepali–English handling. Never include personal/private messages—use short general examples only.
+  - type: input
+    id: romanized_input
+    attributes:
+      label: Romanized input typed
+      placeholder: e.g., kathmandu, swatantrata, ma ghar janchhu
+    validations:
+      required: true
+  - type: input
+    id: expected_nepali
+    attributes:
+      label: Expected Nepali (Devanagari) output
+      placeholder: e.g., काठमाडौं, स्वतन्त्रता, म घर जान्छु
+    validations:
+      required: true
+  - type: input
+    id: actual_candidates
+    attributes:
+      label: Actual candidates shown (in order)
+      placeholder: e.g., 1. ..., 2. ..., 3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context & alternative spellings
+      description: Optional example sentence or common alternative Romanized spellings for this word.

@@ -1,0 +1,1978 @@
+{
+  "$schema_version": "1.0.0",
+  "metadata": {
+    "id": "nepali_bakaman_mpp_traditional",
+    "name": "Nepali Traditional (Bakaman / MPP-LTK Unicode)",
+    "native_name": "नेपाली परम्परागत (बकमान)",
+    "script": "Deva",
+    "locale": "ne-NP",
+    "version": "1.0.0",
+    "license": "Apache-2.0",
+    "project": "Akshar (अक्षर)",
+    "description": "Canonical machine-readable specification for Traditional Nepali Bakaman (बकमान) Unicode keyboard layout based on the Madan Puraskar Pustakalaya (MPP) / Language Technology Kendra (LTK) standard, paired with Akshar's 4-row mobile touchscreen adaptation and validation suite. Distinct from Indian InScript and Romanized Nepali.",
+    "primary_references": [
+      {
+        "id": "mpp_traditional_keyman",
+        "role": "Primary Canonical Desktop Standard",
+        "name": "Madan Puraskar Pustakalaya (MPP) / Language Technology Kendra (LTK) Nepali Traditional Unicode",
+        "source": "keymanapp/keyboards",
+        "path": "release/n/nepali_mpp_traditional/source/nepali_mpp_traditional.kmn",
+        "url": "https://github.com/keymanapp/keyboards/blob/master/release/n/nepali_mpp_traditional/source/nepali_mpp_traditional.kmn",
+        "notes": "Authoritative 47-key Unicode Bakaman desktop mapping with classical conjuncts on shifted keys."
+      },
+      {
+        "id": "preeti_half_consonant_keyman",
+        "role": "Preeti-Influenced Half-Consonant Variant",
+        "name": "Nepali Traditional (Santosh Pradhan / Keyman)",
+        "source": "keymanapp/keyboards",
+        "path": "release/n/nepali_traditional/source/nepali_traditional.kmn",
+        "url": "https://github.com/keymanapp/keyboards/blob/master/release/n/nepali_traditional/source/nepali_traditional.kmn",
+        "notes": "Identical unshifted alphabet rows (q..p, a..;, z../), but maps 11 shifted home/upper/bottom keys to half-consonants (क्, म्, न्, ल्, स्, च्, त्, थ्, ध्, श्, ह्) instead of MPP classical conjuncts (ङ्क, ङ्ग, द्द, द्य, ट्ठ, द्व, ट्ट, ठ्ठ, ड्ढ, क्क, ह्म). Supported in Akshar as an optional shift-layer sub-variant toggle."
+      },
+      {
+        "id": "xkb_np_olpc",
+        "role": "Linux XKB Confirmation Reference",
+        "name": "freedesktop xkeyboard-config symbols/np (olpc)",
+        "source": "freedesktop/xkeyboard-config",
+        "path": "symbols/np",
+        "section": "xkb_symbols \"olpc\"",
+        "url": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/symbols/np",
+        "notes": "Confirms identical unshifted core Bakaman home row (a=ब, s=क, d=म, f=ा, g=न, h=ज, j=व, k=प, l=ि, ;=स, '=ु) and aligns closely with MPP Traditional conjuncts. CRITICAL: xkb_symbols \"basic\" in symbols/np is Romanized Nepali, NOT Bakaman."
+      }
+    ]
+  },
+  "physical_hardware_mapping": {
+    "standard": "MPP/LTK Traditional Unicode (ISO/ANSI 47-key alphanumeric block)",
+    "total_keys": 47,
+    "rows": {
+      "number_row": [
+        {
+          "qwerty_key": "`",
+          "qwerty_shift_key": "~",
+          "android_keycode": "KEYCODE_GRAVE",
+          "xkb_key": "TLDE",
+          "normal": {
+            "text": "ञ",
+            "codepoints": ["U+091E"],
+            "decimal_codepoints": [2334],
+            "unicode_names": ["DEVANAGARI LETTER NYA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "॥",
+            "codepoints": ["U+0965"],
+            "decimal_codepoints": [2405],
+            "unicode_names": ["DEVANAGARI DOUBLE DANDA"],
+            "category": "punctuation"
+          }
+        },
+        {
+          "qwerty_key": "1",
+          "qwerty_shift_key": "!",
+          "android_keycode": "KEYCODE_1",
+          "xkb_key": "AE01",
+          "normal": {
+            "text": "१",
+            "codepoints": ["U+0967"],
+            "decimal_codepoints": [2407],
+            "unicode_names": ["DEVANAGARI DIGIT ONE"],
+            "category": "digit"
+          },
+          "shift": {
+            "text": "ज्ञ",
+            "codepoints": ["U+091C", "U+094D", "U+091E"],
+            "decimal_codepoints": [2332, 2381, 2334],
+            "unicode_names": ["DEVANAGARI LETTER JA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER NYA"],
+            "category": "conjunct"
+          }
+        },
+        {
+          "qwerty_key": "2",
+          "qwerty_shift_key": "@",
+          "android_keycode": "KEYCODE_2",
+          "xkb_key": "AE02",
+          "normal": {
+            "text": "२",
+            "codepoints": ["U+0968"],
+            "decimal_codepoints": [2408],
+            "unicode_names": ["DEVANAGARI DIGIT TWO"],
+            "category": "digit"
+          },
+          "shift": {
+            "text": "ई",
+            "codepoints": ["U+0908"],
+            "decimal_codepoints": [2312],
+            "unicode_names": ["DEVANAGARI LETTER II"],
+            "category": "independent_vowel"
+          }
+        },
+        {
+          "qwerty_key": "3",
+          "qwerty_shift_key": "#",
+          "android_keycode": "KEYCODE_3",
+          "xkb_key": "AE03",
+          "normal": {
+            "text": "३",
+            "codepoints": ["U+0969"],
+            "decimal_codepoints": [2409],
+            "unicode_names": ["DEVANAGARI DIGIT THREE"],
+            "category": "digit"
+          },
+          "shift": {
+            "text": "घ",
+            "codepoints": ["U+0918"],
+            "decimal_codepoints": [2328],
+            "unicode_names": ["DEVANAGARI LETTER GHA"],
+            "category": "consonant"
+          }
+        },
+        {
+          "qwerty_key": "4",
+          "qwerty_shift_key": "$",
+          "android_keycode": "KEYCODE_4",
+          "xkb_key": "AE04",
+          "normal": {
+            "text": "४",
+            "codepoints": ["U+096A"],
+            "decimal_codepoints": [2410],
+            "unicode_names": ["DEVANAGARI DIGIT FOUR"],
+            "category": "digit"
+          },
+          "shift": {
+            "text": "द्ध",
+            "codepoints": ["U+0926", "U+094D", "U+0927"],
+            "decimal_codepoints": [2342, 2381, 2343],
+            "unicode_names": ["DEVANAGARI LETTER DA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER DHA"],
+            "category": "conjunct"
+          }
+        },
+        {
+          "qwerty_key": "5",
+          "qwerty_shift_key": "%",
+          "android_keycode": "KEYCODE_5",
+          "xkb_key": "AE05",
+          "normal": {
+            "text": "५",
+            "codepoints": ["U+096B"],
+            "decimal_codepoints": [2411],
+            "unicode_names": ["DEVANAGARI DIGIT FIVE"],
+            "category": "digit"
+          },
+          "shift": {
+            "text": "छ",
+            "codepoints": ["U+091B"],
+            "decimal_codepoints": [2331],
+            "unicode_names": ["DEVANAGARI LETTER CHA"],
+            "category": "consonant"
+          }
+        },
+        {
+          "qwerty_key": "6",
+          "qwerty_shift_key": "^",
+          "android_keycode": "KEYCODE_6",
+          "xkb_key": "AE06",
+          "normal": {
+            "text": "६",
+            "codepoints": ["U+096C"],
+            "decimal_codepoints": [2412],
+            "unicode_names": ["DEVANAGARI DIGIT SIX"],
+            "category": "digit"
+          },
+          "shift": {
+            "text": "ट",
+            "codepoints": ["U+091F"],
+            "decimal_codepoints": [2335],
+            "unicode_names": ["DEVANAGARI LETTER TTA"],
+            "category": "consonant"
+          }
+        },
+        {
+          "qwerty_key": "7",
+          "qwerty_shift_key": "&",
+          "android_keycode": "KEYCODE_7",
+          "xkb_key": "AE07",
+          "normal": {
+            "text": "७",
+            "codepoints": ["U+096D"],
+            "decimal_codepoints": [2413],
+            "unicode_names": ["DEVANAGARI DIGIT SEVEN"],
+            "category": "digit"
+          },
+          "shift": {
+            "text": "ठ",
+            "codepoints": ["U+0920"],
+            "decimal_codepoints": [2336],
+            "unicode_names": ["DEVANAGARI LETTER TTHA"],
+            "category": "consonant"
+          }
+        },
+        {
+          "qwerty_key": "8",
+          "qwerty_shift_key": "*",
+          "android_keycode": "KEYCODE_8",
+          "xkb_key": "AE08",
+          "normal": {
+            "text": "८",
+            "codepoints": ["U+096E"],
+            "decimal_codepoints": [2414],
+            "unicode_names": ["DEVANAGARI DIGIT EIGHT"],
+            "category": "digit"
+          },
+          "shift": {
+            "text": "ड",
+            "codepoints": ["U+0921"],
+            "decimal_codepoints": [2337],
+            "unicode_names": ["DEVANAGARI LETTER DDA"],
+            "category": "consonant"
+          }
+        },
+        {
+          "qwerty_key": "9",
+          "qwerty_shift_key": "(",
+          "android_keycode": "KEYCODE_9",
+          "xkb_key": "AE09",
+          "normal": {
+            "text": "९",
+            "codepoints": ["U+096F"],
+            "decimal_codepoints": [2415],
+            "unicode_names": ["DEVANAGARI DIGIT NINE"],
+            "category": "digit"
+          },
+          "shift": {
+            "text": "ढ",
+            "codepoints": ["U+0922"],
+            "decimal_codepoints": [2338],
+            "unicode_names": ["DEVANAGARI LETTER DDHA"],
+            "category": "consonant"
+          }
+        },
+        {
+          "qwerty_key": "0",
+          "qwerty_shift_key": ")",
+          "android_keycode": "KEYCODE_0",
+          "xkb_key": "AE10",
+          "normal": {
+            "text": "०",
+            "codepoints": ["U+0966"],
+            "decimal_codepoints": [2406],
+            "unicode_names": ["DEVANAGARI DIGIT ZERO"],
+            "category": "digit"
+          },
+          "shift": {
+            "text": "ण",
+            "codepoints": ["U+0923"],
+            "decimal_codepoints": [2339],
+            "unicode_names": ["DEVANAGARI LETTER NNA"],
+            "category": "consonant"
+          }
+        },
+        {
+          "qwerty_key": "-",
+          "qwerty_shift_key": "_",
+          "android_keycode": "KEYCODE_MINUS",
+          "xkb_key": "AE11",
+          "normal": {
+            "text": "औ",
+            "codepoints": ["U+0914"],
+            "decimal_codepoints": [2324],
+            "unicode_names": ["DEVANAGARI LETTER AU"],
+            "category": "independent_vowel"
+          },
+          "shift": {
+            "text": "ओ",
+            "codepoints": ["U+0913"],
+            "decimal_codepoints": [2323],
+            "unicode_names": ["DEVANAGARI LETTER O"],
+            "category": "independent_vowel"
+          }
+        },
+        {
+          "qwerty_key": "=",
+          "qwerty_shift_key": "+",
+          "android_keycode": "KEYCODE_EQUALS",
+          "xkb_key": "AE12",
+          "normal": {
+            "text": "\u200d",
+            "display_label": "ZWJ",
+            "codepoints": ["U+200D"],
+            "decimal_codepoints": [8205],
+            "unicode_names": ["ZERO WIDTH JOINER"],
+            "category": "format_control"
+          },
+          "shift": {
+            "text": "\u200c",
+            "display_label": "ZWNJ",
+            "codepoints": ["U+200C"],
+            "decimal_codepoints": [8204],
+            "unicode_names": ["ZERO WIDTH NON-JOINER"],
+            "category": "format_control"
+          }
+        }
+      ],
+      "row_1": [
+        {
+          "qwerty_key": "q",
+          "qwerty_shift_key": "Q",
+          "android_keycode": "KEYCODE_Q",
+          "xkb_key": "AD01",
+          "normal": {
+            "text": "त्र",
+            "codepoints": ["U+0924", "U+094D", "U+0930"],
+            "decimal_codepoints": [2340, 2381, 2352],
+            "unicode_names": ["DEVANAGARI LETTER TA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER RA"],
+            "category": "conjunct"
+          },
+          "shift": {
+            "text": "त्त",
+            "codepoints": ["U+0924", "U+094D", "U+0924"],
+            "decimal_codepoints": [2340, 2381, 2340],
+            "unicode_names": ["DEVANAGARI LETTER TA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER TA"],
+            "category": "conjunct"
+          }
+        },
+        {
+          "qwerty_key": "w",
+          "qwerty_shift_key": "W",
+          "android_keycode": "KEYCODE_W",
+          "xkb_key": "AD02",
+          "normal": {
+            "text": "ध",
+            "codepoints": ["U+0927"],
+            "decimal_codepoints": [2343],
+            "unicode_names": ["DEVANAGARI LETTER DHA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "ड्ढ",
+            "codepoints": ["U+0921", "U+094D", "U+0922"],
+            "decimal_codepoints": [2337, 2381, 2338],
+            "unicode_names": ["DEVANAGARI LETTER DDA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER DDHA"],
+            "category": "conjunct"
+          },
+          "preeti_variant_shift": {
+            "text": "ध्",
+            "codepoints": ["U+0927", "U+094D"],
+            "decimal_codepoints": [2343, 2381],
+            "note": "Preeti-style half-consonant ध् in nepali_traditional.kmn instead of MPP conjunct ड्ढ."
+          }
+        },
+        {
+          "qwerty_key": "e",
+          "qwerty_shift_key": "E",
+          "android_keycode": "KEYCODE_E",
+          "xkb_key": "AD03",
+          "normal": {
+            "text": "भ",
+            "codepoints": ["U+092D"],
+            "decimal_codepoints": [2349],
+            "unicode_names": ["DEVANAGARI LETTER BHA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "ऐ",
+            "codepoints": ["U+0910"],
+            "decimal_codepoints": [2320],
+            "unicode_names": ["DEVANAGARI LETTER AI"],
+            "category": "independent_vowel"
+          }
+        },
+        {
+          "qwerty_key": "r",
+          "qwerty_shift_key": "R",
+          "android_keycode": "KEYCODE_R",
+          "xkb_key": "AD04",
+          "normal": {
+            "text": "च",
+            "codepoints": ["U+091A"],
+            "decimal_codepoints": [2330],
+            "unicode_names": ["DEVANAGARI LETTER CA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "द्व",
+            "codepoints": ["U+0926", "U+094D", "U+0935"],
+            "decimal_codepoints": [2342, 2381, 2357],
+            "unicode_names": ["DEVANAGARI LETTER DA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER VA"],
+            "category": "conjunct"
+          },
+          "preeti_variant_shift": {
+            "text": "च्",
+            "codepoints": ["U+091A", "U+094D"],
+            "decimal_codepoints": [2330, 2381],
+            "note": "Preeti-style half-consonant च् in nepali_traditional.kmn instead of MPP conjunct द्व."
+          }
+        },
+        {
+          "qwerty_key": "t",
+          "qwerty_shift_key": "T",
+          "android_keycode": "KEYCODE_T",
+          "xkb_key": "AD05",
+          "normal": {
+            "text": "त",
+            "codepoints": ["U+0924"],
+            "decimal_codepoints": [2340],
+            "unicode_names": ["DEVANAGARI LETTER TA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "ट्ट",
+            "codepoints": ["U+091F", "U+094D", "U+091F"],
+            "decimal_codepoints": [2335, 2381, 2335],
+            "unicode_names": ["DEVANAGARI LETTER TTA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER TTA"],
+            "category": "conjunct"
+          },
+          "preeti_variant_shift": {
+            "text": "त्",
+            "codepoints": ["U+0924", "U+094D"],
+            "decimal_codepoints": [2340, 2381],
+            "note": "Preeti-style half-consonant त् in nepali_traditional.kmn instead of MPP conjunct ट्ट."
+          }
+        },
+        {
+          "qwerty_key": "y",
+          "qwerty_shift_key": "Y",
+          "android_keycode": "KEYCODE_Y",
+          "xkb_key": "AD06",
+          "normal": {
+            "text": "थ",
+            "codepoints": ["U+0925"],
+            "decimal_codepoints": [2341],
+            "unicode_names": ["DEVANAGARI LETTER THA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "ठ्ठ",
+            "codepoints": ["U+0920", "U+094D", "U+0920"],
+            "decimal_codepoints": [2336, 2381, 2336],
+            "unicode_names": ["DEVANAGARI LETTER TTHA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER TTHA"],
+            "category": "conjunct"
+          },
+          "preeti_variant_shift": {
+            "text": "थ्",
+            "codepoints": ["U+0925", "U+094D"],
+            "decimal_codepoints": [2341, 2381],
+            "note": "Preeti-style half-consonant थ् in nepali_traditional.kmn instead of MPP conjunct ठ्ठ."
+          }
+        },
+        {
+          "qwerty_key": "u",
+          "qwerty_shift_key": "U",
+          "android_keycode": "KEYCODE_U",
+          "xkb_key": "AD07",
+          "normal": {
+            "text": "ग",
+            "codepoints": ["U+0917"],
+            "decimal_codepoints": [2327],
+            "unicode_names": ["DEVANAGARI LETTER GA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "ऊ",
+            "codepoints": ["U+090A"],
+            "decimal_codepoints": [2314],
+            "unicode_names": ["DEVANAGARI LETTER UU"],
+            "category": "independent_vowel"
+          }
+        },
+        {
+          "qwerty_key": "i",
+          "qwerty_shift_key": "I",
+          "android_keycode": "KEYCODE_I",
+          "xkb_key": "AD08",
+          "normal": {
+            "text": "ष",
+            "codepoints": ["U+0937"],
+            "decimal_codepoints": [2359],
+            "unicode_names": ["DEVANAGARI LETTER SSA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "क्ष",
+            "codepoints": ["U+0915", "U+094D", "U+0937"],
+            "decimal_codepoints": [2325, 2381, 2359],
+            "unicode_names": ["DEVANAGARI LETTER KA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER SSA"],
+            "category": "conjunct"
+          }
+        },
+        {
+          "qwerty_key": "o",
+          "qwerty_shift_key": "O",
+          "android_keycode": "KEYCODE_O",
+          "xkb_key": "AD09",
+          "normal": {
+            "text": "य",
+            "codepoints": ["U+092F"],
+            "decimal_codepoints": [2351],
+            "unicode_names": ["DEVANAGARI LETTER YA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "इ",
+            "codepoints": ["U+0907"],
+            "decimal_codepoints": [2311],
+            "unicode_names": ["DEVANAGARI LETTER I"],
+            "category": "independent_vowel"
+          }
+        },
+        {
+          "qwerty_key": "p",
+          "qwerty_shift_key": "P",
+          "android_keycode": "KEYCODE_P",
+          "xkb_key": "AD10",
+          "normal": {
+            "text": "उ",
+            "codepoints": ["U+0909"],
+            "decimal_codepoints": [2313],
+            "unicode_names": ["DEVANAGARI LETTER U"],
+            "category": "independent_vowel"
+          },
+          "shift": {
+            "text": "ए",
+            "codepoints": ["U+090F"],
+            "decimal_codepoints": [2319],
+            "unicode_names": ["DEVANAGARI LETTER E"],
+            "category": "independent_vowel"
+          }
+        },
+        {
+          "qwerty_key": "[",
+          "qwerty_shift_key": "{",
+          "android_keycode": "KEYCODE_LEFT_BRACKET",
+          "xkb_key": "AD11",
+          "normal": {
+            "text": "र्",
+            "display_label": "र् (reph)",
+            "codepoints": ["U+0930", "U+094D"],
+            "decimal_codepoints": [2352, 2381],
+            "unicode_names": ["DEVANAGARI LETTER RA", "DEVANAGARI SIGN VIRAMA"],
+            "category": "reph_prefix"
+          },
+          "shift": {
+            "text": "ृ",
+            "codepoints": ["U+0943"],
+            "decimal_codepoints": [2371],
+            "unicode_names": ["DEVANAGARI VOWEL SIGN VOCALIC R"],
+            "category": "vowel_sign"
+          }
+        },
+        {
+          "qwerty_key": "]",
+          "qwerty_shift_key": "}",
+          "android_keycode": "KEYCODE_RIGHT_BRACKET",
+          "xkb_key": "AD12",
+          "normal": {
+            "text": "े",
+            "codepoints": ["U+0947"],
+            "decimal_codepoints": [2375],
+            "unicode_names": ["DEVANAGARI VOWEL SIGN E"],
+            "category": "vowel_sign"
+          },
+          "shift": {
+            "text": "ै",
+            "codepoints": ["U+0948"],
+            "decimal_codepoints": [2376],
+            "unicode_names": ["DEVANAGARI VOWEL SIGN AI"],
+            "category": "vowel_sign"
+          }
+        },
+        {
+          "qwerty_key": "\\",
+          "qwerty_shift_key": "|",
+          "android_keycode": "KEYCODE_BACKSLASH",
+          "xkb_key": "BKSL",
+          "normal": {
+            "text": "्",
+            "display_label": "् (halanta)",
+            "codepoints": ["U+094D"],
+            "decimal_codepoints": [2381],
+            "unicode_names": ["DEVANAGARI SIGN VIRAMA"],
+            "category": "virama"
+          },
+          "shift": {
+            "text": "ं",
+            "display_label": "ं (anusvara)",
+            "codepoints": ["U+0902"],
+            "decimal_codepoints": [2306],
+            "unicode_names": ["DEVANAGARI SIGN ANUSVARA"],
+            "category": "combining_mark"
+          }
+        }
+      ],
+      "row_2_home": [
+        {
+          "qwerty_key": "a",
+          "qwerty_shift_key": "A",
+          "android_keycode": "KEYCODE_A",
+          "xkb_key": "AC01",
+          "normal": {
+            "text": "ब",
+            "codepoints": ["U+092C"],
+            "decimal_codepoints": [2348],
+            "unicode_names": ["DEVANAGARI LETTER BA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "आ",
+            "codepoints": ["U+0906"],
+            "decimal_codepoints": [2310],
+            "unicode_names": ["DEVANAGARI LETTER AA"],
+            "category": "independent_vowel"
+          }
+        },
+        {
+          "qwerty_key": "s",
+          "qwerty_shift_key": "S",
+          "android_keycode": "KEYCODE_S",
+          "xkb_key": "AC02",
+          "normal": {
+            "text": "क",
+            "codepoints": ["U+0915"],
+            "decimal_codepoints": [2325],
+            "unicode_names": ["DEVANAGARI LETTER KA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "ङ्क",
+            "codepoints": ["U+0919", "U+094D", "U+0915"],
+            "decimal_codepoints": [2329, 2381, 2325],
+            "unicode_names": ["DEVANAGARI LETTER NGA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER KA"],
+            "category": "conjunct"
+          },
+          "preeti_variant_shift": {
+            "text": "क्",
+            "codepoints": ["U+0915", "U+094D"],
+            "decimal_codepoints": [2325, 2381],
+            "note": "Preeti-style half-consonant क् in nepali_traditional.kmn instead of MPP conjunct ङ्क."
+          }
+        },
+        {
+          "qwerty_key": "d",
+          "qwerty_shift_key": "D",
+          "android_keycode": "KEYCODE_D",
+          "xkb_key": "AC03",
+          "normal": {
+            "text": "म",
+            "codepoints": ["U+092E"],
+            "decimal_codepoints": [2350],
+            "unicode_names": ["DEVANAGARI LETTER MA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "ङ्ग",
+            "codepoints": ["U+0919", "U+094D", "U+0917"],
+            "decimal_codepoints": [2329, 2381, 2327],
+            "unicode_names": ["DEVANAGARI LETTER NGA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER GA"],
+            "category": "conjunct"
+          },
+          "preeti_variant_shift": {
+            "text": "म्",
+            "codepoints": ["U+092E", "U+094D"],
+            "decimal_codepoints": [2350, 2381],
+            "note": "Preeti-style half-consonant म् in nepali_traditional.kmn instead of MPP conjunct ङ्ग."
+          }
+        },
+        {
+          "qwerty_key": "f",
+          "qwerty_shift_key": "F",
+          "android_keycode": "KEYCODE_F",
+          "xkb_key": "AC04",
+          "normal": {
+            "text": "ा",
+            "codepoints": ["U+093E"],
+            "decimal_codepoints": [2366],
+            "unicode_names": ["DEVANAGARI VOWEL SIGN AA"],
+            "category": "vowel_sign"
+          },
+          "shift": {
+            "text": "ँ",
+            "display_label": "ँ (chandrabindu)",
+            "codepoints": ["U+0901"],
+            "decimal_codepoints": [2305],
+            "unicode_names": ["DEVANAGARI SIGN CANDRABINDU"],
+            "category": "combining_mark"
+          }
+        },
+        {
+          "qwerty_key": "g",
+          "qwerty_shift_key": "G",
+          "android_keycode": "KEYCODE_G",
+          "xkb_key": "AC05",
+          "normal": {
+            "text": "न",
+            "codepoints": ["U+0928"],
+            "decimal_codepoints": [2344],
+            "unicode_names": ["DEVANAGARI LETTER NA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "द्द",
+            "codepoints": ["U+0926", "U+094D", "U+0926"],
+            "decimal_codepoints": [2342, 2381, 2342],
+            "unicode_names": ["DEVANAGARI LETTER DA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER DA"],
+            "category": "conjunct"
+          },
+          "preeti_variant_shift": {
+            "text": "न्",
+            "codepoints": ["U+0928", "U+094D"],
+            "decimal_codepoints": [2344, 2381],
+            "note": "Preeti-style half-consonant न् in nepali_traditional.kmn instead of MPP conjunct द्द."
+          }
+        },
+        {
+          "qwerty_key": "h",
+          "qwerty_shift_key": "H",
+          "android_keycode": "KEYCODE_H",
+          "xkb_key": "AC06",
+          "normal": {
+            "text": "ज",
+            "codepoints": ["U+091C"],
+            "decimal_codepoints": [2332],
+            "unicode_names": ["DEVANAGARI LETTER JA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "झ",
+            "codepoints": ["U+091D"],
+            "decimal_codepoints": [2333],
+            "unicode_names": ["DEVANAGARI LETTER JHA"],
+            "category": "consonant"
+          }
+        },
+        {
+          "qwerty_key": "j",
+          "qwerty_shift_key": "J",
+          "android_keycode": "KEYCODE_J",
+          "xkb_key": "AC07",
+          "normal": {
+            "text": "व",
+            "codepoints": ["U+0935"],
+            "decimal_codepoints": [2357],
+            "unicode_names": ["DEVANAGARI LETTER VA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "ो",
+            "codepoints": ["U+094B"],
+            "decimal_codepoints": [2379],
+            "unicode_names": ["DEVANAGARI VOWEL SIGN O"],
+            "category": "vowel_sign"
+          }
+        },
+        {
+          "qwerty_key": "k",
+          "qwerty_shift_key": "K",
+          "android_keycode": "KEYCODE_K",
+          "xkb_key": "AC08",
+          "normal": {
+            "text": "प",
+            "codepoints": ["U+092A"],
+            "decimal_codepoints": [2346],
+            "unicode_names": ["DEVANAGARI LETTER PA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "फ",
+            "codepoints": ["U+092B"],
+            "decimal_codepoints": [2347],
+            "unicode_names": ["DEVANAGARI LETTER PHA"],
+            "category": "consonant"
+          }
+        },
+        {
+          "qwerty_key": "l",
+          "qwerty_shift_key": "L",
+          "android_keycode": "KEYCODE_L",
+          "xkb_key": "AC09",
+          "normal": {
+            "text": "ि",
+            "codepoints": ["U+093F"],
+            "decimal_codepoints": [2367],
+            "unicode_names": ["DEVANAGARI VOWEL SIGN I"],
+            "category": "vowel_sign_prebase"
+          },
+          "shift": {
+            "text": "ी",
+            "codepoints": ["U+0940"],
+            "decimal_codepoints": [2368],
+            "unicode_names": ["DEVANAGARI VOWEL SIGN II"],
+            "category": "vowel_sign"
+          }
+        },
+        {
+          "qwerty_key": ";",
+          "qwerty_shift_key": ":",
+          "android_keycode": "KEYCODE_SEMICOLON",
+          "xkb_key": "AC10",
+          "normal": {
+            "text": "स",
+            "codepoints": ["U+0938"],
+            "decimal_codepoints": [2360],
+            "unicode_names": ["DEVANAGARI LETTER SA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "ट्ठ",
+            "codepoints": ["U+091F", "U+094D", "U+0920"],
+            "decimal_codepoints": [2335, 2381, 2336],
+            "unicode_names": ["DEVANAGARI LETTER TTA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER TTHA"],
+            "category": "conjunct"
+          },
+          "preeti_variant_shift": {
+            "text": "स्",
+            "codepoints": ["U+0938", "U+094D"],
+            "decimal_codepoints": [2360, 2381],
+            "note": "Preeti-style half-consonant स् in nepali_traditional.kmn instead of MPP conjunct ट्ठ."
+          }
+        },
+        {
+          "qwerty_key": "'",
+          "qwerty_shift_key": "\"",
+          "android_keycode": "KEYCODE_APOSTROPHE",
+          "xkb_key": "AC11",
+          "normal": {
+            "text": "ु",
+            "codepoints": ["U+0941"],
+            "decimal_codepoints": [2369],
+            "unicode_names": ["DEVANAGARI VOWEL SIGN U"],
+            "category": "vowel_sign"
+          },
+          "shift": {
+            "text": "ू",
+            "codepoints": ["U+0942"],
+            "decimal_codepoints": [2370],
+            "unicode_names": ["DEVANAGARI VOWEL SIGN UU"],
+            "category": "vowel_sign"
+          }
+        }
+      ],
+      "row_3_bottom": [
+        {
+          "qwerty_key": "z",
+          "qwerty_shift_key": "Z",
+          "android_keycode": "KEYCODE_Z",
+          "xkb_key": "AB01",
+          "normal": {
+            "text": "श",
+            "codepoints": ["U+0936"],
+            "decimal_codepoints": [2358],
+            "unicode_names": ["DEVANAGARI LETTER SHA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "क्क",
+            "codepoints": ["U+0915", "U+094D", "U+0915"],
+            "decimal_codepoints": [2325, 2381, 2325],
+            "unicode_names": ["DEVANAGARI LETTER KA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER KA"],
+            "category": "conjunct"
+          },
+          "preeti_variant_shift": {
+            "text": "श्",
+            "codepoints": ["U+0936", "U+094D"],
+            "decimal_codepoints": [2358, 2381],
+            "note": "Preeti-style half-consonant श् in nepali_traditional.kmn instead of MPP conjunct क्क."
+          }
+        },
+        {
+          "qwerty_key": "x",
+          "qwerty_shift_key": "X",
+          "android_keycode": "KEYCODE_X",
+          "xkb_key": "AB02",
+          "normal": {
+            "text": "ह",
+            "codepoints": ["U+0939"],
+            "decimal_codepoints": [2361],
+            "unicode_names": ["DEVANAGARI LETTER HA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "ह्म",
+            "codepoints": ["U+0939", "U+094D", "U+092E"],
+            "decimal_codepoints": [2361, 2381, 2350],
+            "unicode_names": ["DEVANAGARI LETTER HA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER MA"],
+            "category": "conjunct"
+          },
+          "preeti_variant_shift": {
+            "text": "ह्",
+            "codepoints": ["U+0939", "U+094D"],
+            "decimal_codepoints": [2361, 2381],
+            "note": "Preeti-style half-consonant ह् in nepali_traditional.kmn instead of MPP conjunct ह्म."
+          }
+        },
+        {
+          "qwerty_key": "c",
+          "qwerty_shift_key": "C",
+          "android_keycode": "KEYCODE_C",
+          "xkb_key": "AB03",
+          "normal": {
+            "text": "अ",
+            "codepoints": ["U+0905"],
+            "decimal_codepoints": [2309],
+            "unicode_names": ["DEVANAGARI LETTER A"],
+            "category": "independent_vowel"
+          },
+          "shift": {
+            "text": "ऋ",
+            "codepoints": ["U+090B"],
+            "decimal_codepoints": [2315],
+            "unicode_names": ["DEVANAGARI LETTER VOCALIC R"],
+            "category": "independent_vowel"
+          }
+        },
+        {
+          "qwerty_key": "v",
+          "qwerty_shift_key": "V",
+          "android_keycode": "KEYCODE_V",
+          "xkb_key": "AB04",
+          "normal": {
+            "text": "ख",
+            "codepoints": ["U+0916"],
+            "decimal_codepoints": [2326],
+            "unicode_names": ["DEVANAGARI LETTER KHA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "ॐ",
+            "codepoints": ["U+0950"],
+            "decimal_codepoints": [2384],
+            "unicode_names": ["DEVANAGARI OM"],
+            "category": "symbol"
+          }
+        },
+        {
+          "qwerty_key": "b",
+          "qwerty_shift_key": "B",
+          "android_keycode": "KEYCODE_B",
+          "xkb_key": "AB05",
+          "normal": {
+            "text": "द",
+            "codepoints": ["U+0926"],
+            "decimal_codepoints": [2342],
+            "unicode_names": ["DEVANAGARI LETTER DA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "ौ",
+            "codepoints": ["U+094C"],
+            "decimal_codepoints": [2380],
+            "unicode_names": ["DEVANAGARI VOWEL SIGN AU"],
+            "category": "vowel_sign"
+          }
+        },
+        {
+          "qwerty_key": "n",
+          "qwerty_shift_key": "N",
+          "android_keycode": "KEYCODE_N",
+          "xkb_key": "AB06",
+          "normal": {
+            "text": "ल",
+            "codepoints": ["U+0932"],
+            "decimal_codepoints": [2354],
+            "unicode_names": ["DEVANAGARI LETTER LA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "द्य",
+            "codepoints": ["U+0926", "U+094D", "U+092F"],
+            "decimal_codepoints": [2342, 2381, 2351],
+            "unicode_names": ["DEVANAGARI LETTER DA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER YA"],
+            "category": "conjunct"
+          },
+          "preeti_variant_shift": {
+            "text": "ल्",
+            "codepoints": ["U+0932", "U+094D"],
+            "decimal_codepoints": [2354, 2381],
+            "note": "Preeti-style half-consonant ल् in nepali_traditional.kmn instead of MPP conjunct द्य."
+          }
+        },
+        {
+          "qwerty_key": "m",
+          "qwerty_shift_key": "M",
+          "android_keycode": "KEYCODE_M",
+          "xkb_key": "AB07",
+          "normal": {
+            "text": "ः",
+            "display_label": "ः (visarga)",
+            "codepoints": ["U+0903"],
+            "decimal_codepoints": [2307],
+            "unicode_names": ["DEVANAGARI SIGN VISARGA"],
+            "category": "combining_mark"
+          },
+          "shift": {
+            "text": "ड्ड",
+            "codepoints": ["U+0921", "U+094D", "U+0921"],
+            "decimal_codepoints": [2337, 2381, 2337],
+            "unicode_names": ["DEVANAGARI LETTER DDA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER DDA"],
+            "category": "conjunct"
+          }
+        },
+        {
+          "qwerty_key": ",",
+          "qwerty_shift_key": "<",
+          "android_keycode": "KEYCODE_COMMA",
+          "xkb_key": "AB08",
+          "normal": {
+            "text": "ऽ",
+            "display_label": "ऽ (avagraha)",
+            "codepoints": ["U+093D"],
+            "decimal_codepoints": [2365],
+            "unicode_names": ["DEVANAGARI SIGN AVAGRAHA"],
+            "category": "symbol"
+          },
+          "shift": {
+            "text": "ङ",
+            "codepoints": ["U+0919"],
+            "decimal_codepoints": [2329],
+            "unicode_names": ["DEVANAGARI LETTER NGA"],
+            "category": "consonant"
+          }
+        },
+        {
+          "qwerty_key": ".",
+          "qwerty_shift_key": ">",
+          "android_keycode": "KEYCODE_PERIOD",
+          "xkb_key": "AB09",
+          "normal": {
+            "text": "।",
+            "display_label": "। (danda)",
+            "codepoints": ["U+0964"],
+            "decimal_codepoints": [2404],
+            "unicode_names": ["DEVANAGARI DANDA"],
+            "category": "punctuation"
+          },
+          "shift": {
+            "text": "श्र",
+            "codepoints": ["U+0936", "U+094D", "U+0930"],
+            "decimal_codepoints": [2358, 2381, 2352],
+            "unicode_names": ["DEVANAGARI LETTER SHA", "DEVANAGARI SIGN VIRAMA", "DEVANAGARI LETTER RA"],
+            "category": "conjunct"
+          }
+        },
+        {
+          "qwerty_key": "/",
+          "qwerty_shift_key": "?",
+          "android_keycode": "KEYCODE_SLASH",
+          "xkb_key": "AB10",
+          "normal": {
+            "text": "र",
+            "codepoints": ["U+0930"],
+            "decimal_codepoints": [2352],
+            "unicode_names": ["DEVANAGARI LETTER RA"],
+            "category": "consonant"
+          },
+          "shift": {
+            "text": "रु",
+            "codepoints": ["U+0930", "U+0941"],
+            "decimal_codepoints": [2352, 2369],
+            "unicode_names": ["DEVANAGARI LETTER RA", "DEVANAGARI VOWEL SIGN U"],
+            "category": "ligature_sequence"
+          }
+        }
+      ]
+    }
+  },
+  "mobile_touch_layout": {
+    "id": "akshar_nepali_bakaman_4row",
+    "geometry": {
+      "character_rows": 4,
+      "columns_per_row": [11, 11, 11, 9],
+      "row_3_includes_shift_and_backspace": true,
+      "bottom_action_row_included": true,
+      "target_min_screen_width_dp": 360
+    },
+    "configurable_options": {
+      "top_row_mode": {
+        "default": "letters_first",
+        "alternatives": ["digits_first"],
+        "description": "letters_first places ञ ज्ञ ई घ द्ध छ ट ठ ड ढ ण directly on Row 0 with Nepali digits १-० on Shift and long-press. digits_first mirrors desktop Bakaman (१-० normal, retroflex/aspirates on Shift)."
+      },
+      "shift_layer_mode": {
+        "default": "mpp_conjuncts",
+        "alternatives": ["preeti_half_consonants"],
+        "description": "preeti_half_consonants swaps shifted conjuncts on क म न ल स च त थ ध श ह to half-consonants (क् म् न् ल् स् च् त् थ् ध् श् ह्) for Preeti/Hamro Keyboard typists."
+      },
+      "preeti_ikar_reorder": {
+        "default": false,
+        "description": "Optional helper that buffers a leading ि (U+093F) tapped before a consonant/conjunct and emits canonical Unicode logical order C(्C)*ि."
+      }
+    },
+    "alpha_validation_notes": "Mobile 11-column row ergonomics, Row 0 letters_first vs digits_first default, and Row 3 placement of ङ/्/र must be validated with experienced Nepali Bakaman typists during Day 2-7 alpha testing.",
+    "rows": {
+      "row_0_top": [
+        {
+          "col": 0,
+          "desktop_anchor": "`",
+          "normal": { "text": "ञ", "codepoints": ["U+091E"], "decimal_codepoints": [2334] },
+          "shift": { "text": "॥", "codepoints": ["U+0965"], "decimal_codepoints": [2405] },
+          "popup_ref": "ञ"
+        },
+        {
+          "col": 1,
+          "desktop_anchor": "1",
+          "normal": { "text": "ज्ञ", "codepoints": ["U+091C", "U+094D", "U+091E"], "decimal_codepoints": [2332, 2381, 2334], "florisboard_key_type": "multi_text_key" },
+          "shift": { "text": "१", "codepoints": ["U+0967"], "decimal_codepoints": [2407] },
+          "popup_ref": "ज्ञ"
+        },
+        {
+          "col": 2,
+          "desktop_anchor": "2",
+          "normal": { "text": "ई", "codepoints": ["U+0908"], "decimal_codepoints": [2312] },
+          "shift": { "text": "२", "codepoints": ["U+0968"], "decimal_codepoints": [2408] },
+          "popup_ref": "ई"
+        },
+        {
+          "col": 3,
+          "desktop_anchor": "3",
+          "normal": { "text": "घ", "codepoints": ["U+0918"], "decimal_codepoints": [2328] },
+          "shift": { "text": "३", "codepoints": ["U+0969"], "decimal_codepoints": [2409] },
+          "popup_ref": "घ"
+        },
+        {
+          "col": 4,
+          "desktop_anchor": "4",
+          "normal": { "text": "द्ध", "codepoints": ["U+0926", "U+094D", "U+0927"], "decimal_codepoints": [2342, 2381, 2343], "florisboard_key_type": "multi_text_key" },
+          "shift": { "text": "४", "codepoints": ["U+096A"], "decimal_codepoints": [2410] },
+          "popup_ref": "द्ध"
+        },
+        {
+          "col": 5,
+          "desktop_anchor": "5",
+          "normal": { "text": "छ", "codepoints": ["U+091B"], "decimal_codepoints": [2331] },
+          "shift": { "text": "५", "codepoints": ["U+096B"], "decimal_codepoints": [2411] },
+          "popup_ref": "छ"
+        },
+        {
+          "col": 6,
+          "desktop_anchor": "6",
+          "normal": { "text": "ट", "codepoints": ["U+091F"], "decimal_codepoints": [2335] },
+          "shift": { "text": "६", "codepoints": ["U+096C"], "decimal_codepoints": [2412] },
+          "popup_ref": "ट"
+        },
+        {
+          "col": 7,
+          "desktop_anchor": "7",
+          "normal": { "text": "ठ", "codepoints": ["U+0920"], "decimal_codepoints": [2336] },
+          "shift": { "text": "७", "codepoints": ["U+096D"], "decimal_codepoints": [2413] },
+          "popup_ref": "ठ"
+        },
+        {
+          "col": 8,
+          "desktop_anchor": "8",
+          "normal": { "text": "ड", "codepoints": ["U+0921"], "decimal_codepoints": [2337] },
+          "shift": { "text": "८", "codepoints": ["U+096E"], "decimal_codepoints": [2414] },
+          "popup_ref": "ड"
+        },
+        {
+          "col": 9,
+          "desktop_anchor": "9",
+          "normal": { "text": "ढ", "codepoints": ["U+0922"], "decimal_codepoints": [2338] },
+          "shift": { "text": "९", "codepoints": ["U+096F"], "decimal_codepoints": [2415] },
+          "popup_ref": "ढ"
+        },
+        {
+          "col": 10,
+          "desktop_anchor": "0",
+          "normal": { "text": "ण", "codepoints": ["U+0923"], "decimal_codepoints": [2339] },
+          "shift": { "text": "०", "codepoints": ["U+0966"], "decimal_codepoints": [2406] },
+          "popup_ref": "ण"
+        }
+      ],
+      "row_1_upper": [
+        {
+          "col": 0,
+          "desktop_anchor": "q",
+          "normal": { "text": "त्र", "codepoints": ["U+0924", "U+094D", "U+0930"], "decimal_codepoints": [2340, 2381, 2352], "florisboard_key_type": "multi_text_key" },
+          "shift": { "text": "त्त", "codepoints": ["U+0924", "U+094D", "U+0924"], "decimal_codepoints": [2340, 2381, 2340], "florisboard_key_type": "multi_text_key" },
+          "popup_ref": "त्र"
+        },
+        {
+          "col": 1,
+          "desktop_anchor": "w",
+          "normal": { "text": "ध", "codepoints": ["U+0927"], "decimal_codepoints": [2343] },
+          "shift": { "text": "ड्ढ", "codepoints": ["U+0921", "U+094D", "U+0922"], "decimal_codepoints": [2337, 2381, 2338], "florisboard_key_type": "multi_text_key" },
+          "preeti_variant_shift": { "text": "ध्", "codepoints": ["U+0927", "U+094D"], "decimal_codepoints": [2343, 2381] },
+          "popup_ref": "ध"
+        },
+        {
+          "col": 2,
+          "desktop_anchor": "e",
+          "normal": { "text": "भ", "codepoints": ["U+092D"], "decimal_codepoints": [2349] },
+          "shift": { "text": "ऐ", "codepoints": ["U+0910"], "decimal_codepoints": [2320] },
+          "popup_ref": "भ"
+        },
+        {
+          "col": 3,
+          "desktop_anchor": "r",
+          "normal": { "text": "च", "codepoints": ["U+091A"], "decimal_codepoints": [2330] },
+          "shift": { "text": "द्व", "codepoints": ["U+0926", "U+094D", "U+0935"], "decimal_codepoints": [2342, 2381, 2357], "florisboard_key_type": "multi_text_key" },
+          "preeti_variant_shift": { "text": "च्", "codepoints": ["U+091A", "U+094D"], "decimal_codepoints": [2330, 2381] },
+          "popup_ref": "च"
+        },
+        {
+          "col": 4,
+          "desktop_anchor": "t",
+          "normal": { "text": "त", "codepoints": ["U+0924"], "decimal_codepoints": [2340] },
+          "shift": { "text": "ट्ट", "codepoints": ["U+091F", "U+094D", "U+091F"], "decimal_codepoints": [2335, 2381, 2335], "florisboard_key_type": "multi_text_key" },
+          "preeti_variant_shift": { "text": "त्", "codepoints": ["U+0924", "U+094D"], "decimal_codepoints": [2340, 2381] },
+          "popup_ref": "त"
+        },
+        {
+          "col": 5,
+          "desktop_anchor": "y",
+          "normal": { "text": "थ", "codepoints": ["U+0925"], "decimal_codepoints": [2341] },
+          "shift": { "text": "ठ्ठ", "codepoints": ["U+0920", "U+094D", "U+0920"], "decimal_codepoints": [2336, 2381, 2336], "florisboard_key_type": "multi_text_key" },
+          "preeti_variant_shift": { "text": "थ्", "codepoints": ["U+0925", "U+094D"], "decimal_codepoints": [2341, 2381] },
+          "popup_ref": "थ"
+        },
+        {
+          "col": 6,
+          "desktop_anchor": "u",
+          "normal": { "text": "ग", "codepoints": ["U+0917"], "decimal_codepoints": [2327] },
+          "shift": { "text": "ऊ", "codepoints": ["U+090A"], "decimal_codepoints": [2314] },
+          "popup_ref": "ग"
+        },
+        {
+          "col": 7,
+          "desktop_anchor": "i",
+          "normal": { "text": "ष", "codepoints": ["U+0937"], "decimal_codepoints": [2359] },
+          "shift": { "text": "क्ष", "codepoints": ["U+0915", "U+094D", "U+0937"], "decimal_codepoints": [2325, 2381, 2359], "florisboard_key_type": "multi_text_key" },
+          "popup_ref": "ष"
+        },
+        {
+          "col": 8,
+          "desktop_anchor": "o",
+          "normal": { "text": "य", "codepoints": ["U+092F"], "decimal_codepoints": [2351] },
+          "shift": { "text": "इ", "codepoints": ["U+0907"], "decimal_codepoints": [2311] },
+          "popup_ref": "य"
+        },
+        {
+          "col": 9,
+          "desktop_anchor": "p",
+          "normal": { "text": "उ", "codepoints": ["U+0909"], "decimal_codepoints": [2313] },
+          "shift": { "text": "ए", "codepoints": ["U+090F"], "decimal_codepoints": [2319] },
+          "popup_ref": "उ"
+        },
+        {
+          "col": 10,
+          "desktop_anchor": "]",
+          "normal": { "text": "े", "codepoints": ["U+0947"], "decimal_codepoints": [2375] },
+          "shift": { "text": "ै", "codepoints": ["U+0948"], "decimal_codepoints": [2376] },
+          "popup_ref": "े"
+        }
+      ],
+      "row_2_home": [
+        {
+          "col": 0,
+          "desktop_anchor": "a",
+          "normal": { "text": "ब", "codepoints": ["U+092C"], "decimal_codepoints": [2348] },
+          "shift": { "text": "आ", "codepoints": ["U+0906"], "decimal_codepoints": [2310] },
+          "popup_ref": "ब"
+        },
+        {
+          "col": 1,
+          "desktop_anchor": "s",
+          "normal": { "text": "क", "codepoints": ["U+0915"], "decimal_codepoints": [2325] },
+          "shift": { "text": "ङ्क", "codepoints": ["U+0919", "U+094D", "U+0915"], "decimal_codepoints": [2329, 2381, 2325], "florisboard_key_type": "multi_text_key" },
+          "preeti_variant_shift": { "text": "क्", "codepoints": ["U+0915", "U+094D"], "decimal_codepoints": [2325, 2381] },
+          "popup_ref": "क"
+        },
+        {
+          "col": 2,
+          "desktop_anchor": "d",
+          "normal": { "text": "म", "codepoints": ["U+092E"], "decimal_codepoints": [2350] },
+          "shift": { "text": "ङ्ग", "codepoints": ["U+0919", "U+094D", "U+0917"], "decimal_codepoints": [2329, 2381, 2327], "florisboard_key_type": "multi_text_key" },
+          "preeti_variant_shift": { "text": "म्", "codepoints": ["U+092E", "U+094D"], "decimal_codepoints": [2350, 2381] },
+          "popup_ref": "म"
+        },
+        {
+          "col": 3,
+          "desktop_anchor": "f",
+          "normal": { "text": "ा", "codepoints": ["U+093E"], "decimal_codepoints": [2366] },
+          "shift": { "text": "ँ", "codepoints": ["U+0901"], "decimal_codepoints": [2305] },
+          "popup_ref": "ा"
+        },
+        {
+          "col": 4,
+          "desktop_anchor": "g",
+          "normal": { "text": "न", "codepoints": ["U+0928"], "decimal_codepoints": [2344] },
+          "shift": { "text": "द्द", "codepoints": ["U+0926", "U+094D", "U+0926"], "decimal_codepoints": [2342, 2381, 2342], "florisboard_key_type": "multi_text_key" },
+          "preeti_variant_shift": { "text": "न्", "codepoints": ["U+0928", "U+094D"], "decimal_codepoints": [2344, 2381] },
+          "popup_ref": "न"
+        },
+        {
+          "col": 5,
+          "desktop_anchor": "h",
+          "normal": { "text": "ज", "codepoints": ["U+091C"], "decimal_codepoints": [2332] },
+          "shift": { "text": "झ", "codepoints": ["U+091D"], "decimal_codepoints": [2333] },
+          "popup_ref": "ज"
+        },
+        {
+          "col": 6,
+          "desktop_anchor": "j",
+          "normal": { "text": "व", "codepoints": ["U+0935"], "decimal_codepoints": [2357] },
+          "shift": { "text": "ो", "codepoints": ["U+094B"], "decimal_codepoints": [2379] },
+          "popup_ref": "व"
+        },
+        {
+          "col": 7,
+          "desktop_anchor": "k",
+          "normal": { "text": "प", "codepoints": ["U+092A"], "decimal_codepoints": [2346] },
+          "shift": { "text": "फ", "codepoints": ["U+092B"], "decimal_codepoints": [2347] },
+          "popup_ref": "प"
+        },
+        {
+          "col": 8,
+          "desktop_anchor": "l",
+          "normal": { "text": "ि", "codepoints": ["U+093F"], "decimal_codepoints": [2367] },
+          "shift": { "text": "ी", "codepoints": ["U+0940"], "decimal_codepoints": [2368] },
+          "popup_ref": "ि"
+        },
+        {
+          "col": 9,
+          "desktop_anchor": ";",
+          "normal": { "text": "स", "codepoints": ["U+0938"], "decimal_codepoints": [2360] },
+          "shift": { "text": "ट्ठ", "codepoints": ["U+091F", "U+094D", "U+0920"], "decimal_codepoints": [2335, 2381, 2336], "florisboard_key_type": "multi_text_key" },
+          "preeti_variant_shift": { "text": "स्", "codepoints": ["U+0938", "U+094D"], "decimal_codepoints": [2360, 2381] },
+          "popup_ref": "स"
+        },
+        {
+          "col": 10,
+          "desktop_anchor": "'",
+          "normal": { "text": "ु", "codepoints": ["U+0941"], "decimal_codepoints": [2369] },
+          "shift": { "text": "ू", "codepoints": ["U+0942"], "decimal_codepoints": [2370] },
+          "popup_ref": "ु"
+        }
+      ],
+      "row_3_lower": [
+        {
+          "col": 0,
+          "desktop_anchor": "z",
+          "normal": { "text": "श", "codepoints": ["U+0936"], "decimal_codepoints": [2358] },
+          "shift": { "text": "क्क", "codepoints": ["U+0915", "U+094D", "U+0915"], "decimal_codepoints": [2325, 2381, 2325], "florisboard_key_type": "multi_text_key" },
+          "preeti_variant_shift": { "text": "श्", "codepoints": ["U+0936", "U+094D"], "decimal_codepoints": [2358, 2381] },
+          "popup_ref": "श"
+        },
+        {
+          "col": 1,
+          "desktop_anchor": "x",
+          "normal": { "text": "ह", "codepoints": ["U+0939"], "decimal_codepoints": [2361] },
+          "shift": { "text": "ह्म", "codepoints": ["U+0939", "U+094D", "U+092E"], "decimal_codepoints": [2361, 2381, 2350], "florisboard_key_type": "multi_text_key" },
+          "preeti_variant_shift": { "text": "ह्", "codepoints": ["U+0939", "U+094D"], "decimal_codepoints": [2361, 2381] },
+          "popup_ref": "ह"
+        },
+        {
+          "col": 2,
+          "desktop_anchor": "c",
+          "normal": { "text": "अ", "codepoints": ["U+0905"], "decimal_codepoints": [2309] },
+          "shift": { "text": "ऋ", "codepoints": ["U+090B"], "decimal_codepoints": [2315] },
+          "popup_ref": "अ"
+        },
+        {
+          "col": 3,
+          "desktop_anchor": "v",
+          "normal": { "text": "ख", "codepoints": ["U+0916"], "decimal_codepoints": [2326] },
+          "shift": { "text": "ॐ", "codepoints": ["U+0950"], "decimal_codepoints": [2384] },
+          "popup_ref": "ख"
+        },
+        {
+          "col": 4,
+          "desktop_anchor": "b",
+          "normal": { "text": "द", "codepoints": ["U+0926"], "decimal_codepoints": [2342] },
+          "shift": { "text": "ौ", "codepoints": ["U+094C"], "decimal_codepoints": [2380] },
+          "popup_ref": "द"
+        },
+        {
+          "col": 5,
+          "desktop_anchor": "n",
+          "normal": { "text": "ल", "codepoints": ["U+0932"], "decimal_codepoints": [2354] },
+          "shift": { "text": "द्य", "codepoints": ["U+0926", "U+094D", "U+092F"], "decimal_codepoints": [2342, 2381, 2351], "florisboard_key_type": "multi_text_key" },
+          "preeti_variant_shift": { "text": "ल्", "codepoints": ["U+0932", "U+094D"], "decimal_codepoints": [2354, 2381] },
+          "popup_ref": "ल"
+        },
+        {
+          "col": 6,
+          "desktop_anchor": "< (promoted for mobile ergonomics)",
+          "normal": { "text": "ङ", "codepoints": ["U+0919"], "decimal_codepoints": [2329] },
+          "shift": { "text": "ृ", "codepoints": ["U+0943"], "decimal_codepoints": [2371] },
+          "popup_ref": "ङ"
+        },
+        {
+          "col": 7,
+          "desktop_anchor": "\\ (promoted for mobile ergonomics)",
+          "normal": { "text": "्", "codepoints": ["U+094D"], "decimal_codepoints": [2381] },
+          "shift": { "text": "ं", "codepoints": ["U+0902"], "decimal_codepoints": [2306] },
+          "popup_ref": "्"
+        },
+        {
+          "col": 8,
+          "desktop_anchor": "/",
+          "normal": { "text": "र", "codepoints": ["U+0930"], "decimal_codepoints": [2352] },
+          "shift": { "text": "र्", "codepoints": ["U+0930", "U+094D"], "decimal_codepoints": [2352, 2381], "florisboard_key_type": "multi_text_key" },
+          "popup_ref": "र"
+        }
+      ]
+    },
+    "bottom_action_row": [
+      { "id": "view_symbols", "florisboard_code": -202, "label": "?१२३", "type": "system_gui" },
+      { "id": "comma", "florisboard_code": 44, "label": ",", "codepoints": ["U+002C"], "popup_ref": "," },
+      { "id": "language_switch", "florisboard_code": -227, "label": "language_switch", "type": "system_gui" },
+      { "id": "ime_ui_mode_media", "florisboard_code": -212, "label": "ime_ui_mode_media", "type": "system_gui" },
+      { "id": "space", "florisboard_code": 32, "label": "नेपाली · बकमान", "codepoints": ["U+0020"] },
+      { "id": "danda", "florisboard_code": 2404, "label": "।", "codepoints": ["U+0964"], "decimal_codepoints": [2404], "popup_ref": "।" },
+      { "id": "enter", "florisboard_code": 10, "label": "enter", "type": "enter_editing" }
+    ],
+    "popups": {
+      "ञ": {
+        "main": { "text": "॥", "codepoints": ["U+0965"] },
+        "relevant": [
+          { "text": "ङ", "codepoints": ["U+0919"] },
+          { "text": "\u200d", "label": "ZWJ", "codepoints": ["U+200D"] },
+          { "text": "\u200c", "label": "ZWNJ", "codepoints": ["U+200C"] }
+        ]
+      },
+      "ज्ञ": {
+        "main": { "text": "१", "codepoints": ["U+0967"] },
+        "relevant": [
+          { "text": "1", "codepoints": ["U+0031"] }
+        ]
+      },
+      "ई": {
+        "main": { "text": "२", "codepoints": ["U+0968"] },
+        "relevant": [
+          { "text": "2", "codepoints": ["U+0032"] },
+          { "text": "इ", "codepoints": ["U+0907"] }
+        ]
+      },
+      "घ": {
+        "main": { "text": "३", "codepoints": ["U+0969"] },
+        "relevant": [
+          { "text": "3", "codepoints": ["U+0033"] }
+        ]
+      },
+      "द्ध": {
+        "main": { "text": "४", "codepoints": ["U+096A"] },
+        "relevant": [
+          { "text": "4", "codepoints": ["U+0034"] },
+          { "text": "द्य", "codepoints": ["U+0926", "U+094D", "U+092F"] },
+          { "text": "द्व", "codepoints": ["U+0926", "U+094D", "U+0935"] }
+        ]
+      },
+      "छ": {
+        "main": { "text": "५", "codepoints": ["U+096B"] },
+        "relevant": [
+          { "text": "5", "codepoints": ["U+0035"] }
+        ]
+      },
+      "ट": {
+        "main": { "text": "६", "codepoints": ["U+096C"] },
+        "relevant": [
+          { "text": "6", "codepoints": ["U+0036"] },
+          { "text": "ट्ट", "codepoints": ["U+091F", "U+094D", "U+091F"] },
+          { "text": "ट्ठ", "codepoints": ["U+091F", "U+094D", "U+0920"] }
+        ]
+      },
+      "ठ": {
+        "main": { "text": "७", "codepoints": ["U+096D"] },
+        "relevant": [
+          { "text": "7", "codepoints": ["U+0037"] },
+          { "text": "ठ्ठ", "codepoints": ["U+0920", "U+094D", "U+0920"] }
+        ]
+      },
+      "ड": {
+        "main": { "text": "८", "codepoints": ["U+096E"] },
+        "relevant": [
+          { "text": "8", "codepoints": ["U+0038"] },
+          { "text": "ड्ड", "codepoints": ["U+0921", "U+094D", "U+0921"] },
+          { "text": "ड्ढ", "codepoints": ["U+0921", "U+094D", "U+0922"] }
+        ]
+      },
+      "ढ": {
+        "main": { "text": "९", "codepoints": ["U+096F"] },
+        "relevant": [
+          { "text": "9", "codepoints": ["U+0039"] }
+        ]
+      },
+      "ण": {
+        "main": { "text": "०", "codepoints": ["U+0966"] },
+        "relevant": [
+          { "text": "0", "codepoints": ["U+0030"] },
+          { "text": "ङ", "codepoints": ["U+0919"] }
+        ]
+      },
+      "त्र": {
+        "main": { "text": "त्त", "codepoints": ["U+0924", "U+094D", "U+0924"] },
+        "relevant": [
+          { "text": "्र", "label": "्र (rakar)", "codepoints": ["U+094D", "U+0930"] }
+        ]
+      },
+      "ध": {
+        "main": { "text": "ड्ढ", "codepoints": ["U+0921", "U+094D", "U+0922"] },
+        "relevant": [
+          { "text": "ध्", "codepoints": ["U+0927", "U+094D"] }
+        ]
+      },
+      "भ": {
+        "main": { "text": "ऐ", "codepoints": ["U+0910"] },
+        "relevant": [
+          { "text": "भ्", "codepoints": ["U+092D", "U+094D"] }
+        ]
+      },
+      "च": {
+        "main": { "text": "द्व", "codepoints": ["U+0926", "U+094D", "U+0935"] },
+        "relevant": [
+          { "text": "च्", "codepoints": ["U+091A", "U+094D"] }
+        ]
+      },
+      "त": {
+        "main": { "text": "ट्ट", "codepoints": ["U+091F", "U+094D", "U+091F"] },
+        "relevant": [
+          { "text": "त्", "codepoints": ["U+0924", "U+094D"] },
+          { "text": "त्त", "codepoints": ["U+0924", "U+094D", "U+0924"] }
+        ]
+      },
+      "थ": {
+        "main": { "text": "ठ्ठ", "codepoints": ["U+0920", "U+094D", "U+0920"] },
+        "relevant": [
+          { "text": "थ्", "codepoints": ["U+0925", "U+094D"] }
+        ]
+      },
+      "ग": {
+        "main": { "text": "ऊ", "codepoints": ["U+090A"] },
+        "relevant": [
+          { "text": "ग्", "codepoints": ["U+0917", "U+094D"] }
+        ]
+      },
+      "ष": {
+        "main": { "text": "क्ष", "codepoints": ["U+0915", "U+094D", "U+0937"] },
+        "relevant": [
+          { "text": "ष्", "codepoints": ["U+0937", "U+094D"] }
+        ]
+      },
+      "य": {
+        "main": { "text": "इ", "codepoints": ["U+0907"] },
+        "relevant": [
+          { "text": "ई", "codepoints": ["U+0908"] },
+          { "text": "य्", "codepoints": ["U+092F", "U+094D"] }
+        ]
+      },
+      "उ": {
+        "main": { "text": "ए", "codepoints": ["U+090F"] },
+        "relevant": [
+          { "text": "ऊ", "codepoints": ["U+090A"] },
+          { "text": "ऐ", "codepoints": ["U+0910"] },
+          { "text": "ओ", "codepoints": ["U+0913"] },
+          { "text": "औ", "codepoints": ["U+0914"] }
+        ]
+      },
+      "े": {
+        "main": { "text": "ै", "codepoints": ["U+0948"] },
+        "relevant": [
+          { "text": "ो", "codepoints": ["U+094B"] },
+          { "text": "ौ", "codepoints": ["U+094C"] },
+          { "text": "ृ", "codepoints": ["U+0943"] },
+          { "text": "र्", "label": "र् (reph)", "codepoints": ["U+0930", "U+094D"] }
+        ]
+      },
+      "ब": {
+        "main": { "text": "आ", "codepoints": ["U+0906"] },
+        "relevant": [
+          { "text": "ब्", "codepoints": ["U+092C", "U+094D"] }
+        ]
+      },
+      "क": {
+        "main": { "text": "ङ्क", "codepoints": ["U+0919", "U+094D", "U+0915"] },
+        "relevant": [
+          { "text": "क्", "codepoints": ["U+0915", "U+094D"] },
+          { "text": "क्क", "codepoints": ["U+0915", "U+094D", "U+0915"] },
+          { "text": "क्ष", "codepoints": ["U+0915", "U+094D", "U+0937"] }
+        ]
+      },
+      "म": {
+        "main": { "text": "ङ्ग", "codepoints": ["U+0919", "U+094D", "U+0917"] },
+        "relevant": [
+          { "text": "म्", "codepoints": ["U+092E", "U+094D"] }
+        ]
+      },
+      "ा": {
+        "main": { "text": "ँ", "label": "ँ (chandrabindu)", "codepoints": ["U+0901"] },
+        "relevant": [
+          { "text": "ं", "label": "ं (anusvara)", "codepoints": ["U+0902"] },
+          { "text": "ः", "label": "ः (visarga)", "codepoints": ["U+0903"] }
+        ]
+      },
+      "न": {
+        "main": { "text": "द्द", "codepoints": ["U+0926", "U+094D", "U+0926"] },
+        "relevant": [
+          { "text": "न्", "codepoints": ["U+0928", "U+094D"] },
+          { "text": "ङ", "codepoints": ["U+0919"] },
+          { "text": "ञ", "codepoints": ["U+091E"] }
+        ]
+      },
+      "ज": {
+        "main": { "text": "झ", "codepoints": ["U+091D"] },
+        "relevant": [
+          { "text": "ज्ञ", "codepoints": ["U+091C", "U+094D", "U+091E"] },
+          { "text": "ज्", "codepoints": ["U+091C", "U+094D"] }
+        ]
+      },
+      "व": {
+        "main": { "text": "ो", "codepoints": ["U+094B"] },
+        "relevant": [
+          { "text": "ौ", "codepoints": ["U+094C"] },
+          { "text": "ओ", "codepoints": ["U+0913"] },
+          { "text": "औ", "codepoints": ["U+0914"] },
+          { "text": "व्", "codepoints": ["U+0935", "U+094D"] }
+        ]
+      },
+      "प": {
+        "main": { "text": "फ", "codepoints": ["U+092B"] },
+        "relevant": [
+          { "text": "प्", "codepoints": ["U+092A", "U+094D"] }
+        ]
+      },
+      "ि": {
+        "main": { "text": "ी", "codepoints": ["U+0940"] },
+        "relevant": [
+          { "text": "ृ", "codepoints": ["U+0943"] }
+        ]
+      },
+      "स": {
+        "main": { "text": "ट्ठ", "codepoints": ["U+091F", "U+094D", "U+0920"] },
+        "relevant": [
+          { "text": "स्", "codepoints": ["U+0938", "U+094D"] }
+        ]
+      },
+      "ु": {
+        "main": { "text": "ू", "codepoints": ["U+0942"] },
+        "relevant": [
+          { "text": "ृ", "codepoints": ["U+0943"] }
+        ]
+      },
+      "श": {
+        "main": { "text": "श्र", "codepoints": ["U+0936", "U+094D", "U+0930"] },
+        "relevant": [
+          { "text": "क्क", "codepoints": ["U+0915", "U+094D", "U+0915"] },
+          { "text": "श्", "codepoints": ["U+0936", "U+094D"] }
+        ]
+      },
+      "ह": {
+        "main": { "text": "ह्म", "codepoints": ["U+0939", "U+094D", "U+092E"] },
+        "relevant": [
+          { "text": "ह्", "codepoints": ["U+0939", "U+094D"] }
+        ]
+      },
+      "अ": {
+        "main": { "text": "ओ", "codepoints": ["U+0913"] },
+        "relevant": [
+          { "text": "औ", "codepoints": ["U+0914"] },
+          { "text": "आ", "codepoints": ["U+0906"] },
+          { "text": "ऋ", "codepoints": ["U+090B"] }
+        ]
+      },
+      "ख": {
+        "main": { "text": "ॐ", "codepoints": ["U+0950"] },
+        "relevant": [
+          { "text": "ख्", "codepoints": ["U+0916", "U+094D"] }
+        ]
+      },
+      "द": {
+        "main": { "text": "ौ", "codepoints": ["U+094C"] },
+        "relevant": [
+          { "text": "द्य", "codepoints": ["U+0926", "U+094D", "U+092F"] },
+          { "text": "द्व", "codepoints": ["U+0926", "U+094D", "U+0935"] },
+          { "text": "द्ध", "codepoints": ["U+0926", "U+094D", "U+0927"] },
+          { "text": "द्द", "codepoints": ["U+0926", "U+094D", "U+0926"] }
+        ]
+      },
+      "ल": {
+        "main": { "text": "द्य", "codepoints": ["U+0926", "U+094D", "U+092F"] },
+        "relevant": [
+          { "text": "ल्", "codepoints": ["U+0932", "U+094D"] }
+        ]
+      },
+      "ङ": {
+        "main": { "text": "ृ", "codepoints": ["U+0943"] },
+        "relevant": [
+          { "text": "ः", "label": "ः (visarga)", "codepoints": ["U+0903"] },
+          { "text": "ऽ", "label": "ऽ (avagraha)", "codepoints": ["U+093D"] },
+          { "text": "ड्ड", "codepoints": ["U+0921", "U+094D", "U+0921"] },
+          { "text": "ओ", "codepoints": ["U+0913"] },
+          { "text": "औ", "codepoints": ["U+0914"] }
+        ]
+      },
+      "्": {
+        "main": { "text": "ं", "label": "ं (anusvara)", "codepoints": ["U+0902"] },
+        "relevant": [
+          { "text": "ँ", "label": "ँ (chandrabindu)", "codepoints": ["U+0901"] },
+          { "text": "ः", "label": "ः (visarga)", "codepoints": ["U+0903"] },
+          { "text": "र्", "label": "र् (reph)", "codepoints": ["U+0930", "U+094D"] },
+          { "text": "्र", "label": "्र (rakar)", "codepoints": ["U+094D", "U+0930"] },
+          { "text": "\u200d", "label": "ZWJ", "codepoints": ["U+200D"] },
+          { "text": "\u200c", "label": "ZWNJ", "codepoints": ["U+200C"] }
+        ]
+      },
+      "र": {
+        "main": { "text": "र्", "label": "र् (reph)", "codepoints": ["U+0930", "U+094D"] },
+        "relevant": [
+          { "text": "्र", "label": "्र (rakar)", "codepoints": ["U+094D", "U+0930"] },
+          { "text": "रु", "codepoints": ["U+0930", "U+0941"] },
+          { "text": "रू", "codepoints": ["U+0930", "U+0942"] },
+          { "text": "र्\u200d", "label": "र्‍ (eyelash-ra ZWJ)", "codepoints": ["U+0930", "U+094D", "U+200D"] },
+          { "text": "ऱ्", "label": "ऱ् (eyelash-ra U+0931)", "codepoints": ["U+0931", "U+094D"] },
+          { "text": "श्र", "codepoints": ["U+0936", "U+094D", "U+0930"] }
+        ]
+      },
+      ",": {
+        "main": { "text": "ऽ", "label": "ऽ (avagraha)", "codepoints": ["U+093D"] },
+        "relevant": [
+          { "text": ";", "codepoints": ["U+003B"] },
+          { "text": ":", "codepoints": ["U+003A"] },
+          { "text": "-", "codepoints": ["U+002D"] },
+          { "text": "?", "codepoints": ["U+003F"] },
+          { "text": "!", "codepoints": ["U+0021"] }
+        ]
+      },
+      "।": {
+        "main": { "text": "॥", "codepoints": ["U+0965"] },
+        "relevant": [
+          { "text": ".", "codepoints": ["U+002E"] },
+          { "text": "श्र", "codepoints": ["U+0936", "U+094D", "U+0930"] },
+          { "text": "?", "codepoints": ["U+003F"] },
+          { "text": "!", "codepoints": ["U+0021"] },
+          { "text": "—", "codepoints": ["U+2014"] },
+          { "text": "…", "codepoints": ["U+2026"] }
+        ]
+      }
+    }
+  },
+  "special_sequences": {
+    "reph": {
+      "text": "र्",
+      "codepoints": ["U+0930", "U+094D"],
+      "usage": "Precedes the following consonant or consonant cluster in logical Unicode order; HarfBuzz/CoreText renders the reph hook above the final syllable matra/consonant (e.g. क + र् + त + व + ् + य = कर्तव्य)."
+    },
+    "rakar": {
+      "text": "्र",
+      "codepoints": ["U+094D", "U+0930"],
+      "usage": "Follows a base consonant to produce subjoined diagonal or inverted-V ra-form (e.g. प + ् + र = प्र, ट + ् + र = ट्र in राष्ट्र)."
+    },
+    "eyelash_ra": {
+      "preferred_nepali_zwj_form": {
+        "text": "र्\u200d",
+        "codepoints": ["U+0930", "U+094D", "U+200D"],
+        "example": "गर्\u200dयो",
+        "usage": "Standard Nepali Unicode convention (RA + VIRAMA + ZWJ + consonant) to render eyelash-ra (रेफको सट्टा अर्ध-र) instead of reph in verbs like गर्‍यो, भन्‍या."
+      },
+      "alternate_rra_form": {
+        "text": "ऱ्",
+        "codepoints": ["U+0931", "U+094D"],
+        "example": "गऱ्यो",
+        "usage": "Unicode RRA + VIRAMA alternative specified in Unicode Devanagari block; Akshar accepts both during normalization/search and defaults to U+0930 U+094D U+200D for maximum Nepali font compatibility."
+      }
+    },
+    "conjuncts": [
+      { "text": "क्ष", "codepoints": ["U+0915", "U+094D", "U+0937"], "mpp_key": "Shift+i (I)" },
+      { "text": "त्र", "codepoints": ["U+0924", "U+094D", "U+0930"], "mpp_key": "q" },
+      { "text": "ज्ञ", "codepoints": ["U+091C", "U+094D", "U+091E"], "mpp_key": "Shift+1 (!)" },
+      { "text": "श्र", "codepoints": ["U+0936", "U+094D", "U+0930"], "mpp_key": "Shift+. (>)" },
+      { "text": "द्ध", "codepoints": ["U+0926", "U+094D", "U+0927"], "mpp_key": "Shift+4 ($)" },
+      { "text": "त्त", "codepoints": ["U+0924", "U+094D", "U+0924"], "mpp_key": "Shift+q (Q)" },
+      { "text": "द्य", "codepoints": ["U+0926", "U+094D", "U+092F"], "mpp_key": "Shift+n (N)" },
+      { "text": "द्व", "codepoints": ["U+0926", "U+094D", "U+0935"], "mpp_key": "Shift+r (R)" },
+      { "text": "द्द", "codepoints": ["U+0926", "U+094D", "U+0926"], "mpp_key": "Shift+g (G)" },
+      { "text": "ङ्क", "codepoints": ["U+0919", "U+094D", "U+0915"], "mpp_key": "Shift+s (S)" },
+      { "text": "ङ्ग", "codepoints": ["U+0919", "U+094D", "U+0917"], "mpp_key": "Shift+d (D)" },
+      { "text": "ट्ट", "codepoints": ["U+091F", "U+094D", "U+091F"], "mpp_key": "Shift+t (T)" },
+      { "text": "ठ्ठ", "codepoints": ["U+0920", "U+094D", "U+0920"], "mpp_key": "Shift+y (Y)" },
+      { "text": "ट्ठ", "codepoints": ["U+091F", "U+094D", "U+0920"], "mpp_key": "Shift+; (:)" },
+      { "text": "ड्ड", "codepoints": ["U+0921", "U+094D", "U+0921"], "mpp_key": "Shift+m (M)" },
+      { "text": "ड्ढ", "codepoints": ["U+0921", "U+094D", "U+0922"], "mpp_key": "Shift+w (W)" },
+      { "text": "क्क", "codepoints": ["U+0915", "U+094D", "U+0915"], "mpp_key": "Shift+z (Z)" },
+      { "text": "ह्म", "codepoints": ["U+0939", "U+094D", "U+092E"], "mpp_key": "Shift+x (X)" }
+    ],
+    "zwj_zwnj_rules": {
+      "zwj_half_form": {
+        "pattern": "C1 + U+094D + U+200D + C2",
+        "example": "क्\u200dष",
+        "effect": "Requests half-form of C1 rather than a fused ligature conjunct (e.g. half-क + ष instead of क्ष), or eyelash-ra when C1 is र (U+0930)."
+      },
+      "zwnj_explicit_halanta": {
+        "pattern": "C1 + U+094D + U+200C + C2",
+        "example": "क्\u200cष",
+        "effect": "Forces visible explicit halanta (्) under C1 and prevents both half-form and ligature formation with C2 (essential for pedagogical/morphological Nepali spelling such as श्रीमान्‌को)."
+      }
+    }
+  },
+  "validation_test_words": [
+    {
+      "word": "संस्कृति",
+      "nfc_verified": true,
+      "codepoint_count": 8,
+      "codepoints": ["U+0938", "U+0902", "U+0938", "U+094D", "U+0915", "U+0943", "U+0924", "U+093F"],
+      "decimal_codepoints": [2360, 2306, 2360, 2381, 2325, 2371, 2340, 2367],
+      "mpp_physical_key_sequence": [";", "|", ";", "\\", "s", "{", "t", "l"],
+      "features_tested": ["anusvara", "half_consonant_conjunct", "vocalic_r_matra", "prebase_ikar"]
+    },
+    {
+      "word": "दृष्टिकोण",
+      "nfc_verified": true,
+      "codepoint_count": 9,
+      "codepoints": ["U+0926", "U+0943", "U+0937", "U+094D", "U+091F", "U+093F", "U+0915", "U+094B", "U+0923"],
+      "decimal_codepoints": [2342, 2371, 2359, 2381, 2335, 2367, 2325, 2379, 2339],
+      "mpp_physical_key_sequence": ["b", "{", "i", "\\", "^", "l", "s", "J", ")"],
+      "features_tested": ["vocalic_r_matra", "retroflex_conjunct_shta", "prebase_ikar_over_cluster", "o_matra", "retroflex_nna"]
+    },
+    {
+      "word": "श्रद्धाञ्जली",
+      "nfc_verified": true,
+      "codepoint_count": 12,
+      "codepoints": ["U+0936", "U+094D", "U+0930", "U+0926", "U+094D", "U+0927", "U+093E", "U+091E", "U+094D", "U+091C", "U+0932", "U+0940"],
+      "decimal_codepoints": [2358, 2381, 2352, 2342, 2381, 2343, 2366, 2334, 2381, 2332, 2354, 2368],
+      "mpp_physical_key_sequence": [">", "$", "f", "`", "\\", "h", "n", "L"],
+      "features_tested": ["shra_conjunct", "ddha_conjunct", "palatal_nasal_nya_conjunct", "dirgha_ikar"]
+    },
+    {
+      "word": "राष्ट्र",
+      "nfc_verified": true,
+      "codepoint_count": 7,
+      "codepoints": ["U+0930", "U+093E", "U+0937", "U+094D", "U+091F", "U+094D", "U+0930"],
+      "decimal_codepoints": [2352, 2366, 2359, 2381, 2335, 2381, 2352],
+      "mpp_physical_key_sequence": ["/", "f", "i", "\\", "^", "\\", "/"],
+      "features_tested": ["three_consonant_cluster_shtra", "subjoined_rakar_under_retroflex"]
+    },
+    {
+      "word": "राष्ट्रियता",
+      "nfc_verified": true,
+      "codepoint_count": 11,
+      "codepoints": ["U+0930", "U+093E", "U+0937", "U+094D", "U+091F", "U+094D", "U+0930", "U+093F", "U+092F", "U+0924", "U+093E"],
+      "decimal_codepoints": [2352, 2366, 2359, 2381, 2335, 2381, 2352, 2367, 2351, 2340, 2366],
+      "mpp_physical_key_sequence": ["/", "f", "i", "\\", "^", "\\", "/", "l", "o", "t", "f"],
+      "features_tested": ["three_consonant_cluster_shtra", "prebase_ikar_over_triconsonantal_cluster"]
+    },
+    {
+      "word": "प्रज्ञा",
+      "nfc_verified": true,
+      "codepoint_count": 7,
+      "codepoints": ["U+092A", "U+094D", "U+0930", "U+091C", "U+094D", "U+091E", "U+093E"],
+      "decimal_codepoints": [2346, 2381, 2352, 2332, 2381, 2334, 2366],
+      "mpp_physical_key_sequence": ["k", "\\", "/", "!", "f"],
+      "features_tested": ["rakar_pra", "gya_conjunct"]
+    },
+    {
+      "word": "स्वतन्त्रता",
+      "nfc_verified": true,
+      "codepoint_count": 11,
+      "codepoints": ["U+0938", "U+094D", "U+0935", "U+0924", "U+0928", "U+094D", "U+0924", "U+094D", "U+0930", "U+0924", "U+093E"],
+      "decimal_codepoints": [2360, 2381, 2357, 2340, 2344, 2381, 2340, 2381, 2352, 2340, 2366],
+      "mpp_physical_key_sequence": [";", "\\", "j", "t", "g", "\\", "q", "t", "f"],
+      "features_tested": ["half_sa_conjunct", "ntra_triconsonantal_cluster"]
+    },
+    {
+      "word": "कर्तव्य",
+      "nfc_verified": true,
+      "codepoint_count": 7,
+      "codepoints": ["U+0915", "U+0930", "U+094D", "U+0924", "U+0935", "U+094D", "U+092F"],
+      "decimal_codepoints": [2325, 2352, 2381, 2340, 2357, 2381, 2351],
+      "mpp_physical_key_sequence": ["s", "[", "t", "j", "\\", "o"],
+      "features_tested": ["reph_before_ta", "vya_conjunct"]
+    },
+    {
+      "word": "साहित्य",
+      "nfc_verified": true,
+      "codepoint_count": 7,
+      "codepoints": ["U+0938", "U+093E", "U+0939", "U+093F", "U+0924", "U+094D", "U+092F"],
+      "decimal_codepoints": [2360, 2366, 2361, 2367, 2340, 2381, 2351],
+      "mpp_physical_key_sequence": [";", "f", "x", "l", "t", "\\", "o"],
+      "features_tested": ["prebase_ikar", "tya_conjunct"]
+    },
+    {
+      "word": "विद्यार्थी",
+      "nfc_verified": true,
+      "codepoint_count": 10,
+      "codepoints": ["U+0935", "U+093F", "U+0926", "U+094D", "U+092F", "U+093E", "U+0930", "U+094D", "U+0925", "U+0940"],
+      "decimal_codepoints": [2357, 2367, 2342, 2381, 2351, 2366, 2352, 2381, 2341, 2368],
+      "mpp_physical_key_sequence": ["j", "l", "N", "f", "[", "y", "L"],
+      "features_tested": ["prebase_ikar", "dya_conjunct", "reph_with_dirgha_ikar"]
+    },
+    {
+      "word": "स्वास्थ्य",
+      "nfc_verified": true,
+      "codepoint_count": 9,
+      "codepoints": ["U+0938", "U+094D", "U+0935", "U+093E", "U+0938", "U+094D", "U+0925", "U+094D", "U+092F"],
+      "decimal_codepoints": [2360, 2381, 2357, 2366, 2360, 2381, 2341, 2381, 2351],
+      "mpp_physical_key_sequence": [";", "\\", "j", "f", ";", "\\", "y", "\\", "o"],
+      "features_tested": ["swa_conjunct", "sthya_triconsonantal_cluster"]
+    },
+    {
+      "word": "उत्कृष्ट",
+      "nfc_verified": true,
+      "codepoint_count": 8,
+      "codepoints": ["U+0909", "U+0924", "U+094D", "U+0915", "U+0943", "U+0937", "U+094D", "U+091F"],
+      "decimal_codepoints": [2313, 2340, 2381, 2325, 2371, 2359, 2381, 2335],
+      "mpp_physical_key_sequence": ["p", "t", "\\", "s", "{", "i", "\\", "^"],
+      "features_tested": ["independent_vowel_u", "tka_conjunct", "vocalic_r_matra", "shta_conjunct"]
+    },
+    {
+      "word": "शृङ्खला",
+      "nfc_verified": true,
+      "codepoint_count": 7,
+      "codepoints": ["U+0936", "U+0943", "U+0919", "U+094D", "U+0916", "U+0932", "U+093E"],
+      "decimal_codepoints": [2358, 2371, 2329, 2381, 2326, 2354, 2366],
+      "mpp_physical_key_sequence": ["z", "{", "<", "\\", "v", "n", "f"],
+      "features_tested": ["shri_vocalic_r_ligature", "velar_nasal_nga_halanta_kha"]
+    },
+    {
+      "word": "सङ्ग्रह",
+      "nfc_verified": true,
+      "codepoint_count": 7,
+      "codepoints": ["U+0938", "U+0919", "U+094D", "U+0917", "U+094D", "U+0930", "U+0939"],
+      "decimal_codepoints": [2360, 2329, 2381, 2327, 2381, 2352, 2361],
+      "mpp_physical_key_sequence": [";", "<", "\\", "u", "\\", "/", "x"],
+      "features_tested": ["velar_nasal_nga_gra_cluster", "rakar_gra"]
+    },
+    {
+      "word": "सङ्घर्ष",
+      "nfc_verified": true,
+      "codepoint_count": 7,
+      "codepoints": ["U+0938", "U+0919", "U+094D", "U+0918", "U+0930", "U+094D", "U+0937"],
+      "decimal_codepoints": [2360, 2329, 2381, 2328, 2352, 2381, 2359],
+      "mpp_physical_key_sequence": [";", "<", "\\", "#", "[", "i"],
+      "features_tested": ["velar_nasal_nga_gha_cluster", "reph_over_ssa"]
+    },
+    {
+      "word": "अन्तर्राष्ट्रिय",
+      "nfc_verified": true,
+      "codepoint_count": 15,
+      "codepoints": ["U+0905", "U+0928", "U+094D", "U+0924", "U+0930", "U+094D", "U+0930", "U+093E", "U+0937", "U+094D", "U+091F", "U+094D", "U+0930", "U+093F", "U+092F"],
+      "decimal_codepoints": [2309, 2344, 2381, 2340, 2352, 2381, 2352, 2366, 2359, 2381, 2335, 2381, 2352, 2367, 2351],
+      "mpp_physical_key_sequence": ["c", "g", "\\", "t", "[", "/", "f", "i", "\\", "^", "\\", "/", "l", "o"],
+      "features_tested": ["nta_conjunct", "reph_over_ra_aa", "triconsonantal_shtra_with_prebase_ikar"]
+    },
+    {
+      "word": "प्रतिनिधित्व",
+      "nfc_verified": true,
+      "codepoint_count": 12,
+      "codepoints": ["U+092A", "U+094D", "U+0930", "U+0924", "U+093F", "U+0928", "U+093F", "U+0927", "U+093F", "U+0924", "U+094D", "U+0935"],
+      "decimal_codepoints": [2346, 2381, 2352, 2340, 2367, 2344, 2367, 2343, 2367, 2340, 2381, 2357],
+      "mpp_physical_key_sequence": ["k", "\\", "/", "t", "l", "g", "l", "w", "l", "t", "\\", "j"],
+      "features_tested": ["rakar_pra", "multiple_prebase_ikar", "twa_conjunct"]
+    },
+    {
+      "word": "जिम्मेवारी",
+      "nfc_verified": true,
+      "codepoint_count": 10,
+      "codepoints": ["U+091C", "U+093F", "U+092E", "U+094D", "U+092E", "U+0947", "U+0935", "U+093E", "U+0930", "U+0940"],
+      "decimal_codepoints": [2332, 2367, 2350, 2381, 2350, 2375, 2357, 2366, 2352, 2368],
+      "mpp_physical_key_sequence": ["h", "l", "d", "\\", "d", "]", "j", "f", "/", "L"],
+      "features_tested": ["prebase_ikar", "geminate_mma_with_ekar", "dirgha_ikar"]
+    },
+    {
+      "word": "तपाईं",
+      "nfc_verified": true,
+      "codepoint_count": 5,
+      "codepoints": ["U+0924", "U+092A", "U+093E", "U+0908", "U+0902"],
+      "decimal_codepoints": [2340, 2346, 2366, 2312, 2306],
+      "mpp_physical_key_sequence": ["t", "k", "f", "@", "|"],
+      "features_tested": ["independent_vowel_ii_with_anusvara", "honorific_nepali_orthography"]
+    }
+  ]
+}

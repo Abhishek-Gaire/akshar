@@ -1,0 +1,47 @@
+name: Traditional Bakaman Layout Issue
+description: Report an incorrect key position, shift output, conjunct, matra, or ergonomics issue in Traditional Nepali Bakaman (बकमान)
+title: "[Bakaman]: "
+labels: ["bakaman", "nepali-language"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Traditional Nepali **Bakaman (बकमान)** accuracy is Akshar's highest priority. Thank you for helping verify muscle-memory fidelity!
+  - type: dropdown
+    id: layout_mode
+    attributes:
+      label: Input mode
+      options:
+        - Mobile touchscreen (4-row Bakaman)
+        - Physical / hardware keyboard (MPP Traditional)
+        - Preeti-style half-consonant shift variant
+    validations:
+      required: true
+  - type: input
+    id: key_pressed
+    attributes:
+      label: Key / Modifier combination
+      placeholder: e.g., Shift + S, or long-press on र
+    validations:
+      required: true
+  - type: input
+    id: expected_output
+    attributes:
+      label: Expected Devanagari Unicode output
+      placeholder: e.g., ङ्क (U+0919 U+094D U+0915) or क्
+    validations:
+      required: true
+  - type: input
+    id: actual_output
+    attributes:
+      label: Actual output observed
+      placeholder: What Akshar currently outputs
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Reference / Typist context
+      description: Mention standard reference (MPP/LTK Traditional, Windows Nepali Traditional, Hamro Keyboard Traditional, Lok Sewa typing conventions) and example Nepali word affected.
+    validations:
+      required: true

@@ -1,0 +1,52 @@
+name: Nepali Suggestion / Autocorrection Issue
+description: Report missing Nepali vocabulary, wrong predictions, or unwanted autocorrections
+title: "[Nepali Suggestion]: "
+labels: ["prediction", "autocorrection", "nepali-language"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Help make Akshar's Nepali dictionary and predictions accurate without aggressive unwanted replacements. Use non-sensitive public examples only.
+  - type: dropdown
+    id: issue_type
+    attributes:
+      label: Issue type
+      options:
+        - Missing valid Nepali word / inflection
+        - Wrong or unnatural next-word prediction
+        - Unwanted autocorrection of valid Nepali word or proper noun
+        - Incorrect Devanagari spelling in dictionary
+        - Offensive / inappropriate unsolicited suggestion
+    validations:
+      required: true
+  - type: input
+    id: typed_text
+    attributes:
+      label: Text typed (and preceding 1–2 words if contextual)
+      placeholder: e.g., मेरो देश ...
+    validations:
+      required: true
+  - type: input
+    id: expected_behavior
+    attributes:
+      label: Expected suggestion or behavior
+      placeholder: e.g., Suggest नेपाल as top candidate; do not auto-replace
+    validations:
+      required: true
+  - type: input
+    id: actual_behavior
+    attributes:
+      label: Actual behavior observed
+    validations:
+      required: true
+  - type: dropdown
+    id: layout
+    attributes:
+      label: Active layout
+      options:
+        - Traditional Bakaman (बकमान)
+        - Romanized Nepali
+        - Direct Nepali Alphabet
+        - English QWERTY (bilingual)
+    validations:
+      required: true

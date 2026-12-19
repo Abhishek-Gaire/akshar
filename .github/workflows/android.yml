@@ -1,26 +1,82 @@
-name: FlorisBoard CI
+name: Akshar CI
 
 on:
   push:
     branches: [ main ]
-    paths-ignore:
-      - ".github/ISSUE_TEMPLATE/**"
-      - ".github/PULL_REQUEST_TEMPLATE.md"
-      - ".github/FUNDING.yml"
-      - ".dockerignore"
-      - ".editorconfig"
-      - "fastlane/**"
-      - "AI_POLICY.md"
-      - "CODE_OF_CONDUCT.md"
-      - "CONTRIBUTING.md"
-      - "LICENSE"
-      - "README.md"
-      - "ROADMAP.md"
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
-  build:
+  compliance-and-specs:
+    name: Docs, JSON Specs & Privacy Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify required license and attribution files
+        run: |
+          for f in LICENSE NOTICE THIRD_PARTY_NOTICES.md PRIVACY.md SECURITY.md CONTRIBUTING.md CODE_OF_CONDUCT.md GOVERNANCE.md ROADMAP.md README.md; do
+            test -s "$f" || { echo "Missing required file: $f"; exit 1; }
+          done
+          grep -q "Apache License" LICENSE
+          grep -q "FlorisBoard" NOTICE
+          grep -q "FlorisBoard" README.md
+
+      - name: Verify source manifest has zero INTERNET permission
+        run: |
+          if grep -q "android.permission.INTERNET" app/src/main/AndroidManifest.xml; then
+            echo "ERROR: Unexpected INTERNET permission found in base AndroidManifest.xml"
+            exit 1
+          fi
+
+      - name: Validate JSON specifications and AboutLibraries configs
+        run: |
+          python3 - <<'PY'
+          import glob, json, sys
+          files = (
+              glob.glob("specs/**/*.json", recursive=True)
+              + glob.glob("app/src/main/config/**/*.json", recursive=True)
+          )
+          assert files, "No JSON files found to validate"
+          for path in sorted(files):
+              with open(path, "r", encoding="utf-8") as fh:
+                  json.load(fh)
+              print(f"OK: {path}")
+          PY
+
+      - name: Validate relative Markdown links in root docs
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          docs = [
+              "README.md", "ROADMAP.md", "CONTRIBUTING.md", "PRIVACY.md",
+              "SECURITY.md", "GOVERNANCE.md", "THIRD_PARTY_NOTICES.md",
+              "AUTHORS.md", "CHANGELOG.md",
+          ]
+          link_re = re.compile(r'\[[^\]]+\]\(([^)#\s]+)')
+          missing = []
+          for doc in docs:
+              if not os.path.exists(doc):
+                  continue
+              with open(doc, "r", encoding="utf-8") as fh:
+                  content = fh.read()
+              for target in link_re.findall(content):
+                  if target.startswith(("http://", "https://", "mailto:")):
+                      continue
+                  resolved = os.path.normpath(os.path.join(os.path.dirname(doc), target))
+                  if not os.path.exists(resolved):
+                      missing.append((doc, target, resolved))
+          if missing:
+              for doc, target, resolved in missing:
+                  print(f"BROKEN LINK in {doc}: {target} -> {resolved}")
+              sys.exit(1)
+          print("All root Markdown relative links verified.")
+          PY
+
+  android-build-and-test:
+    name: Android Debug Build & Unit Tests
     runs-on: ubuntu-latest
 
     steps:
@@ -28,17 +84,50 @@ jobs:
         with:
           submodules: recursive
 
-      - uses: gradle/actions/wrapper-validation@v4
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: 17
           distribution: temurin
-      - name: Set up CMake and Ninja
-        uses: lukka/get-cmake@v4.0.2
-      - name: Build with Gradle
-        run: ./gradlew clean assembleDebug
-      - uses: actions/upload-artifact@v4
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          name: app-debug.apk
+          validate-wrappers: true
+
+      - name: Set up Android SDK, Build Tools, CMake and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "cmake;4.1.2" \
+            "ndk;29.0.14206865"
+
+      - name: Set up Rust 1.93.0 toolchain
+        run: |
+          rustup toolchain install 1.93.0 --profile minimal
+          rustup default 1.93.0
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Run JVM Unit Tests
+        run: ./gradlew testDebugUnitTest :lib:kotlin:test
+
+      - name: Verify merged Debug AndroidManifest has zero INTERNET permission
+        run: |
+          MERGED=$(find app/build/intermediates/merged_manifests/debug -name AndroidManifest.xml | head -n 1)
+          echo "Checking merged manifest: $MERGED"
+          test -n "$MERGED"
+          if grep -q "android.permission.INTERNET" "$MERGED"; then
+            echo "ERROR: Transitive INTERNET permission detected in merged debug manifest!"
+            exit 1
+          fi
+          echo "Verified: zero INTERNET permission in merged debug APK."
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: akshar-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk

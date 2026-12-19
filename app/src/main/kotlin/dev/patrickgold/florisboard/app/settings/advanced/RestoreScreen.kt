@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -80,8 +81,11 @@ import org.florisboard.lib.kotlin.io.subDir
 import org.florisboard.lib.kotlin.io.subFile
 
 object Restore {
-    const val MIN_VERSION_CODE = 64
-    const val PACKAGE_NAME = "dev.patrickgold.florisboard"
+    const val MIN_VERSION_CODE = 1
+    val PACKAGE_NAME: String = BuildConfig.APPLICATION_ID
+        .removeSuffix(".debug")
+        .removeSuffix(".beta")
+        .removeSuffix(".bench")
     const val BACKUP_ARCHIVE_FILE_NAME = "backup.zip"
 }
 
