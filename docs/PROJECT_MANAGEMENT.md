@@ -2,7 +2,7 @@
 
 **Tagline:** *Your language. Your keyboard. Your privacy.*  
 **Repository:** [`Rajsitaula/akshar`](https://github.com/Rajsitaula/akshar)  
-**Central GitHub Project:** `Akshar - Development & Ecosystem` (`PUBLIC`)  
+**Central GitHub Project:** [`Akshar - Development & Ecosystem`](https://github.com/users/Rajsitaula/projects/1) (`PUBLIC`)  
 **Declarative Source of Truth:** [`scripts/project/config.json`](../scripts/project/config.json)
 
 This guide defines how Akshar plans, tracks, verifies, and automates development across all 12 ecosystem workstreams - **Android Keyboard**, **iOS Keyboard**, **Akshar Engine**, **Akshar Corpus**, **Akshar Lab**, **Akshar Benchmark**, **Akshar SDK**, **Website**, **Infrastructure**, **Security & Privacy**, **Documentation**, and **Community & Governance**.
@@ -14,7 +14,7 @@ This guide defines how Akshar plans, tracks, verifies, and automates development
 
 ## 1. Central GitHub Project Structure
 
-- **Project Name:** `Akshar - Development & Ecosystem`
+- **Project Name:** [`Akshar - Development & Ecosystem`](https://github.com/users/Rajsitaula/projects/1)
 - **Description:** *Central development dashboard for Akshar, an open-source Nepali keyboard and language technology ecosystem. Tracking Android, iOS, offline language intelligence, linguistic datasets, community contributions, benchmarks, SDKs and infrastructure.*
 - **Visibility:** `PUBLIC` (transparent to contributors, testers, Nepali linguists, and F-Droid/security reviewers)
 - **Owner & Repository Link:** User account `Rajsitaula`, linked directly to `Rajsitaula/akshar`

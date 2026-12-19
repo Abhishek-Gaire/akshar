@@ -82,7 +82,7 @@ npm run check && npm test && npm run build
 ### Documentation, Wiki & Project Tracking
 - **Documentation as code:** Canonical Wiki pages live under [`wiki/`](wiki/) and synchronize automatically to the [GitHub Wiki](https://github.com/Rajsitaula/akshar/wiki) via `.github/workflows/wiki-sync.yml` after merging to `main`. Never rely on manual-only Wiki web edits for managed pages.
 - **Keep docs synchronized:** Significant user-facing, layout, permission, dataset, or public API changes must update the matching canonical documentation/Wiki page in the same pull request (or include an explicit, reviewable `[docs-not-needed: <clear reason>]` explanation).
-- **Milestones & GitHub Project:** See [docs/PROJECT_MANAGEMENT.md](docs/PROJECT_MANAGEMENT.md), [GitHub Milestones](https://github.com/Rajsitaula/akshar/milestones), and [GitHub Projects](https://github.com/Rajsitaula/akshar/projects) for labels, status transitions, and how to pick up `good first issue` / `help wanted` tasks.
+- **Milestones & GitHub Project:** See [docs/PROJECT_MANAGEMENT.md](docs/PROJECT_MANAGEMENT.md), [GitHub Milestones](https://github.com/Rajsitaula/akshar/milestones), and [Akshar Project Board](https://github.com/users/Rajsitaula/projects/1) for labels, status transitions, and how to pick up `good first issue` / `help wanted` tasks.
 - **Verify Wiki automation locally:**
   ```bash
   python3 -B -m unittest -v scripts/wiki/test_wiki.py

@@ -21,7 +21,7 @@
 <p align="center">
   <a href="https://github.com/Rajsitaula/akshar/wiki"><strong>Akshar Wiki (English & नेपाली)</strong></a> &middot;
   <a href="https://github.com/Rajsitaula/akshar/releases/tag/v0.2.0-alpha.1"><strong>Latest Alpha Release</strong></a> &middot;
-  <a href="https://github.com/Rajsitaula/akshar/projects"><strong>Project Board</strong></a> &middot;
+  <a href="https://github.com/users/Rajsitaula/projects/1"><strong>Project Board</strong></a> &middot;
   <a href="https://github.com/Rajsitaula/akshar/milestones"><strong>Milestones</strong></a> &middot;
   <a href="https://github.com/Rajsitaula/akshar/discussions"><strong>Discussions</strong></a>
 </p>

@@ -89,4 +89,4 @@ This living roadmap tracks the complete **Akshar (अक्षर) Nepali Langua
 ## Live Tracking & Public Documentation
 
 - **GitHub Wiki (Self-Updating, Bilingual):** [Akshar Wiki](https://github.com/Rajsitaula/akshar/wiki) · [Development Progress](https://github.com/Rajsitaula/akshar/wiki/Development-Progress)
-- **GitHub Milestones & Issues:** [Milestones](https://github.com/Rajsitaula/akshar/milestones) · [GitHub Projects](https://github.com/Rajsitaula/akshar/projects) · [Project Management Guide](docs/PROJECT_MANAGEMENT.md)
+- **GitHub Milestones & Issues:** [Milestones](https://github.com/Rajsitaula/akshar/milestones) · [GitHub Project Board](https://github.com/users/Rajsitaula/projects/1) · [Project Management Guide](docs/PROJECT_MANAGEMENT.md)

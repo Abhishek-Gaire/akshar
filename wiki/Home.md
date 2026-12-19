@@ -125,7 +125,7 @@ Everyone who cares about Nepali language technology is welcome - programming exp
 - **Nepali speakers, teachers, writers & Bakaman typists:** Test Android Alpha builds, report layout ergonomics or transliteration feedback, and help verify Nepali vocabulary. See **[Linguistic Contributions](Linguistic-Contributions)** ([नेपालीमा](Linguistic-Contributions-ne)).
 - **Developers, designers & security reviewers:** Contribute to Android, KMP Engine, iOS/Swift, Corpus tooling, Benchmark, Website/Lab, themes, or Nepali translations. See **[Contributing](Contributing)**.
 - **Join the conversation & track progress:**
-  - **[GitHub Milestones](https://github.com/Rajsitaula/akshar/milestones)** & **[GitHub Projects](https://github.com/Rajsitaula/akshar/projects)** - Tracked milestones, epics, and contributor-ready issues
+  - **[GitHub Project Board](https://github.com/users/Rajsitaula/projects/1)** & **[GitHub Milestones](https://github.com/Rajsitaula/akshar/milestones)** - Tracked milestones, epics, and contributor-ready issues
   - **[GitHub Discussions](https://github.com/Rajsitaula/akshar/discussions)** - Questions, ideas, and community feedback
   - **[GitHub Issues](https://github.com/Rajsitaula/akshar/issues/new/choose)** - Structured bug reports for Bakaman, Romanized transliteration, crashes, or feature requests
   - **[GitHub Security Advisories](https://github.com/Rajsitaula/akshar/security/advisories/new)** - Private reporting for security or privacy issues

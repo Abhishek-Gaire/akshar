@@ -93,4 +93,4 @@ Akshar uses six consistent status labels across this roadmap and [Development Pr
 ## Related Wiki Pages & Source Links
 
 - **Wiki:** [Development Progress](Development-Progress) · [Releases](Releases) · [Changelog](Changelog) · [Contributing](Contributing)
-- **Repository & Tracking:** [GitHub Milestones](https://github.com/Rajsitaula/akshar/milestones) · [GitHub Projects](https://github.com/Rajsitaula/akshar/projects) · [`docs/PROJECT_MANAGEMENT.md`](https://github.com/Rajsitaula/akshar/blob/main/docs/PROJECT_MANAGEMENT.md) · [`ROADMAP.md`](https://github.com/Rajsitaula/akshar/blob/main/ROADMAP.md) · [`docs/BACKLOG.md`](https://github.com/Rajsitaula/akshar/blob/main/docs/BACKLOG.md)
+- **Repository & Tracking:** [GitHub Project Board](https://github.com/users/Rajsitaula/projects/1) · [GitHub Milestones](https://github.com/Rajsitaula/akshar/milestones) · [`docs/PROJECT_MANAGEMENT.md`](https://github.com/Rajsitaula/akshar/blob/main/docs/PROJECT_MANAGEMENT.md) · [`ROADMAP.md`](https://github.com/Rajsitaula/akshar/blob/main/ROADMAP.md) · [`docs/BACKLOG.md`](https://github.com/Rajsitaula/akshar/blob/main/docs/BACKLOG.md)
