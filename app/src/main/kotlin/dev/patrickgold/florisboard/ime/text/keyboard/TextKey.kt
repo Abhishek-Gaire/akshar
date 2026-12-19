@@ -247,6 +247,13 @@ class TextKey(override val data: AbstractKeyData) : Key(data) {
                 57 /* 9 */ -> "WXYZ"
                 else -> null
             }
+        } else if (data.code == KeyCode.ZERO_WIDTH_JOINER ||
+            (data.code == KeyCode.HALF_SPACE && data.label != "half_space")
+        ) {
+            computedPopups.main?.let { mainPopup ->
+                hintedLabel = evaluator.computeLabel(mainPopup)
+                computedHintData = mainPopup
+            }
         } else if (!data.isSpaceKey() || data.type == KeyType.NUMERIC) {
             val prefs by FlorisPreferenceStore
             computedPopups.getPopupKeys(prefs.keyboard.keyHintConfiguration()).hint.let { hintData ->

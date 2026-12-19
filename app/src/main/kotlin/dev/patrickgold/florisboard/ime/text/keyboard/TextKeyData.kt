@@ -105,6 +105,7 @@ data class TextKeyData(
                 FORWARD_DELETE_WORD,
                 SHIFT,
                 CAPS_LOCK,
+                SHIFT_ENTER,
                 ARROW_LEFT,
                 ARROW_RIGHT,
                 ARROW_UP,
@@ -240,6 +241,12 @@ data class TextKeyData(
             type = KeyType.MODIFIER,
             code = KeyCode.CAPS_LOCK,
             label = "caps_lock",
+        )
+        /** Predefined key data for [KeyCode.SHIFT_ENTER] (long-press Enter / soft line break) */
+        val SHIFT_ENTER = TextKeyData(
+            type = KeyType.ENTER_EDITING,
+            code = KeyCode.SHIFT_ENTER,
+            label = "shift_enter",
         )
 
         /** Predefined key data for [KeyCode.ARROW_LEFT] */

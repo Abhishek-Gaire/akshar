@@ -61,7 +61,7 @@ fun rememberPopupUiController(
 }
 
 val ExceptionsForKeyCodes = listOf(
-    KeyCode.ENTER,
+    // KeyCode.ENTER intentionally excluded: long-press Enter directly dispatches Shift+Enter (soft line break)
     KeyCode.LANGUAGE_SWITCH,
     KeyCode.IME_UI_MODE_TEXT,
     KeyCode.IME_UI_MODE_MEDIA,

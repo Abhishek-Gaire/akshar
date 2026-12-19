@@ -137,7 +137,8 @@ private fun computeLanguageDisplayName(locale: FlorisLocale, displayLanguageName
 fun ComputingEvaluator.computeLabel(data: KeyData): String? {
     val evaluator = this
     return if (data.type == KeyType.CHARACTER && data.code != KeyCode.SPACE && data.code != KeyCode.CJK_SPACE
-        && data.code != KeyCode.HALF_SPACE && data.code != KeyCode.KESHIDA || data.type == KeyType.NUMERIC
+        && data.code != KeyCode.HALF_SPACE && data.code != KeyCode.ZERO_WIDTH_JOINER && data.code != KeyCode.KESHIDA
+        || data.type == KeyType.NUMERIC
     ) {
         data.asString(isForDisplay = true)
     } else {
@@ -184,7 +185,14 @@ fun ComputingEvaluator.computeLabel(data: KeyData): String? {
                 evaluator.context()?.getString(R.string.key__view_symbols2)
             }
             KeyCode.HALF_SPACE -> {
-                evaluator.context()?.getString(R.string.key__view_half_space)
+                if (data.label.isNotEmpty() && data.label != "half_space") {
+                    data.label
+                } else {
+                    evaluator.context()?.getString(R.string.key__view_half_space)
+                }
+            }
+            KeyCode.ZERO_WIDTH_JOINER -> {
+                data.label.ifEmpty { "▸|◂" }
             }
             KeyCode.KESHIDA -> {
                 evaluator.context()?.getString(R.string.key__view_keshida)

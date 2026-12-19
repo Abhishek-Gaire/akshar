@@ -617,6 +617,24 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         }
     }
 
+    /**
+     * Performs a Shift+Enter (soft line break) key press, mirroring desktop word-processor
+     * behavior (Microsoft Word, Google Docs, rich-text editors, and chat apps).
+     *
+     * Finishes any active composing span first, then dispatches a hardware-style
+     * [KeyEvent.KEYCODE_ENTER] with Shift modifier state so word processors insert a soft
+     * line break inside the current paragraph/list item and chat apps insert a newline
+     * without triggering Send.
+     */
+    fun performShiftEnter(): Boolean {
+        autoSpace.setInactive()
+        phantomSpace.setInactive()
+        lastCommittedCandidate = null
+        val ic = currentInputConnection() ?: return false
+        ic.finishComposingText()
+        return sendDownUpKeyEvent(KeyEvent.KEYCODE_ENTER, meta(shift = true))
+    }
+
     fun tryPerformEnterCommitRaw(): Boolean {
         return if (subtypeManager.activeSubtype.primaryLocale.language.startsWith("zh") && activeContent.composing.length > 0) {
             finalizeComposingText(activeContent.composingText)
