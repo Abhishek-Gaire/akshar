@@ -21,7 +21,7 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 		badgeEn: 'Zero INTERNET permission',
 		badgeNe: 'शून्य इन्टरनेट अनुमति',
 		filename: 'akshar-v0.5.0-alpha.1-offline-debug.apk',
-		sha256: null,
+		sha256: '586cc169578967f619400ce8b0835356719ed7e528300e64b35b96e7b55edb8f',
 		internetPermission: false,
 		highlightsEn: [
 			'CI-verified zero android.permission.INTERNET and zero RECORD_AUDIO (aapt2 + merged manifest + CycloneDX 1.5 SBOM)',
@@ -43,7 +43,7 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 		badgeEn: 'Optional Voice Typing (RECORD_AUDIO)',
 		badgeNe: 'ऐच्छिक भ्वाइस टाइपिङ (RECORD_AUDIO)',
 		filename: 'akshar-v0.5.0-alpha.1-full-debug.apk',
-		sha256: null,
+		sha256: 'e2a8daccf301da0b6aa533b19ae2262b6819bff9bc098ea0d6d41382fd566ed2',
 		internetPermission: true,
 		highlightsEn: [
 			'Includes everything in Strict Offline Edition plus optional in-IME Voice Typing (RECORD_AUDIO, blocked in password fields)',
