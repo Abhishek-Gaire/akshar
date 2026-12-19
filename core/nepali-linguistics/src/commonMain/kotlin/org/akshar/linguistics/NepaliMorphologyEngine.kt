@@ -265,6 +265,24 @@ object NepaliMorphologyEngine {
         lexicon: NepaliCoreLexicon,
         overlay: UserLexiconOverlay?,
     ): Pair<String, String>? {
+        val nominal = matchDevanagariNominalSuffix(w, lexicon, overlay)
+        val verb = matchDevanagariVerbSuffixes(w, lexicon)
+        return when {
+            nominal == null -> verb
+            verb == null -> nominal
+            // Prefer the more specific (longer) suffix so verb participles like खाएको (खा + एको),
+            // खाएपछि (खा + एपछि), गरेका (गर् + एका) and भएकाले (भ + एकाले) are not mis-split as
+            // a finite verb form plus a shorter nominal postposition (e.g. खाए + को).
+            verb.second.length > nominal.second.length -> verb
+            else -> nominal
+        }
+    }
+
+    private fun matchDevanagariNominalSuffix(
+        w: String,
+        lexicon: NepaliCoreLexicon,
+        overlay: UserLexiconOverlay?,
+    ): Pair<String, String>? {
         // 1. Nominal postpositions (longest first).
         for (suf in NOMINAL_SUFFIXES) {
             if (!w.endsWith(suf.devanagari) || w.length <= suf.devanagari.length) continue
@@ -289,7 +307,13 @@ object NepaliMorphologyEngine {
                 }
             }
         }
+        return null
+    }
 
+    private fun matchDevanagariVerbSuffixes(
+        w: String,
+        lexicon: NepaliCoreLexicon,
+    ): Pair<String, String>? {
         // 2. Verb inflections (longest first).
         for (suf in VERB_SUFFIXES) {
             val matched = matchDevanagariVerbSuffix(w, suf, lexicon)

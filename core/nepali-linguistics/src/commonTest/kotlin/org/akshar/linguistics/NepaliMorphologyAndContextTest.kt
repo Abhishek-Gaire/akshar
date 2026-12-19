@@ -235,6 +235,48 @@ class NepaliMorphologyAndContextTest {
     }
 
     @Test
+    fun verbParticiplesBeatShorterNominalPostpositionCollisions() {
+        // Finite past forms like खाए, आए, गए, भए, गरे exist in the lexicon; participles ending in
+        // -एको/-एका/-एकी/-एपछि/-एकाले must still decompose as verb inflections rather than
+        // mis-splitting on the shorter nominal suffixes -को/-का/-की/-पछि/-ले.
+        val cases = listOf(
+            "खाएको" to ("खा" to "एको"),
+            "खाएका" to ("खा" to "एका"),
+            "खाएकी" to ("खा" to "एकी"),
+            "खाएपछि" to ("खा" to "एपछि"),
+            "खाएकाले" to ("खा" to "एकाले"),
+            "आएको" to ("आ" to "एको"),
+            "आएका" to ("आ" to "एका"),
+            "गएको" to ("ग" to "एको"),
+            "गएका" to ("ग" to "एका"),
+            "भएको" to ("भ" to "एको"),
+            "भएका" to ("भ" to "एका"),
+            "भएपछि" to ("भ" to "एपछि"),
+            "भएकाले" to ("भ" to "एकाले"),
+            "गरेको" to ("गर्" to "एको"),
+            "गरेका" to ("गर्" to "एका"),
+            "गरेकी" to ("गर्" to "एकी"),
+            "गरेपछि" to ("गर्" to "एपछि"),
+            "गरेकाले" to ("गर्" to "एकाले"),
+            "पढेको" to ("पढ्" to "एको"),
+            "पढेपछि" to ("पढ्" to "एपछि"),
+            // Genuine nominal postpositions (including longer postpositions and chained नै) stay intact.
+            "नेपालभन्दा" to ("नेपाल" to "भन्दा"),
+            "नेपालमानै" to ("नेपाल" to "मानै"),
+            "मान्छेको" to ("मान्छे" to "को"),
+        )
+        for ((word, expectedSplit) in cases) {
+            assertEquals(expectedSplit, NepaliMorphologyEngine.decomposeDevanagari(word, lexicon), word)
+            assertTrue(NepaliMorphologyEngine.isValidInflectedDevanagari(word, lexicon), word)
+            assertTrue(autocorrect.isValidWord(word), word)
+            assertTrue(
+                autocorrect.suggest(word, conservativeAutocorrectOptIn = true).none { it.isAutoCommit },
+                "$word must never be auto-corrected",
+            )
+        }
+    }
+
+    @Test
     fun autocorrectHandlesMissingViramaNasalAndVisualConjuncts() {
         assertEquals("नमस्ते", autocorrect.corrections("नमसते").first().word)
         assertEquals("काठमाडौं", autocorrect.corrections("काठमाडौ").first().word)
