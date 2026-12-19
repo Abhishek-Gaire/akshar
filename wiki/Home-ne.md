@@ -10,6 +10,10 @@
 
 **अक्षर (Akshar)** को आधिकारिक विकीमा स्वागत छ। अक्षर एक स्वतन्त्र, समुदाय-निर्देशित, निःशुल्क, खुला-स्रोत (open-source), विज्ञापनरहित र गोपनीयता-केन्द्रित **नेपाली भाषा प्रविधि इकोसिस्टम** हो, जसको मुख्य उत्पादन **अक्षर किबोर्ड (Akshar Keyboard)** हो।
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Rajsitaula/akshar/main/docs/assets/screenshots/akshar-collage.png" alt="अक्षर एन्ड्रोइड किबोर्डका वास्तविक स्क्रिनसटहरू" width="100%">
+</p>
+
 > [!NOTE]
 > **परियोजनाको वर्तमान चरण (Active Alpha):** अक्षर हाल **सक्रिय प्रारम्भिक विकास (Alpha)** चरणमा छ र अझै **production-ready छैन**। परीक्षण र सामुदायिक सुझावका लागि Android Alpha pre-release APK उपलब्ध छन्; भाषा शुद्धता, भौतिक उपकरण परीक्षण र iOS समर्थन निरन्तर विकासमा छन्।
 

@@ -53,6 +53,15 @@
 </section>
 
 <section class="container stack-lg">
+	<div class="callout callout-amber">
+		<strong>Transparent Priority Note:</strong> The shared KMP linguistic core
+		(<code>:core:nepali-linguistics</code>, including the compact <code>AKD1</code> v1 binary lexicon)
+		is actively developed every release (35% focus) and compiles cleanly for JVM, Android, and Apple
+		targets. However, <strong>public SemVer SDK stabilization (0%)</strong> and <strong>native iOS
+		keyboard UI (0%)</strong> are intentionally deferred until Akshar Keyboard reaches daily-driver
+		maturity on Android.
+	</div>
+
 	<div class="grid-3">
 		<div class="card stack-sm">
 			<span class="badge badge-forest">100% Offline</span>
@@ -119,7 +128,8 @@ let candidates = engine.transliterate(
 )</code></pre>
 			<p class="form-hint" style="margin: 0;">
 				Note: XCFramework compilation requires macOS with Xcode command-line tools. Native iOS
-				keyboard UI integration is planned in Phase 6.
+				keyboard UI integration and public SDK stability are deferred until Android daily-driver
+				maturity.
 			</p>
 		</div>
 	</div>

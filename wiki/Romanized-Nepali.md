@@ -4,6 +4,10 @@
 
 Akshar's **Romanized Nepali** layout lets you type Nepali phonetically using familiar Latin QWERTY keys (`namaste` → `नमस्ते`) - **100% offline**, with natural spelling-variation tolerance and seamless Nepali–English code-switching.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Rajsitaula/akshar/main/docs/assets/screenshots/akshar-romanized.jpg" alt="Akshar Romanized Nepali Keyboard on Android" width="320">
+</p>
+
 ---
 
 ## How Romanized Transliteration Works in Akshar

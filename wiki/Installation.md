@@ -71,7 +71,7 @@ Akshar builds two Android flavors from the same open-source codebase ([ADR-0004]
 If you use Android Developer Tools:
 
 ```bash
-adb install -r akshar-v0.2.0-alpha.1-offline-debug.apk
+adb install -r akshar-v0.4.0-alpha.1-offline-debug.apk
 ```
 
 ---
@@ -90,7 +90,7 @@ shasum -a 256 -c --ignore-missing SHA256SUMS.txt
 
 ### On Windows (PowerShell)
 ```powershell
-Get-FileHash .\akshar-v0.2.0-alpha.1-offline-debug.apk -Algorithm SHA256
+Get-FileHash .\akshar-v0.4.0-alpha.1-offline-debug.apk -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 Confirm that the SHA-256 hex digest matches byte-for-byte.

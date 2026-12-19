@@ -35,8 +35,8 @@
 			</p>
 			<p style="margin-bottom: 0;">
 				Akshar exists to make high-precision Nepali typing - Traditional Bakaman, Preeti-style
-				muscle memory, and smart informal Romanized Nepali - completely open, offline-capable,
-				auditable, and free from surveillance forever.
+				muscle memory, Direct Unicode Phonetic, Alphabet, and smart informal Romanized Nepali -
+				completely open, offline-capable, auditable, and free from surveillance forever.
 			</p>
 		</div>
 
@@ -68,27 +68,27 @@
 		<div class="grid-3">
 			<div class="card-subtle">
 				<strong>1. Akshar Keyboard</strong>
-				<p style="margin: 0.35rem 0 0; font-size: 0.9rem;">Android Alpha today (Strict Offline &amp; Full); native iOS planned via shared KMP core.</p>
+				<p style="margin: 0.35rem 0 0; font-size: 0.9rem;">Android Alpha today (Strict Offline &amp; Full, 40% active focus); native iOS deferred until Android daily-driver maturity.</p>
 			</div>
 			<div class="card-subtle">
 				<strong>2. Akshar Engine</strong>
-				<p style="margin: 0.35rem 0 0; font-size: 0.9rem;">Offline Kotlin Multiplatform Devanagari &amp; Nepali linguistic library.</p>
+				<p style="margin: 0.35rem 0 0; font-size: 0.9rem;">Offline Kotlin Multiplatform Devanagari &amp; AKD1 binary lexicon engine (35% active focus).</p>
 			</div>
 			<div class="card-subtle">
 				<strong>3. Akshar Corpus</strong>
-				<p style="margin: 0.35rem 0 0; font-size: 0.9rem;">Audited, provenance-tracked open Nepali wordlists and parallel sentences.</p>
+				<p style="margin: 0.35rem 0 0; font-size: 0.9rem;">Audited, provenance-tracked open Nepali wordlists and parallel sentences (10% focus).</p>
 			</div>
 			<div class="card-subtle">
-				<strong>4. Akshar Lab</strong>
-				<p style="margin: 0.35rem 0 0; font-size: 0.9rem;">Public CC0-1.0 contribution and peer-verification portal.</p>
+				<strong>4. Akshar Lab &amp; Website</strong>
+				<p style="margin: 0.35rem 0 0; font-size: 0.9rem;">No-account CC0-1.0 contribution portal and interactive browser playground (10% focus).</p>
 			</div>
 			<div class="card-subtle">
 				<strong>5. Akshar Benchmark</strong>
-				<p style="margin: 0.35rem 0 0; font-size: 0.9rem;">Human-verified Nepali evaluation methodology with zero fabricated scores.</p>
+				<p style="margin: 0.35rem 0 0; font-size: 0.9rem;">Human-verified Nepali evaluation methodology expanding beyond the 215-item seed suite (5% focus).</p>
 			</div>
 			<div class="card-subtle">
-				<strong>6. Akshar SDK</strong>
-				<p style="margin: 0.35rem 0 0; font-size: 0.9rem;">Reusable Apache-2.0 library for Nepali developers across Android, JVM, and iOS.</p>
+				<strong>6. Akshar SDK &amp; iOS</strong>
+				<p style="margin: 0.35rem 0 0; font-size: 0.9rem;">Shared KMP core preserved for Android/JVM/Apple; public SDK stability &amp; native iOS deferred (0% active focus) until Android v1.0.</p>
 			</div>
 		</div>
 	</div>

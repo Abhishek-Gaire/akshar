@@ -26,32 +26,37 @@ After installing `org.akshar.keyboard.debug`:
 
 ---
 
-## Step 2: Meet Your Four Built-In Layouts
+## Step 2: Meet Your Built-In Layouts
 
-On first launch, Akshar configures four ready-to-use subtypes (`AksharDefaultSubtypes`):
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Rajsitaula/akshar/main/docs/assets/screenshots/akshar-layouts-strip.png" alt="Akshar Built-In Nepali Layouts: Bakaman, Romanized, and Alphabet" width="100%">
+</p>
 
-| Flag Badge | Spacebar Label | Layout | Best For |
-| :---: | :--- | :--- | :--- |
-| **`🇳🇵`** | `नेपाली · बकमान` / `नेपाली (Bakaman)` | **Traditional Nepali Bakaman** | Experienced Nepali typists, journalists, and Preeti/MPP desktop typists ([Bakaman Keyboard](Bakaman-Keyboard)) |
-| **`🇺🇸→🇳🇵`** | `Romanized → नेपाली` | **Romanized Nepali** | Typing Nepali phonetically with English letters (`namaste` → `नमस्ते`) with natural English mixing ([Romanized Nepali](Romanized-Nepali)) |
-| **`🇳🇵अ`** | `नेपाली · वर्णमाला` / `नेपाली (Alphabet)` | **Direct Nepali Alphabet** | Learners and casual typists who prefer direct क–ह / अ–औ letters ([Keyboard Layouts](Keyboard-Layouts)) |
-| **`🇺🇸`** | `English (United States)` | **English QWERTY** | Standard English typing with offline completions and next-word predictions |
+On first launch, Akshar enables four default subtypes (`AksharDefaultSubtypes.ALL`), plus two additional Nepali presets you can toggle with visual previews inside **Settings -> Languages & Layouts**:
+
+| Flag Badge | Spacebar Label | Layout | Default? | Best For |
+| :---: | :--- | :--- | :---: | :--- |
+| **`🇳🇵`** | `नेपाली (Bakaman)` | **Traditional Nepali Bakaman** | Enabled | Experienced Nepali typists, journalists, and Preeti/MPP desktop typists ([Bakaman Keyboard](Bakaman-Keyboard)) |
+| **`🇺🇸→🇳🇵`** | `Romanized → नेपाली` | **Romanized Nepali** | Enabled | Typing Nepali phonetically with English letters (`namaste` -> `नमस्ते`) with natural English mixing ([Romanized Nepali](Romanized-Nepali)) |
+| **`🇳🇵अ`** | `नेपाली (Alphabet)` | **Direct Nepali Alphabet** | Enabled | Learners and casual typists who prefer direct क-ह / अ-औ letters ([Keyboard Layouts](Keyboard-Layouts)) |
+| **`🇺🇸`** | `English (United States)` | **English QWERTY** | Enabled | Standard English typing with offline completions and next-word predictions |
+| **`🇳🇵य`** | `नेपाली (Unicode Phonetic)` | **Nepali - Unicode Phonetic** | Opt-in preset | Typists familiar with the 30-key MPP mobile direct Unicode grid (`ट ◌ौ ◌े र त य`) ([Keyboard Layouts](Keyboard-Layouts)) |
+| **`🇳🇵`** | `नेपाली (Preeti Half-Shift)` | **Bakaman Preeti Half-Shift** | Opt-in preset | Bakaman typists who prefer 11 Preeti half-consonants on Shift ([Bakaman Keyboard](Bakaman-Keyboard)) |
 
 > [!TIP]
-> **Using Preeti Half-Consonants?** You can add or switch to **`🇳🇵 नेपाली - प्रीति/बकमान (Preeti Half-Shift)`** (`nepali_bakaman_preeti`) inside **Akshar Settings → Typing → Subtypes**. See **[Bakaman Keyboard](Bakaman-Keyboard)** for details.
+> **Visual Layout Previews:** Open **Akshar -> Settings -> Languages & Layouts** to preview and toggle any combination of Nepali and English layouts without guessing.
 
 ---
 
 ## Step 3: Switch Modes with the Flag Language Switch
 
-*(Available on `main` / upcoming `v0.2.0-alpha.1`; `v0.1.0-alpha.1` uses the bottom-row language switch key to cycle subtypes.)*
-
 Akshar replaces the generic monochrome globe icon with a **Flag Language Switch** key on the bottom row so you can always see which Nepali or English mode is active at a glance:
 
-- **Single tap on the Flag key (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵अ`, `🇺🇸`):** Cycles to your next configured Akshar layout.
+- **Single tap on the Flag key (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵य`, `🇳🇵अ`, `🇺🇸`):** Cycles to your next configured Akshar layout.
 - **Long-press the Flag key:** Opens the **Akshar Subtype Picker** listing each configured mode with its flag badge and full name:
   - `🇳🇵 नेपाली - बकमान (Traditional Bakaman)`
   - `🇳🇵 नेपाली - प्रीति/बकमान (Preeti Half-Shift)` *(when enabled)*
+  - `🇳🇵य नेपाली - युनिकोड ध्वन्यात्मक (Unicode Phonetic)` *(when enabled)*
   - `🇺🇸→🇳🇵 नेपाली - Romanized (English → Nepali)`
   - `🇳🇵अ नेपाली - वर्णमाला (Direct Alphabet)`
   - `🇺🇸 English (United States)`
@@ -73,7 +78,7 @@ Akshar replaces the generic monochrome globe icon with a **Flag Language Switch*
 - **Per-step Devanagari Backspace:** Pressing Backspace peels off one matra, virama, or consonant at a time (e.g., `कि` → `क`) without erasing the entire syllable, while keeping emoji sequences intact.
 - **Suggestions stay non-intrusive:** Bakaman defaults to **suggestions only** (no aggressive auto-replacement of valid Nepali words or proper nouns).
 
-### Quick Access to Nepali Productivity Tools *(on `main`)*
+### Quick Access to Nepali Productivity Tools
 Open the Smartbar quick-actions tray to access:
 - **Nepali Utilities Panel:** Bikram Sambat (`1970–2100 BS`) & Gregorian date picker, categorized Nepali snippets, `१२३ ↔ 123` numeral converter, and clean-room **Preeti ↔ Unicode** converter.
 - **Text Editing Panel:** 4×4 cursor/selection/copy/cut/paste/undo/redo panel with **Devanagari akshara-aware** left/right movement.

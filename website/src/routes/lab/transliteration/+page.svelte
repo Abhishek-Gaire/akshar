@@ -8,6 +8,7 @@
 	import type { PageData } from './$types';
 	import AlternativeSpellingsInput from '$lib/components/AlternativeSpellingsInput.svelte';
 	import DevanagariHelperStrip from '$lib/components/DevanagariHelperStrip.svelte';
+	import LabQuickNav from '$lib/components/LabQuickNav.svelte';
 	import TurnstileWidget from '$lib/components/TurnstileWidget.svelte';
 	import { insertTextAtCursor, mergeAlternativeSpellings } from '$lib/formHelpers';
 	import { pickText } from '$lib/i18n';
@@ -22,6 +23,9 @@
 	const prefs = usePreferences();
 
 	const initialReport = untrack(() => parsePlaygroundReportParams(page.url.searchParams));
+	const isReportMode = $derived(
+		initialReport.fromPlayground || page.url.searchParams.get('mode') === 'report'
+	);
 
 	let romanizedInput = $state(initialReport.romanized);
 	let devanagariText = $state(initialReport.legacySuggested);
@@ -124,24 +128,59 @@
 			)}
 		</span>
 		<h1>
-			{pickText(
-				prefs.locale,
-				'Contribute Romanized -> Nepali Pair',
-				'रोमनाइज्ड -> नेपाली जोडी योगदान गर्नुहोस्'
-			)}
+			{isReportMode
+				? pickText(
+						prefs.locale,
+						'Report a Wrong Transliteration',
+						'गलत रोमनाइज्ड नतिजा रिपोर्ट गर्नुहोस्'
+					)
+				: pickText(
+						prefs.locale,
+						'Contribute Romanized -> Nepali Pair',
+						'रोमनाइज्ड -> नेपाली जोडी योगदान गर्नुहोस्'
+					)}
 		</h1>
 		<p class="lead">
-			{pickText(
-				prefs.locale,
-				'Help Akshar learn natural Nepali chat spellings, vibhakti inflections, and regional variants (for example, chha / cha / xa -> छ). No technical setup or Nepali keyboard is required.',
-				'अक्षरलाई दैनिक नेपाली च्याट हिज्जे, विभक्ति र स्थानीय रूपहरू सिक्न सहयोग गर्नुहोस् (जस्तै: chha / cha / xa -> छ)। नेपाली किबोर्ड नभए पनि तलको देवनागरी सहयोगी प्रयोग गर्न सकिन्छ।'
-			)}
+			{isReportMode
+				? pickText(
+						prefs.locale,
+						'Enter the Romanized spelling you typed and the correct Nepali Devanagari word it should produce. No GitHub account or Nepali keyboard required.',
+						'तपाईंले अङ्ग्रेजीमा टाइप गरेको रोमनाइज्ड हिज्जे र त्यसको सही नेपाली देवनागरी रूप लेख्नुहोस्। कुनै GitHub खाता वा नेपाली किबोर्ड चाहिँदैन।'
+					)
+				: pickText(
+						prefs.locale,
+						'Help Akshar learn everyday Nepali chat spellings, suffixes, and local variants (for example, chha / cha / xa -> छ). No account or Nepali keyboard required.',
+						'अक्षरलाई दैनिक नेपाली च्याट हिज्जे, विभक्ति र स्थानीय रूपहरू सिक्न सहयोग गर्नुहोस् (जस्तै: chha / cha / xa -> छ)। कुनै खाता वा नेपाली किबोर्ड नभए पनि तलको देवनागरी सहयोगी प्रयोग गर्न सकिन्छ।'
+					)}
 		</p>
 	</div>
 </section>
 
-<section class="container" style="max-width: 820px;">
+<section class="container stack-md" style="max-width: 820px;">
+	<LabQuickNav active="transliteration" />
+
 	<form class="card stack-md" onsubmit={handleSubmit}>
+		{#if !initialReport.fromPlayground && isReportMode && !successId}
+			<div class="callout callout-amber stack-sm" role="note">
+				<strong>
+					{pickText(
+						prefs.locale,
+						'Quick Wrong-Transliteration Report',
+						'द्रुत गलत-रूपान्तरण रिपोर्ट'
+					)}
+				</strong>
+				<p style="margin: 0; font-size: 0.9rem;">
+					{pickText(
+						prefs.locale,
+						'Type the Romanized word you entered, write the correct Nepali word beside it, and optionally mention what Akshar showed in the note box below. Want to test it live first?',
+						'तपाईंले टाइप गरेको रोमनाइज्ड शब्द र सही नेपाली रूप तल लेख्नुहोस्, अनि चाहेमा अक्षरले देखाएको गलत नतिजा टिप्पणीमा उल्लेख गर्नुहोस्।'
+					)}
+					<a href="/playground">
+						{pickText(prefs.locale, 'Open Playground ->', 'प्रयोगशालामा जाँच्नुहोस् ->')}
+					</a>
+				</p>
+			</div>
+		{/if}
 		{#if initialReport.fromPlayground && !successId}
 			<div class="callout callout-amber stack-sm" role="note">
 				<div class="row-wrap" style="justify-content: space-between;">
@@ -261,8 +300,8 @@
 				<span class="form-hint">
 					{pickText(
 						prefs.locale,
-						'Normalized automatically to canonical NFC Unicode Devanagari.',
-						'स्वतः मानक NFC युनिकोड देवनागरीमा रूपान्तरण हुन्छ।'
+						'Saved automatically as clean standard Nepali Unicode.',
+						'स्वतः शुद्ध मानक नेपाली युनिकोडमा सुरक्षित हुन्छ।'
 					)}
 				</span>
 			</div>
@@ -309,7 +348,11 @@
 				id="tr-note"
 				rows="3"
 				bind:value={contextNote}
-				placeholder="Explain usage context, sentence example, dialect, or why the current output is wrong (never include personal info)."
+				placeholder={pickText(
+					prefs.locale,
+					'Optional: example sentence, what Akshar showed instead, or local usage (never include personal info).',
+					'ऐच्छिक: प्रयोग वाक्य, अक्षरले देखाएको गलत रूप वा स्थानीय चलन (व्यक्तिगत विवरण कहिल्यै नराख्नुहोस्)।'
+				)}
 				maxlength="400"
 			></textarea>
 		</div>
@@ -317,21 +360,29 @@
 		<div class="grid-2">
 			<div class="form-field">
 				<label for="tr-handle">
-					{pickText(prefs.locale, 'Contributor Handle (Optional)', 'योगदानकर्ता नाम / ह्यान्डल (ऐच्छिक)')}
+					{pickText(
+						prefs.locale,
+						'Your Name / Nickname (Optional - No Account Needed)',
+						'तपाईंको नाम / उपनाम (ऐच्छिक - खाता चाहिँदैन)'
+					)}
 				</label>
 				<input
 					id="tr-handle"
 					type="text"
 					bind:value={contributorHandle}
 					disabled={isAnonymous}
-					placeholder="e.g. your-github-handle"
+					placeholder={pickText(
+						prefs.locale,
+						'Optional nickname (leave blank if you prefer)',
+						'ऐच्छिक उपनाम (चाहेमा खाली छाड्नुहोस्)'
+					)}
 					maxlength="39"
 				/>
 				<span class="form-hint">
 					{pickText(
 						prefs.locale,
-						'Shown on the verified contributor leaderboard if provided.',
-						'राखिएमा प्रमाणित योगदानकर्ता सूचीमा देखाइन्छ।'
+						'Only used to credit verified entries on the community contributors page.',
+						'राखिएमा प्रमाणित योगदानकर्ता सूचीमा मात्र देखाइन्छ।'
 					)}
 				</span>
 			</div>

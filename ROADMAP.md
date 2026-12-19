@@ -12,12 +12,13 @@ This living roadmap tracks the complete **Akshar (अक्षर) Nepali Langua
 
 ## Engineering Attention Allocation (Android-First, iOS-Last)
 
-- **~40%** - Offline Romanized Nepali transliteration accuracy & phonetic intelligence
-- **~25%** - Nepali dictionary, contextual prediction, and conservative autocorrection
-- **~15%** - Android keyboard UI/UX, daily typing responsiveness, and advanced features
-- **~10%** - Linguistic benchmarks, regression testing, and performance
-- **~10%** - Akshar Corpus, Website, and Akshar Lab
-- **0%** - Active iOS development *(deferred until Android v1.0 & ecosystem maturity + owner authorization)*
+- **40%** - Android Keyboard (daily-driver reliability, permanent APK signing, layout accuracy, responsiveness, consistent sizing, accessibility, physical-device polish)
+- **35%** - Akshar Engine (offline Romanized Nepali transliteration, colloquial & inflected handling, contextual prediction, conservative autocorrection)
+- **10%** - Akshar Corpus (verified dataset infrastructure, provenance tracking, import pipelines)
+- **10%** - Akshar Lab & Website (focused community linguistic contribution & human verification workflows)
+- **5%** - Akshar Benchmark (expanded real-world evaluation & regression benchmarks)
+- **0%** - Public SDK product development *(deferred; internal KMP APIs preserved)*
+- **0%** - Active native iOS development *(deferred until Android v1.0 & ecosystem maturity + owner authorization; shared KMP CI compatibility preserved)*
 
 ---
 
@@ -79,7 +80,8 @@ This living roadmap tracks the complete **Akshar (अक्षर) Nepali Langua
 - [x] Stylish English Unicode text converter (8 styles, TalkBack accessibility warnings, strict Devanagari pass-through guard) (`v0.3.0-alpha.1`).
 - [x] Strict-Offline-safe pluggable Translation panel with 146-phrase offline Nepali-English lookup & password/Incognito privacy gate (`v0.3.0-alpha.1`); optional on-device neural translation & ad-free GIF provider planned next.
 
-### Phase 5 - Polish, Accessibility & Android Stable v1.0
+### Phase 5 - Polish, Permanent Signing, Accessibility & Android Stable v1.0
+- [ ] Configure permanent release APK signing keystore (`docs/RELEASE_SIGNING.md`) for seamless in-place upgrades across releases.
 - [ ] Animated reaction stickers, advanced theme polish, foldable/tablet/split polish, full Nepali + English TalkBack accessibility audit, and low-end device profiling.
 - [ ] Physical-device comparative benchmark runs against Gboard (offline & online separately) with published reproducible reports.
 - [ ] Public Android Beta, security/privacy/license audits, SBOM, Google Play, GitHub Release, and F-Droid Strict Offline submission → **Android v1.0**.

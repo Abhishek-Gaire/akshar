@@ -5,7 +5,11 @@
 It brings together faithful Traditional Nepali **Bakaman (बकमान)** typing, natural offline **Romanized Nepali** transliteration, **Direct Nepali Alphabet (वर्णमाला)**, **English QWERTY**, Nepali productivity utilities, and strict privacy protections - free forever, open-source (Apache-2.0), and completely advertisement-free.
 
 > [!NOTE]
-> **Current Status:** Android Alpha (`v0.1.0-alpha.1` and `v0.2.0-alpha.1` pre-releases tagged on GitHub; active development on `main`). Broad physical-device QA across Android OEMs and target apps is ongoing. Akshar Keyboard is **not yet production-ready**. Native iOS UI is currently planned/scaffolded (`ios/`), backed by a CI-verified shared Apple KMP engine.
+> **Current Status:** Android Alpha (`v0.4.0-alpha.1` pre-release live on GitHub Releases; active development on `main`). Broad physical-device QA across Android OEMs and target apps is ongoing. Akshar Keyboard is **not yet production-ready**. Active native iOS product development is deferred until Android v1.0 maturity while shared KMP compatibility remains green in CI.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Rajsitaula/akshar/main/docs/assets/screenshots/akshar-collage.png" alt="Akshar Android Keyboard Real Screenshots Collage" width="100%">
+</p>
 
 ---
 
@@ -45,8 +49,9 @@ Akshar replaces the monochrome Globe key on the bottom row with its **Flag Langu
 | Badge | Mode | Spacebar Label | Highlights |
 | :---: | :--- | :--- | :--- |
 | **`🇳🇵`** | **Traditional Nepali Bakaman** | `नेपाली (Bakaman)` | MPP/LTK Traditional 4-row layout + Preeti half-consonant shift variant (`nepali_bakaman_preeti`), popups, Danda (`।`), optional Preeti-order `ि` reordering, suggestions-only default |
-| **`🇺🇸→🇳🇵`** | **Romanized Nepali** | `Romanized → नेपाली` | Real-time offline phonetic transliteration handling everyday chat variations (`chha`/`cha`/`xa → छ`, `hunchha`/`hunxa → हुन्छ`), English code-switching, and URL/email bypass |
-| **`🇳🇵अ`** | **Direct Nepali Alphabet** | `नेपाली (Alphabet)` | Beginner-friendly Varnamala layout for children, elderly users, and casual typists |
+| **`🇺🇸→🇳🇵`** | **Romanized Nepali** | `Romanized → नेपाली` | Real-time offline phonetic transliteration handling everyday chat variations (`chha`/`cha`/`xa -> छ`, `hunchha`/`hunxa -> हुन्छ`), English code-switching, and URL/email bypass |
+| **`🇳🇵य`** | **Nepali - Unicode Phonetic** *(opt-in preset)* | `नेपाली (Unicode Phonetic)` | Community-requested 30-key (11-11-8) mobile direct Unicode grid (`ट ◌ौ ◌े र त य`) with visual-only dotted circles and strict logical Unicode composition |
+| **`🇳🇵अ`** | **Direct Nepali Alphabet** | `नेपाली (Alphabet)` | Beginner-friendly Varnamala layout for learners and casual typists |
 | **`🇺🇸`** | **English QWERTY** | `English (US)` | SCOWL-backed prefix completions, bigram next-word predictions, and conservative autocorrection |
 
 - **Tap** the Flag key to cycle through your enabled Akshar layouts.
@@ -57,25 +62,26 @@ For end-user guides to each layout, see [Keyboard Layouts](Keyboard-Layouts), [B
 
 ---
 
-## Implemented Android Capabilities (Verified on `main`)
+## Implemented Android Capabilities (`v0.4.0-alpha.1` / `main`)
 
-- **Devanagari Unicode Composition & Akshara Editing:** Step-wise matra/virama deletion that preserves atomic ZWJ emoji sequences, NFC normalization, canonical eyelash-ra (`र्‍`), and Devanagari akshara-aware cursor movement in the 4×4 `TextEditingPanel`.
-- **Verified Open Dictionaries & Personal Dictionary:** 50,000-word Nepali lexicon (`ne_NP/akshar_ne_v1.tsv`, LibreOffice/MPP, LGPL-2.1) and 58,000-word English lexicon (`en_US/akshar_en_v1.tsv`, SCOWL permissive - replacing unattributed upstream `data.json`), bridged with Room & Android System User Dictionaries via `UserLexiconOverlay` (excluded from Android cloud backups). *(Frequencies in both imported datasets are provisional; see [Akshar Corpus](Akshar-Corpus).)*
-- **Conservative Autocorrection & 1-Tap Undo:** Real `prefs.correction.autoCorrect` toggle (replacing upstream's placeholder toast), race-free 1-tap Backspace undo of auto-committed corrections/transliterations, and private-session-safe rejection learning.
-- **Nepali Utilities Panel (`NepaliUtilitiesPanel`):** Bikram Sambat (1970–2100 BS) ↔ Gregorian date picker, categorized Nepali snippets, `१२३ ↔ 123` numeral converter, and clean-room Preeti ↔ Unicode text converter (zero proprietary `.ttf` fonts).
+- **Devanagari Unicode Composition & Akshara Editing:** Step-wise matra/virama deletion that preserves atomic ZWJ emoji sequences, NFC normalization, canonical eyelash-ra (`र्‍`), and Devanagari akshara-aware cursor movement in the 4x4 `TextEditingPanel`.
+- **Compact `AKD1` v1 Binary Lexicon & Open Dictionaries:** Build-time compiled `akshar_ne_v1.akd` (50,000 Nepali words, LibreOffice/MPP LGPL-2.1, CRC-32 verified) and 58,000-word English SCOWL dictionary bridged with Room & Android System User Dictionaries via `UserLexiconOverlay` (excluded from Android cloud backups), plus **Clear learned typing data** in Settings. *(Frequencies in imported datasets remain provisional; see [Akshar Corpus](Akshar-Corpus).)*
+- **Consistent Multi-Layout Height & Sizing Settings:** Normalized keyboard height across 3-row and 4-row layouts plus **Settings -> Keyboard -> Layout & Sizing** (portrait/landscape sliders, live preview, Reset to Default, synced with interactive Resize mode) and visual layout preview cards under **Settings -> Languages & Layouts**.
+- **Conservative Autocorrection, 1-Tap Undo Chip & Swipe Typing:** Real `prefs.correction.autoCorrect` toggle, race-free 1-tap Backspace and Smartbar Undo chip, private-session-safe rejection learning, and gesture/swipe typing enabled on English/Romanized while safely suppressed on direct Devanagari layouts.
+- **Nepali Utilities, Emoji Search, Stylish Text & Offline Phrase Translation:** Bikram Sambat (`1970-2100 BS`) <-> Gregorian date picker, categorized Nepali snippets, `१२३ <-> 123` numeral converter, clean-room Preeti <-> Unicode text converter, 100% offline CLDR v48 Nepali emoji search (`akshar_emoji_ne.tsv`, 267 emojis), 8-style English text converter with Devanagari guard, and 146-phrase offline Nepali-English translation panel.
 - **Offline Handwriting Pad (Experimental):** Pure-Kotlin `$P`-style multi-stroke Devanagari & English canvas recognizer (`StrokeTemplateHandwritingRecognizer`) with zero proprietary ML SDKs.
-- **Themes, Window Modes & Nepali UI:** 4 original Akshar Snygg v2 themes (`Akshar Parchment Day`, `Akshar Himalayan Night`, `Akshar Rhododendron Day`, `Akshar AMOLED Night`) alongside upstream themes, floating/one-handed/resizable windowing (`ImeWindowController`), and complete Nepali companion app localization (`values-ne/strings.xml`, 1,015 entries).
-- **Hardened Privacy & Security:** Clipboard capture, media cloning, and smartbar clipboard suggestions suppressed in Incognito, `IME_FLAG_NO_PERSONALIZED_LEARNING`, password/PIN fields, and `EXTRA_IS_SENSITIVE` (API 26–36); Zip-Slip and streamed Zip-Bomb limits in `ZipUtils`; `Devtools` routes and debug overlays gated behind `BuildConfig.DEBUG`.
+- **Themes, Window Modes & Nepali UI:** 4 original Akshar Snygg v2 themes (`Akshar Parchment Day`, `Akshar Himalayan Night`, `Akshar Rhododendron Day`, `Akshar AMOLED Night`) alongside upstream themes, floating/one-handed/resizable windowing (`ImeWindowController`), and complete Nepali companion app localization (`values-ne/strings.xml`).
+- **Hardened Privacy & Security:** Clipboard capture, media cloning, and smartbar clipboard suggestions suppressed in Incognito, `IME_FLAG_NO_PERSONALIZED_LEARNING`, password/PIN fields, and `EXTRA_IS_SENSITIVE` (API 26-36); Zip-Slip and streamed Zip-Bomb limits in `ZipUtils`; `Devtools` routes and debug overlays gated behind `BuildConfig.DEBUG`.
 
 ---
 
-## Planned Next Capabilities (Phases 4–8)
+## Planned & Deferred Capabilities
 
-- Gesture / swipe typing tuned for English and Romanized Nepali (without interfering with Bakaman taps).
-- Nepali Emoji Search via Unicode CLDR v48 `annotations/ne.xml`.
-- Original openly licensed Nepali cultural sticker packs, custom sticker creator, and offline Devanagari text-to-sticker generator (SIL OFL-1.1 fonts).
-- Stylish English Unicode text converter (with accessibility warnings and Devanagari guard) and opt-in pluggable translation / ad-free GIF providers (`full` flavor only).
-- Native Swift/SwiftUI iOS keyboard extension & companion app (Phases 6–8).
+- **Permanent release keystore signing** for seamless in-place upgrades across Android releases (`docs/RELEASE_SIGNING.md`).
+- **Original openly licensed Nepali cultural sticker packs**, custom sticker creator, and offline Devanagari text-to-sticker generator (SIL OFL-1.1 fonts).
+- **Optional ad-free replaceable GIF provider** and on-device neural translation (`full` flavor only, opt-in).
+- **Broad physical-device QA**, full Nepali/English TalkBack accessibility audit, and published comparative benchmarks.
+- **Native Swift/SwiftUI iOS keyboard extension & companion app** *(deferred until Android v1.0 maturity; shared KMP core remains verified in CI)*.
 
 ---
 

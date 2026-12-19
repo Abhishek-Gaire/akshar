@@ -60,6 +60,20 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 	}
 ];
 
+export const DOWNLOAD_EDITIONS = RELEASE_ARTIFACTS;
+
+export function getReleaseArtifact(id: ReleaseArtifact['id']): ReleaseArtifact {
+	return RELEASE_ARTIFACTS.find((artifact) => artifact.id === id) ?? RELEASE_ARTIFACTS[0];
+}
+
+export function buildSha256VerifyCommands(
+	artifacts: readonly ReleaseArtifact[] = RELEASE_ARTIFACTS
+): string {
+	return artifacts
+		.map((artifact) => `sha256sum ${artifact.filename}\n# Expected: ${artifact.sha256}`)
+		.join('\n\n');
+}
+
 export function releaseDownloadUrl(githubRepoUrl: string, filename: string): string {
 	const base = githubRepoUrl.replace(/\/+$/, '');
 	return `${base}/releases/download/${CURRENT_RELEASE_TAG}/${filename}`;

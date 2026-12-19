@@ -47,14 +47,14 @@
 अक्षरको स्वचालित CI ([`android.yml`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml)) ले हरेक बिल्डमा Strict Offline संस्करणको merged manifest मा `INTERNET` वा `RECORD_AUDIO` छैन भनी जाँच्छ। तपाईं आफैँ पनि डाउनलोड गरेको APK मा यो कमाण्ड चलाएर जाँच्न सक्नुहुन्छ:
 
 ```bash
-aapt2 dump permissions akshar-v0.1.0-alpha.1-offline-debug.apk
+aapt2 dump permissions akshar-<version>-offline-debug.apk
 ```
 
 ---
 
 ## संवेदनशील फिल्ड, क्लिपबोर्ड र स्थानीय भण्डारण सुरक्षा
 
-1. **क्लिपबोर्ड गोपनीयता सुरक्षा (`main` मा सुदृढ गरिएको):**
+1. **क्लिपबोर्ड गोपनीयता सुरक्षा:**
    - ऐच्छिक स्थानीय क्लिपबोर्ड इतिहास **Settings → Clipboard** बाट जुनसुकै बेला बन्द वा खाली गर्न सकिन्छ।
    - **Incognito मोड**, `IME_FLAG_NO_PERSONALIZED_LEARNING`, **पासवर्ड/PIN फिल्ड** र **`EXTRA_IS_SENSITIVE`** चिह्न भएका क्लिपहरूमा क्लिपबोर्ड भण्डारण, मिडिया क्लोनिङ र स्मार्टबार सुझाव स्वतः रोकिन्छ।
 2. **व्यक्तिगत शब्दकोश Cloud Backup बाट बाहिर:**

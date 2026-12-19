@@ -15,6 +15,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { CURRENT_RELEASE_TAG } from '../releases';
 import {
 	isBypassedToken,
 	transliterateSentence,
@@ -157,7 +158,7 @@ describe('Akshar Romanized Nepali Engine Parity', () => {
 			'@akshar_np',
 			'#nepal',
 			'2081',
-			'v0.1.0-alpha.1',
+			CURRENT_RELEASE_TAG,
 			'snake_case',
 			'camelCase',
 			'नमस्ते'

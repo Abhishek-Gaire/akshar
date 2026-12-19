@@ -13,6 +13,7 @@
 		VoteType
 	} from '$lib/server/types';
 	import DevanagariHelperStrip from '$lib/components/DevanagariHelperStrip.svelte';
+	import LabQuickNav from '$lib/components/LabQuickNav.svelte';
 	import { insertTextAtCursor } from '$lib/formHelpers';
 	import { pickText } from '$lib/i18n';
 	import { domainTagLabel } from '$lib/labTaxonomy';
@@ -211,6 +212,8 @@
 </section>
 
 <section class="container stack-lg">
+	<LabQuickNav active="verify" />
+
 	<div class="card stack-sm">
 		<div class="row-wrap" style="justify-content: space-between;">
 			<div class="row-wrap">
@@ -319,12 +322,12 @@
 							{/if}
 						</div>
 						<div class="row-wrap" style="font-size: 0.84rem; color: var(--text-muted);">
-							<span>✓ {item.confirmCount} confirm</span>
+							<span>✓ {item.confirmCount} {pickText(prefs.locale, 'confirm', 'सही')}</span>
 							<span>·</span>
-							<span>✕ {item.rejectCount} reject</span>
+							<span>✕ {item.rejectCount} {pickText(prefs.locale, 'reject', 'अस्वीकार')}</span>
 							{#if item.reportCount > 0}
 								<span>·</span>
-								<span style="color: var(--accent);">⚑ {item.reportCount} report</span>
+								<span style="color: var(--accent);">⚑ {item.reportCount} {pickText(prefs.locale, 'report', 'रिपोर्ट')}</span>
 							{/if}
 						</div>
 					</div>
@@ -474,7 +477,11 @@
 									type="text"
 									class="deva"
 									bind:value={correctionText}
-									placeholder="Enter corrected Nepali Devanagari or Romanized spelling"
+									placeholder={pickText(
+										prefs.locale,
+										'Enter corrected Nepali Devanagari or Romanized spelling',
+										'सही नेपाली देवनागरी वा रोमनाइज्ड हिज्जे लेख्नुहोस्'
+									)}
 									maxlength="300"
 								/>
 							</div>
@@ -553,12 +560,12 @@
 										{pickText(prefs.locale, 'Flag Reason *', 'रिपोर्ट कारण *')}
 									</label>
 									<select id={`rep-reason-${item.id}`} bind:value={reportReason}>
-										<option value="spam">Spam / Nonsense</option>
-										<option value="pii">Contains Personal Info (PII - immediate quarantine)</option>
-										<option value="abusive">Abusive / Harassment</option>
-										<option value="wrong_language">Not Nepali / Wrong Language</option>
-										<option value="copyright">Copyrighted Source Material</option>
-										<option value="other">Other Policy Issue</option>
+										<option value="spam">{pickText(prefs.locale, 'Spam / Nonsense', 'स्पाम / निरर्थक')}</option>
+										<option value="pii">{pickText(prefs.locale, 'Contains Personal Info (PII - immediate quarantine)', 'व्यक्तिगत विवरण छ (तुरुन्त क्वारेन्टाइन)')}</option>
+										<option value="abusive">{pickText(prefs.locale, 'Abusive / Harassment', 'अभद्र / दुर्व्यवहार')}</option>
+										<option value="wrong_language">{pickText(prefs.locale, 'Not Nepali / Wrong Language', 'नेपाली होइन / फरक भाषा')}</option>
+										<option value="copyright">{pickText(prefs.locale, 'Copyrighted Source Material', 'प्रतिलिपि अधिकारयुक्त सामग्री')}</option>
+										<option value="other">{pickText(prefs.locale, 'Other Policy Issue', 'अन्य नीति समस्या')}</option>
 									</select>
 								</div>
 								<div class="form-field">
@@ -569,7 +576,11 @@
 										id={`rep-details-${item.id}`}
 										type="text"
 										bind:value={reportDetails}
-										placeholder="Briefly describe the policy or privacy issue"
+										placeholder={pickText(
+											prefs.locale,
+											'Briefly describe the policy or privacy issue',
+											'नीति वा गोपनीयता समस्या छोटकरीमा लेख्नुहोस्'
+										)}
 										maxlength="400"
 									/>
 								</div>

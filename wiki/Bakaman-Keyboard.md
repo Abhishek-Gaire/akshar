@@ -6,6 +6,10 @@
 
 Akshar treats **Traditional Bakaman** as a first-class, primary-source-verified standard backed by [`specs/layouts/bakaman_mpp_traditional.json`](https://github.com/Rajsitaula/akshar/blob/main/specs/layouts/bakaman_mpp_traditional.json).
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Rajsitaula/akshar/main/docs/assets/screenshots/akshar-bakaman.jpg" alt="Akshar Traditional Bakaman Keyboard on Android" width="320">
+</p>
+
 > [!IMPORTANT]
 > **Bakaman is NOT Indian InScript:** Akshar never aliases Indian InScript or Hindi touch layouts as Nepali Traditional. Every key mapping is verified against three open-source primary references:
 > 1. **MPP / LTK Traditional Unicode** (`keymanapp/keyboards` - `nepali_mpp_traditional.kmn`) - Canonical default

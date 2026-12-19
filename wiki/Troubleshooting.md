@@ -21,8 +21,8 @@ This guide covers common installation, layout, voice typing, privacy, and Androi
 ## 2. Switching Keyboards & Layouts
 
 ### I Can't Find How to Switch Back to Gboard / Another Keyboard
-- **On `main` / `v0.2.0-alpha.1`:** **Long-press the Spacebar** to open the **Android System Keyboard Picker** (`SHOW_INPUT_METHOD_PICKER`).
-- **Tapping vs. Long-Pressing the Flag Key (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵अ`, `🇺🇸`):**
+- **Long-press the Spacebar** to open the **Android System Keyboard Picker** (`SHOW_INPUT_METHOD_PICKER`).
+- **Tapping vs. Long-Pressing the Flag Key (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵य`, `🇳🇵अ`, `🇺🇸`):**
   - **Single tap** cycles through your Akshar layouts.
   - **Long-press** opens the **Akshar Subtype Picker** (showing all Akshar modes).
 - **Android System Fallback:** You can also tap Android's small keyboard icon in the bottom-right navigation bar (when enabled by your device) or switch via **Android Settings → System → Languages & input**.
@@ -98,9 +98,9 @@ Devices popular in Nepal sometimes apply vendor-specific restrictions to third-p
 ## 8. How to Report a Bug Safely
 
 If your issue isn't solved above, open a structured report via **[GitHub Issues](https://github.com/Rajsitaula/akshar/issues/new/choose)** and include:
-1. Akshar version & edition (`offline` vs `full`, e.g., `v0.1.0-alpha.1-offline-debug`)
+1. Akshar version & edition (`offline` vs `full`, e.g., `v0.4.0-alpha.1-offline-debug`)
 2. Device model, Android version, and OEM skin (e.g., Redmi Note / HyperOS, Android 14)
-3. Active layout (`Bakaman`, `Preeti Half-Shift`, `Romanized`, `Direct Alphabet`, or `QWERTY`)
+3. Active layout (`Bakaman`, `Preeti Half-Shift`, `Unicode Phonetic`, `Romanized`, `Direct Alphabet`, or `QWERTY`)
 4. App where the issue happened and minimal steps to reproduce using **synthetic/dummy text only**
 
 > [!WARNING]

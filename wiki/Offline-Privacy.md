@@ -50,10 +50,10 @@ You don't have to take our word for it - verify the downloaded APK yourself usin
 
 ```bash
 # Using Android Build Tools aapt2:
-aapt2 dump permissions akshar-v0.1.0-alpha.1-offline-debug.apk
+aapt2 dump permissions akshar-<version>-offline-debug.apk
 
 # Or using Android Studio's apkanalyzer:
-apkanalyzer manifest permissions akshar-v0.1.0-alpha.1-offline-debug.apk
+apkanalyzer manifest permissions akshar-<version>-offline-debug.apk
 ```
 In the Strict Offline Edition, neither `android.permission.INTERNET` nor `android.permission.RECORD_AUDIO` will appear.
 
@@ -63,7 +63,7 @@ In the Strict Offline Edition, neither `android.permission.INTERNET` nor `androi
 
 All keyboard data stays inside Android's private application sandbox:
 
-1. **Clipboard Privacy Hardening (`on main`):**
+1. **Clipboard Privacy Hardening:**
    - Optional local Room clipboard history can be turned off or cleared anytime in **Settings → Clipboard**.
    - Clipboard persistence, media URI cloning, and smartbar clipboard suggestions are **automatically suppressed** in:
      - **Incognito Mode**

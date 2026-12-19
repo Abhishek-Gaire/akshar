@@ -1,12 +1,60 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import { githubBlobUrl } from '$lib/releases';
+	import { pickText } from '$lib/i18n';
+	import { usePreferences } from '$lib/preferences.svelte';
+	import { CURRENT_RELEASE_TAG, githubBlobUrl, releasePageUrl } from '$lib/releases';
 
 	interface Props {
 		data: PageData;
 	}
 
 	let { data }: Props = $props();
+	const prefs = usePreferences();
+
+	const focusAllocation = [
+		{
+			area: 'Android Keyboard',
+			percent: 40,
+			badge: 'badge-crimson',
+			note: 'Daily-driver typing ergonomics, 5 Nepali layouts + English US, consistent height, settings polish, accessibility, and OEM QA.'
+		},
+		{
+			area: 'Akshar Engine',
+			percent: 35,
+			badge: 'badge-crimson',
+			note: 'Offline Romanized Nepali accuracy, AKD1 binary lexicon, contextual prediction, vibhakti morphology, and conservative autocorrect.'
+		},
+		{
+			area: 'Akshar Corpus',
+			percent: 10,
+			badge: 'badge-forest',
+			note: 'License-audited Nepali lexicons, informal chat spellings, bigrams, and clean CC0-1.0 community dataset curation.'
+		},
+		{
+			area: 'Akshar Lab & Website',
+			percent: 10,
+			badge: 'badge-forest',
+			note: 'Simple 1-click contributor portal (no GitHub account needed), interactive browser Playground, and up-to-date downloads.'
+		},
+		{
+			area: 'Akshar Benchmark',
+			percent: 5,
+			badge: 'badge-amber',
+			note: 'Expanding honest evaluation beyond the 215-item seed suite and running reproducible CI non-regression checks.'
+		},
+		{
+			area: 'Akshar SDK (Public Stability)',
+			percent: 0,
+			badge: '',
+			note: 'Deferred until Android reaches daily-driver maturity. Shared KMP core stays clean and buildable.'
+		},
+		{
+			area: 'Native iOS App',
+			percent: 0,
+			badge: '',
+			note: 'Deferred until Android reaches daily-driver maturity. Existing ios/ scaffolds and Apple KMP targets are preserved.'
+		}
+	];
 
 	const phases = [
 		{
@@ -15,43 +63,46 @@
 			badge: 'badge-forest',
 			items: [
 				'Forked FlorisBoard commit 2a44855c preserving full upstream Git history and Apache-2.0 attribution.',
-				'Established Akshar identity, coexistence package ID (org.akshar.keyboard), ADRs 0001–0004, threat model, and green GitHub Actions CI.'
+				'Established Akshar identity, coexistence package ID (org.akshar.keyboard), ADRs 0001-0004, threat model, and green GitHub Actions CI.'
 			]
 		},
 		{
 			phase: 'Phase 1 - Functional Android Alpha (v0.1.0-alpha.1)',
-			status: 'Shipped (Pre-Release)',
+			status: 'Shipped',
 			badge: 'badge-forest',
 			items: [
 				'Shipped :core:nepali-linguistics KMP core, Traditional Bakaman + Preeti shift mode, Romanized Nepali, Direct Alphabet, and English QWERTY.',
-				'Shipped Strict Offline (CI-verified zero INTERNET) and Full debug APKs with SHA-256 checksums, 4 Nepali Snygg themes, and 1,015/1,015 Nepali UI strings.'
+				'Shipped first Strict Offline (CI-verified zero INTERNET) and Full debug APKs with SHA-256 checksums, 4 Nepali Snygg themes, and 1,015/1,015 Nepali UI strings.'
 			]
 		},
 		{
-			phase: 'Phase 2 & 3 - Language Intelligence, Productivity & Ecosystem Launch',
-			status: 'In Progress',
+			phase: `Phase 2 & 3 - AKD1 Engine, Unicode Phonetic, Utilities & Ergonomics (v0.2.0 - ${CURRENT_RELEASE_TAG})`,
+			status: `Shipped (${CURRENT_RELEASE_TAG})`,
+			badge: 'badge-forest',
+			items: [
+				'Shipped compact AKD1 v1 binary lexicon (cutting CI JVM engine heap to 10.12 MB and cold start to 604 ms with 0% FAR on the seed suite) alongside ~50k MPP Nepali (LGPL-2.1) & ~58k SCOWL English dictionaries.',
+				'Shipped community-requested Direct Nepali Unicode Phonetic layout (nepali_unicode_phonetic), Settings visual layout preview cards, consistent multi-layout height, and Settings -> Keyboard -> Layout & Sizing controls.',
+				'Shipped swipe typing (English & Romanized), 100% offline Unicode CLDR v48 Nepali emoji search (267 emojis), Smartbar 1-tap Undo chip, Stylish text converter, 146-phrase offline Nepali-English lookup, Bikram Sambat & Preeti tools, and Settings -> Clear learned typing data.',
+				'Launched Akshar Website, interactive browser Playground, Akshar Language Lab (CC0-1.0), Corpus pipeline, and CI benchmark runner.'
+			]
+		},
+		{
+			phase: 'Phase 4 & 5 - Daily-Driver Polish, Corpus Scale, Stickers & Android v1.0',
+			status: 'Active Focus',
 			badge: 'badge-amber',
 			items: [
-				'External dictionary loader (MPP ne_NP ~50k LGPL-2.1 & SCOWL en_US ~58k), conservative autocorrection, personal dictionary overlay, Bikram Sambat & Preeti utilities.',
-				'Launched Akshar Website, browser Romanized Playground, Akshar Language Lab (CC0-1.0), Corpus governance, Benchmark suite, and SDK packaging.'
+				'Expand Akshar Corpus & Benchmark beyond the 215-item seed suite using community-verified Akshar Lab submissions and licensed Nepali datasets.',
+				'Ship openly licensed offline Nepali cultural stickers & text-to-sticker creator (SIL OFL-1.1 fonts) plus optional ad-free GIF search in Full Edition.',
+				'Complete 15+ Android app compatibility QA, low-end physical-device profiling, full Nepali/English TalkBack accessibility audit, reproducible release signing, and F-Droid Strict Offline submission.'
 			]
 		},
 		{
-			phase: 'Phase 4 & 5 - Expressive Features, Device QA & Android v1.0',
-			status: 'Planned',
+			phase: 'Deferred Track - Native iOS App & Public SDK Stability (0% Active Focus)',
+			status: 'Deferred (Post-v1.0)',
 			badge: '',
 			items: [
-				'Nepali CLDR emoji search, offline Nepali cultural stickers & text-to-sticker (SIL OFL-1.1 fonts), expandable toolbar, TalkBack Nepali accessibility.',
-				'15+ Android app compatibility matrix, physical-device latency & comparative benchmarks, reproducible release signing, and F-Droid Strict Offline submission.'
-			]
-		},
-		{
-			phase: 'Phase 6–8 - Native iOS Foundation, TestFlight Beta & iOS v1.0',
-			status: 'Planned',
-			badge: '',
-			items: [
-				'Package :core:nepali-linguistics as NepaliLinguisticsKit.xcframework (iosArm64 + iosSimulatorArm64) profiled under Apple’s 30–60 MB Jetsam ceiling.',
-				'Build native Swift UIInputViewController extension + SwiftUI companion app delivering offline Nepali typing without requiring “Allow Full Access”.'
+				'Native iOS keyboard extension (Swift UIInputViewController + SwiftUI companion app) and public SemVer SDK stabilization are explicitly deferred until Android reaches daily-driver maturity.',
+				'Existing :core:nepali-linguistics Apple targets (iosArm64 / iosSimulatorArm64) and ios/ scaffolds remain preserved and tested in CI so future iOS work starts cleanly without requiring Allow Full Access.'
 			]
 		}
 	];
@@ -63,17 +114,62 @@
 
 <section class="page-header">
 	<div class="container">
-		<span class="eyebrow">Milestone-Driven Delivery</span>
-		<h1>Ecosystem &amp; Keyboard Roadmap</h1>
+		<span class="eyebrow">Android-First Milestone Delivery · Current: {CURRENT_RELEASE_TAG}</span>
+		<h1>{pickText(prefs.locale, 'Ecosystem & Keyboard Roadmap', 'इकोसिस्टम र किबोर्ड कार्ययोजना')}</h1>
 		<p class="lead">
-			Synchronized with verified repository progress. Every milestone is gated on linguistic
-			accuracy, privacy invariants, and clean licensing - we never ship placeholder features or fake
-			benchmarks to hit a date.
+			{pickText(
+				prefs.locale,
+				'Synchronized with verified repository progress. Every milestone is gated on linguistic accuracy, privacy invariants, and clean licensing - focusing engineering effort on Android daily-driver maturity before expanding to iOS or public SDK stability.',
+				'प्रमाणित रिपोजिटरी प्रगतिअनुसार अद्यावधिक गरिएको कार्ययोजना। हाल मुख्य ध्यान एन्ड्रोइड किबोर्ड र अफलाइन नेपाली इन्जिनलाई दैनिक प्रयोगका लागि परिपक्व बनाउनु हो।'
+			)}
 		</p>
 	</div>
 </section>
 
 <section class="container stack-lg">
+	<div class="card stack-md">
+		<div class="row-wrap" style="justify-content: space-between;">
+			<div>
+				<span class="badge badge-crimson" style="margin-bottom: 0.4rem;">Revised Focus Allocation</span>
+				<h2 style="margin: 0;">Where Engineering Effort Goes Today</h2>
+			</div>
+			<a
+				href={releasePageUrl(data.siteConfig.githubRepoUrl)}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="btn btn-sm btn-secondary"
+			>
+				Latest Release {CURRENT_RELEASE_TAG} ↗
+			</a>
+		</div>
+		<p style="margin: 0; max-width: 74ch;">
+			75% of active focus goes directly into <strong>Android Keyboard (40%)</strong> and
+			<strong>Akshar Engine (35%)</strong> so Nepali typing feels fast, reliable, and genuinely
+			useful every day. <strong>Native iOS (0%)</strong> and <strong>public SDK stability (0%)</strong>
+			are intentionally deferred until Android reaches daily-driver maturity.
+		</p>
+
+		<div class="allocation-list">
+			{#each focusAllocation as item (item.area)}
+				<div class="alloc-row">
+					<div class="alloc-head">
+						<div class="row-wrap">
+							<strong>{item.area}</strong>
+							<span class={`badge ${item.badge}`}>{item.percent}%</span>
+						</div>
+						<span class="form-hint">{item.note}</span>
+					</div>
+					<div class="alloc-bar-track" aria-hidden="true">
+						<div
+							class={`alloc-bar-fill ${item.percent === 0 ? 'is-deferred' : ''}`}
+							style={`width: ${Math.max(item.percent, 0)}%;`}
+						></div>
+					</div>
+				</div>
+			{/each}
+		</div>
+	</div>
+
 	<div class="stack-md">
 		{#each phases as p (p.phase)}
 			<article class="card stack-sm">
@@ -91,7 +187,7 @@
 	</div>
 
 	<div class="card-subtle row-wrap" style="justify-content: space-between;">
-		<span>Want the complete feature-by-feature Android &amp; iOS matrix?</span>
+		<span>Want the complete phase-by-phase repository checklist?</span>
 		<a
 			href={githubBlobUrl(data.siteConfig.githubRepoUrl, 'ROADMAP.md')}
 			target="_blank"
@@ -104,6 +200,47 @@
 </section>
 
 <style>
+	.allocation-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+	}
+
+	.alloc-row {
+		display: flex;
+		flex-direction: column;
+		gap: 0.42rem;
+		padding: 0.85rem 1rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--border);
+		background: var(--bg-subtle);
+	}
+
+	.alloc-head {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.alloc-bar-track {
+		width: 100%;
+		height: 8px;
+		border-radius: 999px;
+		background: var(--bg);
+		border: 1px solid var(--border);
+		overflow: hidden;
+	}
+
+	.alloc-bar-fill {
+		height: 100%;
+		border-radius: 999px;
+		background: var(--accent);
+	}
+
+	.alloc-bar-fill.is-deferred {
+		background: transparent;
+	}
+
 	.clean-list {
 		margin: 0;
 		padding-left: 1.2rem;

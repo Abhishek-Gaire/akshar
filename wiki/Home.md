@@ -6,6 +6,10 @@
 
 Welcome to the official wiki of **Akshar (अक्षर)** - an independent, community-driven, free, open-source, advertisement-free, and privacy-first **Nepali language technology ecosystem**, anchored by the flagship **Akshar Keyboard**.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Rajsitaula/akshar/main/docs/assets/screenshots/akshar-collage.png" alt="Akshar Android Keyboard Real Screenshots Collage" width="100%">
+</p>
+
 > [!NOTE]
 > **Project Stage - Active Alpha:** Akshar is in **active early development (Alpha)** and is **not yet production-ready**. Installable Android Alpha pre-releases are available for testing and community feedback, while language quality, physical-device QA, expressive features, and native iOS support continue in active development.
 
@@ -52,7 +56,7 @@ Akshar exists to build open, trustworthy, high-craft Nepali typing and language 
 - **No mandatory accounts** - install and type immediately.
 - **No keystroke tracking** - zero analytics SDKs and zero silent telemetry.
 - **Offline-first** - typing, transliteration, predictions, autocorrection, personal dictionary, handwriting, and Nepali utilities run locally on your device.
-- **Honest quality benchmark** - Google Gboard serves as our external functional and quality benchmark against human-verified Nepali ground truth. Akshar never copies proprietary code, assets, or datasets from closed-source products, and never claims superiority without published reproducible benchmarks.
+- **Honest open-source alternative** - Akshar is a free, open-source, community-driven Nepali keyboard alternative. Google Gboard serves strictly as an internal functional and quality benchmark against human-verified Nepali ground truth. Akshar never copies proprietary code, assets, or datasets from closed-source products, and never claims superiority without published reproducible comparisons.
 
 Read the permanent charter in **[Governance](Governance)** and our full **[Offline & Privacy](Offline-Privacy)** guarantees.
 
@@ -78,17 +82,19 @@ Statuses reflect the verified repository state on `main`:
 | Capability | Status | Offline? | Learn More |
 | :--- | :--- | :--- | :--- |
 | **Traditional Nepali Bakaman (`🇳🇵`)** *(MPP/LTK + Preeti half-shift variant)* | Available *(Alpha)* | 100% Offline | [Bakaman Keyboard](Bakaman-Keyboard) |
-| **Romanized Nepali (`🇺🇸→🇳🇵`)** *(50k Nepali + 58k English bilingual transliteration)* | Available *(Alpha, on `main`)* | 100% Offline | [Romanized Nepali](Romanized-Nepali) |
+| **Nepali - Unicode Phonetic (`🇳🇵य`)** *(30-key MPP mobile Unicode grid, opt-in preset)* | Available *(Alpha)* | 100% Offline | [Keyboard Layouts](Keyboard-Layouts) |
+| **Romanized Nepali (`🇺🇸→🇳🇵`)** *(`AKD1` v1 50k Nepali + 58k English bilingual)* | Available *(Alpha)* | 100% Offline | [Romanized Nepali](Romanized-Nepali) |
 | **Direct Nepali Alphabet (`🇳🇵अ`)** *(वर्णमाला layout)* | Available *(Alpha)* | 100% Offline | [Keyboard Layouts](Keyboard-Layouts) |
-| **English QWERTY (`🇺🇸`) & Flag Language Switch UX** | Available *(on `main`)* | 100% Offline | [Getting Started](Getting-Started) |
-| **Devanagari Unicode Composition & Backspace Semantics** | Completed *(unit-tested)* | 100% Offline | [Bakaman Keyboard](Bakaman-Keyboard) |
-| **Conservative Autocorrection, 1-Tap Undo & Personal Dictionary** | Available *(on `main`)* | 100% Offline | [Features](Features) |
-| **Nepali Utilities (Bikram Sambat Date, Snippets, `१२३↔123`, Preeti↔Unicode)** | Available *(on `main`)* | 100% Offline | [Features](Features) |
-| **Devanagari-Safe Text Editing Panel & Clipboard Privacy Hardening** | Available *(on `main`)* | 100% Offline | [Features](Features) |
-| **Offline Handwriting Recognition** | Experimental *(on `main`)* | 100% Offline | [Features](Features) |
+| **English QWERTY (`🇺🇸`) & Flag Language Switch UX** | Available *(Alpha)* | 100% Offline | [Getting Started](Getting-Started) |
+| **Consistent Multi-Layout Height & Layout/Sizing Settings** | Available *(Alpha)* | 100% Offline | [Features](Features) |
+| **Devanagari Unicode Composition & Backspace Semantics** | Available *(CI unit-tested)* | 100% Offline | [Bakaman Keyboard](Bakaman-Keyboard) |
+| **Conservative Autocorrection, 1-Tap Undo, Personal Dictionary & Clear Learned Data** | Available *(Alpha)* | 100% Offline | [Features](Features) |
+| **Nepali Utilities (Bikram Sambat Date, Snippets, `१२३↔123`, Preeti↔Unicode)** | Available *(Alpha)* | 100% Offline | [Features](Features) |
+| **Devanagari-Safe Text Editing Panel & Clipboard Privacy Hardening** | Available *(Alpha)* | 100% Offline | [Features](Features) |
+| **Offline CLDR Nepali Emoji Search, Swipe Typing, Stylish Text & Offline Phrase Translation** | Available *(Alpha)* | 100% Offline | [Features](Features) |
+| **Offline Handwriting Recognition** | Experimental | 100% Offline | [Features](Features) |
 | **Voice Typing (`ne-NP` / `en-US`)** | Available *(Full Edition only)* | Online (`ne-NP`) | [Offline & Privacy](Offline-Privacy) |
-| **Offline CLDR Nepali Emoji Search, Swipe Typing, Stylish Text & Offline Phrase Translation** | Available *(Alpha, `v0.3.0-alpha.1`)* | 100% Offline | [Features](Features) |
-| **Original Nepali Stickers, Custom Sticker Creator & Physical-Device Gboard Benchmarks** | Planned *(Phase 4-5)* | Mostly Offline | [Roadmap](Roadmap) |
+| **Original Nepali Stickers, Optional Ad-Free GIFs & Physical-Device Comparative Benchmarks** | Planned *(Phase 4-5)* | Mostly Offline | [Roadmap](Roadmap) |
 | **Native iOS Keyboard App (`UIInputViewController` + SwiftUI)** | Deferred *(KMP core verified)* | Offline Core | [iOS Development](iOS-Development) |
 
 Explore the complete capability breakdown in **[Features](Features)**.

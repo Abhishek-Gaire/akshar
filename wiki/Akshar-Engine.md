@@ -24,7 +24,7 @@ Configured in [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Ra
 | :--- | :--- | :--- |
 | **`jvm()`** (JVM target 11) | JVM JAR consumed by `:app` (Android API 26+) and JVM tools | Verified on Linux CI (`./gradlew :core:nepali-linguistics:jvmTest`, `-Werror` clean) |
 | **`iosArm64()`** | Static slice inside `NepaliLinguisticsKit.xcframework` | Compilation verified on `macos-latest` CI |
-| **`iosSimulatorArm64()`** | Static slice inside `NepaliLinguisticsKit.xcframework` | Compiled, linked, and full 104-test suite executed on `macos-latest` CI (`iosSimulatorArm64Test`) |
+| **`iosSimulatorArm64()`** | Static slice inside `NepaliLinguisticsKit.xcframework` | Compiled, linked, and full shared `commonTest` suite executed on `macos-latest` CI (`iosSimulatorArm64Test`) |
 | **`iosX64()`** | Intel Simulator static slice inside `NepaliLinguisticsKit.xcframework` | Configured in `XCFramework("NepaliLinguisticsKit")` |
 
 Passing `-Pakshar.kmpOnly=true` to Gradle builds and tests `:core:nepali-linguistics` independently without requiring Android SDK, NDK, CMake, or Rust.
@@ -76,9 +76,9 @@ Passing `-Pakshar.kmpOnly=true` to Gradle builds and tests `:core:nepali-linguis
 
 ---
 
-## Automated Verification (129 Unit Tests)
+## Automated Verification
 
-All test suites in [`core/nepali-linguistics/src/commonTest/`](https://github.com/Rajsitaula/akshar/tree/main/core/nepali-linguistics/src/commonTest/kotlin/org/akshar/linguistics) execute identically on JVM and iOS Simulator:
+All test suites in [`core/nepali-linguistics/src/commonTest/`](https://github.com/Rajsitaula/akshar/tree/main/core/nepali-linguistics/src/commonTest/kotlin/org/akshar/linguistics) execute identically on JVM and iOS Simulator (live counts are tracked automatically on **[Testing](Testing)**):
 
 ```bash
 # Run JVM tests on Linux/macOS/Windows

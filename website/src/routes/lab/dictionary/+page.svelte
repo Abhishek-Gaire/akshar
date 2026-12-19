@@ -8,6 +8,7 @@
 	import type { SentenceTag } from '$lib/server/types';
 	import AlternativeSpellingsInput from '$lib/components/AlternativeSpellingsInput.svelte';
 	import DevanagariHelperStrip from '$lib/components/DevanagariHelperStrip.svelte';
+	import LabQuickNav from '$lib/components/LabQuickNav.svelte';
 	import TurnstileWidget from '$lib/components/TurnstileWidget.svelte';
 	import { insertTextAtCursor, mergeAlternativeSpellings } from '$lib/formHelpers';
 	import { pickText } from '$lib/i18n';
@@ -156,7 +157,9 @@
 	</div>
 </section>
 
-<section class="container" style="max-width: 820px;">
+<section class="container stack-md" style="max-width: 820px;">
+	<LabQuickNav active="dictionary" />
+
 	<form class="card stack-md" onsubmit={handleSubmit}>
 		{#if successId}
 			<div class="callout callout-forest" role="status">
@@ -280,7 +283,11 @@
 				id="dict-meaning"
 				type="text"
 				bind:value={meaningText}
-				placeholder="e.g. mountain pass / ridge; easy, convenient"
+				placeholder={pickText(
+					prefs.locale,
+					'e.g. mountain pass / ridge; easy, convenient',
+					'जस्तै: पहाडी भन्ज्याङ; सजिलो वा सहज'
+				)}
 				maxlength="200"
 			/>
 			<span class="form-hint">
@@ -316,7 +323,11 @@
 				id="dict-note"
 				rows="2"
 				bind:value={contextNote}
-				placeholder="Note if clarifying hraswa/dirgha rules, regional usage, or spelling preference."
+				placeholder={pickText(
+					prefs.locale,
+					'Optional: spelling preference, regional usage, or pronunciation tip.',
+					'ऐच्छिक: ह्रस्व/दीर्घ, स्थानीय प्रयोग वा हिज्जेबारे छोटो टिप्पणी।'
+				)}
 				maxlength="400"
 			></textarea>
 		</div>
@@ -324,14 +335,22 @@
 		<div class="grid-2">
 			<div class="form-field">
 				<label for="dict-handle">
-					{pickText(prefs.locale, 'Contributor Handle (Optional)', 'योगदानकर्ता ह्यान्डल (ऐच्छिक)')}
+					{pickText(
+						prefs.locale,
+						'Your Name / Nickname (Optional - No Account Needed)',
+						'तपाईंको नाम / उपनाम (ऐच्छिक - खाता चाहिँदैन)'
+					)}
 				</label>
 				<input
 					id="dict-handle"
 					type="text"
 					bind:value={contributorHandle}
 					disabled={isAnonymous}
-					placeholder="e.g. your-github-handle"
+					placeholder={pickText(
+						prefs.locale,
+						'Optional nickname (leave blank if you prefer)',
+						'ऐच्छिक उपनाम (चाहेमा खाली छाड्नुहोस्)'
+					)}
 					maxlength="39"
 				/>
 			</div>

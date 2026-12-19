@@ -4,10 +4,12 @@
 	import { usePreferences } from '$lib/preferences.svelte';
 	import {
 		CURRENT_RELEASE_TAG,
-		RELEASE_ARTIFACTS,
+		DOWNLOAD_EDITIONS,
+		buildSha256VerifyCommands,
 		releaseDownloadUrl,
 		releasePageUrl
 	} from '$lib/releases';
+	import { HERO_COLLAGE_GRAPHIC } from '$lib/screenshots';
 
 	interface Props {
 		data: PageData;
@@ -16,6 +18,9 @@
 	let { data }: Props = $props();
 	const prefs = usePreferences();
 	let copiedId = $state<string | null>(null);
+	let copiedVerifyCmd = $state(false);
+
+	const shaVerifySnippet = $derived(buildSha256VerifyCommands(DOWNLOAD_EDITIONS));
 
 	async function copySha(id: string, sha: string) {
 		if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -23,6 +28,16 @@
 			copiedId = id;
 			setTimeout(() => {
 				if (copiedId === id) copiedId = null;
+			}, 2000);
+		}
+	}
+
+	async function copyVerifyCommands() {
+		if (typeof navigator !== 'undefined' && navigator.clipboard) {
+			await navigator.clipboard.writeText(shaVerifySnippet);
+			copiedVerifyCmd = true;
+			setTimeout(() => {
+				copiedVerifyCmd = false;
 			}, 2000);
 		}
 	}
@@ -49,13 +64,13 @@
 <section class="container stack-lg">
 	<div class="callout callout-amber">
 		<strong>Alpha Debug Build Notice:</strong> <code>{CURRENT_RELEASE_TAG}</code> provides signed debug
-		APKs directly from GitHub Releases for early community testing on Android 8.0+ (API 26+). The
-		debug package ID (<code>org.akshar.keyboard.debug</code>) installs cleanly side-by-side without
+		APKs directly from GitHub Releases for community testing on Android 8.0+ (API 26+). The debug
+		package ID (<code>org.akshar.keyboard.debug</code>) installs cleanly side-by-side without
 		replacing your existing keyboard.
 	</div>
 
 	<div class="grid-2">
-		{#each RELEASE_ARTIFACTS as artifact (artifact.id)}
+		{#each DOWNLOAD_EDITIONS as artifact (artifact.id)}
 			{@const url = releaseDownloadUrl(data.siteConfig.githubRepoUrl, artifact.filename)}
 			<article class="card stack-md">
 				<div class="row-wrap" style="justify-content: space-between;">
@@ -92,7 +107,7 @@
 
 				<div class="row-wrap">
 					<a href={url} class="btn btn-primary" rel="noopener noreferrer">
-						Download APK ↓
+						{pickText(prefs.locale, 'Download APK ↓', 'APK डाउनलोड गर्नुहोस् ↓')}
 					</a>
 					<a
 						href={releasePageUrl(data.siteConfig.githubRepoUrl)}
@@ -100,21 +115,52 @@
 						rel="noopener noreferrer"
 						class="btn btn-secondary"
 					>
-						Release Notes ↗
+						{pickText(prefs.locale, 'Release Notes ↗', 'रिलिज विवरण ↗')}
 					</a>
 				</div>
 			</article>
 		{/each}
 	</div>
 
-	<div class="card stack-sm">
-		<h3>Verify Your Downloaded APK</h3>
-		<p>On Linux, macOS, or Termux, verify the cryptographic SHA-256 hash before installing:</p>
-		<pre><code>sha256sum akshar-v0.1.0-alpha.1-offline-debug.apk
-# Expected: 61165a55470f3e7ecd3819545c3edb5d6e6e9489771cebbbbedc64e8def18618
+	<figure class="preview-collage card stack-sm">
+		<div class="row-wrap" style="justify-content: space-between;">
+			<div class="row-wrap">
+				<span class="badge badge-forest">
+					{pickText(prefs.locale, 'Real Android Device Preview', 'वास्तविक एन्ड्रोइड उपकरण पूर्वावलोकन')}
+				</span>
+				<strong style="font-size: 0.96rem;">
+					{pickText(prefs.locale, 'What You Get Inside Akshar', 'अक्षरभित्र के-के पाउनुहुन्छ')}
+				</strong>
+			</div>
+			<a href="/features#screenshots" class="btn btn-sm btn-ghost">
+				{pickText(prefs.locale, 'Inspect all 7 screenshots ->', 'सबै ७ स्क्रिनसट हेर्नुहोस् ->')}
+			</a>
+		</div>
+		<div class="collage-wrap">
+			<img
+				src={HERO_COLLAGE_GRAPHIC.src}
+				width={HERO_COLLAGE_GRAPHIC.width}
+				height={HERO_COLLAGE_GRAPHIC.height}
+				alt={pickText(prefs.locale, HERO_COLLAGE_GRAPHIC.altEn, HERO_COLLAGE_GRAPHIC.altNe)}
+				loading="lazy"
+				decoding="async"
+				class="collage-img"
+			/>
+		</div>
+		<figcaption class="form-hint">
+			{pickText(prefs.locale, HERO_COLLAGE_GRAPHIC.captionEn, HERO_COLLAGE_GRAPHIC.captionNe)}
+		</figcaption>
+	</figure>
 
-sha256sum akshar-v0.1.0-alpha.1-full-debug.apk
-# Expected: fbedab2b973ed537cb8a9d1a812fe55e49c43186c219f56cd83319f093957593</code></pre>
+	<div class="card stack-sm">
+		<div class="row-wrap" style="justify-content: space-between;">
+			<h3 style="margin: 0;">Verify Your Downloaded APK ({CURRENT_RELEASE_TAG})</h3>
+			<button type="button" class="btn btn-sm btn-secondary" onclick={copyVerifyCommands}>
+				{copiedVerifyCmd ? 'Copied ✓' : 'Copy sha256sum commands'}
+			</button>
+		</div>
+		<p>On Linux, macOS, or Termux, verify the cryptographic SHA-256 hash before installing:</p>
+		<pre><code>{shaVerifySnippet}</code></pre>
 		<p style="margin-bottom: 0;">
 			Official GitHub Release page:
 			<a
@@ -129,18 +175,19 @@ sha256sum akshar-v0.1.0-alpha.1-full-debug.apk
 
 	<div class="grid-2">
 		<div class="card stack-sm">
-			<span class="badge">iOS Roadmap (Honest Status)</span>
-			<h3>iOS &amp; iPadOS - Upcoming</h3>
+			<span class="badge">iOS Status (Deferred - 0% Active Focus)</span>
+			<h3>iOS &amp; iPadOS - Deferred Until Android Maturity</h3>
 			<p>
-				There is <strong>no iOS download yet</strong>. Akshar’s shared Kotlin Multiplatform core
-				(<code>:core:nepali-linguistics</code>) already compiles with Apple target definitions
-				(<code>iosArm64</code> / <code>iosSimulatorArm64</code>) designed to fit comfortably inside
-				iOS keyboard extensions’ 30–60 MB Jetsam memory ceiling.
+				There is <strong>no iOS download yet</strong>. Active engineering is prioritized on making
+				Akshar a rock-solid daily-driver keyboard on Android first (40% Android Keyboard + 35%
+				Akshar Engine).
 			</p>
 			<p style="margin-bottom: 0;">
-				The native SwiftUI companion app and <code>UIInputViewController</code> keyboard extension
-				are planned for Phase 6, with core offline typing working without requiring “Allow Full
-				Access”. See the <a href="/roadmap">Roadmap</a> and <a href="/developers">SDK docs</a>.
+				Akshar’s shared Kotlin Multiplatform core (<code>:core:nepali-linguistics</code>) already
+				compiles and passes tests for Apple targets (<code>iosArm64</code> /
+				<code>iosSimulatorArm64</code>) so a future native Swift keyboard extension can launch cleanly
+				without requiring “Allow Full Access” once Android reaches v1.0 maturity. See the
+				<a href="/roadmap">Roadmap</a>.
 			</p>
 		</div>
 
@@ -148,10 +195,10 @@ sha256sum akshar-v0.1.0-alpha.1-full-debug.apk
 			<span class="badge badge-forest">Install &amp; Enable on Android</span>
 			<h3>Quick Setup Steps</h3>
 			<ol class="clean-list">
-				<li>Download your preferred APK above and verify its SHA-256 checksum.</li>
+				<li>Download your preferred <code>{CURRENT_RELEASE_TAG}</code> APK above and verify its SHA-256 checksum.</li>
 				<li>Install the APK (allow installation from your browser/file manager if prompted).</li>
-				<li>Open <strong>Akshar</strong> → follow the setup wizard to enable Akshar in Android System Settings.</li>
-				<li>Switch layouts anytime via the globe key: Bakaman, Romanized Nepali, Direct Alphabet, and English QWERTY.</li>
+				<li>Open <strong>Akshar</strong> -> follow the setup wizard to enable Akshar in Android System Settings.</li>
+				<li>Switch layouts anytime via the flag key: Traditional Bakaman, Preeti mode, Direct Unicode Phonetic, Romanized Nepali, Direct Alphabet, and English QWERTY.</li>
 			</ol>
 		</div>
 	</div>
@@ -166,5 +213,23 @@ sha256sum akshar-v0.1.0-alpha.1-full-debug.apk
 		gap: 0.42rem;
 		color: var(--text-muted);
 		font-size: 0.93rem;
+	}
+
+	.preview-collage {
+		margin: 0;
+		padding: 1.1rem;
+	}
+
+	.collage-wrap {
+		border-radius: var(--radius-sm);
+		overflow: hidden;
+		border: 1px solid var(--border);
+		background: #0f172a;
+	}
+
+	.collage-img {
+		display: block;
+		width: 100%;
+		height: auto;
 	}
 </style>

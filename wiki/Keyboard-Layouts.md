@@ -7,6 +7,10 @@
 
 Akshar treats Nepali typography as a first-class engineering discipline. Unlike keyboards that confuse Traditional Nepali with Indian InScript or Hindi layouts, Akshar ships dedicated, primary-source-verified Nepali layouts alongside English QWERTY.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Rajsitaula/akshar/main/docs/assets/screenshots/akshar-layouts-strip.png" alt="Akshar Nepali Keyboard Layouts on Android: Bakaman, Romanized, and Alphabet" width="100%">
+</p>
+
 ---
 
 ## Layout Overview Matrix

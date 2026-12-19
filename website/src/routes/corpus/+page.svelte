@@ -77,11 +77,12 @@
 
 <section class="container stack-lg">
 	<div class="callout callout-amber">
-		<strong>Provisional Starter Lexicon Disclosure:</strong> Akshar Alpha ships with a compact,
-		hand-curated ~1,580-word starter lexicon built into <code>:core:nepali-linguistics</code> so
-		offline Romanized Nepali works immediately on first install. It is transparently labeled as
-		provisional and designed to be augmented by the verified ~50,000-word LibreOffice/MPP
-		<code>ne_NP</code> lexicon and verified CC0-1.0 Akshar Lab community datasets.
+		<strong>Lexicon Architecture &amp; Provenance Disclosure:</strong> Akshar compiles verified
+		dictionaries into the compact <code>AKD1</code> v1 binary lexicon format (cutting CI JVM engine
+		heap to <code>10.12 MB</code> and cold start to <code>604 ms</code>), alongside a transparently
+		labeled ~1,580-word provisional starter fallback in <code>:core:nepali-linguistics</code>.
+		External sources (~50,000-word LibreOffice/MPP <code>ne_NP</code> LGPL-2.1 and ~58,000-word
+		SCOWL <code>en_US</code>) remain strictly separated from CC0-1.0 Akshar Lab community datasets.
 	</div>
 
 	<div class="stack-md">

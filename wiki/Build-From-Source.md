@@ -52,7 +52,7 @@ rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-andro
 Build both Strict Offline and Full Android debug APKs and run JVM/Android unit tests:
 
 ```bash
-# Run Akshar Engine (104 tests) & pure Kotlin library tests
+# Run Akshar Engine (shared KMP commonTest suite) & pure Kotlin library tests
 ./gradlew :core:nepali-linguistics:jvmTest :lib:kotlin:test
 
 # Build Strict Offline and Full debug APKs

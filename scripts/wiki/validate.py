@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Validate Akshar GitHub Wiki pages against all 14 quality & safety checks."""
+"""Validate Akshar GitHub Wiki pages and cross-repo docs against all 15 quality, drift & safety checks."""
 
 from __future__ import annotations
 
@@ -68,6 +68,14 @@ WIKI_LINK_RE = re.compile(r"\[\[([^\]]+)\]\]")
 GITHUB_BLOB_RE = re.compile(
     r"https://github\.com/Rajsitaula/akshar/(blob|tree)/main/([^)\s\"'<>#?]+)"
 )
+GITHUB_RAW_RE = re.compile(
+    r"https://raw\.githubusercontent\.com/Rajsitaula/akshar/main/([^)\s\"'<>#?]+)"
+)
+STALE_KMP_COUNT_RE = re.compile(
+    r"\b(\d{2,4})[\s-]+(?:KMP\s+|shared\s+|engine\s+|automated\s+)?(?:unit[\s-]+)?tests?\b",
+    re.IGNORECASE,
+)
+STALE_VERSION_RE = re.compile(r"\bv0\.[1-9]\d*\.\d+-alpha\.\d+\b")
 MARKER_TOKEN_RE = re.compile(
     r"<!--\s*AKSHAR:GENERATED:(START|END)\s+id=\"([^\"]+)\"\s*-->"
 )
@@ -436,7 +444,7 @@ def validate_wiki(
                     )
                 )
 
-        # Check 5: Verify GitHub blob/main & tree/main links exist in repo_root
+        # Check 5: Verify GitHub blob/main, tree/main, and raw/main asset links exist in repo_root
         for kind, raw_rel in GITHUB_BLOB_RE.findall(prose):
             rel_path = urllib.parse.unquote(raw_rel).rstrip(".,;:")
             resolved = repo_root / rel_path
@@ -447,6 +455,18 @@ def validate_wiki(
                         "source-links",
                         filename,
                         f"Broken GitHub {kind}/main link: '{rel_path}' does not exist in repository",
+                    )
+                )
+        for raw_rel in GITHUB_RAW_RE.findall(full_text):
+            rel_path = urllib.parse.unquote(raw_rel).rstrip(".,;:")
+            resolved = repo_root / rel_path
+            if not resolved.exists():
+                issues.append(
+                    Issue(
+                        5,
+                        "source-links",
+                        filename,
+                        f"Broken raw.githubusercontent.com/main asset link: '{rel_path}' does not exist in repository",
                     )
                 )
 
@@ -727,7 +747,188 @@ def validate_wiki(
                         )
                     )
 
+    # --- Check 15: Cross-document drift check (README, ROADMAP, Website, Feature Status, KMP test count) ---
+    _run_cross_doc_drift_checks(
+        repo_root=repo_root,
+        decoded_texts=decoded_texts,
+        expected_version=expected_version,
+        issues=issues,
+    )
+
     return _build_report(wiki_dir, issues, len(md_files))
+
+
+def _count_live_kmp_tests(repo_root: Path) -> int | None:
+    test_root = repo_root / "core" / "nepali-linguistics" / "src" / "commonTest"
+    if not test_root.is_dir():
+        return None
+    total = 0
+    for kt in test_root.rglob("*Test*.kt"):
+        total += len(re.findall(r"@Test\b", kt.read_text(encoding="utf-8", errors="ignore")))
+    return total if total > 0 else None
+
+
+def _run_cross_doc_drift_checks(
+    repo_root: Path,
+    decoded_texts: dict[str, str],
+    expected_version: str,
+    issues: list[Issue],
+) -> None:
+    # 15a. README.md and ROADMAP.md style, version & Gboard claims
+    for rel_name in ("README.md", "ROADMAP.md"):
+        doc_path = repo_root / rel_name
+        if not doc_path.is_file():
+            continue
+        txt = doc_path.read_text(encoding="utf-8")
+        if "\u2014" in txt:
+            issues.append(
+                Issue(
+                    15,
+                    "cross-doc-drift",
+                    rel_name,
+                    f"Found {txt.count(chr(0x2014))} em dash character(s) (U+2014) in {rel_name}; use normal ASCII '-'",
+                )
+            )
+        if rel_name == "README.md":
+            if expected_version and expected_version not in txt:
+                issues.append(
+                    Issue(
+                        15,
+                        "cross-doc-drift",
+                        rel_name,
+                        f"README.md does not reference current projectVersionName '{expected_version}' from gradle.properties",
+                    )
+                )
+            for line in strip_code_for_prose(txt).splitlines():
+                if GBOARD_CLAIM_RE.search(line) and not GBOARD_HEDGE_RE.search(line):
+                    issues.append(
+                        Issue(
+                            15,
+                            "cross-doc-drift",
+                            rel_name,
+                            f"Unhedged Gboard superiority claim in README.md: {line.strip()[:100]}",
+                        )
+                    )
+
+    # 15b. Stale KMP test count detection in active Wiki prose & README.md
+    live_kmp = _count_live_kmp_tests(repo_root)
+    historical_wiki = {"Changelog.md", "Roadmap.md", "Releases.md", "Development-Progress.md", "Testing.md"}
+    gen_block_re = re.compile(
+        r"<!--\s*AKSHAR:GENERATED:START[^>]*-->.*?<!--\s*AKSHAR:GENERATED:END[^>]*-->",
+        re.DOTALL,
+    )
+    if live_kmp is not None:
+        # Check active wiki pages (excluding historical & generated blocks)
+        for fname, txt in sorted(decoded_texts.items()):
+            if fname in historical_wiki or fname in CHROME_FILES:
+                continue
+            hand_prose = gen_block_re.sub("", txt)
+            for line in hand_prose.splitlines():
+                if not re.search(r"(?i)(akshar\s+engine|nepali-linguistics|\bkmp\b|iossimulator|commonTest)", line):
+                    continue
+                if re.search(r"(?i)across\s+KMP,\s*Android", line):
+                    continue
+                for m in STALE_KMP_COUNT_RE.finditer(line):
+                    cited = int(m.group(1))
+                    if cited != live_kmp and cited >= 50:
+                        issues.append(
+                            Issue(
+                                15,
+                                "cross-doc-drift",
+                                fname,
+                                f"Stale KMP test count '{cited}' cited (live commonTest count is {live_kmp}): {line.strip()[:100]}",
+                            )
+                        )
+        readme_path = repo_root / "README.md"
+        if readme_path.is_file():
+            for line in readme_path.read_text(encoding="utf-8").splitlines():
+                if not re.search(r"(?i)(akshar\s+engine|nepali-linguistics|kmp|commonTest)", line):
+                    continue
+                for m in STALE_KMP_COUNT_RE.finditer(line):
+                    cited = int(m.group(1))
+                    if cited != live_kmp and cited >= 50:
+                        issues.append(
+                            Issue(
+                                15,
+                                "cross-doc-drift",
+                                "README.md",
+                                f"Stale KMP test count '{cited}' cited (live commonTest count is {live_kmp}): {line.strip()[:100]}",
+                            )
+                        )
+
+    # 15c. Canonical feature-status.json vs README.md / Features.md / Akshar-Keyboard.md
+    status_file = repo_root / "docs" / "feature-status.json"
+    if status_file.is_file():
+        status_data = load_json(status_file)
+        available_keywords: list[tuple[str, str]] = []
+        for feat in status_data.get("features", []):
+            if feat.get("android_status") == "available_alpha":
+                for kw in feat.get("drift_keywords", []):
+                    available_keywords.append((str(feat["id"]), str(kw)))
+
+        targets: list[tuple[str, str]] = []
+        readme_path = repo_root / "README.md"
+        if readme_path.is_file():
+            targets.append(("README.md", readme_path.read_text(encoding="utf-8")))
+        for wname in ("Features.md", "Akshar-Keyboard.md"):
+            if wname in decoded_texts:
+                targets.append((wname, decoded_texts[wname]))
+
+        for doc_name, txt in targets:
+            in_planned_section = False
+            for raw_line in txt.splitlines():
+                stripped = raw_line.strip()
+                if stripped.startswith("##"):
+                    in_planned_section = bool(re.search(r"(?i)\bplanned\b", stripped))
+                for feat_id, kw in available_keywords:
+                    if kw.lower() not in stripped.lower():
+                        continue
+                    # Flag if marked Planned on the same table row or bullet inside a Planned section
+                    same_line_planned = bool(re.search(r"\|\s*Planned\b", stripped, re.IGNORECASE))
+                    bullet_in_planned = in_planned_section and stripped.startswith(("- ", "* ", "| "))
+                    if same_line_planned or bullet_in_planned:
+                        # Allow explicit "iOS ... Planned" or "stickers" disclaimers when Android is clearly Available
+                        if re.search(r"\bAvailable\b", stripped, re.IGNORECASE):
+                            continue
+                        issues.append(
+                            Issue(
+                                15,
+                                "cross-doc-drift",
+                                doc_name,
+                                f"Feature '{feat_id}' ('{kw}') is 'available_alpha' in docs/feature-status.json but listed as Planned: {stripped[:100]}",
+                            )
+                        )
+
+    # 15d. Website release tag sync against gradle.properties
+    if expected_version:
+        expected_tag = f"v{expected_version}"
+        releases_ts = repo_root / "website" / "src" / "lib" / "releases.ts"
+        if releases_ts.is_file():
+            rel_txt = releases_ts.read_text(encoding="utf-8")
+            if expected_tag not in rel_txt:
+                issues.append(
+                    Issue(
+                        15,
+                        "cross-doc-drift",
+                        "website/src/lib/releases.ts",
+                        f"CURRENT_RELEASE_TAG in website/src/lib/releases.ts does not match '{expected_tag}'",
+                    )
+                )
+        for web_rel in ("website/src/lib/i18n.ts", "website/src/routes/download/+page.svelte"):
+            wp = repo_root / web_rel
+            if not wp.is_file():
+                continue
+            wtxt = wp.read_text(encoding="utf-8")
+            for found_tag in set(STALE_VERSION_RE.findall(wtxt)):
+                if found_tag != expected_tag:
+                    issues.append(
+                        Issue(
+                            15,
+                            "cross-doc-drift",
+                            web_rel,
+                            f"Stale hardcoded release tag '{found_tag}' in {web_rel} (current is '{expected_tag}'; import CURRENT_RELEASE_TAG instead)",
+                        )
+                    )
 
 
 def _build_report(wiki_dir: Path, issues: list[Issue], files_checked: int) -> dict[str, Any]:

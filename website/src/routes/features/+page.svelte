@@ -5,89 +5,154 @@
 <script lang="ts">
 	import NepaliLayoutComparison from '$lib/components/NepaliLayoutComparison.svelte';
 	import NepaliUnicodePhoneticPreview from '$lib/components/NepaliUnicodePhoneticPreview.svelte';
+	import ScreenshotGallery from '$lib/components/ScreenshotGallery.svelte';
 	import { pickText } from '$lib/i18n';
 	import { usePreferences } from '$lib/preferences.svelte';
+	import { CURRENT_RELEASE_TAG } from '$lib/releases';
 
 	const prefs = usePreferences();
 
 	const featureCards = [
 		{
-			badge: 'Layouts',
-			title: 'Traditional Nepali Bakaman (बकमान)',
-			desc: 'Faithful 4-row touch layout and 47-key hardware keyboard mapper aligned with the MPP/LTK Traditional Nepali specification, complete with Danda modifier bar and long-press conjunct popups.'
+			badge: 'Shipped · Layouts',
+			title: 'Traditional Nepali Bakaman (बकमान) & Preeti Mode',
+			desc: 'Faithful 4-row touch layout and 47-key hardware keyboard mapper aligned with the MPP/LTK Traditional Nepali specification, plus dedicated Preeti half-consonant shift mode (nepali_bakaman_preeti) emitting 100% standard Unicode Devanagari.'
 		},
 		{
-			badge: 'Legacy Muscle Memory',
-			title: 'Preeti-Style Half-Consonant Mode',
-			desc: 'Dedicated Preeti half-consonant shift variant (nepali_bakaman_preeti) plus optional visual-order pre-base इ-कार (ि) reordering - while always emitting 100% clean, standard Unicode Devanagari.'
-		},
-		{
-			badge: 'Phonetic AI-Free Local Engine',
-			title: 'Smart Romanized Nepali',
-			desc: 'Hybrid phonetic syllable lattice + lexicon handling informal Nepali chat spellings (chha/cha/xa, hunchha/hunxa, ramro/raamro), English code-switching preservation, and URL/email/@handle bypass.'
-		},
-		{
-			badge: 'Community Requested',
+			badge: 'Shipped · Community Requested',
 			title: 'Direct Nepali Unicode Phonetic (युनिकोड ध्वन्यात्मक)',
-			desc: 'MPP Nepali Unicode Romanized mobile 11-11-8 grid (nepali_unicode_phonetic) with 30 Normal + 30 Shift direct Devanagari keys mapped phonetically to QWERTY - emitting pure NFC Unicode with zero U+25CC.'
+			desc: 'MPP Nepali Unicode Romanized mobile 11-11-8 grid (nepali_unicode_phonetic) with 30 Normal + 30 Shift keys, visual-only dotted circles (zero U+25CC emitted), and visual layout preview cards inside Settings -> Languages & Layouts.'
 		},
 		{
-			badge: 'Beginner Friendly',
-			title: 'Direct Nepali Alphabet & English QWERTY',
-			desc: 'Intuitive Direct Devanagari Alphabet layout for new typists alongside fast English US QWERTY, one-tap globe switching, and dedicated Nepali (०-९) / English (0-9) numeral & symbol pads.'
+			badge: 'Shipped · AKD1 Engine',
+			title: 'Smart Romanized Nepali & Compact AKD1 Lexicon',
+			desc: 'Hybrid phonetic syllable lattice + AKD1 v1 compact binary lexicon (10.12 MB CI JVM heap, 604 ms cold start, O(1) phonetic autocorrect at 0% FAR) handling chat variants (chha/cha/xa, hunxa), vibhakti morphology, and English code-switching.'
 		},
 		{
-			badge: 'Devanagari Engineering',
-			title: 'Unicode Composition & Akshara-Safe Editing',
-			desc: 'NFC canonicalization, accidental double-virama protection, code-point-step Devanagari deletion (backspace strips matras cleanly without wiping whole syllables), and akshara-aware cursor editing.'
+			badge: 'Shipped · Offline CLDR v48',
+			title: 'Offline Nepali Emoji Search (267 Emojis)',
+			desc: 'Search emojis completely offline using Devanagari, Romanized Nepali, or English keywords powered by bundled Unicode CLDR v48 annotations - zero network requests required.'
 		},
 		{
-			badge: 'Linguistic Intelligence',
-			title: 'Offline Word Predictions & Conservative Autocorrect',
-			desc: 'Context-aware Nepali bigram suggestions and confidence-gated autocorrection that never aggressively replaces valid Nepali words. Bakaman stays suggestions-only by default.'
+			badge: 'Shipped · Ergonomics',
+			title: 'Consistent Height + Layout & Sizing Controls',
+			desc: 'Eliminates vertical keyboard jumping when switching across Bakaman, Preeti, Romanized, Unicode Phonetic, Alphabet, and English. Tune Portrait/Landscape height, width, one-handed, floating, and Resize sync under Settings -> Keyboard -> Layout & Sizing.'
 		},
 		{
-			badge: 'Nepali Utilities',
-			title: 'Bikram Sambat & Preeti <-> Unicode Tools',
-			desc: 'Built-in Bikram Sambat (वि.सं.) calendar/date insertion utilities, Nepali formal greeting & administrative snippets, and dedicated Preeti <-> Unicode text conversion tools in the shared core.'
+			badge: 'Shipped · Speed & Control',
+			title: 'Swipe Typing & Smartbar 1-Tap Undo Chip',
+			desc: 'Gesture / swipe typing enabled for English and Romanized Nepali (automatically suppressed on Bakaman, Preeti, Unicode Phonetic, and Alphabet), paired with a 1-tap Smartbar Undo chip and Backspace correction undo.'
 		},
 		{
-			badge: 'Privacy Hardening',
-			title: 'Clipboard Privacy & Sensitive-Field Protection',
-			desc: 'Respects Android EXTRA_IS_SENSITIVE, password/PIN input types, IME_FLAG_NO_PERSONALIZED_LEARNING, and Incognito mode - suppressing learning and sensitive capture.'
+			badge: 'Shipped · Nepali Utilities',
+			title: 'Bikram Sambat, Snippets, Stylish Text & Offline Phrase Lookup',
+			desc: '1-tap Bikram Sambat (वि.सं.) date picker, categorized Nepali Quick Snippets, Preeti <-> Unicode tools, Stylish English text converter (with Devanagari pass-through guard), and 146-phrase offline Nepali-English translation.'
 		},
 		{
-			badge: 'Full Edition (Optional)',
-			title: 'Voice Typing & Handwriting Recognition',
-			desc: 'Voice typing (ne-NP & en via system SpeechRecognizer) is isolated to Full Edition and runs only on explicit mic tap. Offline handwriting canvas and optional digital ink remain strictly opt-in.'
+			badge: 'Shipped · Privacy Controls',
+			title: 'Sensitive-Field Guards & Clear Learned Typing Data',
+			desc: 'Respects Android EXTRA_IS_SENSITIVE, password/PIN fields, IME_FLAG_NO_PERSONALIZED_LEARNING, and Incognito mode - plus one-tap reset via Settings -> Typing -> Dictionary -> Clear learned typing data.'
+		},
+		{
+			badge: 'Shipped · Optional Input',
+			title: 'Offline Handwriting & Opt-In Voice Typing',
+			desc: '100% offline pure-Kotlin handwriting canvas across editions; voice typing (ne-NP & en via system SpeechRecognizer) is isolated to Full Edition, disabled by default, and activates strictly on explicit mic tap.'
+		}
+	];
+
+	const availabilityRows = [
+		{
+			feature: 'Traditional Bakaman, Preeti mode, Unicode Phonetic, Romanized, Alphabet, English US',
+			status: 'Shipped',
+			badge: 'badge-forest',
+			details: `Available now in ${CURRENT_RELEASE_TAG} (Strict Offline & Full)`
+		},
+		{
+			feature: 'Compact AKD1 v1 binary lexicon, conservative autocorrect & personal dictionary',
+			status: 'Shipped',
+			badge: 'badge-forest',
+			details: '10.12 MB CI JVM heap, 604 ms cold start, 0% FAR on seed suite'
+		},
+		{
+			feature: 'Offline Nepali Emoji Search (Unicode CLDR v48 keywords)',
+			status: 'Shipped',
+			badge: 'badge-forest',
+			details: '267 emojis searchable offline in Devanagari, Romanized, and English'
+		},
+		{
+			feature: 'Consistent keyboard height & Settings -> Keyboard -> Layout & Sizing',
+			status: 'Shipped',
+			badge: 'badge-forest',
+			details: 'Portrait/Landscape height & width sliders, Resize sync, Floating, One-handed'
+		},
+		{
+			feature: 'Swipe typing (English & Romanized), 1-tap Undo chip, Stylish text, Offline phrase lookup',
+			status: 'Shipped',
+			badge: 'badge-forest',
+			details: 'Strict-offline safe with Devanagari pass-through & password/Incognito guards'
+		},
+		{
+			feature: 'Clear learned typing data (Settings -> Typing -> Dictionary)',
+			status: 'Shipped',
+			badge: 'badge-forest',
+			details: 'One-tap wipe of local learned usage and personal suggestion recency'
+		},
+		{
+			feature: 'Bikram Sambat date utility, Nepali Quick Snippets & Preeti <-> Unicode tools',
+			status: 'Shipped',
+			badge: 'badge-forest',
+			details: 'Built into the Nepali Utilities keyboard panel - 100% offline'
+		},
+		{
+			feature: 'Offline Nepali cultural stickers & Devanagari text-to-sticker creator',
+			status: 'Planned',
+			badge: 'badge-amber',
+			details: 'Openly licensed artwork + SIL OFL-1.1 Devanagari fonts (Phase 4)'
+		},
+		{
+			feature: 'Ad-free GIF search provider (opt-in Full Edition only)',
+			status: 'Planned',
+			badge: 'badge-amber',
+			details: 'Strictly isolated from Strict Offline Edition (Phase 4)'
+		},
+		{
+			feature: 'Native iOS keyboard extension & companion app',
+			status: 'Deferred',
+			badge: '',
+			details: '0% active focus until Android daily-driver v1.0 maturity (KMP core preserved)'
 		}
 	];
 
 	const editionRows = [
 		{
-			capability: 'android.permission.INTERNET',
-			offline: 'Absent (CI-verified)',
-			full: 'Declared for optional connected tools'
+			capability: 'android.permission.INTERNET & RECORD_AUDIO',
+			offline: 'Absent (CI-verified in merged manifest)',
+			full: 'Declared for optional user-tap connected tools'
 		},
 		{
-			capability: 'Bakaman, Preeti mode, Romanized, Unicode Phonetic, Alphabet, English US',
+			capability: 'All 6 Layouts (Bakaman, Preeti, Romanized, Unicode Phonetic, Alphabet, English US)',
 			offline: '100% Included Offline',
 			full: '100% Included Offline'
 		},
 		{
-			capability: 'Devanagari Composition, Predictions, Autocorrect, Personal Dictionary',
+			capability: 'AKD1 Binary Lexicon, Predictions, Autocorrect, Swipe Typing & 1-Tap Undo Chip',
 			offline: '100% Included Offline',
 			full: '100% Included Offline'
 		},
 		{
-			capability: 'Bikram Sambat, Preeti <-> Unicode, Clipboard Privacy, Snygg Themes',
+			capability: 'Offline CLDR Nepali Emoji Search, Stylish Text & 146-Phrase Nepali-English Lookup',
+			offline: '100% Included Offline',
+			full: '100% Included Offline'
+		},
+		{
+			capability: 'Consistent Height, Layout & Sizing Controls, Clear Learned Typing Data, Bikram Sambat & Snippets',
 			offline: '100% Included Offline',
 			full: '100% Included Offline'
 		},
 		{
 			capability: 'Offline Handwriting Canvas',
-			offline: 'Open / on-device only (zero proprietary SDK)',
-			full: 'Included + optional on-device digital ink model download'
+			offline: 'Pure on-device Kotlin canvas (zero proprietary SDK)',
+			full: 'Included + optional on-device digital ink module'
 		},
 		{
 			capability: 'Voice Typing (ne-NP / en via Android SpeechRecognizer)',
@@ -114,7 +179,11 @@
 <section class="page-header">
 	<div class="container">
 		<span class="eyebrow">
-			{pickText(prefs.locale, 'Capabilities, Layouts & Editions', 'सुविधा, लेआउट र संस्करणहरू')}
+			{pickText(
+				prefs.locale,
+				`Capabilities, Screenshots & Editions · ${CURRENT_RELEASE_TAG}`,
+				`सुविधा, वास्तविक स्क्रिनसट र संस्करणहरू · ${CURRENT_RELEASE_TAG}`
+			)}
 		</span>
 		<h1>
 			{pickText(prefs.locale, 'Designed for real Nepali typing', 'वास्तविक नेपाली टाइपिङका लागि निर्मित')}
@@ -122,7 +191,7 @@
 		<p class="lead">
 			{pickText(
 				prefs.locale,
-				'From Traditional Bakaman and Preeti journalists to Direct Unicode Phonetic and smart bilingual Romanized Nepali messaging, Akshar treats Devanagari as a first-class script - not an afterthought.',
+				'From Traditional Bakaman and Preeti journalists to Direct Unicode Phonetic and smart bilingual Romanized Nepali messaging, Akshar treats Devanagari as a first-class script - backed by real Android builds you can verify today.',
 				'परम्परागत बकमान र प्रीति प्रयोगकर्तादेखि प्रत्यक्ष युनिकोड ध्वन्यात्मक र स्मार्ट रोमनाइज्ड नेपाली सन्देशसम्म, अक्षरले देवनागरीलाई प्रथम श्रेणीको लिपिका रूपमा निर्माण गरेको छ।'
 			)}
 		</p>
@@ -130,6 +199,8 @@
 </section>
 
 <section class="container stack-lg">
+	<ScreenshotGallery />
+
 	<NepaliLayoutComparison showTryLinks={true} />
 
 	<div id="unicode-phonetic-preview" class="stack-md">
@@ -138,12 +209,12 @@
 
 	<div class="stack-md">
 		<div>
-			<h2>{pickText(prefs.locale, 'Core Capabilities', 'मुख्य क्षमताहरू')}</h2>
+			<h2>{pickText(prefs.locale, 'Shipped Capabilities', 'उपलब्ध मुख्य क्षमताहरू')}</h2>
 			<p>
 				{pickText(
 					prefs.locale,
-					'Every layout shares Akshar offline Devanagari composition, deletion, and privacy guarantees.',
-					'हरेक लेआउटले अक्षरको अफलाइन देवनागरी संयोजन, मेटाउने प्रणाली र गोपनीयता सुरक्षा साझा गर्छन्।'
+					`Everything below is shipped and verifiable in ${CURRENT_RELEASE_TAG} across Akshar offline Devanagari composition, layout ergonomics, and privacy controls.`,
+					`तल उल्लेखित सबै सुविधाहरू ${CURRENT_RELEASE_TAG} मा उपलब्ध छन् र अफलाइन देवनागरी संयोजन तथा गोपनीयता सुरक्षासहित काम गर्छन्।`
 				)}
 			</p>
 		</div>
@@ -151,11 +222,51 @@
 		<div class="grid-3">
 			{#each featureCards as card (card.title)}
 				<article class="card stack-sm">
-					<span class="badge badge-crimson" style="align-self: flex-start;">{card.badge}</span>
+					<span class="badge badge-forest" style="align-self: flex-start;">{card.badge}</span>
 					<h3>{card.title}</h3>
 					<p style="margin: 0; font-size: 0.93rem;">{card.desc}</p>
 				</article>
 			{/each}
+		</div>
+	</div>
+
+	<div class="stack-md">
+		<div>
+			<h2>
+				{pickText(
+					prefs.locale,
+					'Honest Feature Availability: Shipped vs. Planned',
+					'इमान्दार सुविधा स्थिति: उपलब्ध बनाम योजनाबद्ध'
+				)}
+			</h2>
+			<p>
+				{pickText(
+					prefs.locale,
+					'We clearly distinguish capabilities shipped in current Android builds from features still on the roadmap.',
+					'हामी हालको एन्ड्रोइड बिल्डमा उपलब्ध भइसकेका सुविधा र अझै योजनामा रहेका सुविधालाई स्पष्ट रूपमा अलग देखाउँछौं।'
+				)}
+			</p>
+		</div>
+
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr>
+						<th>{pickText(prefs.locale, 'Feature', 'सुविधा')}</th>
+						<th>{pickText(prefs.locale, 'Status', 'स्थिति')}</th>
+						<th>{pickText(prefs.locale, 'Details', 'विवरण')}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each availabilityRows as row (row.feature)}
+						<tr>
+							<td><strong>{row.feature}</strong></td>
+							<td><span class={`badge ${row.badge}`}>{row.status}</span></td>
+							<td>{row.details}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
 		</div>
 	</div>
 
@@ -201,7 +312,7 @@
 
 	<div class="row-wrap">
 		<a href="/download" class="btn btn-primary">
-			{pickText(prefs.locale, 'Download Alpha APKs', 'अल्फा APK डाउनलोड गर्नुहोस्')}
+			{pickText(prefs.locale, `Download ${CURRENT_RELEASE_TAG} APKs`, `${CURRENT_RELEASE_TAG} APK डाउनलोड गर्नुहोस्`)}
 		</a>
 		<a href="/playground" class="btn btn-secondary">
 			{pickText(prefs.locale, 'Open Interactive Playground', 'प्रत्यक्ष प्रयोगशाला खोल्नुहोस्')}

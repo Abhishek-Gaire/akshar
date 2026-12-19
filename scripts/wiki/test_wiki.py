@@ -617,6 +617,36 @@ class TestValidateWiki(unittest.TestCase):
         self.assertFalse(report["ok"])
         self.assertTrue(any(e["check_id"] == 14 and e["file"] == "Features.md" for e in report["errors"]))
 
+    def test_catches_stale_kmp_test_count_and_feature_status_drift(self) -> None:
+        eng = self.gen_wiki / "Akshar-Engine.md"
+        eng.write_text(
+            eng.read_text(encoding="utf-8")
+            + "\nAkshar Engine runs 104 unit tests on iOS simulator.\n",
+            encoding="utf-8",
+        )
+        feat = self.gen_wiki / "Features.md"
+        feat.write_text(
+            feat.read_text(encoding="utf-8")
+            + "\n| **Nepali Emoji Search** | Planned | Phase 4 |\n",
+            encoding="utf-8",
+        )
+        report = self._run_validate()
+        self.assertFalse(report["ok"])
+        c15 = [e for e in report["errors"] if e["check_id"] == 15]
+        self.assertTrue(any(e["file"] == "Akshar-Engine.md" and "104" in e["message"] for e in c15))
+        self.assertTrue(any(e["file"] == "Features.md" and "nepali_emoji_search" in e["message"] for e in c15))
+
+    def test_catches_broken_raw_github_screenshot_link(self) -> None:
+        home = self.gen_wiki / "Home.md"
+        home.write_text(
+            home.read_text(encoding="utf-8")
+            + "\n![Missing](https://raw.githubusercontent.com/Rajsitaula/akshar/main/docs/assets/screenshots/nonexistent.png)\n",
+            encoding="utf-8",
+        )
+        report = self._run_validate()
+        self.assertFalse(report["ok"])
+        self.assertTrue(any(e["check_id"] == 5 and "nonexistent.png" in e["message"] for e in report["errors"]))
+
 
 class TestPublishScript(unittest.TestCase):
     def setUp(self) -> None:
