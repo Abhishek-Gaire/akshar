@@ -55,6 +55,7 @@ Akshar treats Nepali typography as a first-class engineering discipline. Unlike 
 ## Switching Layouts: Flag Language Switch, Visual Previews & Spacebar UX
 
 - **Smartbar Flag Switch & Wider Spacebar:** Tap the Flag button (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵य`, `🇳🇵अ`, `🇺🇸`) on the right of the Smartbar (next to the Voice Input mic) to cycle layouts, long-press it for the Akshar Subtype Picker (with a direct **Manage / Add layouts** shortcut), or **long-press the wider Spacebar** to open the Android System Keyboard Picker.
+- **Dedicated ZWJ / ZWNJ Button (Direct Devanagari Layouts):** All four direct Devanagari layouts (`nepali_bakaman`, `nepali_bakaman_preeti`, `nepali_unicode_phonetic`, and `nepali_alphabet`) include a dedicated joiner/disjoiner key immediately to the left of Enter: tap `▸|◂` for Zero-Width Joiner (ZWJ `U+200D`, e.g., `गर्‍यो`), and long-press or Shift (`◂|▸`) for Zero-Width Non-Joiner (ZWNJ `U+200C`, e.g., `क्‌ष`). English QWERTY and Nepali - Romanized keep their standard bottom row without this key.
 - To browse visual key previews and toggle layouts on or off (including `Nepali - Unicode Phonetic`), open **Settings → Languages & Layouts**. Switching between any enabled layouts keeps keyboard height completely consistent with zero vertical jump.
 
 ---

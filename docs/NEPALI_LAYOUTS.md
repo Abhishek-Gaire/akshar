@@ -132,7 +132,7 @@ Akshar solves this with an **11-column, 4-row Mobile Bakaman Layout** (`11 + 11 
 
 1. **Zero Home-Row Drift:** All 11 keys of the desktop home row (`ब क म ा न ज व प ि स ु`) remain in **exact 1-to-1 column order**.
 2. **Direct Reach for Retroflexes & Nasals:** `ट ठ ड ढ ण घ छ ञ` stay on a dedicated 4th top row (aligned to their desktop `` ` 1..0 `` column order), and `ङ` is promoted to single-tap reach on Row 3.
-3. **Single-Tap Structural Primitives:** `्` (halanta), `े` (ekar), `ु` (ukar), and `।` (danda) are all single-tap without Shift or symbol-page switching.
+3. **Single-Tap Structural Primitives:** `्` (halanta), `े` (ekar), `ु` (ukar), `।` (danda), and a dedicated **ZWJ/ZWNJ joiner button** (`▸|◂` tap for ZWJ `U+200D`, long-press or Shift `◂|▸` for ZWNJ `U+200C`) immediately to the left of Enter on all direct Devanagari layouts (Bakaman, Preeti Half-Shift, Unicode Phonetic, and Nepali Alphabet; omitted on English QWERTY and Romanized Nepali) are all reachable without symbol-page switching.
 4. **Rich Long-Press Popups with Visual Hints:** `ै, ू, ी, ो, ौ, ृ, र्, ्र, ँ, ं, ः, ॥, ZWJ, ZWNJ`, independent vowels `ओ`/`औ`, `रु`/`रू`, eyelash-ra `र्‍`/`ऱ्`, `ऽ`, `श्र`, and Nepali/ASCII numerals `१–०`/`1–0` are reachable via top-right corner hints on their natural parent keys.
 5. **Zero-Friction Migration Toggles:** Typists migrating from desktop MPP, Preeti, or Hamro Keyboard can customize top-row polarity, shift-layer half-consonants, and optional Preeti-order `ि` reordering.
 
@@ -145,7 +145,7 @@ Row 0 (11): [ ञ ] [ ज्ञ ] [ ई ] [ घ ] [ द्ध ] [ छ ] [ ट ] 
 Row 1 (11): [ त्र ] [ ध ] [ भ ] [ च ] [ त ] [ थ ] [ ग ] [ ष ] [ य ] [ उ ] [ े ]
 Row 2 (11): [ ब ] [ क ] [ म ] [ ा ] [ न ] [ ज ] [ व ] [ प ] [ ि ] [ स ] [ ु ]
 Row 3 (11): [ ⇧ ] [ श ] [ ह ] [ अ ] [ ख ] [ द ] [ ल ] [ ङ ] [ ् ] [ र ] [ ⌫ ]
-Action Row: [ ?१२३ ] [ , ] [ 🌐 ] [ 😊 ] [      नेपाली · बकमान      ] [ । ] [ ↵ ]
+Action Row: [ ?१२३ ] [ , ] [      नेपाली · बकमान      ] [ । ] [ ▸|◂ ] [ ↵ ]
 ```
 
 #### Shifted Layer - Default `mpp_conjuncts` Mode
@@ -155,7 +155,7 @@ Row 0 (11): [ ॥ ] [ १ ] [ २ ] [ ३ ] [ ४ ] [ ५ ] [ ६ ] [ ७ ] [ �
 Row 1 (11): [ त्त ] [ ड्ढ ] [ ऐ ] [ द्व ] [ ट्ट ] [ ठ्ठ ] [ ऊ ] [ क्ष ] [ इ ] [ ए ] [ ै ]
 Row 2 (11): [ आ ] [ ङ्क ] [ ङ्ग ] [ ँ ] [ द्द ] [ झ ] [ ो ] [ फ ] [ ी ] [ ट्ठ ] [ ू ]
 Row 3 (11): [ ⇪ ] [ क्क ] [ ह्म ] [ ऋ ] [ ॐ ] [ ौ ] [ द्य ] [ ृ ] [ ं ] [ र् ] [ ⌫ ]
-Action Row: [ ?१२३ ] [ , ] [ 🌐 ] [ 😊 ] [      नेपाली · बकमान      ] [ । ] [ ↵ ]
+Action Row: [ ?१२३ ] [ , ] [      नेपाली · बकमान      ] [ । ] [ ▸|◂ ] [ ↵ ]
 ```
 
 *(When `shift_layer_mode = preeti_half_consonants` is enabled, the 11 shifted keys on `ध च त थ क म न स श ह ल` emit `ध् च् त् थ् क् म् न् स् श् ह् ल्` instead of `ड्ढ द्व ट्ट ठ्ठ ङ्क ङ्ग द्द ट्ठ क्क ह्म द्य`, matching `nepali_traditional.kmn` and Hamro Keyboard muscle memory.)*

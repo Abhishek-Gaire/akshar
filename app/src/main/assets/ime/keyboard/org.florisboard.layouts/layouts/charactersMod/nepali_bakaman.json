@@ -14,6 +14,22 @@
     { "code": -212, "label": "ime_ui_mode_media", "type": "system_gui" },
     { "code":   32, "label": "space" },
     { "code": 2404, "label": "।", "groupId": 2 },
+    { "$": "case_selector",
+      "lower": {
+        "code": 8205,
+        "label": "▸|◂",
+        "popup": {
+          "main": { "code": 8204, "label": "◂|▸" }
+        }
+      },
+      "upper": {
+        "code": 8204,
+        "label": "◂|▸",
+        "popup": {
+          "main": { "code": 8205, "label": "▸|◂" }
+        }
+      }
+    },
     { "code":   10, "label": "enter", "groupId": 3, "type": "enter_editing" }
   ]
 ]

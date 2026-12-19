@@ -361,13 +361,16 @@ private fun TextKeyButton(
     val size = remember(key, desiredKey) {
         key.visibleBounds.size.toDpSize()
     }
-    val languageSwitchA11y = if (key.computedData.code == KeyCode.LANGUAGE_SWITCH) {
-        stringRes(
+    val isNepaliJoinerKey = key.computedData.code == KeyCode.ZERO_WIDTH_JOINER ||
+        (key.computedData.code == KeyCode.HALF_SPACE && key.computedData.label != "half_space")
+    val customKeyA11y = when {
+        key.computedData.code == KeyCode.LANGUAGE_SWITCH -> stringRes(
             R.string.akshar__a11y__language_switch,
             "layout" to AksharSubtypeDisplay.accessibilityLabel(evaluator.subtype),
         )
-    } else {
-        null
+        key.computedData.code == KeyCode.ZERO_WIDTH_JOINER -> stringRes(R.string.akshar__a11y__zwj)
+        isNepaliJoinerKey -> stringRes(R.string.akshar__a11y__zwnj)
+        else -> null
     }
     SnyggBox(
         FlorisImeUi.Key.elementName,
@@ -376,9 +379,9 @@ private fun TextKeyButton(
         modifier = Modifier
             .requiredSize(size)
             .absoluteOffset { key.visibleBounds.topLeft.toIntOffset() },
-        clickAndSemanticsModifier = if (languageSwitchA11y != null) {
+        clickAndSemanticsModifier = if (customKeyA11y != null) {
             Modifier.semantics(mergeDescendants = true) {
-                contentDescription = languageSwitchA11y
+                contentDescription = customKeyA11y
                 role = Role.Button
             }
         } else {
@@ -397,8 +400,9 @@ private fun TextKeyButton(
                     SpaceBarMode.SPACE_BAR_KEY -> customLabel = "␣"
                 }
             }
-            if (key.computedData.code == KeyCode.LANGUAGE_SWITCH) {
+            if (key.computedData.code == KeyCode.LANGUAGE_SWITCH || isNepaliJoinerKey) {
                 val badgeFontSize = when {
+                    isNepaliJoinerKey -> 15.sp
                     customLabel.contains("\u2192") -> 11.sp
                     customLabel.length > 4 -> 13.sp
                     else -> 18.sp

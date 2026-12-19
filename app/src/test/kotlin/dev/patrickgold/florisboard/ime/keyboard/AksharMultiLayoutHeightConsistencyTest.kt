@@ -22,6 +22,7 @@ import dev.patrickgold.florisboard.ime.core.AksharSubtypeDisplay
 import dev.patrickgold.florisboard.ime.core.DisplayLanguageNamesIn
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.editor.FlorisEditorInfo
+import dev.patrickgold.florisboard.ime.input.InputShiftState
 import dev.patrickgold.florisboard.ime.text.key.KeyCode
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKey
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
@@ -32,10 +33,12 @@ import dev.patrickgold.florisboard.ime.window.ImeWindowConstraints
 import dev.patrickgold.florisboard.ime.window.ImeWindowMode
 import dev.patrickgold.florisboard.ime.window.ImeWindowSpec
 import dev.patrickgold.florisboard.lib.io.loadJsonAsset
+import org.akshar.linguistics.DevanagariUnicodeComposer as CoreDevanagariComposer
 import java.io.File
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -123,6 +126,7 @@ class AksharMultiLayoutHeightConsistencyTest {
         fixture: LayoutFixture,
         numberRowEnabled: Boolean,
         showEmojiUtilityKey: Boolean = false,
+        shiftState: InputShiftState = InputShiftState.UNSHIFTED,
     ): TextKeyboard {
         val mainArrangement = loadArrangement("characters", fixture.id)
         val modArrangement = loadArrangement("charactersMod", fixture.modifierId)
@@ -166,9 +170,13 @@ class AksharMultiLayoutHeightConsistencyTest {
             keyboard = keyboard,
             subtype = fixture.subtype,
             showEmojiUtilityKey = showEmojiUtilityKey,
+            shiftState = shiftState,
         )
         for (key in keyboard.keys()) {
             key.compute(evaluator)
+            if (key.computedData.code == KeyCode.ZERO_WIDTH_JOINER || key.computedData.code == KeyCode.HALF_SPACE) {
+                key.computeLabelsAndDrawables(evaluator)
+            }
         }
         return keyboard
     }
@@ -177,11 +185,14 @@ class AksharMultiLayoutHeightConsistencyTest {
         override val keyboard: Keyboard,
         override val subtype: Subtype,
         private val showEmojiUtilityKey: Boolean = false,
+        shiftState: InputShiftState = InputShiftState.UNSHIFTED,
     ) : ComputingEvaluator {
         override val version: Int = 1
         override val editorInfo: FlorisEditorInfo
             get() = error("editorInfo must not be accessed during pure-JVM layout geometry tests")
-        override val state: KeyboardState = KeyboardState.new()
+        override val state: KeyboardState = KeyboardState.new().apply {
+            inputShiftState = shiftState
+        }
 
         override fun context(): Context? = null
         override fun displayLanguageNamesIn(): DisplayLanguageNamesIn = DisplayLanguageNamesIn.NATIVE_LOCALE
@@ -374,10 +385,95 @@ class AksharMultiLayoutHeightConsistencyTest {
             val spaceKey = bottomRow.firstOrNull { it.computedData.code == KeyCode.SPACE }
             assertTrue(spaceKey != null, "Expected a Spacebar key in ${fixture.id}")
             val spaceWidthFraction = spaceKey!!.touchBounds.width / keyboardWidthPx
+            val minExpectedSpace = if (fixture.id == "qwerty" || fixture.id == "nepali_romanized") 0.45f else 0.35f
             assertTrue(
-                spaceWidthFraction >= 0.45f,
-                "Expected wider Spacebar (>=45% width) in ${fixture.id} after moving language_switch to Smartbar, got ${spaceWidthFraction * 100}%",
+                spaceWidthFraction >= minExpectedSpace,
+                "Expected Spacebar >= ${minExpectedSpace * 100}% width in ${fixture.id}, got ${spaceWidthFraction * 100}%",
             )
         }
+    }
+
+    @Test
+    fun `direct Devanagari layouts place ZWJ-ZWNJ key left of Enter while English and Romanized omit it`() {
+        val directDevanagariIds = setOf(
+            "nepali_bakaman",
+            "nepali_bakaman_preeti",
+            "nepali_unicode_phonetic",
+            "nepali_alphabet",
+        )
+        val excludedIds = setOf("qwerty", "nepali_romanized")
+
+        for (fixture in allSixLayouts) {
+            val normalKeyboard = buildMergedKeyboard(fixture, numberRowEnabled = false)
+            val normalBottom = normalKeyboard.arrangement.last().filter { it.isVisible }
+            val enterIndex = normalBottom.indexOfLast { it.computedData.code == KeyCode.ENTER }
+            assertTrue(enterIndex > 0, "Expected Enter key at end of bottom row for ${fixture.id}")
+
+            if (fixture.id in directDevanagariIds) {
+                val joinerKey = normalBottom[enterIndex - 1]
+                assertEquals(
+                    KeyCode.ZERO_WIDTH_JOINER,
+                    joinerKey.computedData.code,
+                    "Expected ZWJ (8205) immediately left of Enter in ${fixture.id}",
+                )
+                assertEquals("▸|◂", joinerKey.label, "Expected ZWJ display label in ${fixture.id}")
+                assertEquals("\u200D", joinerKey.computedData.asString(isForDisplay = false))
+                assertEquals(
+                    KeyCode.HALF_SPACE,
+                    joinerKey.computedPopups.main?.code,
+                    "Expected ZWNJ (8204) main long-press popup on ZWJ key in ${fixture.id}",
+                )
+                assertEquals("◂|▸", joinerKey.hintedLabel, "Expected ZWNJ corner hint on ZWJ key in ${fixture.id}")
+                assertEquals("\u200C", joinerKey.computedPopups.main?.asString(isForDisplay = false))
+
+                // Verify Danda (।) remains preserved right next to Spacebar
+                assertTrue(
+                    normalBottom.any { it.computedData.code == 2404 },
+                    "Expected Nepali Danda (।) preserved on bottom row in ${fixture.id}",
+                )
+
+                // Verify Shift flips key to ZWNJ (8204) with ZWJ (8205) popup/hint
+                val shiftedKeyboard = buildMergedKeyboard(
+                    fixture,
+                    numberRowEnabled = false,
+                    shiftState = InputShiftState.SHIFTED_MANUAL,
+                )
+                val shiftedBottom = shiftedKeyboard.arrangement.last().filter { it.isVisible }
+                val shiftedEnterIdx = shiftedBottom.indexOfLast { it.computedData.code == KeyCode.ENTER }
+                val shiftedJoinerKey = shiftedBottom[shiftedEnterIdx - 1]
+                assertEquals(
+                    KeyCode.HALF_SPACE,
+                    shiftedJoinerKey.computedData.code,
+                    "Expected shifted key left of Enter to be ZWNJ (8204) in ${fixture.id}",
+                )
+                assertEquals("◂|▸", shiftedJoinerKey.label, "Expected ZWNJ display label when shifted in ${fixture.id}")
+                assertEquals("\u200C", shiftedJoinerKey.computedData.asString(isForDisplay = false))
+                assertEquals(
+                    KeyCode.ZERO_WIDTH_JOINER,
+                    shiftedJoinerKey.computedPopups.main?.code,
+                    "Expected ZWJ (8205) popup on shifted ZWNJ key in ${fixture.id}",
+                )
+                assertEquals("▸|◂", shiftedJoinerKey.hintedLabel)
+            } else {
+                assertTrue(fixture.id in excludedIds, "Unexpected layout fixture: ${fixture.id}")
+                assertFalse(
+                    normalBottom.any {
+                        it.computedData.code == KeyCode.ZERO_WIDTH_JOINER || it.computedData.code == KeyCode.HALF_SPACE
+                    },
+                    "Layout ${fixture.id} must NOT contain ZWJ/ZWNJ on bottom row",
+                )
+            }
+        }
+
+        // Verify composer handles ZWJ (eyelash-ra गर्‍यो) and ZWNJ (explicit halanta क्‌ष) cleanly
+        val zwjAction = CoreDevanagariComposer.compose("गर्", "\u200D", preetiIkarReorder = false)
+        assertEquals(0, zwjAction.deleteCharsBeforeCursor)
+        assertEquals("\u200D", zwjAction.insertText)
+        assertEquals("गर्\u200Dयो", "गर्" + zwjAction.insertText + "यो")
+
+        val zwnjAction = CoreDevanagariComposer.compose("क्", "\u200C", preetiIkarReorder = false)
+        assertEquals(0, zwnjAction.deleteCharsBeforeCursor)
+        assertEquals("\u200C", zwnjAction.insertText)
+        assertEquals("क्\u200Cष", "क्" + zwnjAction.insertText + "ष")
     }
 }

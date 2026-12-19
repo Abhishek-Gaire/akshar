@@ -141,6 +141,7 @@ object KeyCode {
 
     const val KESHIDA =                     1600
     const val HALF_SPACE =                  8204
+    const val ZERO_WIDTH_JOINER =           8205
 
     const val CJK_SPACE =                  12288
 }
