@@ -138,7 +138,7 @@ jobs:
       - name: Verify Akshar Benchmark seed datasets, leakage checks & unit tests
         run: |
           python3 benchmarks/tools/check_leakage.py
-          python3 -B -m unittest -v benchmarks/tools/test_benchmark.py
+          python3 -B -m unittest discover -v -s benchmarks/tools -p 'test_*.py'
 
       - name: Verify Akshar Wiki generation, 14 quality checks & unit tests
         run: |
@@ -204,6 +204,7 @@ jobs:
         run: ./gradlew :core:nepali-linguistics:jvmTest :lib:kotlin:test
 
       - name: Run Akshar Engine Offline JVM Benchmark & Generate Report
+        id: benchmark
         run: |
           mkdir -p build/benchmark
           ENGINE_VER="$(awk -F= '/^projectVersionName=/{print $2}' gradle.properties)"
@@ -244,27 +245,16 @@ jobs:
               "heap_mb": hw.get("memory_rss_mb"),
           }
           print("::notice title=Akshar Engine Benchmark Summary::" + json.dumps(summary, sort_keys=True))
-          # Non-regression quality gates (Issue #29) anchored to verified Wave 1 metrics
-          gates = [
-              ("romanized_words.top1", summary["rw_top1"] >= 0.98, f"{summary['rw_top1']:.4f} < 0.98"),
-              ("romanized_words.top3", summary["rw_top3"] >= 0.99, f"{summary['rw_top3']:.4f} < 0.99"),
-              ("romanized_words.english_preservation", summary["rw_eng_pres"] >= 0.99, f"{summary['rw_eng_pres']:.4f} < 0.99"),
-              ("romanized_sentences.top1", summary["rs_top1"] >= 0.80, f"{summary['rs_top1']:.4f} < 0.80"),
-              ("romanized_sentences.wer", summary["rs_wer"] <= 0.05, f"{summary['rs_wer']:.4f} > 0.05"),
-              ("spelling_correction.top1", summary["sc_top1"] >= 0.85, f"{summary['sc_top1']:.4f} < 0.85"),
-              ("spelling_correction.far", summary["sc_far"] == 0.0, f"{summary['sc_far']:.4f} != 0.0"),
-              ("unicode_composition.exact", summary["uc_exact"] == 1.0, f"{summary['uc_exact']:.4f} != 1.0"),
-              ("romanized_words.p95_ms", summary["rw_p95_ms"] <= 5.0, f"{summary['rw_p95_ms']:.3f} ms > 5.0 ms"),
-          ]
-          failed_gates = [(name, msg) for name, ok, msg in gates if not ok]
-          if failed_gates:
-              for name, msg in failed_gates:
-                  print(f"::error title=Benchmark Regression Gate Failed ({name})::{msg}")
-              raise SystemExit(1)
-          print(f"All {len(gates)} Akshar Engine benchmark non-regression gates PASSED.")
           PY
 
+      - name: Compare seed metrics with the pinned benchmark
+        shell: bash
+        run: |
+          python3 benchmarks/tools/check_regression.py build/benchmark/report.json |
+            tee build/benchmark/changes.md "$GITHUB_STEP_SUMMARY"
+
       - name: Upload Akshar Engine Benchmark Report
+        if: ${{ !cancelled() && steps.benchmark.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           retention-days: 14

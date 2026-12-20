@@ -17,6 +17,7 @@ Reproducible, dependency-free (Python 3 stdlib) evaluation harness, curated seed
 ```text
 benchmarks/
 ├── README.md                              # Operational usage guide (this file)
+├── ci_baseline.json                       # Reference run and CI limits for the frozen seed
 ├── datasets/                              # Evaluation-only CC0-1.0 datasets (NEVER mix with training data)
 │   ├── MANIFEST.json                      # Version 0.1.0-seed metadata, SHA-256 digests & expanded_suites index
 │   ├── romanized_words.jsonl              # 120 single-token Romanized Nepali & English preservation cases (frozen)
@@ -38,7 +39,9 @@ benchmarks/
     ├── metrics.py                         # Levenshtein, CER, WER, Top-k, FAR, English preservation, percentiles
     ├── check_leakage.py                   # Schema, NFC, duplicate, manifest SHA-256 & training-pair leakage checks
     ├── evaluate.py                        # Deterministic JSON / Markdown evaluator (emits NOT_MEASURED honestly)
-    └── test_benchmark.py                  # Full unittest suite
+    ├── check_regression.py                # Compare the seed report with the pinned run
+    ├── test_benchmark.py                  # Evaluator, integrity and metric tests
+    └── test_regression.py                 # CI pass and failure cases
 ```
 
 ---
@@ -121,8 +124,36 @@ Any hardware, memory, battery, dictionary-size, cold-start, or contextual next-w
 ### 3. Run Tooling Unit Tests
 
 ```bash
-python3 -B -m unittest -v benchmarks/tools/test_benchmark.py
+python3 -B -m unittest discover -v -s benchmarks/tools -p 'test_*.py'
 ```
+
+---
+
+## Compare a pull request with the seed baseline
+
+When CI runs the Android job, the offline JVM engine evaluates all 215 seed items.
+Open the **Akshar benchmark changes**
+table in the run summary or download `changes.md` from the `akshar-engine-benchmark-report` artifact.
+Run the comparison from the repository root using the artifact's `report.json`.
+
+```bash
+python3 benchmarks/tools/check_regression.py path/to/report.json
+```
+
+The [baseline](ci_baseline.json) records measurements from [run 50515153804](https://github.com/Rajsitaula/akshar/actions/runs/50515153804).
+Each key is a path under `results` in the evaluator output. The change is current minus baseline,
+in percentage points for rates and milliseconds for timings. A lower false autocorrection rate (FAR),
+word error rate or latency is better. A higher accuracy is better.
+
+Only an explicit `min` or `max` can fail a measured result. For example, a drop in word Top-1
+from 99.17% to 98.33% is visible but still passes the 98% minimum. The existing 5 ms word p95
+ceiling still applies. A timing change from the baseline alone cannot fail the check.
+The command exits 1 when a limit is breached and 2 for incomplete or incompatible input.
+Use the regular evaluator for partial runs and the expanded suite.
+
+To refresh the baseline, use a reviewed run on the same frozen seed. Set each baseline
+`value` to the corresponding result in `report.json`. Update the run link and commit, then run the comparison
+against that report and verify zero deltas. Review any change to limits separately.
 
 ---
 

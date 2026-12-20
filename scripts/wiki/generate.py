@@ -418,7 +418,7 @@ def extract_test_suites(repo_root: Path) -> list[dict[str, Any]]:
             "Akshar Benchmark Tests",
             "benchmarks/tools",
             "test_*.py",
-            "`python3 -B -m unittest -v benchmarks/tools/test_benchmark.py`",
+            "`python3 -B -m unittest discover -v -s benchmarks/tools -p 'test_*.py'`",
         ),
         (
             "Website & Akshar Lab Tests",
