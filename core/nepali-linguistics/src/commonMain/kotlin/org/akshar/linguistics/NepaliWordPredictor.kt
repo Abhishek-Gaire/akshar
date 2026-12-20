@@ -143,10 +143,7 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
         val prevPrev = previousPreviousNepaliWord?.trim()?.takeIf { it.isNotEmpty() }
             ?.let { DevanagariUnicodeComposer.normalizeDevanagari(it) }
 
-        val combined = LinkedHashMap<String, Int>()
-        for ((w, weight) in lexicon.nextWordsForContext(prevPrev, previous)) {
-            combined[w] = weight
-        }
+        val combined = lexicon.nextWordWeights(prevPrev, previous)
         for ((w, mw) in lexicon.mweNextWords(previous, maxCandidates * 2)) {
             // Calibrate MWE weight (typically 1..100 from AKD1 compiler, up to uint8 255) into
             // 15..80 so strong explicit bigrams/trigrams lead while natural phrase continuations surface.
@@ -164,27 +161,40 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
 
         // Grammatical auxiliary backoff for verified Nepali verb participles (`-िरहेको`, `-एको`, `-दै`)
         // when no lexical bigram/trigram/MWE continuations exist yet.
-        if (combined.isEmpty() && isParticipleExpectingAuxiliary(previous)) {
+        if (combined.isEmpty()) {
+            if (!isParticipleExpectingAuxiliary(previous)) return emptyList()
             for ((aux, weight) in PARTICIPLE_AUXILIARIES) {
                 if (aux in lexicon) combined[aux] = weight
             }
         }
 
-        val next = combined.entries
-            .filter { (w, _) ->
-                (allowPossiblyOffensive || !lexicon.isPossiblyOffensive(w)) && overlay?.isBlocked(w) != true
+        // Reuse each dictionary lookup for both filtering and tie-breaking.
+        val ranked = ArrayList<NextWord>(combined.size)
+        for ((word, weight) in combined) {
+            if (overlay?.isBlocked(word) == true) continue
+            val frequency = if (allowPossiblyOffensive) null else {
+                val entry = lexicon.entry(word)
+                if (entry?.isPossiblyOffensive == true) continue
+                entry?.frequency ?: 0
             }
-            .sortedWith(
-                compareByDescending<Map.Entry<String, Int>> { it.value }
-                    .thenByDescending { lexicon.frequencyOf(it.key) }
-                    .thenBy { it.key },
-            )
-            .take(maxCandidates)
-            .map { it.key to it.value }
-        val total = next.sumOf { it.second }.toDouble()
-        return next.map { (w, weight) ->
-            TransliterationCandidate(w, if (total > 0) weight / total else 0.0, isAutoCommit = false)
+            ranked.add(NextWord(word, weight, frequency))
         }
+        ranked.sortWith(
+            compareByDescending<NextWord> { it.weight }
+                .thenByDescending { it.frequencyIn(lexicon) }
+                .thenBy { it.word },
+        )
+        val next = ranked.take(maxCandidates)
+        val total = next.sumOf { it.weight }.toDouble()
+        return next.map {
+            TransliterationCandidate(it.word, if (total > 0) it.weight / total else 0.0, isAutoCommit = false)
+        }
+    }
+
+    private class NextWord(val word: String, val weight: Int, private var frequency: Int?) {
+        // With offensive filtering off, only words tied on weight need a dictionary lookup.
+        fun frequencyIn(lexicon: NepaliCoreLexicon): Int =
+            frequency ?: lexicon.frequencyOf(word).also { frequency = it }
     }
 
     private fun isParticipleExpectingAuxiliary(word: String): Boolean {

@@ -338,6 +338,73 @@ class NepaliMorphologyAndContextTest {
     }
 
     @Test
+    fun nextWordTiesKeepBigramOrderButBreakPredictionTiesByWord() {
+        val base = NepaliCoreLexicon.fromText(
+            entriesText = "फल 600\nघर 600\nजल 300\nपानी 500",
+            bigramsText = "मेरो फल 80\nमेरो घर 80\nमेरो जल 80",
+            trigramsText = "यो मेरो फल 20\nयो मेरो घर 20\nयो मेरो पानी 80",
+        )
+        val bytes = AksharBinaryLexicon.encode(listOf(DictionaryRow("जल", 900)))
+        val lex = AksharDictionaryLoader.loadNepaliBinaryLexicon(bytes, base)
+        val bigrams = listOf("जल" to 80, "फल" to 80, "घर" to 80)
+        assertEquals(bigrams, lex.nextWords("मेरो"))
+        assertEquals(bigrams, lex.nextWordsForContext("अर्को", "मेरो"))
+        assertEquals(
+            listOf("पानी" to 260, "घर" to 220, "फल" to 220, "जल" to 80),
+            lex.nextWordsForContext("यो", "मेरो"),
+        )
+
+        val next = NepaliWordPredictor(lex)
+        val expected = listOf(TransliterationCandidate("जल", 0.5, false), TransliterationCandidate("घर", 0.5, false))
+        assertEquals(expected, next.predictNextWords("मेरो", maxCandidates = 2, previousPreviousNepaliWord = "अर्को"))
+        assertEquals(expected, next.predictNextWords("मेरो", maxCandidates = 2, allowPossiblyOffensive = true))
+        assertEquals(
+            listOf(
+                TransliterationCandidate("पानी", 260 / 480.0, false),
+                TransliterationCandidate("घर", 220 / 480.0, false),
+            ),
+            next.predictNextWords("मेरो", maxCandidates = 2, previousPreviousNepaliWord = "यो"),
+        )
+    }
+
+    @Test
+    fun nextWordPredictionCombinesPhrasesAndOverlayBeforeFilteringAndLimiting() {
+        val base = NepaliCoreLexicon.fromText(
+            entriesText = "नाम 900\nदेश 750\nघर 600\nकाम 700",
+            bigramsText = "मेरो नाम 100\nमेरो देश 95\nमेरो घर 70\nमेरो काम 80",
+            trigramsText = "यो मेरो नाम 80\nयो मेरो देश 90",
+        )
+        val bytes = AksharBinaryLexicon.encode(
+            entries = listOf(DictionaryRow("नाम", 900, DictionaryRow.FLAG_POSSIBLY_OFFENSIVE)),
+            mwes = listOf("मेरो" to listOf("घर" to 100)),
+        )
+        val lex = AksharDictionaryLoader.loadNepaliBinaryLexicon(bytes, base)
+        val next = NepaliWordPredictor(lex)
+        val overlay = UserLexiconOverlay()
+        overlay.blockWord("देश")
+        overlay.recordCommittedBigram("मेरो", "घर")
+
+        // घर gets 70 from the bigram, 65 from the phrase and 30 from the overlay.
+        assertEquals(
+            listOf(
+                TransliterationCandidate("घर", 165 / 245.0, false),
+                TransliterationCandidate("काम", 80 / 245.0, false),
+            ),
+            next.predictNextWords("मेरो", maxCandidates = 2, overlay = overlay, previousPreviousNepaliWord = "यो"),
+        )
+        assertEquals(
+            listOf(TransliterationCandidate("नाम", 1.0, false)),
+            next.predictNextWords("मेरो", 1, overlay, allowPossiblyOffensive = true, previousPreviousNepaliWord = "यो"),
+        )
+        assertEquals(listOf("घर", "देश"), next.predictNextWords("मेरो", maxCandidates = 2).map { it.text })
+        assertEquals(70, lex.bigramWeight("मेरो", "घर"))
+        overlay.blockWord("घर")
+        overlay.blockWord("काम")
+        assertTrue(next.predictNextWords("मेरो", overlay = overlay).isEmpty())
+        assertTrue(next.predictNextWords("मेरो", maxCandidates = 0).isEmpty())
+    }
+
+    @Test
     fun autocorrectSuggestUsesTrigramContext() {
         val suggested = autocorrect.suggest("पानि", previousWord = "पिउने", previousPreviousWord = "म")
         assertEquals("पानी", suggested.first().text)

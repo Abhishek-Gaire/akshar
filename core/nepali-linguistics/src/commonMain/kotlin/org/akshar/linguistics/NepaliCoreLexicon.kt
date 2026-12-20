@@ -296,8 +296,23 @@ class NepaliCoreLexicon private constructor(
      * (falling back cleanly to [nextWords] when [prevPrev] is absent or unseen).
      */
     fun nextWordsForContext(prevPrev: String?, previous: String): List<Pair<String, Int>> {
-        val trigramMap = if (!prevPrev.isNullOrEmpty()) trigramsByContext[prevPrev to previous] else null
-        if (trigramMap == null) return nextWords(previous)
+        val combined = combinedTrigramWeights(prevPrev, previous) ?: return nextWords(previous)
+        return combined.entries
+            .sortedWith(
+                compareByDescending<Map.Entry<String, Int>> { it.value }
+                    .thenByDescending { frequencyOf(it.key) }
+                    .thenBy { it.key },
+            )
+            .map { it.key to it.value }
+    }
+
+    /** Caller-owned weights for prediction, before phrase and user boosts determine the final order. */
+    internal fun nextWordWeights(prevPrev: String?, previous: String): MutableMap<String, Int> =
+        combinedTrigramWeights(prevPrev, previous) ?: bigramsByPrevious[previous]?.toMutableMap() ?: LinkedHashMap()
+
+    private fun combinedTrigramWeights(prevPrev: String?, previous: String): MutableMap<String, Int>? {
+        if (prevPrev.isNullOrEmpty()) return null
+        val trigramMap = trigramsByContext[prevPrev to previous] ?: return null
         val bigramMap = bigramsByPrevious[previous]
         val combined = LinkedHashMap<String, Int>()
         for ((w, tw) in trigramMap) {
@@ -309,13 +324,7 @@ class NepaliCoreLexicon private constructor(
                 if (w !in combined) combined[w] = bw
             }
         }
-        return combined.entries
-            .sortedWith(
-                compareByDescending<Map.Entry<String, Int>> { it.value }
-                    .thenByDescending { frequencyOf(it.key) }
-                    .thenBy { it.key },
-            )
-            .map { it.key to it.value }
+        return combined
     }
 
     /** All bigrams of this lexicon (used when merging external dictionaries). */

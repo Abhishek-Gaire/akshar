@@ -222,7 +222,10 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
         update { s -> if (key in s.blocked) s.copy(blocked = s.blocked - key) else s }
     }
 
-    fun isBlocked(word: String): Boolean = snapshot.blocked.containsKey(lookupKey(word))
+    fun isBlocked(word: String): Boolean {
+        val blocked = snapshot.blocked
+        return blocked.isNotEmpty() && blocked.containsKey(lookupKey(word))
+    }
 
     // ---------------------------------------------------------------- rejection learning
 
@@ -308,9 +311,10 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
     /** User-learned words following [previousWord], strongest first (up to [limit]). */
     fun userNextWords(previousWord: String, limit: Int = 5): List<Pair<String, Int>> {
         if (limit <= 0) return emptyList()
+        val s = snapshot
+        if (s.bigrams.isEmpty()) return emptyList()
         val prevKey = lookupKey(previousWord)
         if (prevKey.isEmpty()) return emptyList()
-        val s = snapshot
         val entries = s.bigramsByPrevious[prevKey] ?: return emptyList()
         return entries
             .filter { !s.blocked.containsKey(lookupKey(it.nextWord)) }
