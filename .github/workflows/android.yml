@@ -273,6 +273,14 @@ jobs:
           set -o pipefail
           ./gradlew :app:testOfflineDebugUnitTest :app:testFullDebugUnitTest --stacktrace 2>&1 | tee build/ci-logs/unit-tests.log
 
+      # Release lint is otherwise only run by play-aab.yml / release.yml after merge.
+      # Needs no signing secrets: the release build type falls back to unsigned.
+      - name: Run release lintVital checks (Offline & Full) used by Play AAB bundling
+        run: |
+          mkdir -p build/ci-logs
+          set -o pipefail
+          ./gradlew :app:lintVitalOfflineRelease :app:lintVitalFullRelease --stacktrace 2>&1 | tee build/ci-logs/lint-vital.log
+
       - name: Verify Strict Offline merged manifest has zero INTERNET & zero RECORD_AUDIO
         run: |
           MERGED_OFFLINE=$(find app/build/intermediates/merged_manifests/offlineDebug -name AndroidManifest.xml | head -n 1)

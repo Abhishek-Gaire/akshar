@@ -3,9 +3,6 @@
 *.aab
 *.ap_
 
-# dotenv
-.env
-
 # Files for the ART/Dalvik VM
 *.dex
 
@@ -46,10 +43,6 @@ captures/
 !/.idea/copyright/
 !/.idea/externalDependencies.xml
 
-# Keystore files
-*.jks
-crowdin.properties
-
 # C++
 .cxx/
 
@@ -68,3 +61,80 @@ target/
 
 # Local private / unconfirmed-license dictionary evaluation datasets (never commit)
 local-datasets/
+
+# ---------------------------------------------------------------------------
+# Secrets, keys, signing material and credentials (never commit)
+# Signing keys live only in GitHub Environment secrets and the owner's offline
+# backup. If a file below is genuinely needed, add a narrow "!" exception.
+# ---------------------------------------------------------------------------
+
+# Env files (templates stay committed)
+.env
+.env.*
+*.env
+!.env.example
+!*.env.example
+
+# Android / Java signing
+*.jks
+*.keystore
+*.bks
+*.jceks
+*.p12
+*.pfx
+*.pk8
+keystore.properties
+signing.properties
+key.properties
+local.defaults.properties
+crowdin.properties
+
+# Keys, certificates and base64 dumps
+*.key
+*.pem
+*.der
+*.crt
+*.cer
+*.csr
+*.ppk
+*.gpg
+*.asc
+*.b64
+*.base64
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+id_ecdsa
+id_ecdsa.*
+
+# Apple / iOS signing
+*.mobileprovision
+*.provisionprofile
+*.p8
+*.certSigningRequest
+*.ipa
+*.dSYM.zip
+*.keychain
+*.keychain-db
+*.xcconfig.local
+
+# Cloud, store and service credentials, and key directories
+google-services.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json
+*service-account*.json
+play-store*.json
+credentials.json
+*.credentials.json
+secrets.json
+secrets.yml
+secrets.yaml
+*.secret
+*.secrets
+.npmrc
+.pypirc
+.netrc
+.akshar-keys/
+secrets/
+*.secrets/
