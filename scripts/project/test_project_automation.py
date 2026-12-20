@@ -688,10 +688,14 @@ class TestSecurityHygieneAndWorkflows(unittest.TestCase):
             head = "\n".join(path.read_text(encoding="utf-8").splitlines()[:15])
             self.assertIn("SPDX-License-Identifier: Apache-2.0", head, f"Missing SPDX header in {path}")
 
-    def test_workflows_use_checkout_v7_concurrency_and_permissions(self) -> None:
+    def test_workflows_use_pinned_checkout_concurrency_and_permissions(self) -> None:
         for name in ("project-bootstrap.yml", "project-sync.yml", "project-reconcile.yml"):
             wf = (REPO_ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
-            self.assertIn("uses: actions/checkout@v7", wf, f"{name} must use actions/checkout@v7")
+            self.assertRegex(
+                wf,
+                r"(?m)^\s*-\s+uses:\s+actions/checkout@[0-9a-f]{40}\s+#\s+v7\s*$",
+                f"{name} must pin actions/checkout v7 to a full commit SHA",
+            )
             self.assertIn("concurrency:", wf, f"{name} missing concurrency block")
             self.assertIn("permissions:", wf, f"{name} missing explicit permissions block")
 

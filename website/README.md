@@ -83,3 +83,10 @@ Health check endpoint: `GET /api/health`
 
 - Website & playground source code: **Apache License 2.0**
 - Verified community linguistic datasets submitted through Akshar Lab: **CC0-1.0 (Public Domain)**
+
+## Official production deployment
+
+For projectakshar.org, use the [rajlab/GHCR production runbook](../docs/PRODUCTION_DEPLOYMENT.md).
+The Compose example above remains for local development/self-hosting; the
+production timer uses the dedicated image-based stack, migrations, persistent
+volume and rollback.
