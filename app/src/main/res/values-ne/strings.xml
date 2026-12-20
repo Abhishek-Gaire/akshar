@@ -1281,6 +1281,7 @@
     <string name="akshar__localization__cannot_disable_last_layout">कम्तीमा एउटा किबोर्ड लेआउट सक्रिय रहनुपर्छ</string>
     <string name="akshar__localization__layout_enabled_toast">{layout} सक्रिय गरियो - बदल्न माथिल्लो पट्टीको झन्डा बटन थिच्नुहोस् वा लामो थिच्नुहोस्</string>
     <string name="akshar__subtype_panel__manage_layouts">लेआउट व्यवस्थापन / थप्नुहोस् (युनिकोड ध्वन्यात्मक, प्रीति...)</string>
+    <string name="akshar__welcome__tagline">आफ्नै तरिकाले नेपाली लेख्नुहोस्। अफलाइन र सुरक्षित।</string>
     <string name="akshar__setup__choose_layouts__title">तपाईंको लेआउट छान्नुहोस्</string>
     <string name="akshar__setup__choose_layouts__description">सुरुमै तयार राख्न चाहनुहुने नेपाली र अङ्ग्रेजी किबोर्ड लेआउटहरू छान्नुहोस्। तपाईंले यी सेटिङबाट जुनसुकै बेला बदल्न सक्नुहुन्छ।</string>
     <string name="akshar__setup__choose_layouts__continue_btn">अगाडि बढ्नुहोस्</string>

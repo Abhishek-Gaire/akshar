@@ -22,15 +22,23 @@ import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +47,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import dev.patrickgold.florisboard.R
@@ -162,26 +172,83 @@ private fun FlorisScreenScope.content(
                 }
             }
         }
-        FlorisStepLayout(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            stepState = stepState,
-            header = {
-                StepText(stringRes(R.string.setup__intro_message))
-                Spacer(modifier = Modifier.height(16.dp))
-            },
-            steps = steps(
-                context = context,
-                navController = navController,
-                requestNotification = requestNotification,
-                scope = scope,
-                onLayoutsConfirmed = { hasConfirmedLayouts = true },
-            ),
-            footer = {
-                footer(context)
-            },
+        val stepItems = steps(
+            context = context,
+            navController = navController,
+            requestNotification = requestNotification,
+            scope = scope,
+            onLayoutsConfirmed = { hasConfirmedLayouts = true },
         )
+        val configuration = LocalConfiguration.current
+        val fontScale = LocalDensity.current.fontScale
+        val scrollState = rememberScrollState()
+
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val availableHeight = if (constraints.hasBoundedHeight) {
+                maxHeight
+            } else {
+                configuration.screenHeightDp.coerceAtLeast(1).dp
+            }
+            val showIllustration = shouldShowWelcomeIllustration(
+                availableHeightDp = availableHeight.value,
+                fontScale = fontScale,
+            )
+            val minLayoutHeight = welcomeMinLayoutHeightDp(
+                showIllustration = showIllustration,
+                stepCount = stepItems.size,
+                fontScale = fontScale,
+            ).dp
+            val needsOuterScroll = availableHeight < minLayoutHeight
+            val layoutHeight = if (needsOuterScroll) minLayoutHeight else availableHeight
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (needsOuterScroll) {
+                            Modifier.verticalScroll(scrollState)
+                        } else {
+                            Modifier
+                        }
+                    ),
+            ) {
+                FlorisStepLayout(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(layoutHeight)
+                        .padding(horizontal = 16.dp),
+                    stepState = stepState,
+                    header = {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        AksharHero(
+                            subtitle = stringRes(R.string.akshar__welcome__tagline),
+                        )
+                        if (showIllustration) {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            ThemedIllustration {
+                                AksharKeyboardIllustration(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(WELCOME_ILLUSTRATION_HEIGHT_DP.dp),
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
+                        CompositionLocalProvider(
+                            LocalTextStyle provides MaterialTheme.typography.bodySmall,
+                            LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant,
+                        ) {
+                            StepText(stringRes(R.string.setup__intro_message))
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                    },
+                    steps = stepItems,
+                    footer = {
+                        footer(context)
+                    },
+                )
+            }
+        }
     }
 }
 
@@ -300,4 +367,37 @@ private sealed class Steps(val id: Int) {
     data object SelectNotification : Steps(id = 3)
     data object ChooseLayouts : Steps(id = 4)
     data object FinishUp : Steps(id = 5)
+}
+
+private const val WELCOME_ILLUSTRATION_HEIGHT_DP = 120f
+private const val WELCOME_MIN_HEIGHT_FOR_ILLUSTRATION_DP = 560f
+private const val WELCOME_MIN_HEIGHT_FOR_ILLUSTRATION_LARGE_FONT_DP = 640f
+private const val WELCOME_LARGE_FONT_SCALE = 1.2f
+private const val WELCOME_STEP_HEADER_HEIGHT_DP = 56f
+private const val WELCOME_FOOTER_HEIGHT_DP = 64f
+private const val WELCOME_MIN_ACTIVE_STEP_HEIGHT_DP = 160f
+
+internal fun shouldShowWelcomeIllustration(
+    availableHeightDp: Float,
+    fontScale: Float,
+): Boolean {
+    val minRequiredHeight = if (fontScale >= WELCOME_LARGE_FONT_SCALE) {
+        WELCOME_MIN_HEIGHT_FOR_ILLUSTRATION_LARGE_FONT_DP
+    } else {
+        WELCOME_MIN_HEIGHT_FOR_ILLUSTRATION_DP
+    }
+    return availableHeightDp >= minRequiredHeight
+}
+
+internal fun welcomeMinLayoutHeightDp(
+    showIllustration: Boolean,
+    stepCount: Int,
+    fontScale: Float,
+): Float {
+    val safeFontScale = fontScale.coerceAtLeast(1f)
+    val fontExtraDp = (safeFontScale - 1f) * 140f
+    val headerBaseDp = 152f + fontExtraDp
+    val illustrationDp = if (showIllustration) WELCOME_ILLUSTRATION_HEIGHT_DP + 10f else 0f
+    val stepHeadersDp = stepCount.coerceAtLeast(1) * WELCOME_STEP_HEADER_HEIGHT_DP
+    return headerBaseDp + illustrationDp + stepHeadersDp + WELCOME_MIN_ACTIVE_STEP_HEIGHT_DP + WELCOME_FOOTER_HEIGHT_DP
 }

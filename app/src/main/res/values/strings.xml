@@ -1299,6 +1299,7 @@
     <string name="akshar__localization__cannot_disable_last_layout">At least one keyboard layout must stay enabled</string>
     <string name="akshar__localization__layout_enabled_toast">{layout} enabled - tap or long-press the top-bar flag button to switch</string>
     <string name="akshar__subtype_panel__manage_layouts">Manage / Add layouts (Unicode Phonetic, Preeti...)</string>
+    <string name="akshar__welcome__tagline">Type Nepali your way. Offline and private.</string>
     <string name="akshar__setup__choose_layouts__title">Choose your layouts</string>
     <string name="akshar__setup__choose_layouts__description">Select the Nepali and English keyboard layouts you want ready from the start. You can change them anytime in Settings.</string>
     <string name="akshar__setup__choose_layouts__continue_btn">Continue</string>
