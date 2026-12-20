@@ -692,14 +692,32 @@ def inspect_apk_actual_contents(apk_path: Path) -> Dict[str, Any]:
 
 def extract_aboutlibraries_from_apk(apk_path: Path) -> Optional[Dict[str, Any]]:
     with zipfile.ZipFile(apk_path, "r") as zf:
-        candidates = [n for n in zf.namelist() if n == "res/raw/aboutlibraries.json"]
-        if not candidates:
-            candidates = sorted(
-                n for n in zf.namelist() if (n.startswith("res/") and n.endswith(".json")) or n.startswith("res/raw/")
-            )
-        for name in candidates:
+        names = sorted(zf.namelist())
+        primary = [n for n in names if n == "res/raw/aboutlibraries.json"]
+        secondary = [
+            n for n in names
+            if n != "res/raw/aboutlibraries.json"
+            and ((n.startswith("res/") and n.endswith(".json")) or n.startswith("res/raw/"))
+        ]
+        # AGP release resource path shortening can rename res/raw/aboutlibraries.json
+        # to a shortened entry such as res/aB (with or without .json extension).
+        shortened = [
+            n for n in names
+            if n.startswith("res/")
+            and not n.endswith("/")
+            and n not in primary
+            and n not in secondary
+            and not n.endswith((".xml", ".png", ".webp", ".jpg", ".jpeg", ".9.png", ".ogg", ".ttf", ".otf"))
+        ]
+        for name in primary + secondary + shortened:
             try:
-                data = json.loads(zf.read(name).decode("utf-8"))
+                info = zf.getinfo(name)
+                if info.file_size < 32 or info.file_size > 10 * 1024 * 1024:
+                    continue
+                raw = zf.read(name)
+                if not raw.lstrip().startswith(b"{"):
+                    continue
+                data = json.loads(raw.decode("utf-8"))
                 if isinstance(data, dict) and "libraries" in data and "licenses" in data:
                     return data
             except Exception:

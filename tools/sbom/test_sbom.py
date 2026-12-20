@@ -432,6 +432,24 @@ class TestCycloneDxSbomAndCompliance(unittest.TestCase):
             self.assertTrue(any("com.mystery:hidden-sdk" in e for e in errs), f"Expected META-INF mismatch failure: {errs}")
             self.assertTrue(any("mystery_hidden_sdk" in e for e in errs), f"Expected underscore META-INF mismatch failure: {errs}")
 
+            # Release APK with AGP-generated ART baseline profiles and path-shortened AboutLibraries JSON must pass
+            release_apk = tdir / "release.apk"
+            with zipfile.ZipFile(release_apk, "w") as zf:
+                zf.writestr("classes.dex", b"dex\n035\x00")
+                zf.writestr("lib/arm64-v8a/libfl_native.so", b"\x7fELFrelease")
+                zf.writestr("assets/dexopt/baseline.prof", b"prof")
+                zf.writestr("assets/dexopt/baseline.profm", b"profm")
+                zf.writestr("res/aB", ab_payload)
+                assets_root = REPO_ROOT / "app" / "src" / "main" / "assets"
+                for asset in sorted(assets_root.rglob("*")):
+                    if asset.is_file():
+                        rel = asset.relative_to(assets_root).as_posix()
+                        zf.write(asset, f"assets/{rel}")
+            rel_errs = val.validate_apk_packaging(release_apk, "offline", REPO_ROOT, sbom=None)
+            self.assertEqual(rel_errs, [], f"Expected release APK with baseline.prof & shortened res/aB to pass, got: {rel_errs}")
+            extracted_ab = gen.extract_aboutlibraries_from_apk(release_apk)
+            self.assertIsNotNone(extracted_ab, "Expected shortened AboutLibraries JSON to be extracted from release APK")
+
 
 if __name__ == "__main__":
     unittest.main()

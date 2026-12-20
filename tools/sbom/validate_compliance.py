@@ -539,7 +539,9 @@ def validate_apk_packaging(
                 if sha256_bytes(zf.read(apk_entry)) != sha256_file(repo_file):
                     errors.append(f"{edition} APK {apk_entry} SHA-256 differs from source asset")
 
-        # Verify 100% of files under assets/ inside the built APK are covered & zero forbidden assets exist
+        # Verify 100% of files under assets/ inside the built APK are covered & zero forbidden assets exist.
+        # AGP release builds also emit ART Baseline Profile binaries under assets/dexopt/baseline.prof{,m}.
+        agp_release_generated_assets = {"dexopt/baseline.prof", "dexopt/baseline.profm"}
         forbidden_globs = prov.get("forbidden_asset_globs", [])
         unattributed_apk_assets: List[str] = []
         for name in sorted(names):
@@ -547,6 +549,8 @@ def validate_apk_packaging(
                 rel_asset = name[len("assets/") :]
                 if match_any_glob(rel_asset, forbidden_globs):
                     errors.append(f"{edition} APK contains forbidden asset: {name}")
+                if rel_asset in agp_release_generated_assets:
+                    continue
                 if not match_any_glob(rel_asset, all_declared_globs):
                     unattributed_apk_assets.append(rel_asset)
         if unattributed_apk_assets:
@@ -597,13 +601,31 @@ def validate_apk_packaging(
                     )
 
         # Verify bundled AboutLibraries JSON inside APK contains every required in-app acknowledgement
+        # (including release APKs where AGP resource path shortening renames res/raw/aboutlibraries.json).
         ab_json = None
-        ab_candidates = sorted(
-            n for n in names if (n.startswith("res/") and n.endswith(".json")) or n.startswith("res/raw/")
-        )
-        for cand in ab_candidates:
+        ab_primary = [n for n in sorted(names) if n == "res/raw/aboutlibraries.json"]
+        ab_secondary = [
+            n for n in sorted(names)
+            if n != "res/raw/aboutlibraries.json"
+            and ((n.startswith("res/") and n.endswith(".json")) or n.startswith("res/raw/"))
+        ]
+        ab_shortened = [
+            n for n in sorted(names)
+            if n.startswith("res/")
+            and not n.endswith("/")
+            and n not in ab_primary
+            and n not in ab_secondary
+            and not n.endswith((".xml", ".png", ".webp", ".jpg", ".jpeg", ".9.png", ".ogg", ".ttf", ".otf"))
+        ]
+        for cand in ab_primary + ab_secondary + ab_shortened:
             try:
-                parsed = json.loads(zf.read(cand).decode("utf-8"))
+                info = zf.getinfo(cand)
+                if info.file_size < 32 or info.file_size > 10 * 1024 * 1024:
+                    continue
+                raw = zf.read(cand)
+                if not raw.lstrip().startswith(b"{"):
+                    continue
+                parsed = json.loads(raw.decode("utf-8"))
                 if isinstance(parsed, dict) and "libraries" in parsed and "licenses" in parsed:
                     ab_json = parsed
                     break
