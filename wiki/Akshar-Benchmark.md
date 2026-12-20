@@ -70,8 +70,8 @@ Run locally with Python 3 standard library only (zero `pip` packages):
 # 1. Verify manifest SHA-256 checksums, schemas, NFC compliance, duplicates & leakage
 python3 benchmarks/tools/check_leakage.py
 
-# 2. Run benchmark tooling unit tests (17 tests)
-python3 -B -m unittest -v benchmarks/tools/test_benchmark.py
+# 2. Run evaluator and regression tests
+python3 -B -m unittest discover -v -s benchmarks/tools -p 'test_*.py'
 
 # 3. Evaluate engine prediction JSONL into deterministic Markdown or JSON report
 python3 benchmarks/tools/evaluate.py \
@@ -81,7 +81,7 @@ python3 benchmarks/tools/evaluate.py \
   --output benchmarks/reports/run_YYYYMMDD.md
 ```
 
-**Planned next step:** Wire a JVM CLI runner executing `:core:nepali-linguistics` directly against `benchmarks/datasets/` in CI to publish verified baseline Akshar Engine metrics alongside the existing tooling checks, followed by physical-device comparative runs using [`benchmarks/reports/REPORT_TEMPLATE.md`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/reports/REPORT_TEMPLATE.md).
+The JVM runner evaluates the frozen seed on pull requests. The job summary shows the baseline, current result and change for each tracked metric. Download `report.json` and `changes.md` to [replay the comparison](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/README.md#compare-a-pull-request-with-the-seed-baseline). Use the [report template](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/reports/REPORT_TEMPLATE.md) for separate physical-device comparisons.
 
 ---
 
