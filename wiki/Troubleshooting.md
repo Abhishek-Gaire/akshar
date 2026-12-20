@@ -7,10 +7,10 @@ This guide covers common installation, layout, voice typing, privacy, and Androi
 ## 1. Installation & Upgrade Issues
 
 ### "App not installed" or Package Signature Conflict
-- **Cause:** Switching between a locally compiled debug APK and a GitHub Release debug APK (both share `org.akshar.keyboard.debug` but use different debug signing keys), or a corrupted download.
+- **Cause:** Switching between a locally compiled debug APK and a GitHub Release debug APK (both share `org.projectakshar.keyboard.debug` but use different debug signing keys), or a corrupted download.
 - **Fix:**
   1. Verify your download against `SHA256SUMS.txt` (see **[Installation](Installation)**).
-  2. Uninstall the previous `org.akshar.keyboard.debug` build (export your personal dictionary first if needed in **Settings → Dictionary**).
+  2. Uninstall the previous `org.projectakshar.keyboard.debug` build (export your personal dictionary first if needed in **Settings → Dictionary**).
   3. Install the newly downloaded APK cleanly.
 
 ### Android Blocks Installing the APK ("Unknown Apps")

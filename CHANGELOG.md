@@ -10,9 +10,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [0.7.0-alpha.1] - 2026-12-20
+
+Permanently signed Android Alpha pre-release (`org.projectakshar.keyboard`, `versionCode 7`) aligning GitHub Releases and Google Play Console on the same package ID and version, published on [GitHub Releases](https://github.com/Rajsitaula/akshar/releases/tag/v0.7.0-alpha.1) with Strict Offline (`akshar-v0.7.0-alpha.1-offline-release.apk`), Full (`akshar-v0.7.0-alpha.1-full-release.apk`), reproducible CycloneDX 1.5 SBOMs, `SIGNING_CERT_SHA256.txt`, and `SHA256SUMS.txt`.
+
+### Official Package ID (`org.projectakshar.keyboard`) & Strict Offline Google Play Guard
+- Updated `projectApplicationId=org.projectakshar.keyboard`, `projectVersionCode=7`, and `projectVersionName=0.7.0-alpha.1` in `gradle.properties` (keeping internal `namespace = "dev.patrickgold.florisboard"` in `app/build.gradle.kts` unchanged), and updated `.github/workflows/release.yml`, SBOM scripts/tests, Wiki generator/tests, website, and active documentation to use `org.projectakshar.keyboard` consistently.
+- Restricted `.github/workflows/play-aab.yml` strictly to the **Strict Offline Edition (`edition=offline`)** matching Google Play Console policy, asserting `package="org.projectakshar.keyboard"`, zero `android.permission.INTERNET`, and zero `android.permission.RECORD_AUDIO` on the merged `offlineRelease` manifest.
+- Added transient Maven Central HTTP 429 retry resilience to signed release APK builds in `.github/workflows/release.yml` (superseding the unpublished `v0.6.0-alpha.1` tag attempt).
+
+---
+
 ## [0.6.0-alpha.1] - 2026-12-20
 
-Android Alpha pre-release published on [GitHub Releases](https://github.com/Rajsitaula/akshar/releases/tag/v0.6.0-alpha.1) with Strict Offline (`akshar-v0.6.0-alpha.1-offline-debug.apk`), Full (`akshar-v0.6.0-alpha.1-full-debug.apk`), reproducible CycloneDX 1.5 SBOMs (Offline, Full, Rust, Website), and `SHA256SUMS.txt`.
+*(Internal preparation tag superseded immediately by signed `v0.7.0-alpha.1` under `org.projectakshar.keyboard`; all changes below ship in `v0.7.0-alpha.1`.)*
 
 ### Redesigned Miti/Wakyansa Panels, Visual Theme Previews & Smarter Toolbar (PR #47)
 - **Redesigned Nepali Utilities Panel (`NepaliUtilitiesPanel`, `NepaliSnippets`):** Modern rounded Material surface cards, pill tab rail, refined Bikram Sambat (Miti) date controls, and expanded categorized Nepali snippets (Wakyansa), preserving `isPasswordField`, `isIncognito`, and non-sensitive clipboard guards (`UtilitiesAndThemePreviewTest`).

@@ -24,7 +24,7 @@ We do **not** claim to beat Gboard without published, reproducible evidence. Goo
 ## Installation & Everyday Usage
 
 ### Can I install Akshar side-by-side with Gboard and FlorisBoard?
-**Yes.** Alpha debug builds use package ID `org.akshar.keyboard.debug`, which installs cleanly alongside Gboard, FlorisBoard, and other keyboards without conflicts.
+**Yes.** Alpha debug builds use package ID `org.projectakshar.keyboard.debug`, which installs cleanly alongside Gboard, FlorisBoard, and other keyboards without conflicts.
 
 ### What is the difference between the Strict Offline Edition and the Full Edition?
 Both editions are built from the same codebase and run **100% offline** for all core typing, transliteration, predictions, autocorrection, personal dictionary, handwriting, and Nepali utilities:

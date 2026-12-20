@@ -107,7 +107,7 @@ class TestCycloneDxSbomAndCompliance(unittest.TestCase):
                 "flavor": "offline",
                 "build_type": "release",
                 "is_offline_edition": True,
-                "application_id": "org.akshar.keyboard",
+                "application_id": "org.projectakshar.keyboard",
                 "version_name": "0.4.0-alpha.1",
                 "version_code": 4,
                 "root_key": "project::app",
@@ -339,7 +339,7 @@ class TestCycloneDxSbomAndCompliance(unittest.TestCase):
             build_apk(good_apk)
             aapt2_off = tdir / "off-perms.txt"
             aapt2_off.write_text(
-                "package: org.akshar.keyboard.debug\n"
+                "package: org.projectakshar.keyboard.debug\n"
                 "uses-permission: name='android.permission.VIBRATE'\n"
                 "uses-permission: name='android.permission.POST_NOTIFICATIONS'\n",
                 encoding="utf-8",
@@ -350,7 +350,7 @@ class TestCycloneDxSbomAndCompliance(unittest.TestCase):
                 "flavor": "offline",
                 "build_type": "debug",
                 "is_offline_edition": True,
-                "application_id": "org.akshar.keyboard.debug",
+                "application_id": "org.projectakshar.keyboard.debug",
                 "version_name": "0.4.0-alpha.1",
                 "version_code": 4,
                 "root_key": "project::app",

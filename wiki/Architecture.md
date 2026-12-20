@@ -96,7 +96,7 @@ sequenceDiagram
 
 - [ADR-0001: Upstream Base Selection (`2a44855c`)](https://github.com/Rajsitaula/akshar/blob/main/docs/adr/0001-upstream-base-selection.md)
 - [ADR-0002: Shared Cross-Platform KMP Linguistic Core](https://github.com/Rajsitaula/akshar/blob/main/docs/adr/0002-shared-cross-platform-linguistic-core.md)
-- [ADR-0003: Branding, Package Namespace & Coexistence (`org.akshar.keyboard`)](https://github.com/Rajsitaula/akshar/blob/main/docs/adr/0003-branding-and-coexistence.md)
+- [ADR-0003: Branding, Package Namespace & Coexistence (`org.projectakshar.keyboard`)](https://github.com/Rajsitaula/akshar/blob/main/docs/adr/0003-branding-and-coexistence.md)
 - [ADR-0004: Distribution Variants (`offline` vs. `full`)](https://github.com/Rajsitaula/akshar/blob/main/docs/adr/0004-distribution-variants-offline-vs-full.md)
 
 ---

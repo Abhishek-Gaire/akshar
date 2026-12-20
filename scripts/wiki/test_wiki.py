@@ -166,7 +166,7 @@ class TestGenerateWiki(unittest.TestCase):
         # Spot-check real extracted repository facts
         expected_version = generate.parse_properties(REPO_ROOT / "gradle.properties")["projectVersionName"]
         self.assertIn(expected_version, blocks["home-status"])
-        self.assertIn("org.akshar.keyboard", blocks["home-status"])
+        self.assertIn("org.projectakshar.keyboard", blocks["home-status"])
         self.assertIn("50,000", blocks["home-status"])
         self.assertIn("58,000", blocks["home-status"])
         self.assertIn("android.permission.VIBRATE", blocks["permissions-matrix"])

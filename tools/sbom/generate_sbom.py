@@ -865,7 +865,7 @@ def generate_android_sbom(
 
     props = parse_gradle_properties(repo_root)
     git_sha = resolve_git_sha(repo_root)
-    base_app_id = props.get("projectApplicationId", "org.akshar.keyboard")
+    base_app_id = props.get("projectApplicationId", "org.projectakshar.keyboard")
     app_id = f"{base_app_id}.debug" if build_type == "debug" else base_app_id
     version_code = int(props.get("projectVersionCode", "1"))
 

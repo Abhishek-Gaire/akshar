@@ -11,7 +11,7 @@ This guide walks you through enabling Akshar Keyboard on Android, switching smoo
 
 ## Step 1: Enable & Select Akshar Keyboard
 
-After installing `org.akshar.keyboard.debug`:
+After installing `org.projectakshar.keyboard.debug`:
 
 1. Open the **Akshar (अक्षर)** app from your Android launcher.
 2. Follow the built-in setup wizard:

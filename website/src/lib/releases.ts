@@ -11,26 +11,26 @@ export interface ReleaseArtifact {
 	highlightsNe: string[];
 }
 
-export const CURRENT_RELEASE_TAG = 'v0.6.0-alpha.1';
+export const CURRENT_RELEASE_TAG = 'v0.7.0-alpha.1';
 
 export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 	{
 		id: 'offline',
-		nameEn: 'Strict Offline Edition (Debug Alpha)',
-		nameNe: 'पूर्ण अफलाइन संस्करण (डिबग अल्फा)',
+		nameEn: 'Strict Offline Edition (Signed Release Alpha)',
+		nameNe: 'पूर्ण अफलाइन संस्करण (हस्ताक्षरित अल्फा)',
 		badgeEn: 'Zero INTERNET permission',
 		badgeNe: 'शून्य इन्टरनेट अनुमति',
-		filename: 'akshar-v0.6.0-alpha.1-offline-debug.apk',
+		filename: 'akshar-v0.7.0-alpha.1-offline-release.apk',
 		sha256: null,
 		internetPermission: false,
 		highlightsEn: [
-			'CI-verified zero android.permission.INTERNET and zero RECORD_AUDIO (aapt2 + merged manifest + CycloneDX 1.5 SBOM)',
+			'Permanently signed org.projectakshar.keyboard APK matching Google Play with CI-verified zero INTERNET & zero RECORD_AUDIO',
 			'Redesigned Miti (BS Date) & Wakyansa (Snippets) panels, live visual Theme Preview cards & Emoji-first Smartbar',
 			'Post-Setup Interactive Quick Guide (EN + NE), whisper-subtle अक्षर / AKSHAR Spacebar watermark & distinct 🇳🇵प Preeti badge',
 			'Fixed long-press Enter (Shift+Enter) double-firing + single-pass offline Nepali context ranking on 136,940-word AKD1 lexicon'
 		],
 		highlightsNe: [
-			'मर्ज गरिएको म्यानिफेस्ट र APK मा INTERNET र RECORD_AUDIO अनुमति पूर्णतः अनुपस्थित (CI र CycloneDX SBOM प्रमाणित)',
+			'Google Play सँग मिल्ने स्थायी हस्ताक्षरित org.projectakshar.keyboard APK - शून्य INTERNET र शून्य RECORD_AUDIO (CI प्रमाणित)',
 			'नयाँ डिजाइनको मिति (वि.सं.) र वाक्यांश प्यानल, प्रत्यक्ष थिम पूर्वावलोकन कार्ड र इमोजी-प्रथम स्मार्टबार',
 			'सेटअपपछिको अन्तरक्रियात्मक द्रुत गाइड, सूक्ष्म अक्षर / AKSHAR स्पेसबार र छुट्टै 🇳🇵प प्रीति ब्याज',
 			'Enter लामो थिच्दा Shift+Enter दोहोरिने समस्या समाधान र १,३६,९४० शब्दको AKD1 अफलाइन सन्दर्भ सुधार'
@@ -38,15 +38,15 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 	},
 	{
 		id: 'full',
-		nameEn: 'Full Edition (Debug Alpha)',
-		nameNe: 'पूर्ण संस्करण (डिबग अल्फा)',
+		nameEn: 'Full Edition (Signed Release Alpha)',
+		nameNe: 'पूर्ण संस्करण (हस्ताक्षरित अल्फा)',
 		badgeEn: 'Optional Voice Typing (RECORD_AUDIO)',
 		badgeNe: 'ऐच्छिक भ्वाइस टाइपिङ (RECORD_AUDIO)',
-		filename: 'akshar-v0.6.0-alpha.1-full-debug.apk',
+		filename: 'akshar-v0.7.0-alpha.1-full-release.apk',
 		sha256: null,
 		internetPermission: true,
 		highlightsEn: [
-			'Includes everything in Strict Offline Edition plus optional in-IME Voice Typing (RECORD_AUDIO, blocked in password fields)',
+			'Includes everything in Strict Offline Edition (org.projectakshar.keyboard) plus optional in-IME Voice Typing (RECORD_AUDIO, blocked in password fields)',
 			'Redesigned Miti/Wakyansa utilities, live visual Theme Previews, Post-Setup Quick Guide & subtle अक्षर / AKSHAR Spacebar',
 			'Fixed long-press Enter (Shift+Enter) double-firing, ZWJ/ZWNJ joiner key & reproducible CycloneDX 1.5 SBOMs',
 			'Zero ads, zero trackers, zero background telemetry, zero keystroke uploads'

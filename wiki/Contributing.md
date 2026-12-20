@@ -15,7 +15,7 @@ By participating, you agree to our [Code of Conduct](https://github.com/Rajsitau
 - See our bilingual guides: **[Linguistic Contributions (English)](Linguistic-Contributions)** | **[नेपाली भाषागत योगदान गाइड](Linguistic-Contributions-ne)**.
 
 ### 2. Physical-Device QA & Bug Reports
-- Install the latest Android Alpha APK from [Releases](Releases) (`org.akshar.keyboard.debug`) and test Bakaman typing, Romanized transliteration, Flag Language Switch, clipboard privacy, and multi-app compatibility.
+- Install the latest Android Alpha APK from [Releases](Releases) (`org.projectakshar.keyboard.debug`) and test Bakaman typing, Romanized transliteration, Flag Language Switch, clipboard privacy, and multi-app compatibility.
 - File structured reports via our [GitHub Issue Templates](https://github.com/Rajsitaula/akshar/issues/new/choose).
 - **Privacy rule:** Never include real passwords, OTPs, banking credentials, or private conversations in bug reports or screenshots.
 

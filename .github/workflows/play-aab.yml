@@ -3,10 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       edition:
-        description: "Choose the edition for the existing Play application ID"
+        description: "Google Play strictly ships the Offline Edition (org.projectakshar.keyboard)"
         required: true
+        default: "offline"
         type: choice
-        options: [offline, full]
+        options: [offline]
 
 permissions:
   contents: read
@@ -46,28 +47,28 @@ jobs:
         run: |
           set -euo pipefail
           : "${KEYSTORE_BASE64:?Missing Play upload keystore}" "${AKSHAR_KEYSTORE_PASSWORD:?}" "${AKSHAR_KEY_ALIAS:?}" "${AKSHAR_KEY_PASSWORD:?}"
-          case "$EDITION" in offline|full) ;; *) exit 1 ;; esac
+          if [ "$EDITION" != "offline" ]; then
+            echo "ERROR: Google Play strictly ships the Offline Edition (edition=offline) only; got '$EDITION'."
+            exit 1
+          fi
           export AKSHAR_KEYSTORE_PATH="$RUNNER_TEMP/play-upload.jks"
           umask 077
           trap 'rm -f "$AKSHAR_KEYSTORE_PATH"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > "$AKSHAR_KEYSTORE_PATH"
           unset KEYSTORE_BASE64
-          ./gradlew ":app:test${EDITION^}DebugUnitTest" ":app:bundle${EDITION^}Release"
-          merged_manifest=$(find "app/build/intermediates/merged_manifests/${EDITION}Release" -name AndroidManifest.xml -print -quit)
+          ./gradlew :app:testOfflineDebugUnitTest :app:bundleOfflineRelease
+          merged_manifest=$(find "app/build/intermediates/merged_manifests/offlineRelease" -name AndroidManifest.xml -print -quit)
           test -n "$merged_manifest"
+          grep -q 'package="org.projectakshar.keyboard"' "$merged_manifest"
           if grep -q "android.permission.INTERNET" "$merged_manifest"; then
-            echo "ERROR: Unexpected android.permission.INTERNET found in ${EDITION}Release manifest!"
+            echo "ERROR: Unexpected android.permission.INTERNET found in offlineRelease manifest!"
             exit 1
           fi
-          if [ "$EDITION" = "offline" ]; then
-            if grep -q "android.permission.RECORD_AUDIO" "$merged_manifest"; then
-              echo "ERROR: Unexpected android.permission.RECORD_AUDIO found in offlineRelease manifest!"
-              exit 1
-            fi
-          else
-            grep -q "android.permission.RECORD_AUDIO" "$merged_manifest"
+          if grep -q "android.permission.RECORD_AUDIO" "$merged_manifest"; then
+            echo "ERROR: Unexpected android.permission.RECORD_AUDIO found in offlineRelease manifest!"
+            exit 1
           fi
-          aab=$(find "app/build/outputs/bundle/${EDITION}Release" -type f -name '*.aab' -print -quit)
+          aab=$(find "app/build/outputs/bundle/offlineRelease" -type f -name '*.aab' -print -quit)
           test -n "$aab"
           jarsigner -verify "$aab" | tee "$RUNNER_TEMP/aab-verification"
           grep -q 'jar verified' "$RUNNER_TEMP/aab-verification"

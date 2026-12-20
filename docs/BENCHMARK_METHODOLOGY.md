@@ -207,7 +207,7 @@ Whenever Akshar is benchmarked against Google Gboard on physical hardware, the o
   "engine_name": "Akshar (or Google Gboard)",
   "engine_version": "0.1.0-alpha / Gboard 14.x.x.xxxxxxx-release-arm64-v8a",
   "git_commit_sha": "exact-40-char-sha-or-N/A-for-proprietary",
-  "keyboard_package": "org.akshar.keyboard (or com.google.android.inputmethod.latin)",
+  "keyboard_package": "org.projectakshar.keyboard (or com.google.android.inputmethod.latin)",
   "network_mode": "offline_airplane_mode",
   "input_mode": "romanized_nepali_to_devanagari",
   "personalization_state": "fresh_install_zero_user_history",

@@ -8,7 +8,7 @@
 अक्षर किबोर्ड हाल **Android Alpha pre-release APK** का रूपमा सिधै GitHub Releases बाट वितरण गरिन्छ (कुनै खाता वा लगइन आवश्यक पर्दैन)।
 
 > [!NOTE]
-> **Alpha सफ्टवेयर सूचना:** अक्षर अझै सक्रिय प्रारम्भिक विकास चरणमा छ र **production-ready छैन**। Debug pre-release को प्याकेज ID `org.akshar.keyboard.debug` भएकाले यो Gboard र FlorisBoard सँगै बिना कुनै अवरोध इन्स्टल हुन्छ।
+> **Alpha सफ्टवेयर सूचना:** अक्षर अझै सक्रिय प्रारम्भिक विकास चरणमा छ र **production-ready छैन**। Debug pre-release को प्याकेज ID `org.projectakshar.keyboard.debug` भएकाले यो Gboard र FlorisBoard सँगै बिना कुनै अवरोध इन्स्टल हुन्छ।
 
 ---
 
@@ -17,8 +17,8 @@
 | प्लेटफर्म | आवश्यकता / स्थिति |
 | :--- | :--- |
 | **Android** | Android 8.0 Oreo वा सोभन्दा नयाँ (`minSdk = 26`, `targetSdk = 36`) |
-| **प्याकेज ID (Alpha Debug)** | `org.akshar.keyboard.debug` *(FlorisBoard र Gboard सँगै चल्ने)* |
-| **प्याकेज ID (प्रस्तावित Stable)** | `org.akshar.keyboard` |
+| **प्याकेज ID (Alpha Debug)** | `org.projectakshar.keyboard.debug` *(FlorisBoard र Gboard सँगै चल्ने)* |
+| **प्याकेज ID (प्रस्तावित Stable)** | `org.projectakshar.keyboard` |
 | **Google Play / F-Droid** | **योजनामा (Planned)** - Beta / v1.0 चरणमा प्रकाशित गरिनेछ |
 | **iOS** | **योजनामा (Planned)** - साझा KMP इन्जिन (`NepaliLinguisticsKit.xcframework`) macOS CI मा प्रमाणित छ; मूल iOS किबोर्ड एप अझै TestFlight/App Store मा उपलब्ध छैन ([iOS Development](iOS-Development)) |
 
@@ -44,11 +44,12 @@
 ## प्रमाणित रिलिज र सिधा डाउनलोड लिंकहरू
 
 <!-- AKSHAR:GENERATED:START id="installation-releases-ne" -->
-- **न्यूनतम आवश्यकता:** Android 8.0+ (API `26`+), वर्तमान स्रोत संस्करण `0.6.0-alpha.1` (प्रारम्भिक अल्फा - अझै उत्पादन-तयार होइन)।
+- **न्यूनतम आवश्यकता:** Android 8.0+ (API `26`+), वर्तमान स्रोत संस्करण `0.7.0-alpha.1` (प्रारम्भिक अल्फा - अझै उत्पादन-तयार होइन)।
 - **आधिकारिक रिलिज पृष्ठ:** [GitHub Releases](https://github.com/Rajsitaula/akshar/releases) (रिलिज नोट्स: [`CHANGELOG.md`](https://github.com/Rajsitaula/akshar/blob/main/CHANGELOG.md))।
 
 | ट्याग | च्यानल | रिलिज नोट्स |
 | :--- | :--- | :--- |
+| `v0.7.0-alpha.1` | अल्फा प्रि-रिलिज | [`v0.7.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.7.0-alpha.1.md) |
 | `v0.6.0-alpha.1` | अल्फा प्रि-रिलिज | [`v0.6.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.6.0-alpha.1.md) |
 | `v0.5.0-alpha.1` | अल्फा प्रि-रिलिज | [`v0.5.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.5.0-alpha.1.md) |
 | `v0.4.0-alpha.1` | अल्फा प्रि-रिलिज | [`v0.4.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.4.0-alpha.1.md) |
@@ -99,7 +100,7 @@ Get-Content .\SHA256SUMS.txt
 
 ## अपडेट गर्ने वा संस्करण फेर्ने तरिका
 
-- **एउटै रिलिज शृङ्खलामा अपडेट:** यदि नयाँ GitHub Release APK इन्स्टल गर्दा signature नमिल्ने सन्देश आयो भने (जस्तै आफैँले स्रोत कोडबाट बनाएको APK पछि GitHub Release इन्स्टल गर्दा), पहिले पुरानो `org.akshar.keyboard.debug` अनइन्स्टल गरी नयाँ APK इन्स्टल गर्नुहोस्।
+- **एउटै रिलिज शृङ्खलामा अपडेट:** यदि नयाँ GitHub Release APK इन्स्टल गर्दा signature नमिल्ने सन्देश आयो भने (जस्तै आफैँले स्रोत कोडबाट बनाएको APK पछि GitHub Release इन्स्टल गर्दा), पहिले पुरानो `org.projectakshar.keyboard.debug` अनइन्स्टल गरी नयाँ APK इन्स्टल गर्नुहोस्।
 - **Full बाट Strict Offline मा जान:** अनुमतिहरू सफा रूपमा रिसेट गर्न पहिले पुरानो एप अनइन्स्टल गरी Strict Offline APK इन्स्टल गर्नुहोस्।
 - **स्रोत कोडबाट आफैँ बिल्ड गर्न:** **[Build From Source](Build-From-Source)** हेर्नुहोस्।
 

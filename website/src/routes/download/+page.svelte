@@ -63,10 +63,10 @@
 
 <section class="container stack-lg">
 	<div class="callout callout-amber">
-		<strong>Alpha Debug Build Notice:</strong> <code>{CURRENT_RELEASE_TAG}</code> provides signed debug
-		APKs directly from GitHub Releases for community testing on Android 8.0+ (API 26+). The debug
-		package ID (<code>org.akshar.keyboard.debug</code>) installs cleanly side-by-side without
-		replacing your existing keyboard.
+		<strong>Alpha Release Notice:</strong> <code>{CURRENT_RELEASE_TAG}</code> provides permanently signed
+		release APKs directly from GitHub Releases for community testing on Android 8.0+ (API 26+). The official
+		package ID (<code>org.projectakshar.keyboard</code>, shared with Google Play's Strict Offline Edition)
+		installs cleanly side-by-side without replacing your existing keyboard.
 	</div>
 
 	<div class="grid-2">

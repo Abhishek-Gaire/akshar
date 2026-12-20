@@ -27,7 +27,7 @@
 <section class="container stack-lg">
 	<article class="card stack-sm">
 		<div class="row-wrap" style="justify-content: space-between;">
-			<h2 style="margin: 0;">{CURRENT_RELEASE_TAG} - Redesigned Miti/Wakyansa, Theme Previews, Quick Guide &amp; Shift+Enter Fix</h2>
+			<h2 style="margin: 0;">{CURRENT_RELEASE_TAG} - Signed <code>org.projectakshar.keyboard</code>, Miti/Wakyansa, Theme Previews, Quick Guide &amp; Shift+Enter Fix</h2>
 			<div class="row-wrap">
 				<span class="badge badge-forest">Latest Pre-Release</span>
 				<a
@@ -41,9 +41,10 @@
 			</div>
 		</div>
 		<ul class="clean-list">
+			<li>Adopted Akshar's permanent package ID <strong><code>org.projectakshar.keyboard</code></strong> (<code>versionCode 7</code>) with permanently signed release APKs, aligning GitHub Releases and Google Play Console (which strictly ships the Offline Edition with automated zero-<code>INTERNET</code> / zero-<code>RECORD_AUDIO</code> guards).</li>
 			<li>Redesigned the <strong>Miti (Bikram Sambat date)</strong> and <strong>Wakyansa (Nepali snippets)</strong> utility panels, added live visual <strong>Theme Preview cards</strong> with Day/Night/All filters, and promoted <strong>Emoji</strong> ahead of Handwriting in the default Smartbar.</li>
 			<li>Added an interactive <strong>Post-Setup Quick Guide</strong> (English &amp; Nepali, with a live typing box and Settings Home shortcut), replaced verbose Spacebar text with a whisper-subtle <code>अक्षर</code> / <code>AKSHAR</code> brand watermark, and assigned Preeti Half-Shift its own <code>🇳🇵प</code> flag badge.</li>
-			<li>Fixed long-press Enter (<code>Shift+Enter</code>) double-firing regular Enter on finger release, optimized single-pass Nepali next-word context ranking, and hardened Android privacy/backup/Play AAB permission checks.</li>
+			<li>Fixed long-press Enter (<code>Shift+Enter</code>) double-firing regular Enter on finger release, optimized single-pass Nepali next-word context ranking, and hardened Android privacy/backup/debug-log checks.</li>
 		</ul>
 	</article>
 

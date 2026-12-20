@@ -38,7 +38,7 @@ Akshar maintains a single Android codebase with two Gradle product flavors defin
 | **Voice Typing Panel** | Strict-offline privacy notice + Android system voice IME handoff | Opt-in `SpeechRecognizer` (`ne-NP` & `en-US`) with explicit disclosure; blocked in password fields |
 | **Ads, Analytics, Keystroke Telemetry** | **NEVER** | **NEVER** |
 
-Both editions install cleanly side-by-side with upstream FlorisBoard and Google Gboard using `org.akshar.keyboard` (and `org.akshar.keyboard.debug` for debug/alpha previews).
+Both editions install cleanly side-by-side with upstream FlorisBoard and Google Gboard using `org.projectakshar.keyboard` (and `org.projectakshar.keyboard.debug` for debug/alpha previews).
 
 ---
 

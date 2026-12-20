@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to build and publish (e.g. v0.5.0-alpha.1)'
+        description: 'Release tag to build and publish (e.g. v0.7.0-alpha.1)'
         required: true
         type: string
 
@@ -50,11 +50,11 @@ jobs:
           if [ "$HAS_KEYSTORE" = "true" ] && [ "$HAS_STORE_PASS" = "true" ] && [ "$HAS_KEY_ALIAS" = "true" ] && [ "$HAS_KEY_PASS" = "true" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
             echo "variant=release" >> "$GITHUB_OUTPUT"
-            echo "Permanent release signing secrets detected - building signed release APKs (org.akshar.keyboard)."
+            echo "Permanent release signing secrets detected - building signed release APKs (org.projectakshar.keyboard)."
           elif [ "$HAS_KEYSTORE" = "false" ] && [ "$HAS_STORE_PASS" = "false" ] && [ "$HAS_KEY_ALIAS" = "false" ] && [ "$HAS_KEY_PASS" = "false" ]; then
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "variant=debug" >> "$GITHUB_OUTPUT"
-            echo "Permanent release signing secrets are not configured - falling back to debug APKs (org.akshar.keyboard.debug)."
+            echo "Permanent release signing secrets are not configured - falling back to debug APKs (org.projectakshar.keyboard.debug)."
           else
             echo "ERROR: Partial release signing secrets detected. Configure all 4 secrets (AKSHAR_KEYSTORE_BASE64, AKSHAR_KEYSTORE_PASSWORD, AKSHAR_KEY_ALIAS, AKSHAR_KEY_PASSWORD) or leave all 4 unset to fall back to debug builds."
             echo "  AKSHAR_KEYSTORE_BASE64 set: $HAS_KEYSTORE"
@@ -114,7 +114,12 @@ jobs:
           AKSHAR_KEYSTORE_PASSWORD: ${{ secrets.AKSHAR_KEYSTORE_PASSWORD }}
           AKSHAR_KEY_ALIAS: ${{ secrets.AKSHAR_KEY_ALIAS }}
           AKSHAR_KEY_PASSWORD: ${{ secrets.AKSHAR_KEY_PASSWORD }}
-        run: ./gradlew assembleOfflineRelease assembleFullRelease
+        run: |
+          ./gradlew assembleOfflineRelease assembleFullRelease || {
+            echo "Retrying release APK build after transient repository/network error..."
+            sleep 20
+            ./gradlew assembleOfflineRelease assembleFullRelease
+          }
 
       - name: Clean up temporary release keystore
         if: always()
@@ -179,7 +184,7 @@ jobs:
           COLON_SHA256=$(echo "$OFFLINE_SHA256" | tr '[:lower:]' '[:upper:]' | sed 's/../&:/g; s/:$//')
           {
             echo "Akshar Official Release Signing Certificate (SHA-256)"
-            echo "package_id: org.akshar.keyboard"
+            echo "package_id: org.projectakshar.keyboard"
             echo "sha256_hex: ${OFFLINE_SHA256}"
             echo "sha256_colon: ${COLON_SHA256}"
           } > release-assets/SIGNING_CERT_SHA256.txt

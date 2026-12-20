@@ -875,7 +875,7 @@ def render_blocks(facts: dict[str, Any], repo_root: Path) -> dict[str, str]:
     branch = facts["branch"]
     g = facts["gradle"]
     version = g.get("projectVersionName", "unknown")
-    app_id = g.get("projectApplicationId", "org.akshar.keyboard")
+    app_id = g.get("projectApplicationId", "org.projectakshar.keyboard")
     min_sdk = g.get("projectMinSdk", "26")
     target_sdk = g.get("projectTargetSdk", "36")
     compile_sdk = g.get("projectCompileSdk", "36")

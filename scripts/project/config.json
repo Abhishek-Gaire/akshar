@@ -844,7 +844,7 @@
       "technical_requirements": [
         "Every sub-issue produces reproducible device test matrices or benchmark traces without private user text.",
         "Strict Offline Edition APK continues to pass CI verification with zero INTERNET and zero RECORD_AUDIO permissions.",
-        "Signed release APKs preserve package coexistence IDs (org.akshar.keyboard) and upgrade cleanly across versions."
+        "Signed release APKs preserve package coexistence IDs (org.projectakshar.keyboard) and upgrade cleanly across versions."
       ],
       "acceptance_criteria": [
         "All linked sub-issues under this epic are closed with documented completion evidence.",

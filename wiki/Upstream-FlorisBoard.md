@@ -27,7 +27,7 @@ Akshar is anchored on upstream FlorisBoard commit **`2a44855c7fcce943a2d3b2092fe
 Akshar deliberately preserved FlorisBoard's full Git commit graph instead of importing a squashed snapshot so `git blame`, authorship, and Apache-2.0 provenance stay 100% auditable.
 
 - **GitHub Contributor Count Clarification:** Because FlorisBoard's original Git history is preserved, **historical FlorisBoard contributors appear in GitHub's contributor count alongside Akshar's own contributors.** We gratefully acknowledge their foundational work (`Copyright 2020–2026 The FlorisBoard Contributors`, led by Patrick Goldinger `@patrickgold`), while emphasizing that their presence in commit history **does not imply they actively maintain, sponsor, or endorse Akshar.**
-- **Apache-2.0 Compliance:** Root [`LICENSE`](https://github.com/Rajsitaula/akshar/blob/main/LICENSE) is kept unmodified; [`NOTICE`](https://github.com/Rajsitaula/akshar/blob/main/NOTICE) credits FlorisBoard and AOSP/CLDR; every modified upstream file retains original headers verbatim with `Modified 2026 by The Akshar Contributors` directly beneath; branding, package ID (`org.akshar.keyboard`), and deep links (`ui://akshar/`) are completely separated from FlorisBoard trademarks.
+- **Apache-2.0 Compliance:** Root [`LICENSE`](https://github.com/Rajsitaula/akshar/blob/main/LICENSE) is kept unmodified; [`NOTICE`](https://github.com/Rajsitaula/akshar/blob/main/NOTICE) credits FlorisBoard and AOSP/CLDR; every modified upstream file retains original headers verbatim with `Modified 2026 by The Akshar Contributors` directly beneath; branding, package ID (`org.projectakshar.keyboard`), and deep links (`ui://akshar/`) are completely separated from FlorisBoard trademarks.
 
 ---
 

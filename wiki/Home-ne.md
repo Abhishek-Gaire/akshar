@@ -24,8 +24,8 @@
 <!-- AKSHAR:GENERATED:START id="home-status-ne" -->
 | विवरण | प्रमाणित वर्तमान अवस्था | स्रोत |
 | :--- | :--- | :--- |
-| **हालको संस्करण** | `0.6.0-alpha.1` (प्रारम्भिक अल्फा - अझै उत्पादन-तयार होइन) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
-| **एप्लिकेसन आईडी** | `org.akshar.keyboard` (डिबग बिल्डमा `.debug`) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
+| **हालको संस्करण** | `0.7.0-alpha.1` (प्रारम्भिक अल्फा - अझै उत्पादन-तयार होइन) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
+| **एप्लिकेसन आईडी** | `org.projectakshar.keyboard` (डिबग बिल्डमा `.debug`) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **एन्ड्रोइड समर्थन** | Android 8.0+ (`minSdk` `26`, `targetSdk` `36`) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **कठोर अफलाइन अनुमति** | `INTERNET` र `RECORD_AUDIO` शून्य (2 अनुमति मात्र) | [`app/src/main/AndroidManifest.xml`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/AndroidManifest.xml) |
 | **अफलाइन शब्दकोश** | 136,940 नेपाली (50,000 MPP LGPL-2.1 आधार + विस्तारित शब्द, Leipzig CC-BY-4.0 आवृत्ति) + 58,000 अंग्रेजी (SCOWL) | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
@@ -61,7 +61,7 @@
 
 ## ३ चरणमा सुरु गर्नुहोस्
 
-1. **[इन्स्टलेसन](Installation-ne)** पृष्ठबाट `org.akshar.keyboard.debug` APK इन्स्टल गर्नुहोस्।
+1. **[इन्स्टलेसन](Installation-ne)** पृष्ठबाट `org.projectakshar.keyboard.debug` APK इन्स्टल गर्नुहोस्।
 2. **Android Settings → System → Languages & input → On-screen keyboard** बाट **Akshar** सक्रिय गर्नुहोस् (वा **Akshar** एप खोलेर सेटअप गाइड पछ्याउनुहोस्)।
 3. तल्लो पङ्क्तिको **झण्डा भाषा स्विच (Flag Language Switch)** बटन प्रयोग गर्नुहोस्:
    - **एक पटक ट्याप (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵अ`, `🇺🇸`)** - बकमान, रोमनाइज्ड नेपाली, सरल वर्णमाला र English QWERTY बीच छिटो बदलिनुहोस्।
