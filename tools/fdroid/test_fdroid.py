@@ -119,6 +119,47 @@ class TestFdroidComplianceAndRepoBuilder(unittest.TestCase):
         self.assertIn("Alpha", html_doc)
         self.assertIn("org.projectakshar.keyboard", html_doc)
 
+    def test_signer_and_keytool_fingerprint_extractors_and_config_generation(self) -> None:
+        digest = "9898bf7225c766e4cc0a8e6ee5557b43e86a564c469210f85fdc2e2f271b7db9"
+        std_out = (
+            "Verifies\n"
+            "Number of signers: 1\n"
+            f"Signer #1 certificate SHA-256 digest: {digest}\n"
+            "Signer #1 public key SHA-256 digest: 72f2df4424ec7ddea5fbee976647c583b09a28537155bc76fc9a77dd4f544783\n"
+        )
+        self.assertEqual(build_pages_repo.extract_signer_cert_sha256(std_out), digest)
+
+        # Build-tools 37+ hybrid/classical prefix variant and colon-separated digest
+        colon_digest = build_pages_repo.format_colon_fingerprint(digest)
+        v37_out = f"Signer #1 (classical) certificate SHA-256 digest: {colon_digest}\n"
+        self.assertEqual(build_pages_repo.extract_signer_cert_sha256(v37_out), digest)
+
+        # Must never mistakenly match public key SHA-256 digest alone
+        pubkey_only = "Signer #1 public key SHA-256 digest: 72f2df4424ec7ddea5fbee976647c583b09a28537155bc76fc9a77dd4f544783\n"
+        self.assertIsNone(build_pages_repo.extract_signer_cert_sha256(pubkey_only))
+
+        keytool_out = f"Certificate fingerprints:\n\t SHA1: 00\n\t SHA256: {colon_digest}\n"
+        self.assertEqual(build_pages_repo.extract_keytool_sha256(keytool_out), digest.upper())
+        keytool_dash = f"\t SHA-256: {colon_digest}\n"
+        self.assertEqual(build_pages_repo.extract_keytool_sha256(keytool_dash), digest.upper())
+
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            cfg = build_pages_repo.write_fdroid_config(
+                work_dir=work,
+                repo_url="https://rajsitaula.github.io/akshar/fdroid/repo",
+                keystore_path=work / "repo.p12",
+                key_alias="akshar-fdroid-repo",
+                store_pass='p@ss:"word',
+                key_pass="key:pass",
+                apksigner_bin="/sdk/build-tools/36.0.0/apksigner",
+            )
+            txt = cfg.read_text(encoding="utf-8")
+            self.assertIn("archive_older: 0", txt)
+            self.assertIn("make_current_version_link: false", txt)
+            self.assertIn('apksigner: "/sdk/build-tools/36.0.0/apksigner"', txt)
+            self.assertEqual(cfg.stat().st_mode & 0o777, 0o600)
+
 
 if __name__ == "__main__":
     unittest.main()
