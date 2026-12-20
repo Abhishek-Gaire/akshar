@@ -73,12 +73,20 @@ jobs:
           FDROID_REPO_KEY_ALIAS: ${{ secrets.FDROID_REPO_KEY_ALIAS }}
           FDROID_REPO_KEY_PASSWORD: ${{ secrets.FDROID_REPO_KEY_PASSWORD }}
         run: |
-          BUILD_TOOLS_DIR="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -n 1)"
+          BUILD_TOOLS_DIR=""
+          for ver in 36.0.0 36.1.0 35.0.1 35.0.0 34.0.0; do
+            if [ -x "$ANDROID_HOME/build-tools/$ver/aapt2" ] && [ -x "$ANDROID_HOME/build-tools/$ver/apksigner" ]; then
+              BUILD_TOOLS_DIR="$ANDROID_HOME/build-tools/$ver"
+              break
+            fi
+          done
           if [ -z "$BUILD_TOOLS_DIR" ]; then
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0"
             BUILD_TOOLS_DIR="$ANDROID_HOME/build-tools/36.0.0"
           fi
+          echo "Using Android build-tools: $BUILD_TOOLS_DIR"
+          "$BUILD_TOOLS_DIR/apksigner" version || true
           python3 -B tools/fdroid/build_pages_repo.py \
             --repo-root . \
             --work-dir "$RUNNER_TEMP/fdroid-work" \
@@ -104,7 +112,7 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Upload GitHub Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ runner.temp }}/fdroid-pages
 

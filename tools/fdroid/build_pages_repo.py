@@ -88,6 +88,24 @@ def download_file(url: str, dest: Path, token: Optional[str] = None) -> None:
         shutil.copyfileobj(resp, out)
 
 
+def extract_signer_cert_sha256(sig_out: str) -> Optional[str]:
+    """Extracts the primary signer certificate SHA-256 hex digest from apksigner output."""
+    m = re.search(r"certificate\s+SHA-256\s+digest:\s*([0-9a-fA-F:]{64,95})", sig_out, re.IGNORECASE)
+    if not m:
+        return None
+    clean = m.group(1).replace(":", "").lower()
+    return clean if len(clean) == 64 else None
+
+
+def extract_keytool_sha256(keytool_out: str) -> Optional[str]:
+    """Extracts the SHA-256 certificate fingerprint (64 uppercase hex chars) from keytool -list -v."""
+    m = re.search(r"SHA-?256:\s*([0-9A-Fa-f:]{95})", keytool_out, re.IGNORECASE)
+    if not m:
+        return None
+    clean = m.group(1).replace(":", "").upper()
+    return clean if len(clean) == 64 else None
+
+
 def verify_apk_permissions_and_signing(apk_path: Path, aapt2_bin: str, apksigner_bin: str, expected_cert_sha256: str) -> None:
     badging = subprocess.check_output([aapt2_bin, "dump", "badging", str(apk_path)], text=True, stderr=subprocess.STDOUT)
     if f"package: name='{APP_ID}'" not in badging:
@@ -99,14 +117,16 @@ def verify_apk_permissions_and_signing(apk_path: Path, aapt2_bin: str, apksigner
             raise RuntimeError(f"{apk_path.name}: forbidden permission detected in Strict Offline APK: {forbidden}")
 
     sig_out = subprocess.check_output(
-        [apksigner_bin, "verify", "--print-certs", str(apk_path)],
+        [apksigner_bin, "verify", "--verbose", "--print-certs", str(apk_path)],
         text=True,
         stderr=subprocess.STDOUT,
     )
-    m = re.search(r"Signer #1 certificate SHA-256 digest:\s*([0-9a-fA-F:]+)", sig_out)
-    if not m:
-        raise RuntimeError(f"{apk_path.name}: unable to read signer SHA-256 digest")
-    actual_hex = m.group(1).replace(":", "").lower()
+    actual_hex = extract_signer_cert_sha256(sig_out)
+    if not actual_hex:
+        snippet = sig_out.strip()[:1000]
+        raise RuntimeError(
+            f"{apk_path.name}: unable to read signer SHA-256 digest from {apksigner_bin}. Output:\n{snippet}"
+        )
     expected_hex = expected_cert_sha256.replace(":", "").lower()
     if actual_hex != expected_hex:
         raise RuntimeError(
@@ -133,10 +153,12 @@ def extract_keystore_sha256_fingerprint(keystore_path: Path, key_alias: str, sto
         env=env,
         stderr=subprocess.STDOUT,
     )
-    m = re.search(r"SHA256:\s*([0-9A-Fa-f:]{95})", out)
-    if not m:
-        raise RuntimeError("Could not extract SHA-256 fingerprint from F-Droid repo keystore")
-    return m.group(1).replace(":", "").upper()
+    fp = extract_keytool_sha256(out)
+    if not fp:
+        raise RuntimeError(
+            f"Could not extract SHA-256 fingerprint from F-Droid repo keystore. keytool output:\n{out.strip()[:800]}"
+        )
+    return fp
 
 
 def format_colon_fingerprint(hex64: str) -> str:
@@ -265,6 +287,7 @@ def write_fdroid_config(
     key_alias: str,
     store_pass: str,
     key_pass: str,
+    apksigner_bin: Optional[str] = None,
 ) -> Path:
     cfg_path = work_dir / "config.yml"
     # Use JSON strings inside YAML to safely escape any special characters in passwords.
@@ -273,13 +296,15 @@ def write_fdroid_config(
         f"repo_name: {json.dumps('Akshar Official F-Droid Repository')}",
         f"repo_icon: {json.dumps('fdroid-icon.png')}",
         f"repo_description: {json.dumps('Official F-Droid repository for Akshar (अक्षर) - free, open-source, ad-free, Strict Offline Nepali and English keyboard for Android (org.projectakshar.keyboard).')}",
-        f"archive_older: 3",
+        "archive_older: 0",
         f"keystore: {json.dumps(str(keystore_path))}",
         f"repo_keyalias: {json.dumps(key_alias)}",
         f"keystorepass: {json.dumps(store_pass)}",
         f"keypass: {json.dumps(key_pass)}",
-        "make_current_version_link: true",
+        "make_current_version_link: false",
     ]
+    if apksigner_bin:
+        cfg_lines.append(f"apksigner: {json.dumps(apksigner_bin)}")
     cfg_path.write_text("\n".join(cfg_lines) + "\n", encoding="utf-8")
     os.chmod(cfg_path, 0o600)
     return cfg_path
@@ -321,6 +346,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     icon_src = repo_root / "fastlane" / "metadata" / "android" / "en-US" / "images" / "icon.png"
     if icon_src.is_file():
         shutil.copyfile(icon_src, work_dir / "fdroid-icon.png")
+        icons_dir = repo_subdir / "icons"
+        icons_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(icon_src, icons_dir / "fdroid-icon.png")
 
     # Copy Akshar Fastlane metadata into fdroidserver layout so icons, descriptions, screenshots & changelogs populate automatically.
     fastlane_src = repo_root / "fastlane" / "metadata" / "android"
@@ -357,6 +385,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         key_alias=args.key_alias,
         store_pass=store_pass,
         key_pass=key_pass,
+        apksigner_bin=args.apksigner,
     )
 
     releases_data = github_api_json(
@@ -386,7 +415,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             assert m is not None
             version_name = m.group(1)
             apk_dest = repo_subdir / apk_name
-            print(f"[FETCH] Downloading {apk_name} from {rel['tag_name']}...")
+            print(f"[FETCH] Downloading {apk_name} from {rel['tag_name']}...", flush=True)
             download_file(assets[apk_name], apk_dest, gh_token)
 
             actual_sha = sha256_file(apk_dest)
@@ -402,6 +431,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 apksigner_bin=args.apksigner,
                 expected_cert_sha256=args.expected_apk_cert_sha256,
             )
+            print(f"[VERIFIED] {apk_name}: Strict Offline manifest & Akshar signing cert OK", flush=True)
 
             indexed_releases.append(
                 {
