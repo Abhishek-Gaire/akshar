@@ -565,6 +565,21 @@ def _fill_soft_glow(
         canvas.fill_circle(cx * sx, cy * sy, max_radius * frac * s_min, rgba)
 
 
+EVEREST_BACK_RANGE_RIGHT: Tuple[Point, ...] = (
+    (578, 457),  # flush on (540, 432) -> (638, 496)
+    (640, 444),
+    (735, 456),
+    (865, 450),
+    (985, 495),
+    (1080, 468),
+    (1080, 548),
+    (965, 492),
+    (855, 524),
+    (745, 466),
+    (638, 496),
+)
+
+
 def render_everest(canvas: Canvas) -> None:
     canvas.fill_gradient(
         [
@@ -592,21 +607,8 @@ def render_everest(canvas: Canvas) -> None:
         (185, 562),
         (95, 535),
     ]
-    back_range_right = [
-        (578, 457),  # flush on (540, 432) -> (638, 496)
-        (640, 444),
-        (735, 476),
-        (865, 450),
-        (985, 495),
-        (1080, 468),
-        (1080, 548),
-        (965, 492),
-        (855, 524),
-        (745, 466),
-        (638, 496),
-    ]
     canvas.fill_polygon(_scale_pts(canvas, back_range_left), _motif_rgba("#5B82B0", 0.18))
-    canvas.fill_polygon(_scale_pts(canvas, back_range_right), _motif_rgba("#5B82B0", 0.18))
+    canvas.fill_polygon(_scale_pts(canvas, EVEREST_BACK_RANGE_RIGHT), _motif_rgba("#5B82B0", 0.18))
 
     # Main Everest (Sagarmatha) + Nuptse + Lhotse snow ridge (bottom 40%, crest at y=432).
     main_range = [
@@ -788,8 +790,71 @@ def render_chandra_surya(canvas: Canvas) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Theme 3: Jhanda (Night) - crimson with blue double-pennant border stripes at edges
+# Theme 3: Jhanda (Night) - Nepali double-pennant flag silhouette with deep blue border
 # ---------------------------------------------------------------------------
+def _offset_polygon_outward(points: Sequence[Point], dist: float) -> List[Point]:
+    """Offset a clockwise polygon (screen coords, y-down) outward by uniform perpendicular dist."""
+    n = len(points)
+    lines: List[Tuple[float, float, float]] = []
+    for i in range(n):
+        x0, y0 = points[i]
+        x1, y1 = points[(i + 1) % n]
+        dx = x1 - x0
+        dy = y1 - y0
+        length = math.hypot(dx, dy)
+        if length == 0.0:
+            raise ValueError("Degenerate zero-length polygon edge")
+        # Outward unit normal for a clockwise polygon in screen coordinates (+x right, +y down).
+        nx = dy / length
+        ny = -dx / length
+        c = nx * x0 + ny * y0 + dist
+        lines.append((nx, ny, c))
+
+    out: List[Point] = []
+    for i in range(n):
+        a1, b1, c1 = lines[(i - 1) % n]
+        a2, b2, c2 = lines[i]
+        det = a1 * b2 - a2 * b1
+        if abs(det) < 1e-9:
+            raise ValueError("Parallel adjacent polygon edges cannot be mitred")
+        out.append(((c1 * b2 - c2 * b1) / det, (a1 * c2 - a2 * c1) / det))
+    return out
+
+
+def _jhanda_polygons() -> Tuple[List[Point], List[Point]]:
+    """Return (outer_border_pts, inner_field_pts) for Nepal's stacked double-pennant flag.
+
+    Positioned centered-left at 85% canvas height on the 1080x720 coordinate grid:
+      - Vertical left hoist shared by both right-pointing triangular pennants.
+      - Smaller upper triangle stacked atop a larger 45-degree lower triangle.
+      - Deep waist notch matching the iconic Schedule 1 proportions (~71% inward cut).
+      - Exact uniform parallel-offset blue border following all five sides.
+    """
+    # Inner crimson field in normalized units (clockwise in screen coords, y-down).
+    inner_u: List[Point] = [
+        (0.0, 0.0),   # top-left sharp hoist apex
+        (2.56, 1.88),  # upper smaller pennant right-pointing tip
+        (0.88, 1.88),  # deep re-entrant waist notch
+        (3.00, 4.00),  # lower larger pennant right-pointing tip (45-deg lower hypotenuse)
+        (0.0, 4.00),  # bottom-left hoist corner
+    ]
+    border_u = 0.20
+    outer_u = _offset_polygon_outward(inner_u, border_u)
+
+    min_x = min(p[0] for p in outer_u)
+    min_y = min(p[1] for p in outer_u)
+    max_y = max(p[1] for p in outer_u)
+
+    target_h = HEIGHT * 0.85  # 612px tall (~85% of 720px)
+    scale = target_h / (max_y - min_y)
+    x_off = 148.0 - min_x * scale
+    y_off = (HEIGHT - target_h) * 0.5 - min_y * scale
+
+    outer_pts = [(x * scale + x_off, y * scale + y_off) for x, y in outer_u]
+    inner_pts = [(x * scale + x_off, y * scale + y_off) for x, y in inner_u]
+    return outer_pts, inner_pts
+
+
 def render_jhanda(canvas: Canvas) -> None:
     canvas.fill_gradient(
         [
@@ -799,56 +864,22 @@ def render_jhanda(canvas: Canvas) -> None:
         ]
     )
 
-    # Outer navy-shaded corner void outside the Nepali double-pennant silhouette on the right.
-    outer_void = [
-        (782, 0),
-        (1080, 0),
-        (1080, 720),
-        (1072, 720),
-        (868, 360),
-        (1062, 360),
-    ]
-    canvas.fill_polygon(_scale_pts(canvas, outer_void), _motif_rgba("#00225A", 0.28))
+    outer_pts, inner_pts = _jhanda_polygons()
 
-    # Single continuous mitred royal-blue (#003893) double-pennant border frame (zero joint overlap).
-    outer_frame = [
-        # Outer boundary (clockwise)
-        (0, 0),
-        (782, 0),
-        (1062, 360),
-        (868, 360),
-        (1072, 720),
-        (0, 720),
-        (0, 0),
-        # Inner cutout (counter-clockwise, returns cleanly to start via even-odd rule)
-        (26, 22),
-        (26, 698),
-        (1030, 698),
-        (824, 336),
-        (1012, 336),
-        (768, 22),
-        (26, 22),
-    ]
-    canvas.fill_polygon(_scale_pts(canvas, outer_frame), _motif_rgba("#003893", 0.35))
+    # Single continuous mitred deep-blue (#003893) border ring following the entire double-pennant
+    # outline (zero joint overlap; inner cutout removed via even-odd rule).
+    # Drawn as its own opaque-ish pre-mixed deep royal blue band rather than low alpha over crimson,
+    # because #003893 at <=0.35 alpha over #8E0E24 mixes to purple (#5C1D4B). The resulting muted
+    # #0E3488-ish blue keeps luminance low behind keys while reading authentically Nepali flag blue.
+    # Both outer and inner loops start and end at index 0 (top-left apex) so the bridge segment
+    # outer_pts[0] <-> inner_pts[0] retraces itself cleanly inside the top-left corner miter.
+    inner_ccw = [inner_pts[0]] + list(reversed(inner_pts[1:])) + [inner_pts[0]]
+    border_ring = outer_pts + [outer_pts[0]] + inner_ccw
+    border_r, border_g, border_b = _hex_to_rgb("#003893")
+    canvas.fill_polygon(_scale_pts(canvas, border_ring), (border_r, border_g, border_b, 0.90))
 
-    # Delicate inner parallel double-pennant hairline accent stripe (single continuous mitred loop).
-    inner_accent = [
-        (38, 34),
-        (760, 34),
-        (986, 324),
-        (802, 324),
-        (1008, 686),
-        (38, 686),
-        (38, 34),
-        (44, 40),
-        (44, 680),
-        (997, 680),
-        (791, 318),
-        (973, 318),
-        (756, 40),
-        (44, 40),
-    ]
-    canvas.fill_polygon(_scale_pts(canvas, inner_accent), _motif_rgba("#2B6AE0", 0.24))
+    # Inner Nepali crimson (#DC143C) field of the two stacked pennants (no moon/sun here).
+    canvas.fill_polygon(_scale_pts(canvas, inner_pts), _motif_rgba("#DC143C", 0.35))
 
 
 # ---------------------------------------------------------------------------
@@ -972,75 +1003,244 @@ def render_rastriya(canvas: Canvas) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Theme 5: Dhaka Topi (Day) - repeating diamond/triangle lattice (red/black/white @ 18%)
+# Theme 5: Dhaka Topi (Day) - horizontal hand-woven Dhaka geometric bands
 # ---------------------------------------------------------------------------
 def _draw_dhaka_tile(tile: Canvas) -> None:
-    """Draw a 120x120 Palpali Dhaka geometric diamond & triangle lattice tile at 18% opacity."""
-    tw = float(tile.width)
-    th = float(tile.height)
-    cx = tw * 0.5
-    cy = th * 0.5
-    opacity = 0.18
+    """Draw a 180x240 seamless Palpali Dhaka horizontal-band textile weave tile.
 
-    red = _motif_rgba("#9C2A1F", opacity)
-    black = _motif_rgba("#2B1D14", opacity)
-    white = _motif_rgba("#FFFFFF", opacity)
+    Arranges dense small-scale triangles, nested diamonds, zig-zag stripes, and
+    fine weft-float dividers in horizontal bands using crimson, charcoal-black,
+    white, ochre-orange, and forest green. Every motif stays <= MAX_MOTIF_ALPHA
+    and uses disjoint/ring geometry so colours stay crisp without muddy overlap.
+    """
+    sx = tile.width / 180.0
+    sy = tile.height / 240.0
 
-    # Outer diagonal black lattice bands connecting midpoints of tile edges.
-    edges = (
-        ((cx, 0.0), (tw, cy)),
-        ((tw, cy), (cx, th)),
-        ((cx, th), (0.0, cy)),
-        ((0.0, cy), (cx, 0.0)),
-    )
-    for p0, p1 in edges:
-        tile.fill_polygon(_ribbon_polygon(p0, p1, tw * 0.042), black)
+    def p(x: float, y: float) -> Point:
+        return (x * sx, y * sy)
 
-    # Corner Dhaka stepped triangles (red outer, white inner highlight).
-    s1 = tw * 0.30
-    s2 = tw * 0.14
-    corners = (
-        ((0.0, 0.0), (s1, 0.0), (0.0, s1)),
-        ((tw, 0.0), (tw - s1, 0.0), (tw, s1)),
-        ((0.0, th), (s1, th), (0.0, th - s1)),
-        ((tw, th), (tw - s1, th), (tw, th - s1)),
-    )
-    for tri in corners:
-        tile.fill_polygon(tri, red)
+    def rect(x0: float, y0: float, x1: float, y1: float, rgba: RGBA) -> None:
+        tile.fill_polygon([p(x0, y0), p(x1, y0), p(x1, y1), p(x0, y1)], rgba)
 
-    inner_corners = (
-        ((0.0, 0.0), (s2, 0.0), (0.0, s2)),
-        ((tw, 0.0), (tw - s2, 0.0), (tw, s2)),
-        ((0.0, th), (s2, th), (0.0, th - s2)),
-        ((tw, th), (tw - s2, th), (tw, th - s2)),
-    )
-    for tri in inner_corners:
-        tile.fill_polygon(tri, white)
+    def tri(a: Point, b: Point, c: Point, rgba: RGBA) -> None:
+        tile.fill_polygon([p(*a), p(*b), p(*c)], rgba)
 
-    # Central nested Dhaka diamond motif: red outer diamond, white inner band, black core lozenge.
-    d_outer = tw * 0.34
-    d_mid = tw * 0.22
-    d_inner = tw * 0.11
+    def tri_ring(
+        outer: Tuple[Point, Point, Point],
+        inner: Tuple[Point, Point, Point],
+        rgba: RGBA,
+    ) -> None:
+        pts = [
+            p(*outer[0]),
+            p(*outer[1]),
+            p(*outer[2]),
+            p(*outer[0]),
+            p(*inner[0]),
+            p(*inner[2]),
+            p(*inner[1]),
+            p(*inner[0]),
+        ]
+        tile.fill_polygon(pts, rgba)
 
-    outer_diamond = [(cx, cy - d_outer), (cx + d_outer, cy), (cx, cy + d_outer), (cx - d_outer, cy)]
-    mid_diamond = [(cx, cy - d_mid), (cx + d_mid, cy), (cx, cy + d_mid), (cx - d_mid, cy)]
-    inner_diamond = [(cx, cy - d_inner), (cx + d_inner, cy), (cx, cy + d_inner), (cx - d_inner, cy)]
+    def diamond(cx: float, cy: float, rx: float, ry: float, rgba: RGBA) -> None:
+        tile.fill_polygon(
+            [p(cx, cy - ry), p(cx + rx, cy), p(cx, cy + ry), p(cx - rx, cy)],
+            rgba,
+        )
 
-    tile.fill_polygon(outer_diamond, red)
-    tile.fill_polygon(mid_diamond, white)
-    tile.fill_polygon(inner_diamond, black)
+    def diamond_ring(
+        cx: float,
+        cy: float,
+        rx_out: float,
+        ry_out: float,
+        rx_in: float,
+        ry_in: float,
+        rgba: RGBA,
+    ) -> None:
+        pts = [
+            p(cx, cy - ry_out),
+            p(cx + rx_out, cy),
+            p(cx, cy + ry_out),
+            p(cx - rx_out, cy),
+            p(cx, cy - ry_out),
+            p(cx, cy - ry_in),
+            p(cx - rx_in, cy),
+            p(cx, cy + ry_in),
+            p(cx + rx_in, cy),
+            p(cx, cy - ry_in),
+        ]
+        tile.fill_polygon(pts, rgba)
 
-    # Four flanking woven accent triangles around the central diamond.
-    flank_r = tw * 0.43
-    flank_w = tw * 0.075
-    flanks = (
-        [(cx, cy - flank_r), (cx + flank_w, cy - d_outer - 2.0), (cx - flank_w, cy - d_outer - 2.0)],
-        [(cx, cy + flank_r), (cx + flank_w, cy + d_outer + 2.0), (cx - flank_w, cy + d_outer + 2.0)],
-        [(cx - flank_r, cy), (cx - d_outer - 2.0, cy - flank_w), (cx - d_outer - 2.0, cy + flank_w)],
-        [(cx + flank_r, cy), (cx + d_outer + 2.0, cy - flank_w), (cx + d_outer + 2.0, cy + flank_w)],
-    )
-    for tri in flanks:
-        tile.fill_polygon(tri, white)
+    def zigzag_ribbon(
+        y_peak: float,
+        y_valley: float,
+        period: float,
+        thickness: float,
+        rgba: RGBA,
+    ) -> None:
+        half = period * 0.5
+        steps = int(round(180.0 / half))
+        top_edge: List[Point] = []
+        bot_edge: List[Point] = []
+        # Extend one period beyond left and right bounds so tile wrap at x=0 and x=180 is seamless.
+        for i in range(-2, steps + 3):
+            x = i * half
+            y = y_peak if i % 2 == 0 else y_valley
+            top_edge.append(p(x, y))
+            bot_edge.append(p(x, y + thickness))
+        tile.fill_polygon(top_edge + list(reversed(bot_edge)), rgba)
+
+    crimson = _motif_rgba("#C4122B", 0.33)
+    black = _motif_rgba("#18120E", 0.32)
+    white = _motif_rgba("#FFFFFF", 0.35)
+    ochre = _motif_rgba("#DF7B08", 0.32)
+    green = _motif_rgba("#0E7840", 0.30)
+
+    # Band 0 (y=0..8): crisp guard pinstripe border.
+    rect(0.0, 0.0, 180.0, 2.5, black)
+    rect(0.0, 2.5, 180.0, 5.5, white)
+    rect(0.0, 5.5, 180.0, 8.0, crimson)
+
+    # Band 1 (y=8..36): interlocking sawtooth triangle row (period 30px -> 36 teeth across).
+    for k in range(6):
+        cx = 15.0 + k * 30.0
+        tri_ring(
+            ((cx, 9.5), (cx + 14.0, 34.5), (cx - 14.0, 34.5)),
+            ((cx, 17.0), (cx + 8.5, 31.5), (cx - 8.5, 31.5)),
+            crimson,
+        )
+        tri_ring(
+            ((cx, 17.0), (cx + 8.5, 31.5), (cx - 8.5, 31.5)),
+            ((cx, 22.5), (cx + 4.5, 29.5), (cx - 4.5, 29.5)),
+            white,
+        )
+        tri((cx, 22.5), (cx + 4.5, 29.5), (cx - 4.5, 29.5), ochre)
+
+    for k in range(7):
+        gx = k * 30.0
+        tri_ring(
+            ((gx, 34.5), (gx - 13.5, 9.5), (gx + 13.5, 9.5)),
+            ((gx, 26.5), (gx - 7.5, 12.5), (gx + 7.5, 12.5)),
+            green,
+        )
+        tri_ring(
+            ((gx, 26.5), (gx - 7.5, 12.5), (gx + 7.5, 12.5)),
+            ((gx, 21.5), (gx - 3.5, 14.5), (gx + 3.5, 14.5)),
+            white,
+        )
+        tri((gx, 21.5), (gx - 3.5, 14.5), (gx + 3.5, 14.5), black)
+
+    # Band 2 (y=36..46): narrow handloom weft-float dash strip (period 15px).
+    rect(0.0, 36.0, 180.0, 38.0, black)
+    for k in range(12):
+        x0 = k * 15.0
+        rect(x0 + 0.5, 39.0, x0 + 5.5, 43.0, ochre)
+        rect(x0 + 6.0, 39.0, x0 + 10.0, 43.0, white)
+        rect(x0 + 10.5, 39.0, x0 + 14.5, 43.0, crimson)
+    rect(0.0, 44.0, 180.0, 46.0, black)
+
+    # Band 3 (y=46..106): hero Dhaka stepped-diamond medallion band (period 60px -> 18 across).
+    rect(0.0, 46.0, 180.0, 48.0, white)
+    rect(0.0, 104.0, 180.0, 106.0, white)
+    for k in range(3):
+        cx = 30.0 + k * 60.0
+        cy = 76.0
+        diamond_ring(cx, cy, 26.0, 26.0, 19.0, 19.0, crimson)
+        diamond_ring(cx, cy, 19.0, 19.0, 13.5, 13.5, white)
+        diamond_ring(cx, cy, 13.5, 13.5, 7.5, 7.5, black)
+        diamond(cx, cy, 7.5, 7.5, ochre)
+
+    # Interlocking green/white/crimson spandrel triangles & black waist lozenges between medallions.
+    for k in range(4):
+        sx_c = k * 60.0
+        tri_ring(
+            ((sx_c, 70.0), (sx_c - 22.0, 48.0), (sx_c + 22.0, 48.0)),
+            ((sx_c, 62.0), (sx_c - 12.5, 50.0), (sx_c + 12.5, 50.0)),
+            green,
+        )
+        tri_ring(
+            ((sx_c, 62.0), (sx_c - 12.5, 50.0), (sx_c + 12.5, 50.0)),
+            ((sx_c, 57.0), (sx_c - 6.5, 51.0), (sx_c + 6.5, 51.0)),
+            white,
+        )
+        tri((sx_c, 57.0), (sx_c - 6.5, 51.0), (sx_c + 6.5, 51.0), crimson)
+
+        tri_ring(
+            ((sx_c, 82.0), (sx_c + 22.0, 104.0), (sx_c - 22.0, 104.0)),
+            ((sx_c, 90.0), (sx_c + 12.5, 102.0), (sx_c - 12.5, 102.0)),
+            green,
+        )
+        tri_ring(
+            ((sx_c, 90.0), (sx_c + 12.5, 102.0), (sx_c - 12.5, 102.0)),
+            ((sx_c, 95.0), (sx_c + 6.5, 101.0), (sx_c - 6.5, 101.0)),
+            white,
+        )
+        tri((sx_c, 95.0), (sx_c + 6.5, 101.0), (sx_c - 6.5, 101.0), crimson)
+
+        diamond(sx_c, 76.0, 7.5, 5.0, black)
+
+    # Band 4 (y=106..116): fine crimson & black/white micro-diamond divider (period 18px).
+    rect(0.0, 106.0, 180.0, 108.0, crimson)
+    for k in range(10):
+        x0 = k * 18.0
+        diamond(x0 + 4.5, 111.0, 4.0, 2.6, black)
+        diamond(x0 + 13.5, 111.0, 4.0, 2.6, white)
+    rect(0.0, 114.0, 180.0, 116.0, crimson)
+
+    # Band 5 (y=116..152): triple parallel zig-zag chevron stripes (period 36px -> 30 peaks across).
+    zigzag_ribbon(118.0, 130.0, 36.0, 4.5, ochre)
+    zigzag_ribbon(125.5, 137.5, 36.0, 5.0, black)
+    zigzag_ribbon(133.5, 145.5, 36.0, 4.5, crimson)
+    for k in range(5):
+        vx = 18.0 + k * 36.0
+        diamond(vx, 122.0, 4.5, 3.2, white)
+    for k in range(6):
+        px = k * 36.0
+        tri((px, 144.0), (px + 6.5, 151.0), (px - 6.5, 151.0), green)
+
+    # Band 6 (y=152..162): narrow green/white/crimson weft divider (period 20px).
+    rect(0.0, 152.0, 180.0, 154.5, green)
+    for k in range(9):
+        x0 = k * 20.0
+        rect(x0 + 1.0, 155.0, x0 + 9.0, 159.0, white)
+        diamond(x0 + 14.5, 157.0, 4.5, 2.5, crimson)
+    rect(0.0, 159.5, 180.0, 162.0, green)
+
+    # Band 7 (y=162..204): alternating dual-colour Dhaka diamond row (period 45px -> 24 across).
+    for k in range(4):
+        cx = 22.5 + k * 45.0
+        cy = 183.0
+        if k % 2 == 0:
+            diamond_ring(cx, cy, 18.5, 18.5, 12.5, 12.5, black)
+            diamond_ring(cx, cy, 12.5, 12.5, 7.5, 7.5, white)
+            diamond(cx, cy, 7.5, 7.5, green)
+        else:
+            diamond_ring(cx, cy, 18.5, 18.5, 12.5, 12.5, ochre)
+            diamond_ring(cx, cy, 12.5, 12.5, 7.5, 7.5, white)
+            diamond(cx, cy, 7.5, 7.5, crimson)
+
+    for k in range(5):
+        sx_c = k * 45.0
+        tri((sx_c, 178.0), (sx_c - 15.0, 163.5), (sx_c + 15.0, 163.5), crimson)
+        tri((sx_c, 188.0), (sx_c + 15.0, 202.5), (sx_c - 15.0, 202.5), black)
+
+    # Band 8 (y=204..214): narrow black/white/green/crimson weft-dash strip (period 15px).
+    rect(0.0, 204.0, 180.0, 206.0, black)
+    for k in range(12):
+        x0 = k * 15.0
+        rect(x0 + 0.5, 207.0, x0 + 5.0, 211.0, crimson)
+        rect(x0 + 5.5, 207.0, x0 + 9.5, 211.0, white)
+        rect(x0 + 10.0, 207.0, x0 + 14.5, 211.0, green)
+    rect(0.0, 212.0, 180.0, 214.0, black)
+
+    # Band 9 (y=214..240): fine interlocking mountain-teeth sawtooth row (period 20px -> 54 across).
+    for k in range(9):
+        cx = 10.0 + k * 20.0
+        tri((cx, 226.5), (cx - 9.0, 214.5), (cx + 9.0, 214.5), black)
+    for k in range(10):
+        ox = k * 20.0
+        tri((ox, 227.5), (ox + 9.0, 239.5), (ox - 9.0, 239.5), ochre if k % 2 == 0 else crimson)
+    zigzag_ribbon(224.8, 228.8, 20.0, 2.2, white)
 
 
 def render_dhaka_topi(canvas: Canvas) -> None:
@@ -1051,9 +1251,9 @@ def render_dhaka_topi(canvas: Canvas) -> None:
             (1.00, _hex_to_rgb("#E8DDD0")),
         ]
     )
-    tile_w = max(24, round(120 * canvas.width / WIDTH))
-    tile_h = max(24, round(120 * canvas.height / HEIGHT))
-    canvas.fill_pattern(tile_w, tile_h, _draw_dhaka_tile, max_alpha=0.18)
+    tile_w = max(36, round(180 * canvas.width / WIDTH))
+    tile_h = max(48, round(240 * canvas.height / HEIGHT))
+    canvas.fill_pattern(tile_w, tile_h, _draw_dhaka_tile, max_alpha=MAX_MOTIF_ALPHA)
 
 
 # ---------------------------------------------------------------------------

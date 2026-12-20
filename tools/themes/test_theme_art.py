@@ -10,8 +10,9 @@ import struct
 import sys
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
-from typing import Dict, Tuple
+from typing import Dict, Sequence, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 THEMES_DIR = REPO_ROOT / "app" / "src" / "main" / "assets" / "ime" / "theme" / "org.projectakshar.themes"
@@ -90,6 +91,82 @@ def contrast_ratio(rgb1: Tuple[float, float, float], rgb2: Tuple[float, float, f
 def load_stylesheet(theme_id: str) -> Dict:
     path = STYLESHEETS_DIR / f"{theme_id}.json"
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def decode_png_rgba(path: Path) -> Tuple[int, int, bytearray]:
+    """Decode an uncompressed-filter (type 0) 8-bit RGBA PNG into (width, height, rgba_bytes)."""
+    data = path.read_bytes()
+    if not data.startswith(PNG_SIGNATURE):
+        raise ValueError(f"Invalid PNG signature in {path}")
+    pos = 8
+    width = height = 0
+    idat = bytearray()
+    while pos < len(data):
+        length, chunk_type = struct.unpack(">I4s", data[pos : pos + 8])
+        payload = data[pos + 8 : pos + 8 + length]
+        pos += 12 + length
+        if chunk_type == b"IHDR":
+            width, height = struct.unpack(">II", payload[:8])
+        elif chunk_type == b"IDAT":
+            idat.extend(payload)
+    raw = zlib.decompress(bytes(idat))
+    stride = width * 4
+    rgba = bytearray(width * height * 4)
+    for y in range(height):
+        if raw[y * (stride + 1)] != 0:
+            raise ValueError(f"Unsupported PNG filter {raw[y * (stride + 1)]} on row {y}")
+        rgba[y * stride : (y + 1) * stride] = raw[y * (stride + 1) + 1 : (y + 1) * (stride + 1)]
+    return width, height, rgba
+
+
+def sample_rgb(rgba: bytearray, width: int, x: float, y: float) -> Tuple[int, int, int]:
+    idx = (int(round(y)) * width + int(round(x))) * 4
+    return (rgba[idx], rgba[idx + 1], rgba[idx + 2])
+
+
+def _segments_intersect(
+    a: Tuple[float, float],
+    b: Tuple[float, float],
+    c: Tuple[float, float],
+    d: Tuple[float, float],
+) -> bool:
+    def orient(p: Tuple[float, float], q: Tuple[float, float], r: Tuple[float, float]) -> float:
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+
+    def on_seg(p: Tuple[float, float], q: Tuple[float, float], r: Tuple[float, float]) -> bool:
+        return (
+            min(p[0], r[0]) <= q[0] <= max(p[0], r[0])
+            and min(p[1], r[1]) <= q[1] <= max(p[1], r[1])
+        )
+
+    o1 = orient(a, b, c)
+    o2 = orient(a, b, d)
+    o3 = orient(c, d, a)
+    o4 = orient(c, d, b)
+    if (o1 > 0) != (o2 > 0) and (o3 > 0) != (o4 > 0):
+        return True
+    if o1 == 0 and on_seg(a, c, b):
+        return True
+    if o2 == 0 and on_seg(a, d, b):
+        return True
+    if o3 == 0 and on_seg(c, a, d):
+        return True
+    if o4 == 0 and on_seg(c, b, d):
+        return True
+    return False
+
+
+def _polygon_has_self_intersection(pts: Sequence[Tuple[float, float]]) -> bool:
+    n = len(pts)
+    for i in range(n):
+        a, b = pts[i], pts[(i + 1) % n]
+        for j in range(i + 2, n):
+            if i == 0 and j == n - 1:
+                continue
+            c, d = pts[j], pts[(j + 1) % n]
+            if _segments_intersect(a, b, c, d):
+                return True
+    return False
 
 
 class TestThemeArtAndStylesheets(unittest.TestCase):
@@ -324,6 +401,123 @@ class TestThemeArtAndStylesheets(unittest.TestCase):
 
         # Ensure motif alpha ceiling is enforced <= 0.35.
         self.assertLessEqual(generate_theme_art.MAX_MOTIF_ALPHA, 0.35)
+
+    def test_jhanda_two_stacked_pennants_and_blue_border(self) -> None:
+        outer, inner = generate_theme_art._jhanda_polygons()
+        self.assertEqual(len(outer), 5)
+        self.assertEqual(len(inner), 5)
+
+        # Vertical hoist on the left; sharp top-left apex sloping down to upper tip;
+        # deep waist notch separating a smaller upper pennant from a larger lower pennant.
+        c_out, g_out, e_out, b_out, a_out = outer
+        self.assertAlmostEqual(c_out[0], a_out[0], places=3)
+        self.assertGreater(g_out[1] - c_out[1], 250.0, "Upper pennant top edge must slant down-right from apex")
+        self.assertLess(e_out[0], g_out[0] - 180.0, "Waist notch must cut deeply back toward hoist")
+        self.assertLess(g_out[0], b_out[0], "Upper pennant must be smaller/narrower than lower pennant")
+        flag_height = a_out[1] - c_out[1]
+        self.assertGreaterEqual(flag_height, EXPECTED_HEIGHT * 0.80)
+        self.assertLessEqual(flag_height, EXPECTED_HEIGHT * 0.90)
+
+        w, h, rgba = decode_png_rgba(IMAGES_DIR / "jhanda.png")
+        self.assertEqual((w, h), (EXPECTED_WIDTH, EXPECTED_HEIGHT))
+
+        # Every one of the five border sides must visibly read #003893-ish blue (not purple).
+        for side_idx, side_name in enumerate(("upper_slant", "notch_horiz", "lower_slant", "bottom", "hoist")):
+            o0, o1 = outer[side_idx], outer[(side_idx + 1) % 5]
+            i0, i1 = inner[side_idx], inner[(side_idx + 1) % 5]
+            mx = (o0[0] + o1[0] + i0[0] + i1[0]) * 0.25
+            my = (o0[1] + o1[1] + i0[1] + i1[1]) * 0.25
+            r, g, b = sample_rgb(rgba, w, mx, my)
+            self.assertGreater(b, 100, f"jhanda {side_name} border blue too weak: {(r, g, b)}")
+            self.assertGreater(b, r * 4, f"jhanda {side_name} border reads purple instead of blue: {(r, g, b)}")
+            self.assertGreater(g, r, f"jhanda {side_name} border has purple red>green cast: {(r, g, b)}")
+
+        # Background outside flag and inside notch cutout stays dark crimson (--background).
+        bg_r, bg_g, bg_b = sample_rgb(rgba, w, 900, 360)
+        notch_r, notch_g, notch_b = sample_rgb(rgba, w, 520, 420)
+        upper_void_r, _, _ = sample_rgb(rgba, w, 500, 140)
+        self.assertGreater(bg_r, 110)
+        self.assertLess(bg_b, 50)
+        self.assertAlmostEqual(notch_r, bg_r, delta=15)
+        self.assertAlmostEqual(upper_void_r, bg_r, delta=15)
+
+        # Both stacked pennants are filled with brighter Nepali crimson (#DC143C over #8E0E24).
+        for label, pt in (("upper_pennant", (260, 260)), ("lower_pennant", (300, 540))):
+            fr, fg, fb = sample_rgb(rgba, w, pt[0], pt[1])
+            self.assertGreater(fr, bg_r + 15, f"{label} crimson field should stand out over background")
+            self.assertGreater(fr, fb * 2.5, f"{label} should read crimson, got {(fr, fg, fb)}")
+
+    def test_dhaka_topi_horizontal_multicolour_weave_bands(self) -> None:
+        w, h, rgba = decode_png_rgba(IMAGES_DIR / "dhaka_topi.png")
+        self.assertEqual((w, h), (EXPECTED_WIDTH, EXPECTED_HEIGHT))
+
+        crimson = black = ochre = green = white = 0
+        lum_sum = 0.0
+        for i in range(0, len(rgba), 4):
+            r, g, b = rgba[i], rgba[i + 1], rgba[i + 2]
+            lum_sum += relative_luminance((float(r), float(g), float(b)))
+            if r - g >= 25 and r - b >= 25 and g - b <= 12:
+                crimson += 1
+            elif max(r, g, b) < 185 and (max(r, g, b) - min(r, g, b)) < 25:
+                black += 1
+            elif r > g > b and (r - b) >= 40 and (g - b) >= 20:
+                ochre += 1
+            elif g > r + 5 and g > b + 5:
+                green += 1
+            elif r >= 242 and g >= 236 and b >= 226:
+                white += 1
+
+        # All five traditional Dhaka weave colours must be clearly represented.
+        for name, count in (
+            ("crimson", crimson),
+            ("black", black),
+            ("ochre", ochre),
+            ("green", green),
+            ("white", white),
+        ):
+            self.assertGreater(
+                count,
+                20_000,
+                f"dhaka_topi.png missing sufficient {name} weave pixels (found {count})",
+            )
+
+        # Keep overall weave muted and light so key labels remain legible.
+        mean_lum = lum_sum / (w * h)
+        self.assertGreater(mean_lum, 0.60, f"dhaka_topi.png too dark for day theme (mean lum {mean_lum:.3f})")
+
+        # Verify distinct horizontal band rhythm across the 240px weave cycle (not uniform argyle).
+        row_green_excess = []
+        row_red_excess = []
+        for y in range(240):
+            base = y * w * 4
+            g_acc = 0
+            r_acc = 0
+            for x in range(0, w, 4):
+                idx = base + x * 4
+                r, g, b = rgba[idx], rgba[idx + 1], rgba[idx + 2]
+                g_acc += g - r
+                r_acc += r - g
+            row_green_excess.append(g_acc / (w / 4))
+            row_red_excess.append(r_acc / (w / 4))
+        self.assertGreater(
+            max(row_red_excess) - min(row_red_excess),
+            25.0,
+            "dhaka_topi.png should have distinct horizontal band variation",
+        )
+        self.assertGreater(
+            max(row_green_excess),
+            5.0,
+            "dhaka_topi.png should include distinct green horizontal weave accent bands",
+        )
+
+    def test_everest_back_range_no_self_intersection(self) -> None:
+        pts = generate_theme_art.EVEREST_BACK_RANGE_RIGHT
+        self.assertIn((735, 456), pts)
+        self.assertNotIn((735, 476), pts)
+        self.assertFalse(
+            _polygon_has_self_intersection(pts),
+            "EVEREST_BACK_RANGE_RIGHT must not self-intersect",
+        )
 
 
 if __name__ == "__main__":
