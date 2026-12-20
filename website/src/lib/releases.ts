@@ -11,7 +11,25 @@ export interface ReleaseArtifact {
 	highlightsNe: string[];
 }
 
+export interface PlayClosedTestingConfig {
+	active: boolean;
+	packageId: string;
+	edition: 'offline';
+	formUrl: string;
+	optInUrl: string;
+	storeUrl: string;
+}
+
 export const CURRENT_RELEASE_TAG = 'v0.7.0-alpha.1';
+
+export const PLAY_CLOSED_TESTING: PlayClosedTestingConfig = {
+	active: true,
+	packageId: 'org.projectakshar.keyboard',
+	edition: 'offline',
+	formUrl: 'https://forms.gle/YvtEwjhJ9dVjb53t5',
+	optInUrl: 'https://play.google.com/apps/testing/org.projectakshar.keyboard',
+	storeUrl: 'https://play.google.com/store/apps/details?id=org.projectakshar.keyboard'
+};
 
 export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 	{

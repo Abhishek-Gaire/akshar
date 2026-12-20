@@ -31,18 +31,29 @@
 | **अफलाइन शब्दकोश** | 136,940 नेपाली (50,000 MPP LGPL-2.1 आधार + विस्तारित शब्द, Leipzig CC-BY-4.0 आवृत्ति) + 58,000 अंग्रेजी (SCOWL) | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
 | **साझा KMP इन्जिन** | 21 सार्वजनिक API (`JVM` + `NepaliLinguisticsKit`) | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
 | **बेन्चमार्क बीज सेट** | 215 बीज परीक्षण उदाहरण (लक्ष्य: 5,000) | [`benchmarks/datasets/MANIFEST.json`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/datasets/MANIFEST.json) |
-| **स्वचालित परीक्षणहरू** | 51 परीक्षण फाइलहरू (430 परीक्षण केसहरू) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **स्वचालित परीक्षणहरू** | 51 परीक्षण फाइलहरू (434 परीक्षण केसहरू) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
 <!-- AKSHAR:GENERATED:END id="home-status-ne" -->
 
 ---
 
-## Android Alpha डाउनलोड गर्नुहोस्
+## Android Alpha डाउनलोड गर्नुहोस् (`v0.7.0-alpha.1`)
 
-प्रमाणित `v0.4.0-alpha.1` pre-release सिधै GitHub Releases बाट डाउनलोड गर्नुहोस् (कुनै खाता वा लगइन आवश्यक पर्दैन):
+### विकल्प १: गुगल प्ले क्लोज्ड टेस्टिङ (Strict Offline संस्करण)
+अक्षरको बेटा परीक्षणमा सहभागी हुने तरिका (`org.projectakshar.keyboard`, शून्य `INTERNET` र शून्य `RECORD_AUDIO`):
 
-- **[Strict Offline संस्करण (`akshar-v0.4.0-alpha.1-offline-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.4.0-alpha.1/akshar-v0.4.0-alpha.1-offline-debug.apk)** - *सिफारिस गरिएको:* `INTERNET` र `RECORD_AUDIO` अनुमति पूर्णतः नभएको संस्करण।
-- **[Full संस्करण (`akshar-v0.4.0-alpha.1-full-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.4.0-alpha.1/akshar-v0.4.0-alpha.1-full-debug.apk)** - ऐच्छिक Voice Typing जस्ता सुविधासहित (`RECORD_AUDIO` केवल `full` मा सीमित)।
-- **[रिलिज नोट र `SHA256SUMS.txt`](https://github.com/Rajsitaula/akshar/releases/tag/v0.4.0-alpha.1)** | **[सबै GitHub Releases](https://github.com/Rajsitaula/akshar/releases)**
+१. सबैभन्दा पहिले तलको फाराम भर्नुहोस्: https://forms.gle/YvtEwjhJ9dVjb53t5  
+२. फाराम भरिसकेपछि केही समय पर्खनुहोस्। तपाईंको इमेल ठेगाना परीक्षकहरूको सूचीमा थपिनेछ।  
+३. सूचीमा इमेल थपिएपछि तलको लिङ्कमा गएर परीक्षणमा सहभागी हुनुहोस् (Join Testing): https://play.google.com/apps/testing/org.projectakshar.keyboard  
+४. त्यसपछि गुगल प्ले स्टोरबाट अक्षर किबोर्ड डाउनलोड गर्नुहोस्: https://play.google.com/store/apps/details?id=org.projectakshar.keyboard
+
+**नोट:** फाराम भर्दा र गुगल प्ले स्टोरमा एउटै गुगल खाता प्रयोग गर्नुहोला। हाम्रो भाषा, हाम्रो अक्षर। 🇳🇵
+
+### विकल्प २: प्रत्यक्ष हस्ताक्षरित APK डाउनलोड (कुनै खाता आवश्यक पर्दैन)
+स्थायी रूपमा हस्ताक्षरित `v0.7.0-alpha.1` pre-release सिधै GitHub Releases बाट डाउनलोड गर्नुहोस्:
+
+- **[Strict Offline संस्करण (`akshar-v0.7.0-alpha.1-offline-release.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.7.0-alpha.1/akshar-v0.7.0-alpha.1-offline-release.apk)** - *सिफारिस गरिएको:* `INTERNET` र `RECORD_AUDIO` अनुमति पूर्णतः नभएको संस्करण।
+- **[Full संस्करण (`akshar-v0.7.0-alpha.1-full-release.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.7.0-alpha.1/akshar-v0.7.0-alpha.1-full-release.apk)** - ऐच्छिक Voice Typing सुविधासहित (`RECORD_AUDIO` केवल `full` मा सीमित)।
+- **[रिलिज नोट, SBOM र `SHA256SUMS.txt`](https://github.com/Rajsitaula/akshar/releases/tag/v0.7.0-alpha.1)** | **[सबै GitHub Releases](https://github.com/Rajsitaula/akshar/releases)**
 
 चरणबद्ध मद्दतका लागि **[इन्स्टलेसन गाइड](Installation-ne)** र **[सुरुवात गाइड](Getting-Started-ne)** पढ्नुहोस्।
 
@@ -61,7 +72,7 @@
 
 ## ३ चरणमा सुरु गर्नुहोस्
 
-1. **[इन्स्टलेसन](Installation-ne)** पृष्ठबाट `org.projectakshar.keyboard.debug` APK इन्स्टल गर्नुहोस्।
+1. **[इन्स्टलेसन](Installation-ne)** पृष्ठबाट Google Play Closed Testing वा `org.projectakshar.keyboard` हस्ताक्षरित APK इन्स्टल गर्नुहोस्।
 2. **Android Settings → System → Languages & input → On-screen keyboard** बाट **Akshar** सक्रिय गर्नुहोस् (वा **Akshar** एप खोलेर सेटअप गाइड पछ्याउनुहोस्)।
 3. तल्लो पङ्क्तिको **झण्डा भाषा स्विच (Flag Language Switch)** बटन प्रयोग गर्नुहोस्:
    - **एक पटक ट्याप (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵अ`, `🇺🇸`)** - बकमान, रोमनाइज्ड नेपाली, सरल वर्णमाला र English QWERTY बीच छिटो बदलिनुहोस्।

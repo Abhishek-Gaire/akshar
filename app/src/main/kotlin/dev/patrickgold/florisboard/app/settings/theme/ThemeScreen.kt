@@ -71,6 +71,7 @@ import dev.patrickgold.florisboard.ime.theme.FlorisImeThemeBaseStyle
 import dev.patrickgold.florisboard.ime.theme.ThemeExtensionComponent
 import dev.patrickgold.florisboard.ime.theme.ThemeManager
 import dev.patrickgold.florisboard.ime.theme.ThemeMode
+import dev.patrickgold.florisboard.ime.theme.migrateLegacyThemeId
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.lib.ext.ExtensionComponentName
 import dev.patrickgold.florisboard.themeManager
@@ -101,14 +102,17 @@ fun ThemeScreen() = FlorisScreen {
     @Composable
     fun ThemeManager.getThemeLabel(id: ExtensionComponentName): String {
         val configs by indexedThemeConfigs.collectAsState()
-        configs.first[id]?.let { return it.label }
-        return id.toString()
+        val resolvedId = migrateLegacyThemeId(id)
+        configs.first[resolvedId]?.let { return it.label }
+        return resolvedId.toString()
     }
 
     content {
         val themeMode by prefs.theme.mode.collectAsState()
-        val dayThemeId by prefs.theme.dayThemeId.collectAsState()
-        val nightThemeId by prefs.theme.nightThemeId.collectAsState()
+        val rawDayThemeId by prefs.theme.dayThemeId.collectAsState()
+        val rawNightThemeId by prefs.theme.nightThemeId.collectAsState()
+        val dayThemeId = migrateLegacyThemeId(rawDayThemeId)
+        val nightThemeId = migrateLegacyThemeId(rawNightThemeId)
         val accentColor by prefs.theme.accentColor.collectAsState()
 
         val indexedThemeExtensions by extensionManager.themes.collectAsState()
@@ -144,7 +148,7 @@ fun ThemeScreen() = FlorisScreen {
             }
             allEntries.sortedWith(
                 compareBy<ThemePreviewEntry>(
-                    { if (it.config.id.startsWith("akshar_")) 0 else 1 },
+                    { themeDisplaySortTier(it.config.id) },
                     { if (it.config.isNightTheme == preferNight) 0 else 1 },
                     { it.config.label.lowercase() },
                 )

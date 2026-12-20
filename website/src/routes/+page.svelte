@@ -120,20 +120,31 @@
 			<p class="hero-lead">{t.home.heroSubtitle}</p>
 
 			<div class="row-wrap">
+				<a href="/download#google-play-testing" class="btn btn-primary">
+					{pickText(
+						prefs.locale,
+						'Join Google Play Testing',
+						'गुगल प्ले परीक्षणमा जोडिनुहोस्'
+					)} ->
+				</a>
 				<a
 					href={offlineDownloadHref}
-					class="btn btn-primary"
+					class="btn btn-secondary"
 					rel="noopener noreferrer"
 				>
 					{t.home.ctaDownload} ↓
-				</a>
-				<a href="/download" class="btn btn-secondary">
-					{pickText(prefs.locale, 'All Editions & SHA-256', 'सबै संस्करण र SHA-256')}
 				</a>
 				<a href="/playground" class="btn btn-ghost">{t.home.ctaPlayground}</a>
 			</div>
 
 			<div class="row-wrap trust-pills">
+				<span class="badge badge-forest">
+					{pickText(
+						prefs.locale,
+						'Google Play Closed Testing: Open',
+						'गुगल प्ले क्लोज्ड टेस्टिङ: खुला'
+					)}
+				</span>
 				<span class="badge badge-forest">
 					{pickText(
 						prefs.locale,

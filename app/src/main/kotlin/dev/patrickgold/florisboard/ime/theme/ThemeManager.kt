@@ -161,8 +161,8 @@ class ThemeManager(context: Context) {
     }
 
     private fun evaluateActiveThemeName(): ExtensionComponentName {
-        previewThemeId.value?.let { return it }
-        return when (prefs.theme.mode.get()) {
+        previewThemeId.value?.let { return migrateLegacyThemeId(it) }
+        val configured = when (prefs.theme.mode.get()) {
             ThemeMode.ALWAYS_DAY -> {
                 prefs.theme.dayThemeId.get()
             }
@@ -187,6 +187,7 @@ class ThemeManager(context: Context) {
                 }
             }
         }
+        return migrateLegacyThemeId(configured)
     }
 
     /**

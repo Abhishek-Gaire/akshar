@@ -54,6 +54,7 @@ import dev.patrickgold.florisboard.ime.text.key.UtilityKeyAction
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
 import dev.patrickgold.florisboard.ime.theme.ThemeMode
 import dev.patrickgold.florisboard.ime.theme.extCoreTheme
+import dev.patrickgold.florisboard.ime.theme.migrateLegacyThemeId
 import dev.patrickgold.florisboard.ime.window.ImeWindowConfig
 import dev.patrickgold.florisboard.lib.ext.ExtensionComponentName
 import dev.patrickgold.florisboard.lib.util.VersionName
@@ -945,6 +946,17 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             "keyboard__key_spacing_vertical" -> {
                 if (entry.type.isFloat()) {
                     entry.reset()
+                } else {
+                    entry.keepAsIs()
+                }
+            }
+
+            // Migrate legacy built-in theme IDs to Akshar theme IDs
+            "theme__day_theme_id", "theme__night_theme_id" -> {
+                val parsed = ExtensionComponentName.Serializer.deserialize(entry.rawValue)
+                val migrated = parsed?.let { migrateLegacyThemeId(it) }
+                if (migrated != null && migrated != parsed) {
+                    entry.transform(rawValue = ExtensionComponentName.Serializer.serialize(migrated))
                 } else {
                     entry.keepAsIs()
                 }

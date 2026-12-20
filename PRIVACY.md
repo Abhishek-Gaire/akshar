@@ -57,7 +57,7 @@ All keyboard data remains strictly inside Android's private application sandbox:
 ## 4. Strict Offline vs. Full Edition & Optional Connected Features
 
 - **Strict Offline Edition (`offline`):** Never declares `INTERNET` or `RECORD_AUDIO` (enforced by GitHub Actions CI). Receives updated dictionaries strictly through app releases or explicit local user imports - never via automatic network requests.
-- **Full Edition (`full`):** Core typing intelligence, 50k Nepali & 58k English dictionaries, handwriting, clipboard, text editing, and Nepali utilities still run **100% offline**. Optional connected features require explicit user activation:
+- **Full Edition (`full`):** Core typing intelligence, 136,940-word Nepali & 58,000-word English dictionaries, handwriting, clipboard, text editing, and Nepali utilities still run **100% offline**. Optional connected features require explicit user activation:
   - **Voice Typing (`ne-NP` / `en-US`):** Requests `RECORD_AUDIO` only after displaying a clear privacy notice and only captures audio when the user taps **Speak**. Audio is routed to your device's installed `SpeechRecognizer` service (subject to that provider's policy), immediately stops on password fields or panel dismissal, and is never recorded in the background.
   - **Future Optional Dictionary Updates (Full Edition only):** Will require explicit user approval and SHA-256 package integrity verification before installation.
 
@@ -81,6 +81,12 @@ Akshar will **never** implement background keyboard telemetry for linguistic dat
 4. Obtain **explicit user consent** for that submission.
 5. **Block submissions** from password, PIN, Incognito, or sensitive input fields.
 6. Run **PII detection and human moderation** prior to inclusion.
+
+### Optional Google Play Closed Testing Signup (`forms.gle/YvtEwjhJ9dVjb53t5`)
+Participating in Google Play Closed Testing is **completely optional** - direct signed GitHub Release APKs require zero account, zero email, and zero form submission. If you choose to join Google Play Closed Testing:
+- The external registration form is hosted on Google Forms (`https://forms.gle/YvtEwjhJ9dVjb53t5`) and collects your details solely so the maintainer can add your Google Play email address to Google Play Console's Closed Testing allowlist for `org.projectakshar.keyboard` (Strict Offline Edition).
+- Your submitted email address is **never sold, shared with third parties, or used for marketing**, and the offline Akshar Keyboard app itself never reads or accesses your Google account or email.
+- Google Play delivery is governed by Google's platform terms and privacy policy.
 
 ---
 

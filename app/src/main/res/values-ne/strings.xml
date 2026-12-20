@@ -870,12 +870,12 @@
     <string name="ext__validation__enter_percent_size">कृपया प्रतिशत आकार प्रविष्ट गर्नुहोस्</string>
     <string name="ext__validation__enter_number_between_0_100">कृपया 0 र 100 बीचको धनात्मक सङ्ख्या प्रविष्ट गर्नुहोस्</string>
     <string name="ext__validation__hint_value_above_50_percent">50% भन्दा माथिको कुनै पनि मानले 50% जस्तै काम गर्नेछ, प्रतिशत आकार घटाउन विचार गर्नुहोस्</string>
-    <string name="ext__update_box__internet_permission_hint">यस एपमा इन्टरनेट अनुमति नभएकोले स्थापित एक्सटेन्सनहरूको अद्यावधिक म्यानुअल रूपमा जाँच गर्नुपर्छ।</string>
+    <string name="ext__update_box__internet_permission_hint">अक्षरले स्थानीय .flex फाइलमार्फत एक्सटेन्सनहरू अफलाइन व्यवस्थापन गर्छ। तपाईंले जुनसुकै बेला आफ्नो उपकरण भण्डारणबाट अद्यावधिक .flex फाइल आयात गर्न सक्नुहुन्छ।</string>
     <string name="ext__update_box__search_for_updates">अद्यावधिकहरू खोज्नुहोस्</string>
     <string name="ext__addon_management_box__managing_placeholder">{extensions} व्यवस्थापन गरिँदै</string>
     <string name="ext__addon_management_box__addon_manager_info">एक्सटेन्सन आयात, निर्यात, सिर्जना, अनुकूलन र हटाउने सम्बन्धी सबै कार्यहरू केन्द्रीकृत एड-अन व्यवस्थापकमार्फत गर्न सकिन्छ।</string>
     <string name="ext__addon_management_box__go_to_page">{ext_home_title} मा जानुहोस्</string>
-    <string name="ext__home__info">तपाईं आफ्नो उपकरण भण्डारणबाट स्थानीय .flex एक्सटेन्सन फाइलहरू आयात गर्न सक्नुहुन्छ। बाह्य FlorisBoard एड-अन स्टोरका मिल्दो थिमहरू पनि आयात गर्न सकिन्छ।</string>
+    <string name="ext__home__info">तपाईं आफ्नो उपकरण भण्डारणबाट स्थानीय .flex एक्सटेन्सन फाइलहरू (थिम, लेआउट र भाषा प्याक) आयात गर्न सक्नुहुन्छ।</string>
     <string name="ext__home__visit_store">एड-अन स्टोर हेर्नुहोस्</string>
     <string name="ext__home__manage_extensions">स्थापित एक्सटेन्सनहरू व्यवस्थापन गर्नुहोस्</string>
     <string name="ext__list__view_details">विवरण हेर्नुहोस्</string>
@@ -1208,7 +1208,7 @@
     <string name="akshar__home__media__summary">इमोजी छनोटकर्ता, अफलाइन नेपाली इमोजी खोज र रङ टोन</string>
     <string name="akshar__home__extensions__summary">किबोर्ड, थिम र भाषा प्याक एक्सटेन्सन आयात वा व्यवस्थापन गर्नुहोस्</string>
     <string name="akshar__home__other__summary">एप भाषा (नेपाली / अङ्ग्रेजी), एप थिम, भौतिक किबोर्ड र ब्याकअप</string>
-    <string name="akshar__home__about__summary">संस्करण, अफलाइन संस्करण स्थिति, खुला-स्रोत इजाजतपत्र र FlorisBoard श्रेय</string>
+    <string name="akshar__home__about__summary">संस्करण, अफलाइन संस्करण स्थिति र खुला-स्रोत इजाजतपत्र</string>
 
     <string name="akshar__keyboard__height__label">किबोर्ड उचाइ</string>
     <string name="akshar__keyboard__height__summary">ठाडो (Portrait): {portrait}% / तेर्सो (Landscape): {landscape}%</string>

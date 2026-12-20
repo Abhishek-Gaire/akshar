@@ -18,6 +18,7 @@
 </p>
 
 <p align="center">
+  <a href="#google-play-closed-testing"><strong>Google Play Closed Testing</strong></a> &middot;
   <a href="https://github.com/Rajsitaula/akshar/releases/tag/v0.7.0-alpha.1"><strong>Download Android Alpha</strong></a> &middot;
   <a href="https://github.com/Rajsitaula/akshar/wiki"><strong>Wiki (EN / नेपाली)</strong></a> &middot;
   <a href="https://github.com/Rajsitaula/akshar/discussions"><strong>Community Discussions</strong></a> &middot;
@@ -28,7 +29,44 @@
 
 ## Download Android Alpha (`v0.7.0-alpha.1`)
 
-Install permanently signed Akshar on Android 8.0+ side-by-side with Gboard, Hamro Keyboard, or FlorisBoard (`org.projectakshar.keyboard` - no Google account or login required; Google Play ships the Strict Offline Edition under the same package ID):
+Install permanently signed Akshar on Android 8.0+ side-by-side with Gboard, Hamro Keyboard, or FlorisBoard (`org.projectakshar.keyboard`):
+
+### Google Play Closed Testing
+
+Akshar Alpha (**Strict Offline Edition**, `org.projectakshar.keyboard`, zero `INTERNET` and zero `RECORD_AUDIO`) is now live in **Google Play Closed Testing**:
+
+1. **Fill out the tester form first:** https://forms.gle/YvtEwjhJ9dVjb53t5
+2. **Wait briefly** while your email address is added to the Google Play tester list.
+3. **Join Testing on Google Play:** https://play.google.com/apps/testing/org.projectakshar.keyboard
+4. **Download Akshar Keyboard from Google Play:** https://play.google.com/store/apps/details?id=org.projectakshar.keyboard *(Note: this link shows "Not Found" until Steps 1-3 are completed.)*
+
+> **Note:** Use the **same Google account** for both the signup form and Google Play Store. Participation is optional - if you prefer zero Google account or form signup, use the direct signed GitHub APKs below.
+
+<details>
+<summary>नेपालीमा निर्देशन (अक्षरको बेटा परीक्षणमा सहभागी हुने तरिका)</summary>
+
+अक्षरको बेटा परीक्षणमा सहभागी हुने तरिका:
+
+१. सबैभन्दा पहिले तलको फाराम भर्नुहोस्।  
+https://forms.gle/YvtEwjhJ9dVjb53t5
+
+२. फाराम भरिसकेपछि केही समय पर्खनुहोस्। तपाईंको इमेल ठेगाना परीक्षकहरूको सूचीमा थपिनेछ।
+
+३. सूचीमा इमेल थपिएपछि तलको लिङ्कमा गएर परीक्षणमा सहभागी हुनुहोस् (Join Testing)।  
+https://play.google.com/apps/testing/org.projectakshar.keyboard
+
+४. त्यसपछि गुगल प्ले स्टोरबाट अक्षर किबोर्ड डाउनलोड गर्नुहोस्।  
+https://play.google.com/store/apps/details?id=org.projectakshar.keyboard
+
+नोट: फाराम भर्दा र गुगल प्ले स्टोरमा एउटै गुगल खाता प्रयोग गर्नुहोला।
+
+किबोर्ड प्रयोग गर्नुहोस्, त्रुटिहरू औँल्याउनुहोस् र आफ्ना अमूल्य सुझावहरू दिनुहोस्।
+
+हाम्रो भाषा, हाम्रो अक्षर। 🇳🇵
+
+</details>
+
+### Direct Signed APK Downloads (No Account Required)
 
 | Edition | Direct APK Download | Permissions &amp; Best For |
 | :--- | :--- | :--- |

@@ -65,7 +65,9 @@ fun ExtensionComponentView(
     onDeleteBtnClick: (() -> Unit)? = null,
     onEditBtnClick: (() -> Unit)? = null,
 ) {
-    val componentName = remember(meta.id, component.id) { ExtensionComponentName(meta.id, component.id).toString() }
+    val componentName = remember(meta.id, component.id) {
+        formatExtensionComponentDisplayName(meta.id, component.id)
+    }
     FlorisOutlinedBox(
         modifier = modifier,
         title = component.label,

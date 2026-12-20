@@ -27,19 +27,30 @@ Welcome to the official wiki of **Akshar (अक्षर)** - an independent, c
 | **Bundled Offline Dictionaries** | 136,940 Nepali words (50,000 MPP LGPL-2.1 base + extended headwords, Leipzig CC-BY-4.0 frequencies) + 58,000 English words (SCOWL Permissive) | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
 | **Shared KMP Engine API** | 21 public declarations (`JVM` + `NepaliLinguisticsKit` XCFramework) | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
 | **Benchmark Seed Suite** | 215 provisional seed items (target: 5,000) | [`benchmarks/datasets/MANIFEST.json`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/datasets/MANIFEST.json) |
-| **Automated Test Suites** | 51 test files (430 test cases across KMP, Android, Python, Website) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
-| **Source Snapshot** | Commit `2c47e60b` (2026-12-20) | [2c47e60b](https://github.com/Rajsitaula/akshar/commit/2c47e60bb159e97e9cc07d379ca7b430c255e560) |
+| **Automated Test Suites** | 51 test files (434 test cases across KMP, Android, Python, Website) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **Source Snapshot** | Commit `36c0deef` (2026-12-20) | [36c0deef](https://github.com/Rajsitaula/akshar/commit/36c0deef193ac382f10d8185a0af0379c3a21399) |
 <!-- AKSHAR:GENERATED:END id="home-status" -->
 
 ---
 
-## Download Android Alpha
+## Download Android Alpha (`v0.7.0-alpha.1`)
 
-Download the verified `v0.4.0-alpha.1` pre-release directly from GitHub Releases (no account or login required):
+### Option 1: Google Play Closed Testing (Strict Offline Edition)
+Akshar Alpha (`org.projectakshar.keyboard`, zero `INTERNET` and zero `RECORD_AUDIO`) is live in **Google Play Closed Testing**:
 
-- **[Strict Offline Edition (`akshar-v0.4.0-alpha.1-offline-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.4.0-alpha.1/akshar-v0.4.0-alpha.1-offline-debug.apk)** - *Recommended:* CI-verified zero `INTERNET` and zero `RECORD_AUDIO` permissions.
-- **[Full Edition (`akshar-v0.4.0-alpha.1-full-debug.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.4.0-alpha.1/akshar-v0.4.0-alpha.1-full-debug.apk)** - Includes optional opt-in features such as Voice Typing (`RECORD_AUDIO` isolated strictly to `full`).
-- **[Release Notes & `SHA256SUMS.txt`](https://github.com/Rajsitaula/akshar/releases/tag/v0.4.0-alpha.1)** | **[All GitHub Releases](https://github.com/Rajsitaula/akshar/releases)**
+1. Fill out the tester signup form first: https://forms.gle/YvtEwjhJ9dVjb53t5
+2. Wait briefly while your email address is added to the Google Play tester list.
+3. Opt in on Google Play (**Join Testing**): https://play.google.com/apps/testing/org.projectakshar.keyboard
+4. Download Akshar Keyboard from Google Play: https://play.google.com/store/apps/details?id=org.projectakshar.keyboard *(shows "Not Found" until Steps 1-3 are completed).*
+
+Use the **same Google account** for both the signup form and Google Play Store.
+
+### Option 2: Direct Signed APKs (No Account Required)
+Download the permanently signed `v0.7.0-alpha.1` pre-release directly from GitHub Releases (no Google account or login required):
+
+- **[Strict Offline Edition (`akshar-v0.7.0-alpha.1-offline-release.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.7.0-alpha.1/akshar-v0.7.0-alpha.1-offline-release.apk)** - *Recommended:* CI-verified zero `INTERNET` and zero `RECORD_AUDIO` permissions.
+- **[Full Edition (`akshar-v0.7.0-alpha.1-full-release.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.7.0-alpha.1/akshar-v0.7.0-alpha.1-full-release.apk)** - Includes optional opt-in Voice Typing (`RECORD_AUDIO` isolated strictly to `full`).
+- **[Release Notes, SBOMs & `SHA256SUMS.txt`](https://github.com/Rajsitaula/akshar/releases/tag/v0.7.0-alpha.1)** | **[All GitHub Releases](https://github.com/Rajsitaula/akshar/releases)**
 
 Need step-by-step install instructions? Read **[Installation](Installation)** and **[Getting Started](Getting-Started)**.
 
@@ -62,7 +73,7 @@ Read the permanent charter in **[Governance](Governance)** and our full **[Offli
 
 ## Quick Start (3 Steps)
 
-1. **Install the APK** from **[Installation](Installation)** (`org.projectakshar.keyboard.debug` installs cleanly alongside Gboard and FlorisBoard).
+1. **Install Akshar** via Google Play Closed Testing or direct signed APK from **[Installation](Installation)** (`org.projectakshar.keyboard` installs cleanly alongside Gboard and FlorisBoard).
 2. **Enable Akshar** in **Android Settings → System → Languages & input → On-screen keyboard** (or launch the **Akshar** app to use the guided setup wizard).
 3. **Pick your layouts & switch effortlessly:** Choose your preferred Nepali and English layouts during onboarding (or anytime in **Settings -> Languages & Layouts**), then use Akshar's **Flag Language Switch** button on the **Smartbar right next to the Voice Input mic**:
    - **Tap** (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵य`, `🇳🇵अ`, `🇺🇸`) to cycle through your enabled Akshar layouts.
