@@ -10,6 +10,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [0.7.1-alpha.1] - 2026-12-21
+
+Signed Android Alpha pre-release (`org.projectakshar.keyboard`, `versionCode 8`) introducing the graphical 9-step Quick Guide tour, polished Welcome setup and grouped Settings Home screens, six original Nepali themes, About screen branding cleanup, and self-hosted F-Droid repository fixes.
+
+### Graphical Quick Guide Tour
+- **Theme-Aware 9-Step Interactive Tour (`AksharGuideScreen`, `AksharTour`, `GuideSpotlight`, `AksharKeyboardIllustration`, `ThemePreviewCard`):**
+  - Replaced the static guide list with a 9-step graphical tour drawn on an interactive keyboard illustration rendered in the user's active theme with spotlight callouts and font-scale-safe labels.
+  - Walks through the keyboard overview, Flag layout switcher, Bikram Sambat (BS) calendar & date converter, Wakyansa pre-formatted snippets, long-press Enter (`Shift+Enter`), Nepali themes, offline Nepali/Romanized/English emoji search, offline Preeti <-> Unicode converter, and Devanagari `▸|◂` ZWJ / `◂|▸` ZWNJ joiner key.
+  - Respects reduced motion (`ANIMATOR_DURATION_SCALE == 0`), loads theme assets lazily, exits cleanly on Back from step 1, and ships bilingual English/Nepali copy with unit tests (`AksharTourStepsTest`).
+
+### Polished Welcome Setup & Redesigned Settings Home
+- **Welcome Setup Screen (`SetupScreen`, `AksharHero`):** Added a measured Welcome hero with the Akshar mark, tagline, and theme-aware keyboard illustration so onboarding setup steps stay visible and never get squeezed (`WelcomeSetupLayoutTest`).
+- **Grouped Settings Home (`HomeScreen`, `HomeSections`):** Redesigned Settings Home with an activation status chip, live preview card featuring a **"Take the tour"** entry point, and grouped Material 3 section cards preserving surface styling behind preference rows (`HomeSectionsTest`).
+
+### Six New Original Nepali Themes
+- **Built-in Nepali Theme Collection (`app/src/main/assets/ime/theme/org.projectakshar.themes/`, `tools/themes/generate_theme_art.py`, `ThemePreviewCard`):**
+  - Added **Akshar Everest (Day)**, **Akshar Chandra-Surya (Night)**, **Akshar Jhanda (Night)** (two stacked pennants with blue border), **Akshar Rastriya (Day)**, **Akshar Dhaka Topi (Day)** (horizontal multicolour weave bands), and **Akshar Daura (Day)**.
+  - Generated deterministic original PNG artwork (`tools/themes/test_theme_art.py` wired into `.github/workflows/android.yml`) with WCAG AA (>= 4.5:1) key-label contrast and complete stylesheet fallbacks.
+
+### Branding Cleanup & Self-Hosted F-Droid Repository Fixes
+- **About Screen Branding Cleanup (`AboutScreen`, `AksharLicensingComplianceTest`):** Removed the FlorisBoard credit row from the About screen while preserving full upstream attribution in **Open-source licenses** (`florisboard-upstream`), `NOTICE`, `LICENSE`, and source file headers.
+- **Self-Hosted F-Droid Repository Reliability (PRs #54, #55, #56):**
+  - Pinned verified Android `build-tools` `36.0.0` `apksigner` and hardened `fdroidserver` configuration (`tools/fdroid/build_pages_repo.py`, `.github/workflows/fdroid-repo.yml`).
+  - Hardened base64 keystore decoding across platforms, added preflight `keytool` validation, and enabled verbose `fdroid update` diagnostics.
+  - Added PKCS12 keystore password fallback (`FDROID_REPO_KEY_PASSWORD`) and a one-shot keystore helper script (`tools/fdroid/setup_repo_key.sh`).
+
+---
+
 ## [0.7.0-alpha.1] - 2026-12-20
 
 Permanently signed Android Alpha pre-release (`org.projectakshar.keyboard`, `versionCode 7`) aligning GitHub Releases and Google Play Console on the same package ID and version, published on [GitHub Releases](https://github.com/Rajsitaula/akshar/releases/tag/v0.7.0-alpha.1) with Strict Offline (`akshar-v0.7.0-alpha.1-offline-release.apk`), Full (`akshar-v0.7.0-alpha.1-full-release.apk`), reproducible CycloneDX 1.5 SBOMs, `SIGNING_CERT_SHA256.txt`, and `SHA256SUMS.txt`.
