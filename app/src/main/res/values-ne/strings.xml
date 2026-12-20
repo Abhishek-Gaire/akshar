@@ -588,8 +588,6 @@
     <string name="about__title">बारेमा</string>
     <string name="about__app_icon_content_description">अक्षरको एप आइकन</string>
     <string name="about__tagline">तपाईंको भाषा। तपाईंको किबोर्ड। तपाईंको गोपनीयता।</string>
-    <string name="about__upstream__title">आधारभूत परियोजना (FlorisBoard)</string>
-    <string name="about__upstream__summary">अक्षर FlorisBoard (Apache 2.0) मा आधारित एक स्वतन्त्र परियोजना हो, र यो FlorisBoard सँग आबद्ध वा त्यसद्वारा अनुमोदित छैन।</string>
     <string name="about__view_licenses">खुला स्रोत इजाजतपत्रहरू</string>
     <string name="about__view_privacy_policy">गोपनीयता नीति</string>
     <string name="about__view_source_code">स्रोत कोड</string>
