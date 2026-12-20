@@ -49,6 +49,16 @@ All four distribution channels use the same official application ID: **`org.proj
 Zero paid services are needed. Perform these steps once on a trusted offline/personal machine:
 
 ### Step 1: Generate a dedicated F-Droid repository signing key
+
+**Recommended (one command, no copy/paste):** on a machine with a JDK or Android Studio and the GitHub CLI (`gh auth login` as a repo admin), run:
+
+```bash
+bash tools/fdroid/setup_repo_key.sh
+```
+
+It generates `~/akshar-fdroid-signing/akshar-fdroid-repo.p12` plus its password file, self-checks them, and sets all four secrets below with `gh secret set`. A PKCS12 keystore has a single password, so `FDROID_REPO_KEYSTORE_PASSWORD` and `FDROID_REPO_KEY_PASSWORD` are set to the same value. Back up both files in your password manager, then skip to Step 3.
+
+Manual alternative:
 Use a **dedicated** keystore strictly for signing the F-Droid repository index (`index-v2.json` / `entry.jar`) - keep it separate from the APK release keystore and **never** commit it to Git:
 
 ```bash

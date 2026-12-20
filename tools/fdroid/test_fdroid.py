@@ -180,6 +180,31 @@ class TestFdroidComplianceAndRepoBuilder(unittest.TestCase):
                 "bad pass *** for ***",
             )
 
+    def test_resolve_store_password_falls_back_to_key_password_and_trims(self) -> None:
+        import os
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            fake = t / "keytool"
+            # Fake keytool: succeeds only when the env password equals "right-pass".
+            fake.write_text(
+                '#!/bin/sh\n[ "$AKSHAR_FDROID_STOREPASS" = "right-pass" ] && exit 0\n'
+                'echo "keytool error: java.io.IOException: keystore password was incorrect" >&2; exit 1\n',
+                encoding="utf-8",
+            )
+            fake.chmod(0o755)
+            ks = t / "ks.p12"
+            ks.write_bytes(b"\x30" + b"\x00" * 64)
+            with mock.patch.dict(os.environ, {"PATH": f"{t}:{os.environ.get('PATH', '')}"}):
+                resolve = build_pages_repo.resolve_store_password
+                self.assertEqual(resolve(ks, "right-pass", "other"), "right-pass")
+                # Swapped / PKCS12-ignored keypass: key password is the real store password.
+                self.assertEqual(resolve(ks, "wrong", "right-pass"), "right-pass")
+                # Pasted with surrounding whitespace.
+                self.assertEqual(resolve(ks, "  right-pass ", "wrong"), "right-pass")
+                self.assertIsNone(resolve(ks, "wrong", "also-wrong"))
+
 
 if __name__ == "__main__":
     unittest.main()

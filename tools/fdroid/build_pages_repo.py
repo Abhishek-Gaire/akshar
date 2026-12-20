@@ -158,6 +158,43 @@ def _redact_secrets(text: str, secrets: Sequence[str]) -> str:
     return out
 
 
+def _keytool_opens(keystore_path: Path, password: str) -> bool:
+    env = os.environ.copy()
+    env["AKSHAR_FDROID_STOREPASS"] = password
+    res = subprocess.run(
+        ["keytool", "-list", "-keystore", str(keystore_path), "-storepass:env", "AKSHAR_FDROID_STOREPASS"],
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    return res.returncode == 0
+
+
+def resolve_store_password(keystore_path: Path, store_pass: str, key_pass: str) -> Optional[str]:
+    """Finds which configured secret actually unlocks the keystore.
+
+    PKCS12 keystores have a single password: keytool ignores a different -keypass when
+    creating them, so FDROID_REPO_KEY_PASSWORD is frequently the value that really opens the
+    file (or the two secrets were swapped). Stray surrounding whitespace from pasting is also
+    tolerated. Logs only which secret matched, never its value.
+    """
+    candidates = [
+        ("FDROID_REPO_KEYSTORE_PASSWORD", store_pass),
+        ("FDROID_REPO_KEY_PASSWORD", key_pass),
+        ("FDROID_REPO_KEYSTORE_PASSWORD (whitespace-trimmed)", store_pass.strip()),
+        ("FDROID_REPO_KEY_PASSWORD (whitespace-trimmed)", key_pass.strip()),
+    ]
+    tried: set = set()
+    for label, value in candidates:
+        if not value or value in tried:
+            continue
+        tried.add(value)
+        if _keytool_opens(keystore_path, value):
+            print(f"[KEYSTORE] Keystore unlocked with {label}.", flush=True)
+            return value
+    return None
+
+
 def validate_repo_keystore(keystore_path: Path, key_alias: str, store_pass: str) -> str:
     """Validates keystore readability, password, alias, and keytool -exportcert before fdroid update.
 
@@ -433,6 +470,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 1
 
     keystore_path = args.keystore.resolve()
+    working_pass = resolve_store_password(keystore_path, store_pass, key_pass)
+    if working_pass is None:
+        print(
+            "[ERROR] Neither FDROID_REPO_KEYSTORE_PASSWORD nor FDROID_REPO_KEY_PASSWORD unlocks the keystore in "
+            "FDROID_REPO_KEYSTORE_BASE64. The password secret does not belong to this .p12 file.\n"
+            "Fix: regenerate the key and set all four secrets automatically (no copy/paste) with:\n"
+            "  bash tools/fdroid/setup_repo_key.sh\n"
+            "See docs/FDROID.md.",
+            file=sys.stderr,
+        )
+        return 1
+    if classify_keystore_file(keystore_path) == "PKCS12/DER":
+        # PKCS12 has one password for store and key; use it for both so fdroidserver signs successfully.
+        store_pass = key_pass = working_pass
+    else:
+        store_pass = working_pass
     fingerprint_hex = validate_repo_keystore(
         keystore_path=keystore_path,
         key_alias=key_alias,
