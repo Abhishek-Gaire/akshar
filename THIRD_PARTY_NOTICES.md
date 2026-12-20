@@ -106,6 +106,8 @@ The web platform is deployed independently from the mobile keyboards and does no
 | **Snygg Themes & Keyboard JSON Layouts** | `app/src/main/assets/ime/{theme,keyboard}/` | The FlorisBoard Contributors | Apache-2.0 | Verified |
 | **Contributor Covenant v2.1** | `CODE_OF_CONDUCT.md` | Ethical Source / Contributor Covenant | CC BY 4.0 | Adapted for Akshar |
 | **Roboto Light (Staging Only)** | `fastlane/staging/fonts/Roboto-Light.ttf` | Copyright 2011 The Roboto Project Authors | SIL OFL 1.1 | Upstream screenshot staging only; **not** packaged in APK |
+| **Poppins (Store Assets Only)** | `store/google-play/_src/fonts/Poppins-*.ttf` | Copyright 2020 The Poppins Project Authors | SIL OFL 1.1 | Google Play listing graphics only; **not** packaged in APK |
+| **Mukta (Store Assets Only)** | `store/google-play/_src/fonts/Mukta-*.ttf` | Copyright (c) 2014, Girish Dalvi, Ek Type | SIL OFL 1.1 | Google Play listing graphics only; **not** packaged in APK |
 
 ---
 
@@ -114,5 +116,5 @@ The web platform is deployed independently from the mobile keyboards and does no
 1. **`han.sqlite3` (7.43 MB, conflicting GPL/Apache provenance):** **Removed** in Phase 1 along with `HanShapeBasedLanguageProvider.kt`, with CI and APK compliance validation ensuring it cannot re-enter the repository or APKs.
 2. **Unattributed `app/src/main/assets/ime/dict/data.json` (808 KB):** **Replaced** in Phase 2 by a reproducibly generated, license-audited SCOWL `en_US` dataset (`tools/dict-pipeline/build_dictionaries.py`) with full `PROVENANCE.json`, `README_en_US.txt`, and AboutLibraries attribution.
 3. **Stale `icu4c.json` AboutLibraries entry:** **Removed** after confirming zero ICU4C native linkage in Akshar; replaced with explicit in-app acknowledgements for FlorisBoard, AOSP, Rust transitive Cargo crates, Leipzig (`CC-BY-4.0`), CLDR v48 emoji + Nepali annotations (`Unicode-3.0`), and transparent provenance for the owner-authorized headword-only vocabulary exception (`unknown-data-license`), alongside bundled Apache-2.0 `NOTICE` (`app/src/main/assets/license/notice.txt`) displayed inside **Settings -> About -> Project license**.
-4. **Fonts & Stickers Audit:** Zero `.ttf`/`.otf` fonts and zero sticker packs are bundled in shipped Offline or Full APKs (Android system Devanagari/Latin fonts are used at runtime; `fastlane/staging/fonts/Roboto-Light.ttf` is SIL OFL 1.1 staging-only).
+4. **Fonts & Stickers Audit:** Zero `.ttf`/`.otf` fonts and zero sticker packs are bundled in shipped Offline or Full APKs (Android system Devanagari/Latin fonts are used at runtime; `fastlane/staging/fonts/Roboto-Light.ttf` is SIL OFL 1.1 staging-only; Poppins and Mukta in `store/google-play/_src/fonts/` are SIL OFL 1.1 and used only to render Play listing graphics).
 5. **Reproducible CycloneDX 1.5 SBOMs (`tools/sbom/`):** Every CI build and GitHub Release generates and validates separate variant-specific SBOMs for Strict Offline Android, Full Android, Rust Cargo (`Cargo.lock`), and Website npm (`package-lock.json`), verified against `docs/ASSET_PROVENANCE.json` and attached alongside APKs and `SHA256SUMS.txt`.
