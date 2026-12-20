@@ -21,6 +21,7 @@ import { COPY } from './i18n';
 import {
 	CURRENT_RELEASE_TAG,
 	DOWNLOAD_EDITIONS,
+	PLAY_CLOSED_TESTING,
 	RELEASE_ARTIFACTS,
 	buildSha256VerifyCommands,
 	getReleaseArtifact,
@@ -66,6 +67,19 @@ describe('Release Metadata, Copy Sync & Screenshot Assets', () => {
 		expect(offline.internetPermission).toBe(false);
 		expect(releaseDownloadUrl('https://github.com/Rajsitaula/akshar', offline.filename)).toBe(
 			`https://github.com/Rajsitaula/akshar/releases/download/${CURRENT_RELEASE_TAG}/${offline.filename}`
+		);
+	});
+
+	it('publishes verified Google Play Closed Testing links for the Strict Offline package ID', () => {
+		expect(PLAY_CLOSED_TESTING.active).toBe(true);
+		expect(PLAY_CLOSED_TESTING.packageId).toBe('org.projectakshar.keyboard');
+		expect(PLAY_CLOSED_TESTING.edition).toBe('offline');
+		expect(PLAY_CLOSED_TESTING.formUrl).toBe('https://forms.gle/YvtEwjhJ9dVjb53t5');
+		expect(PLAY_CLOSED_TESTING.optInUrl).toBe(
+			'https://play.google.com/apps/testing/org.projectakshar.keyboard'
+		);
+		expect(PLAY_CLOSED_TESTING.storeUrl).toBe(
+			'https://play.google.com/store/apps/details?id=org.projectakshar.keyboard'
 		);
 	});
 

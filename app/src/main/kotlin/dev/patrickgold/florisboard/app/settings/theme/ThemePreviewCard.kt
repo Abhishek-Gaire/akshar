@@ -90,9 +90,22 @@ internal data class ThemePreviewEntry(
     val config: ThemeExtensionComponent,
 )
 
+private val AKSHAR_SIGNATURE_THEME_IDS = setOf(
+    "akshar_parchment_day",
+    "akshar_himalayan_night",
+    "akshar_crimson_day",
+    "akshar_amoled_night",
+)
+
+internal fun themeDisplaySortTier(id: String): Int = when {
+    id in AKSHAR_SIGNATURE_THEME_IDS -> 0
+    id.startsWith("akshar_") -> 1
+    else -> 2
+}
+
 /**
- * Sorts themes so Akshar's signature built-in themes appear first, optionally prioritizing either
- * day or night themes to match the slot currently being configured.
+ * Sorts themes so Akshar's signature built-in themes appear first, followed by standard Akshar
+ * themes, optionally prioritizing either day or night themes to match the slot being configured.
  */
 internal fun sortThemeConfigsForDisplay(
     configs: List<ThemeExtensionComponent>,
@@ -100,7 +113,7 @@ internal fun sortThemeConfigsForDisplay(
 ): List<ThemeExtensionComponent> {
     return configs.sortedWith(
         compareBy<ThemeExtensionComponent>(
-            { if (it.id.startsWith("akshar_")) 0 else 1 },
+            { themeDisplaySortTier(it.id) },
             {
                 when (preferNight) {
                     null -> 0

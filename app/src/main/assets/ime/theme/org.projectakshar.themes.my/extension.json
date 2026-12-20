@@ -1,0 +1,49 @@
+{
+  "$": "ime.extension.theme",
+  "meta": {
+    "id": "org.projectakshar.themes.my",
+    "version": "0.2.0",
+    "title": "Akshar Material You Themes",
+    "description": "Dynamic Material You themes (day and night) for Akshar Keyboard",
+    "maintainers": [ "Akshar Contributors" ],
+    "license": "apache-2.0"
+  },
+  "themes": [
+    {
+      "id": "akshar_day_my",
+      "label": "Akshar Day (Material You)",
+      "authors": [ "Akshar Contributors" ],
+      "isNight": false
+    },
+    {
+      "id": "akshar_day_my_borderless",
+      "label": "Akshar Day Borderless (Material You)",
+      "authors": [ "Akshar Contributors" ],
+      "isNight": false
+    },
+    {
+      "id": "akshar_night_my",
+      "label": "Akshar Night (Material You)",
+      "authors": [ "Akshar Contributors" ],
+      "isNight": true
+    },
+    {
+      "id": "akshar_night_my_borderless",
+      "label": "Akshar Night Borderless (Material You)",
+      "authors": [ "Akshar Contributors" ],
+      "isNight": true
+    },
+    {
+      "id": "akshar_pure_night_my",
+      "label": "Akshar Pure Night (Material You)",
+      "authors": [ "Akshar Contributors" ],
+      "isNight": true
+    },
+    {
+      "id": "akshar_pure_night_my_borderless",
+      "label": "Akshar Pure Night Borderless (Material You)",
+      "authors": [ "Akshar Contributors" ],
+      "isNight": true
+    }
+  ]
+}

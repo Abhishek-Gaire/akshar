@@ -5,10 +5,10 @@
 
 # अक्षर (Akshar) इन्स्टलेसन गाइड
 
-अक्षर किबोर्ड हाल **Android Alpha pre-release APK** का रूपमा सिधै GitHub Releases बाट वितरण गरिन्छ (कुनै खाता वा लगइन आवश्यक पर्दैन)।
+अक्षर किबोर्ड **गुगल प्ले क्लोज्ड टेस्टिङ** (Strict Offline संस्करण) तथा सिधै GitHub Releases बाट **स्थायी रूपमा हस्ताक्षरित Android Alpha APK** का रूपमा वितरण गरिन्छ (GitHub APK का लागि कुनै खाता वा लगइन आवश्यक पर्दैन)।
 
 > [!NOTE]
-> **Alpha सफ्टवेयर सूचना:** अक्षर अझै सक्रिय प्रारम्भिक विकास चरणमा छ र **production-ready छैन**। Debug pre-release को प्याकेज ID `org.projectakshar.keyboard.debug` भएकाले यो Gboard र FlorisBoard सँगै बिना कुनै अवरोध इन्स्टल हुन्छ।
+> **Alpha सफ्टवेयर सूचना:** अक्षर अझै सक्रिय प्रारम्भिक विकास चरणमा छ र **production-ready छैन**। `v0.7.0-alpha.1` देखि आधिकारिक प्याकेज ID `org.projectakshar.keyboard` प्रयोग गरिएको छ, जसले Gboard, Hamro Keyboard र FlorisBoard सँगै बिना कुनै अवरोध इन्स्टल हुन्छ।
 
 ---
 
@@ -17,10 +17,31 @@
 | प्लेटफर्म | आवश्यकता / स्थिति |
 | :--- | :--- |
 | **Android** | Android 8.0 Oreo वा सोभन्दा नयाँ (`minSdk = 26`, `targetSdk = 36`) |
-| **प्याकेज ID (Alpha Debug)** | `org.projectakshar.keyboard.debug` *(FlorisBoard र Gboard सँगै चल्ने)* |
-| **प्याकेज ID (प्रस्तावित Stable)** | `org.projectakshar.keyboard` |
-| **Google Play / F-Droid** | **योजनामा (Planned)** - Beta / v1.0 चरणमा प्रकाशित गरिनेछ |
-| **iOS** | **योजनामा (Planned)** - साझा KMP इन्जिन (`NepaliLinguisticsKit.xcframework`) macOS CI मा प्रमाणित छ; मूल iOS किबोर्ड एप अझै TestFlight/App Store मा उपलब्ध छैन ([iOS Development](iOS-Development)) |
+| **प्याकेज ID (आधिकारिक रिलीज र Google Play)** | `org.projectakshar.keyboard` *(Gboard र FlorisBoard सँगै चल्ने)* |
+| **प्याकेज ID (स्थानीय Debug बिल्ड)** | `org.projectakshar.keyboard.debug` |
+| **Google Play** | **क्लोज्ड टेस्टिङ सक्रिय (Active)** - Strict Offline संस्करण (`org.projectakshar.keyboard`) |
+| **F-Droid** | **योजनामा (Planned)** - Beta / v1.0 चरणमा |
+| **iOS** | **स्थगित (Deferred)** - साझा KMP इन्जिन (`NepaliLinguisticsKit.xcframework`) macOS CI मा प्रमाणित छ; मूल iOS किबोर्ड एप एन्ड्रोइड परिपक्व भएपछि अघि बढाइनेछ ([iOS Development](iOS-Development)) |
+
+---
+
+## विकल्प १: अक्षरको बेटा परीक्षणमा सहभागी हुने तरिका (Google Play Closed Testing)
+
+गुगल प्ले स्टोरमा अक्षरको **Strict Offline संस्करण** (`org.projectakshar.keyboard`, शून्य `INTERNET` र शून्य `RECORD_AUDIO`) उपलब्ध छ:
+
+१. सबैभन्दा पहिले तलको फाराम भर्नुहोस्।  
+https://forms.gle/YvtEwjhJ9dVjb53t5
+
+२. फाराम भरिसकेपछि केही समय पर्खनुहोस्। तपाईंको इमेल ठेगाना परीक्षकहरूको सूचीमा थपिनेछ।
+
+३. सूचीमा इमेल थपिएपछि तलको लिङ्कमा गएर परीक्षणमा सहभागी हुनुहोस् (Join Testing)।  
+https://play.google.com/apps/testing/org.projectakshar.keyboard
+
+४. त्यसपछि गुगल प्ले स्टोरबाट अक्षर किबोर्ड डाउनलोड गर्नुहोस्।  
+https://play.google.com/store/apps/details?id=org.projectakshar.keyboard *(नोट: चरण १-३ पूरा हुनुअघि यो लिङ्क "Not Found" देखिनु सामान्य हो।)*
+
+> [!IMPORTANT]
+> **नोट:** फाराम भर्दा र गुगल प्ले स्टोरमा एउटै गुगल खाता प्रयोग गर्नुहोला। गुगल प्ले परीक्षण पूर्णतः ऐच्छिक हो - खाता बिना प्रयोग गर्न तलको प्रत्यक्ष GitHub APK डाउनलोड गर्न सक्नुहुन्छ। किबोर्ड प्रयोग गर्नुहोस्, त्रुटिहरू औँल्याउनुहोस् र आफ्ना अमूल्य सुझावहरू दिनुहोस्। **हाम्रो भाषा, हाम्रो अक्षर। 🇳🇵**
 
 ---
 
@@ -73,7 +94,7 @@
 
 ### तरिका २: कम्प्युटरबाट `adb` प्रयोग गरेर
 ```bash
-adb install -r akshar-v0.4.0-alpha.1-offline-debug.apk
+adb install -r akshar-v0.7.0-alpha.1-offline-release.apk
 ```
 
 ---
@@ -91,7 +112,7 @@ shasum -a 256 -c --ignore-missing SHA256SUMS.txt
 
 ### Windows (PowerShell) मा
 ```powershell
-Get-FileHash .\akshar-v0.4.0-alpha.1-offline-debug.apk -Algorithm SHA256
+Get-FileHash .\akshar-v0.7.0-alpha.1-offline-release.apk -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 दुवै SHA-256 मान अक्षरशः मिल्नुपर्छ।
@@ -100,8 +121,8 @@ Get-Content .\SHA256SUMS.txt
 
 ## अपडेट गर्ने वा संस्करण फेर्ने तरिका
 
-- **एउटै रिलिज शृङ्खलामा अपडेट:** यदि नयाँ GitHub Release APK इन्स्टल गर्दा signature नमिल्ने सन्देश आयो भने (जस्तै आफैँले स्रोत कोडबाट बनाएको APK पछि GitHub Release इन्स्टल गर्दा), पहिले पुरानो `org.projectakshar.keyboard.debug` अनइन्स्टल गरी नयाँ APK इन्स्टल गर्नुहोस्।
-- **Full बाट Strict Offline मा जान:** अनुमतिहरू सफा रूपमा रिसेट गर्न पहिले पुरानो एप अनइन्स्टल गरी Strict Offline APK इन्स्टल गर्नुहोस्।
+- **एउटै रिलिज शृङ्खलामा अपडेट (`v0.7.0-alpha.1`+):** GitHub Release का `org.projectakshar.keyboard` APK स्थायी कुञ्जीले हस्ताक्षरित भएकाले सिधै माथिबाट अपडेट गर्न सकिन्छ। Google Play बाट इन्स्टल गरिएको एप र GitHub APK बीच बदल्नुपरेमा पहिले पुरानो एप अनइन्स्टल गर्नुहोस्।
+- **Full बाट Strict Offline मा जान:** अनुमतिहरू सफा रूपमा रिसेट गर्न पहिले पुरानो `org.projectakshar.keyboard` अनइन्स्टल गरी Strict Offline APK इन्स्टल गर्नुहोस्।
 - **स्रोत कोडबाट आफैँ बिल्ड गर्न:** **[Build From Source](Build-From-Source)** हेर्नुहोस्।
 
 ---

@@ -2,10 +2,10 @@
 
 # Installing Akshar (अक्षर)
 
-Akshar Keyboard is currently distributed as **Android Alpha pre-release APKs** directly through GitHub Releases (no account or login required).
+Akshar Keyboard is distributed through **Google Play Closed Testing** (Strict Offline Edition) and as **permanently signed Android Alpha APKs** directly through GitHub Releases (no Google account or login required).
 
 > [!NOTE]
-> **Alpha Software Notice:** Akshar is in active early development and is **not yet production-ready**. Debug pre-releases use package ID `org.projectakshar.keyboard.debug` so they install cleanly side-by-side with Gboard, FlorisBoard, and future stable Akshar releases.
+> **Alpha Software Notice:** Akshar is in active early development and is **not yet production-ready**. Starting with `v0.7.0-alpha.1`, release builds use the official package ID `org.projectakshar.keyboard` (installing cleanly side-by-side with Gboard, Hamro Keyboard, and FlorisBoard). Local developer debug builds use `org.projectakshar.keyboard.debug`.
 
 ---
 
@@ -14,10 +14,25 @@ Akshar Keyboard is currently distributed as **Android Alpha pre-release APKs** d
 | Platform | Requirement / Status |
 | :--- | :--- |
 | **Android** | Android 8.0 Oreo or newer (`minSdk = 26`, `targetSdk = 36`) |
-| **Package ID (Alpha Debug)** | `org.projectakshar.keyboard.debug` *(coexists with FlorisBoard and Gboard)* |
-| **Package ID (Planned Stable)** | `org.projectakshar.keyboard` *(proposed production ID, subject to store availability)* |
-| **Google Play / F-Droid** | **Planned** for Beta / v1.0 - not yet listed on Google Play or F-Droid |
-| **iOS** | **Planned** - shared KMP engine (`NepaliLinguisticsKit.xcframework`) builds and passes tests on macOS CI; native Swift keyboard app is not yet available on TestFlight or App Store ([iOS Development](iOS-Development)) |
+| **Package ID (Signed Release & Google Play)** | `org.projectakshar.keyboard` *(coexists cleanly with Gboard and FlorisBoard)* |
+| **Package ID (Local Dev Debug)** | `org.projectakshar.keyboard.debug` |
+| **Google Play** | **Active Closed Testing** (Strict Offline Edition, `org.projectakshar.keyboard`) - see steps below |
+| **F-Droid** | **Planned** for Beta / v1.0 |
+| **iOS** | **Deferred** - shared KMP engine (`NepaliLinguisticsKit.xcframework`) builds and passes tests on macOS CI; native Swift keyboard app is deferred until Android maturity ([iOS Development](iOS-Development)) |
+
+---
+
+## Option 1: Install via Google Play Closed Testing (Strict Offline Edition)
+
+Google Play strictly distributes Akshar's **Strict Offline Edition** (`org.projectakshar.keyboard`, zero `INTERNET` and zero `RECORD_AUDIO` permissions):
+
+1. **Fill out the tester signup form first:** https://forms.gle/YvtEwjhJ9dVjb53t5
+2. **Wait briefly** while the maintainer adds your email address to the Google Play tester allowlist.
+3. **Opt in to testing (Join Testing):** https://play.google.com/apps/testing/org.projectakshar.keyboard
+4. **Download Akshar Keyboard from Google Play Store:** https://play.google.com/store/apps/details?id=org.projectakshar.keyboard *(Note: Google Play returns "Not Found" until Steps 1-3 are completed.)*
+
+> [!IMPORTANT]
+> **Use the same Google account** for both the signup form and Google Play Store. Google Play Closed Testing is completely optional; if you prefer zero account or form submission, download a signed APK directly from GitHub Releases below. Your form email is used solely for Play Console tester allowlisting and is never accessed by the offline keyboard app.
 
 ---
 
@@ -75,7 +90,7 @@ Akshar builds two Android flavors from the same open-source codebase ([ADR-0004]
 If you use Android Developer Tools:
 
 ```bash
-adb install -r akshar-v0.4.0-alpha.1-offline-debug.apk
+adb install -r akshar-v0.7.0-alpha.1-offline-release.apk
 ```
 
 ---
@@ -94,7 +109,7 @@ shasum -a 256 -c --ignore-missing SHA256SUMS.txt
 
 ### On Windows (PowerShell)
 ```powershell
-Get-FileHash .\akshar-v0.4.0-alpha.1-offline-debug.apk -Algorithm SHA256
+Get-FileHash .\akshar-v0.7.0-alpha.1-offline-release.apk -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 Confirm that the SHA-256 hex digest matches byte-for-byte.
@@ -103,8 +118,9 @@ Confirm that the SHA-256 hex digest matches byte-for-byte.
 
 ## Upgrading or Switching Editions
 
-- **Upgrading within the same Alpha series:** Because `offline` and `full` debug APKs share the `org.projectakshar.keyboard.debug` package ID and CI debug signing key within the workflow, you can normally install a newer build directly over an older one - or uninstall the previous debug build first if Android reports a signature mismatch (e.g., when switching between a local developer build and a GitHub Release build).
-- **Switching between Strict Offline and Full:** Uninstall `org.projectakshar.keyboard.debug` first if you want a clean permission reset (especially when moving from `full` down to `offline`), then install the desired edition.
+- **Upgrading within the `org.projectakshar.keyboard` series (`v0.7.0-alpha.1`+):** GitHub Release APKs are permanently signed with Akshar's release key (`SIGNING_CERT_SHA256.txt`) for seamless in-place upgrades. Google Play Closed Testing builds are signed by Google Play App Signing (so do not mix Play-installed and GitHub-sideloaded APKs without uninstalling first).
+- **Upgrading from older `v0.1`-`v0.6` builds (`org.akshar.keyboard.debug`):** This is a clean one-time install under the official `org.projectakshar.keyboard` package ID.
+- **Switching between Strict Offline and Full:** Uninstall `org.projectakshar.keyboard` first if you want a clean permission reset (especially when moving from `full` down to `offline`), then install the desired edition.
 - **Want the latest `main` features before a tagged release?** Developers can compile directly from source - see **[Build From Source](Build-From-Source)** or inspect CI build artifacts on [Akshar CI](https://github.com/Rajsitaula/akshar/actions/workflows/android.yml) (GitHub login required for CI workflow artifacts).
 
 ---

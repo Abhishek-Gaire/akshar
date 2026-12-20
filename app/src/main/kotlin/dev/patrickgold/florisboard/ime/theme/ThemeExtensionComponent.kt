@@ -25,11 +25,32 @@ import kotlinx.serialization.Serializable
 import org.florisboard.lib.color.MaterialYouFlags
 import org.florisboard.lib.snygg.SnyggStylesheetEditor
 
+const val AKSHAR_CORE_THEMES_EXT_ID = "org.projectakshar.themes"
+const val AKSHAR_MATERIAL_YOU_THEMES_EXT_ID = "org.projectakshar.themes.my"
+
 @Suppress("NOTHING_TO_INLINE")
 inline fun extCoreTheme(id: String) = ExtensionComponentName(
-    extensionId = "org.florisboard.themes",
+    extensionId = AKSHAR_CORE_THEMES_EXT_ID,
     componentId = id,
 )
+
+/**
+ * Maps legacy built-in theme identifiers (`org.florisboard.themes*` / `floris_*`) from earlier
+ * alpha builds or backups to their current Akshar identifiers so upgrades preserve user selections.
+ */
+fun migrateLegacyThemeId(id: ExtensionComponentName): ExtensionComponentName {
+    val newExtensionId = when (id.extensionId) {
+        "org.florisboard.themes" -> AKSHAR_CORE_THEMES_EXT_ID
+        "org.florisboard.themes.my" -> AKSHAR_MATERIAL_YOU_THEMES_EXT_ID
+        else -> return id
+    }
+    val newComponentId = if (id.componentId.startsWith("floris_")) {
+        "akshar_" + id.componentId.removePrefix("floris_")
+    } else {
+        id.componentId
+    }
+    return ExtensionComponentName(newExtensionId, newComponentId)
+}
 
 @Suppress("NOTHING_TO_INLINE")
 inline fun extPreviewTheme(id: String) = ExtensionComponentName(

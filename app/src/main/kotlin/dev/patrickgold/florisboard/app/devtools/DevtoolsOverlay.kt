@@ -257,11 +257,11 @@ private fun DevtoolsStylesheetFailedToLoadOverlay(loadFailure: ThemeManager.Load
             DevtoolsSubGroup(title = "Explanation") {
                 DevtoolsText(
                     text = """
-                    It appears you’re trying to load a theme designed for FlorisBoard v0.4 (Snygg v1), which isn’t compatible with the latest release using Snygg v2.
+                    It appears you’re trying to load a legacy Snygg v1 theme, which isn’t compatible with Akshar’s Snygg v2 theme engine.
 
                     If you are the theme author, please update your theme to support Snygg v2.
 
-                    If you’re a user, please update your theme via the Addons Store. If an updated version isn’t available yet, please select one of the built-in themes during this transition period.
+                    If you’re a user, please select one of Akshar’s built-in themes or import an updated Snygg v2 .flex theme.
                 """.trimIndent()
                 )
             }

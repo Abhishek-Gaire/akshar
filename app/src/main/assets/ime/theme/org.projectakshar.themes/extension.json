@@ -1,11 +1,11 @@
 {
   "$": "ime.extension.theme",
   "meta": {
-    "id": "org.florisboard.themes",
+    "id": "org.projectakshar.themes",
     "version": "0.2.0",
-    "title": "Akshar & FlorisBoard Built-in Themes",
-    "description": "Default themes (both day and night) for the keyboard UI",
-    "maintainers": [ "patrickgold <patrick@patrickgold.dev>", "lm41 <lm41@lm41.xyz>" ],
+    "title": "Akshar Built-in Themes",
+    "description": "Built-in day and night themes for Akshar Keyboard",
+    "maintainers": [ "Akshar Contributors" ],
     "license": "apache-2.0"
   },
   "themes": [
@@ -34,39 +34,39 @@
       "isNight": true
     },
     {
-      "id": "floris_day",
-      "label": "Floris Day",
-      "authors": [ "patrickgold" ],
+      "id": "akshar_day",
+      "label": "Akshar Day",
+      "authors": [ "Akshar Contributors" ],
       "isNight": false
     },
     {
-      "id": "floris_day_borderless",
-      "label": "Floris Day (Borderless)",
-      "authors": [ "patrickgold" ],
+      "id": "akshar_day_borderless",
+      "label": "Akshar Day (Borderless)",
+      "authors": [ "Akshar Contributors" ],
       "isNight": false
     },
     {
-      "id": "floris_night",
-      "label": "Floris Night",
-      "authors": [ "patrickgold" ],
+      "id": "akshar_night",
+      "label": "Akshar Night",
+      "authors": [ "Akshar Contributors" ],
       "isNight": true
     },
     {
-      "id": "floris_night_borderless",
-      "label": "Floris Night (Borderless)",
-      "authors": [ "patrickgold" ],
+      "id": "akshar_night_borderless",
+      "label": "Akshar Night (Borderless)",
+      "authors": [ "Akshar Contributors" ],
       "isNight": true
     },
     {
-      "id": "floris_pure_night",
-      "label": "Floris Pure Night",
-      "authors": [ "serebit" ],
+      "id": "akshar_pure_night",
+      "label": "Akshar Pure Night",
+      "authors": [ "Akshar Contributors" ],
       "isNight": true
     },
     {
-      "id": "floris_pure_night_borderless",
-      "label": "Floris Pure Night (Borderless)",
-      "authors": [ "serebit" ],
+      "id": "akshar_pure_night_borderless",
+      "label": "Akshar Pure Night (Borderless)",
+      "authors": [ "Akshar Contributors" ],
       "isNight": true
     }
   ]

@@ -46,8 +46,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
+import dev.patrickgold.florisboard.app.ext.formatExtensionDisplayId
 import dev.patrickgold.florisboard.extensionManager
 import dev.patrickgold.florisboard.ime.theme.ThemeExtensionComponent
+import dev.patrickgold.florisboard.ime.theme.migrateLegacyThemeId
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.lib.ext.ExtensionComponentName
 import dev.patrickgold.florisboard.themeManager
@@ -109,11 +111,12 @@ fun ThemeManagerScreen(action: ThemeManagerScreenAction?) = FlorisScreen {
         }
     }
 
-    val activeThemeId by when (action) {
+    val rawActiveThemeId by when (action) {
         ThemeManagerScreenAction.SELECT_DAY,
         ThemeManagerScreenAction.SELECT_NIGHT
             -> getThemeIdPref().collectAsState()
     }
+    val activeThemeId = migrateLegacyThemeId(rawActiveThemeId)
 
     content {
         DisposableEffect(activeThemeId) {
@@ -157,7 +160,8 @@ fun ThemeManagerScreen(action: ThemeManagerScreenAction?) = FlorisScreen {
             FlorisOutlinedBox(
                 modifier = Modifier.defaultFlorisOutlinedBox(),
                 title = ext.meta.title,
-                subtitle = extensionId,
+                subtitle = ext.meta.description?.takeIf { it.isNotBlank() }
+                    ?: formatExtensionDisplayId(extensionId),
             ) {
                 Column(
                     modifier = Modifier

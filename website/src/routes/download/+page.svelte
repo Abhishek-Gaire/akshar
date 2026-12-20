@@ -5,6 +5,7 @@
 	import {
 		CURRENT_RELEASE_TAG,
 		DOWNLOAD_EDITIONS,
+		PLAY_CLOSED_TESTING,
 		buildSha256VerifyCommands,
 		releaseDownloadUrl,
 		releasePageUrl
@@ -54,8 +55,8 @@
 		<p class="lead">
 			{pickText(
 				prefs.locale,
-				'Choose between the Strict Offline Edition (zero INTERNET permission) or the Full Edition (optional connected voice/handwriting features). Always verify the SHA-256 checksum against the official GitHub Release.',
-				'पूर्ण अफलाइन संस्करण (शून्य इन्टरनेट अनुमति) वा पूर्ण संस्करण (ऐच्छिक भ्वाइस/हस्तलेखन सुविधा) छान्नुहोस्। डाउनलोडपछि SHA-256 चेकसम अवश्य रुजु गर्नुहोस्।'
+				'Join Google Play Closed Testing (Strict Offline Edition) or download signed GitHub Release APKs without any account - Strict Offline (zero INTERNET permission) or Full Edition (adds optional Voice Typing). Always verify SHA-256 checksums for direct APKs.',
+				'गुगल प्ले क्लोज्ड टेस्टिङ (पूर्ण अफलाइन संस्करण) मा सहभागी हुनुहोस् वा कुनै खाता बिना सिधै हस्ताक्षरित GitHub APK डाउनलोड गर्नुहोस् - पूर्ण अफलाइन (शून्य इन्टरनेट अनुमति) वा पूर्ण संस्करण (ऐच्छिक भ्वाइस टाइपिङ)। प्रत्यक्ष APK का लागि SHA-256 चेकसम अवश्य रुजु गर्नुहोस्।'
 			)}
 		</p>
 	</div>
@@ -64,10 +65,164 @@
 <section class="container stack-lg">
 	<div class="callout callout-amber">
 		<strong>Alpha Release Notice:</strong> <code>{CURRENT_RELEASE_TAG}</code> provides permanently signed
-		release APKs directly from GitHub Releases for community testing on Android 8.0+ (API 26+). The official
-		package ID (<code>org.projectakshar.keyboard</code>, shared with Google Play's Strict Offline Edition)
-		installs cleanly side-by-side without replacing your existing keyboard.
+		release APKs directly from GitHub Releases and is live in Google Play Closed Testing on Android 8.0+
+		(API 26+). The official package ID (<code>{PLAY_CLOSED_TESTING.packageId}</code>, Strict Offline Edition
+		on Google Play) installs cleanly side-by-side without replacing your existing keyboard.
 	</div>
+
+	<article id="google-play-testing" class="card stack-md play-testing-card">
+		<div class="row-wrap" style="justify-content: space-between;">
+			<div class="row-wrap">
+				<span class="badge badge-forest">
+					{pickText(
+						prefs.locale,
+						'Google Play Closed Testing · Active',
+						'गुगल प्ले क्लोज्ड टेस्टिङ · सक्रिय'
+					)}
+				</span>
+				<span class="badge">
+					{pickText(
+						prefs.locale,
+						`Strict Offline Edition · ${PLAY_CLOSED_TESTING.packageId}`,
+						`पूर्ण अफलाइन संस्करण · ${PLAY_CLOSED_TESTING.packageId}`
+					)}
+				</span>
+			</div>
+			<span class="badge badge-amber">{CURRENT_RELEASE_TAG}</span>
+		</div>
+
+		<div class="stack-sm">
+			<h2 style="margin: 0;">
+				{pickText(
+					prefs.locale,
+					'Join Akshar on Google Play Closed Testing',
+					'अक्षरको बेटा परीक्षणमा सहभागी हुने तरिका'
+				)}
+			</h2>
+			<p style="margin: 0; color: var(--text-muted);">
+				{pickText(
+					prefs.locale,
+					'Akshar Alpha is now available through Google Play Closed Testing (Strict Offline Edition, zero INTERNET and zero RECORD_AUDIO). Prefer zero Google account or form signup? Use the direct signed GitHub APKs below.',
+					'अक्षरको अल्फा संस्करण अहिले गुगल प्ले क्लोज्ड टेस्टिङमा उपलब्ध छ (पूर्ण अफलाइन संस्करण, शून्य INTERNET र शून्य RECORD_AUDIO)। गुगल खाता बिना इन्स्टल गर्न तलका प्रत्यक्ष हस्ताक्षरित GitHub APK डाउनलोड गर्न सक्नुहुन्छ।'
+				)}
+			</p>
+		</div>
+
+		<ol class="play-steps">
+			<li>
+				<strong>
+					{pickText(
+						prefs.locale,
+						'1. Fill out the tester registration form first.',
+						'१. सबैभन्दा पहिले तलको फाराम भर्नुहोस्।'
+					)}
+				</strong>
+				<a
+					href={PLAY_CLOSED_TESTING.formUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="step-link"
+				>
+					{PLAY_CLOSED_TESTING.formUrl} ↗
+				</a>
+			</li>
+			<li>
+				<strong>
+					{pickText(
+						prefs.locale,
+						'2. Wait briefly after submitting.',
+						'२. फाराम भरिसकेपछि केही समय पर्खनुहोस्।'
+					)}
+				</strong>
+				<span>
+					{pickText(
+						prefs.locale,
+						'Your email address will be manually added to the Google Play tester allowlist.',
+						'तपाईंको इमेल ठेगाना परीक्षकहरूको सूचीमा थपिनेछ।'
+					)}
+				</span>
+			</li>
+			<li>
+				<strong>
+					{pickText(
+						prefs.locale,
+						'3. Opt in on Google Play (Join Testing).',
+						'३. सूचीमा इमेल थपिएपछि तलको लिङ्कमा गएर परीक्षणमा सहभागी हुनुहोस् (Join Testing)।'
+					)}
+				</strong>
+				<a
+					href={PLAY_CLOSED_TESTING.optInUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="step-link"
+				>
+					{PLAY_CLOSED_TESTING.optInUrl} ↗
+				</a>
+			</li>
+			<li>
+				<strong>
+					{pickText(
+						prefs.locale,
+						'4. Download Akshar Keyboard from Google Play Store.',
+						'४. त्यसपछि गुगल प्ले स्टोरबाट अक्षर किबोर्ड डाउनलोड गर्नुहोस्।'
+					)}
+				</strong>
+				<a
+					href={PLAY_CLOSED_TESTING.storeUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="step-link"
+				>
+					{PLAY_CLOSED_TESTING.storeUrl} ↗
+				</a>
+				<span class="step-note">
+					{pickText(
+						prefs.locale,
+						'Expected behavior: the Play Store listing shows "Not Found" until Steps 1-3 are completed.',
+						'सामान्य जानकारी: चरण १-३ पूरा हुनुअघि गुगल प्ले स्टोर लिङ्क "Not Found" देखिनु सामान्य हो।'
+					)}
+				</span>
+			</li>
+		</ol>
+
+		<div class="callout callout-forest" style="margin: 0;">
+			<p style="margin: 0 0 0.4rem;">
+				<strong>{pickText(prefs.locale, 'Important Note:', 'नोट:')}</strong>
+				{pickText(
+					prefs.locale,
+					' Use the same Google account for both the signup form and Google Play Store. Participation is optional; your email is used only for Play Closed Testing allowlisting and is never accessed by the offline Akshar Keyboard app.',
+					' फाराम भर्दा र गुगल प्ले स्टोरमा एउटै गुगल खाता प्रयोग गर्नुहोला। किबोर्ड प्रयोग गर्नुहोस्, त्रुटिहरू औँल्याउनुहोस् र आफ्ना अमूल्य सुझावहरू दिनुहोस्। हाम्रो भाषा, हाम्रो अक्षर। 🇳🇵'
+				)}
+			</p>
+		</div>
+
+		<div class="row-wrap">
+			<a
+				href={PLAY_CLOSED_TESTING.formUrl}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="btn btn-primary"
+			>
+				{pickText(prefs.locale, 'Step 1: Fill Tester Form ↗', 'चरण १: फाराम भर्नुहोस् ↗')}
+			</a>
+			<a
+				href={PLAY_CLOSED_TESTING.optInUrl}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="btn btn-secondary"
+			>
+				{pickText(prefs.locale, 'Step 3: Join Testing ↗', 'चरण ३: Join Testing ↗')}
+			</a>
+			<a
+				href={PLAY_CLOSED_TESTING.storeUrl}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="btn btn-ghost"
+			>
+				{pickText(prefs.locale, 'Step 4: Open Play Store ↗', 'चरण ४: Google Play खोल्नुहोस् ↗')}
+			</a>
+		</div>
+	</article>
 
 	<div class="grid-2">
 		{#each DOWNLOAD_EDITIONS as artifact (artifact.id)}
@@ -244,5 +399,39 @@
 		display: block;
 		width: 100%;
 		height: auto;
+	}
+
+	.play-testing-card {
+		border-color: color-mix(in srgb, var(--accent-forest, #1f6f50) 35%, var(--border));
+	}
+
+	.play-steps {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.play-steps li {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		padding: 0.75rem 0.9rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--border);
+		background: var(--surface-subtle, var(--surface));
+		font-size: 0.93rem;
+	}
+
+	.step-link {
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.84rem;
+		word-break: break-all;
+	}
+
+	.step-note {
+		font-size: 0.83rem;
+		color: var(--text-muted);
 	}
 </style>

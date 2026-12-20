@@ -275,7 +275,7 @@ private fun FileInfoView(
                 if (ext != null) {
                     FlorisBulletSpacer()
                     Text(
-                        text = ext.meta.id,
+                        text = formatExtensionDisplayId(ext.meta.id),
                         style = MaterialTheme.typography.bodyMedium,
                         color = grayColor,
                     )
