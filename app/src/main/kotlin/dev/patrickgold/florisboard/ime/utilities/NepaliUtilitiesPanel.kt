@@ -42,6 +42,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.FormatQuote
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Numbers
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -111,6 +112,7 @@ private enum class NepaliUtilityTab(val label: String) {
     NUMERALS("१२३ ↔ 123"),
     PREETI("Preeti ↔ यूनिकोड"),
     STYLISH("Style / शैली"),
+    STICKERS("स्टिकर / Stickers"),
     TRANSLATE("अनुवाद / Translate"),
 }
 
@@ -263,10 +265,12 @@ fun NepaliUtilitiesPanel(
                         NepaliUtilityTab.NUMERALS -> Icons.Default.Numbers
                         NepaliUtilityTab.PREETI -> Icons.AutoMirrored.Filled.CompareArrows
                         NepaliUtilityTab.STYLISH -> Icons.Default.TextFields
+                        NepaliUtilityTab.STICKERS -> Icons.Default.Image
                         NepaliUtilityTab.TRANSLATE -> Icons.Default.Translate
                     }
                     val tabLabel = when (tab) {
                         NepaliUtilityTab.STYLISH -> stringRes(R.string.akshar__utilities__tab_stylish)
+                        NepaliUtilityTab.STICKERS -> stringRes(R.string.akshar__utilities__tab_stickers)
                         NepaliUtilityTab.TRANSLATE -> stringRes(R.string.akshar__utilities__tab_translate)
                         else -> tab.label
                     }
@@ -324,6 +328,40 @@ fun NepaliUtilitiesPanel(
                             runCatching {
                                 clipboardManager.addNewPlaintext(text)
                                 context.showShortToastSync(copiedToast)
+                            }
+                        },
+                    )
+                }
+                NepaliUtilityTab.STICKERS -> {
+                    val unsupportedToast = stringRes(R.string.akshar__stickers__unsupported_app)
+                    val failedToast = stringRes(R.string.akshar__stickers__send_failed)
+                    NepaliStickersSection(
+                        sourceText = safeTranslateSourceText,
+                        isPrivacyBlocked = isPrivacyBlocked,
+                        palette = palette,
+                        onSendSticker = { id, text, subtitle, style ->
+                            val uri = runCatching {
+                                NepaliStickerRenderer.renderToContentUri(
+                                    context = context,
+                                    stickerId = id,
+                                    rawText = text,
+                                    subtitle = subtitle,
+                                    style = style,
+                                )
+                            }.getOrNull()
+                            if (uri == null) {
+                                context.showShortToastSync(failedToast)
+                            } else {
+                                val sent = runCatching {
+                                    editorInstance.commitStickerContent(
+                                        uri = uri,
+                                        mimeType = NepaliStickerPacks.STICKER_MIME_TYPE,
+                                        description = text,
+                                    )
+                                }.getOrDefault(false)
+                                if (!sent) {
+                                    context.showShortToastSync(unsupportedToast)
+                                }
                             }
                         },
                     )
@@ -1517,6 +1555,200 @@ private fun UtilityInsertCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NepaliStickersSection(
+    sourceText: String,
+    isPrivacyBlocked: Boolean,
+    palette: UtilitiesPalette,
+    onSendSticker: (id: String, text: String, subtitle: String, style: NepaliStickerStyle) -> Unit,
+) {
+    var selectedCategory by remember { mutableStateOf(NepaliStickerCategory.GREETINGS) }
+    var selectedStyle by remember { mutableStateOf(NepaliStickerStyle.CRIMSON_FESTIVE) }
+    val stickers = remember(selectedCategory) { NepaliStickerPacks.stickersForCategory(selectedCategory) }
+    val normalizedCustom = remember(sourceText) { NepaliStickerPacks.normalizeStickerText(sourceText) }
+    val previewText = if (!isPrivacyBlocked && normalizedCustom.isNotEmpty()) {
+        normalizedCustom
+    } else {
+        NepaliStickerPacks.DEFAULT_CUSTOM_SAMPLE
+    }
+
+    // Offline provenance badge
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = palette.subtleAccentSurface,
+        border = BorderStroke(1.dp, palette.cardBorder),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text = stringRes(R.string.akshar__stickers__badge),
+            color = palette.accent,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+        )
+    }
+
+    // Custom offline text-to-sticker card
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = palette.surface,
+        border = BorderStroke(1.dp, palette.cardBorder),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringRes(R.string.akshar__stickers__custom_title),
+                color = palette.muted,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (isPrivacyBlocked) {
+                Text(
+                    text = stringRes(R.string.akshar__stickers__privacy_blocked),
+                    color = palette.muted,
+                    fontSize = 11.sp,
+                )
+            } else {
+                // Live preview swatch matching selected sticker style
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color(selectedStyle.bgTopArgb),
+                    border = BorderStroke(2.dp, Color(selectedStyle.borderArgb)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = previewText,
+                        color = Color(selectedStyle.textArgb),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    )
+                }
+                if (normalizedCustom.isEmpty()) {
+                    Text(
+                        text = stringRes(R.string.akshar__stickers__custom_hint),
+                        color = palette.muted,
+                        fontSize = 11.sp,
+                    )
+                }
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    for (style in NepaliStickerStyle.entries) {
+                        val isSelected = selectedStyle == style
+                        Surface(
+                            onClick = { selectedStyle = style },
+                            shape = CircleShape,
+                            color = Color(style.bgTopArgb),
+                            border = BorderStroke(
+                                width = if (isSelected) 2.5.dp else 1.dp,
+                                color = if (isSelected) palette.accent else Color(style.borderArgb),
+                            ),
+                        ) {
+                            Text(
+                                text = style.labelEn,
+                                color = Color(style.textArgb),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            )
+                        }
+                    }
+                }
+                SnyggButton(
+                    elementName = FlorisImeUi.ClipboardHistoryDisabledButton.elementName,
+                    onClick = {
+                        onSendSticker("custom", previewText, "", selectedStyle)
+                    },
+                ) {
+                    SnyggText(text = stringRes(R.string.akshar__stickers__send_custom))
+                }
+            }
+        }
+    }
+
+    // Curated Nepali cultural sticker packs
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        for (cat in NepaliStickerCategory.entries) {
+            val isSelected = selectedCategory == cat
+            Surface(
+                onClick = { selectedCategory = cat },
+                shape = CircleShape,
+                color = if (isSelected) palette.accent else palette.surface,
+                contentColor = if (isSelected) palette.onAccent else palette.onSurface,
+                border = if (isSelected) null else BorderStroke(1.dp, palette.cardBorder),
+            ) {
+                Text(
+                    text = "${cat.labelNe} / ${cat.labelEn}",
+                    fontSize = 12.sp,
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                )
+            }
+        }
+    }
+
+    Text(
+        text = stringRes(R.string.akshar__stickers__tap_to_send),
+        color = palette.muted,
+        fontSize = 11.sp,
+        modifier = Modifier.padding(horizontal = 2.dp),
+    )
+
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        for (item in stickers) {
+            val itemStyle = item.defaultStyle
+            Surface(
+                onClick = { onSendSticker(item.id, item.text, item.subtitle, itemStyle) },
+                shape = RoundedCornerShape(16.dp),
+                color = Color(itemStyle.bgTopArgb),
+                border = BorderStroke(1.5.dp, Color(itemStyle.borderArgb)),
+                modifier = Modifier.semantics(mergeDescendants = true) {
+                    contentDescription = "${item.text} ${item.subtitle}"
+                    role = Role.Button
+                },
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = item.text,
+                        color = Color(itemStyle.textArgb),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                    )
+                    Text(
+                        text = item.subtitle,
+                        color = Color(itemStyle.subtitleArgb),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                }
+            }
         }
     }
 }
