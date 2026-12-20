@@ -55,32 +55,84 @@ class WelcomeSetupLayoutTest {
     }
 
     @Test
-    fun `welcome illustration hides on compact heights and large font scales`() {
+    fun `welcome illustration shows only when viewport is at least 340dp wide and 600dp tall`() {
         // 320dp x 568dp phone after app bar and system insets (~432dp available)
-        assertFalse(shouldShowWelcomeIllustration(availableHeightDp = 432f, fontScale = 1.3f))
-        assertFalse(shouldShowWelcomeIllustration(availableHeightDp = 432f, fontScale = 1.0f))
+        assertFalse(shouldShowWelcomeIllustration(availableWidthDp = 320f, availableHeightDp = 432f))
+        // Narrow tall phone (below 340dp width)
+        assertFalse(shouldShowWelcomeIllustration(availableWidthDp = 320f, availableHeightDp = 640f))
+        // Wide enough but shorter than 600dp
+        assertFalse(shouldShowWelcomeIllustration(availableWidthDp = 360f, availableHeightDp = 599f))
         // Landscape phone viewport
-        assertFalse(shouldShowWelcomeIllustration(availableHeightDp = 260f, fontScale = 1.0f))
-        // Mid-height viewport with elevated accessibility font scale
-        assertFalse(shouldShowWelcomeIllustration(availableHeightDp = 600f, fontScale = 1.3f))
+        assertFalse(shouldShowWelcomeIllustration(availableWidthDp = 800f, availableHeightDp = 260f))
 
-        // Standard and tall portrait viewports
-        assertTrue(shouldShowWelcomeIllustration(availableHeightDp = 604f, fontScale = 1.0f))
-        assertTrue(shouldShowWelcomeIllustration(availableHeightDp = 720f, fontScale = 1.3f))
+        // Exact threshold and standard portrait phones
+        assertTrue(shouldShowWelcomeIllustration(availableWidthDp = 340f, availableHeightDp = 600f))
+        assertTrue(shouldShowWelcomeIllustration(availableWidthDp = 393f, availableHeightDp = 715f))
     }
 
     @Test
-    fun `welcome minimum layout height protects active step space and scales cleanly`() {
-        val compactLargeFont = welcomeMinLayoutHeightDp(showIllustration = false, stepCount = 5, fontScale = 1.3f)
-        val compactDefaultFont = welcomeMinLayoutHeightDp(showIllustration = false, stepCount = 5, fontScale = 1.0f)
-        val fiveStepWithArt = welcomeMinLayoutHeightDp(showIllustration = true, stepCount = 5, fontScale = 1.0f)
-        val fourStepWithArt = welcomeMinLayoutHeightDp(showIllustration = true, stepCount = 4, fontScale = 1.0f)
+    fun `stepsLayoutHeightDp preserves active step minimum on compact and large-font viewports`() {
+        assertTrue(
+            WELCOME_MIN_ACTIVE_STEP_HEIGHT_DP >= 300f,
+            "Active step minimum must fit compact layout checklist cards and Continue button",
+        )
 
-        assertTrue(compactLargeFont > 432f, "Small 568dp phone at 1.3x must enable vertical scrolling")
-        assertTrue(compactLargeFont > compactDefaultFont)
-        assertTrue(fiveStepWithArt > compactDefaultFont)
-        assertTrue(fiveStepWithArt > fourStepWithArt)
-        assertTrue(fiveStepWithArt <= 800f, "Tall phones should fit without outer scrolling")
+        // 568dp viewport with 300dp measured hero, 5 steps, 1.3x font scale
+        val compactLargeFont = stepsLayoutHeightDp(
+            viewportDp = 568f,
+            heroDp = 300f,
+            stepCount = 5,
+            fontScale = 1.3f,
+        )
+        val chrome13 = 5 * WELCOME_STEP_HEADER_HEIGHT_DP * 1.3f + WELCOME_FOOTER_HEIGHT_DP * 1.3f
+        assertTrue(
+            compactLargeFont - chrome13 >= WELCOME_MIN_ACTIVE_STEP_HEIGHT_DP,
+            "Expected active step room >= $WELCOME_MIN_ACTIVE_STEP_HEIGHT_DP, got ${compactLargeFont - chrome13}",
+        )
+
+        // Even at 1.5x and 2.0x font scale or when measured hero exceeds viewport height
+        for (scale in listOf(1.5f, 2.0f)) {
+            val height = stepsLayoutHeightDp(
+                viewportDp = 432f,
+                heroDp = 460f,
+                stepCount = 5,
+                fontScale = scale,
+            )
+            val chrome = 5 * WELCOME_STEP_HEADER_HEIGHT_DP * scale + WELCOME_FOOTER_HEIGHT_DP * scale
+            assertTrue(
+                height - chrome >= WELCOME_MIN_ACTIVE_STEP_HEIGHT_DP,
+                "Scale $scale left only ${height - chrome}dp for active step",
+            )
+        }
+
+        // Monotonic scaling across step count and font scale; sub-1.0 font scale never shrinks minimums
+        val fourStepDefault = stepsLayoutHeightDp(viewportDp = 568f, heroDp = 300f, stepCount = 4, fontScale = 1.0f)
+        val fiveStepDefault = stepsLayoutHeightDp(viewportDp = 568f, heroDp = 300f, stepCount = 5, fontScale = 1.0f)
+        val fiveStepSmallFont = stepsLayoutHeightDp(viewportDp = 568f, heroDp = 300f, stepCount = 5, fontScale = 0.85f)
+        assertTrue(fiveStepDefault > fourStepDefault)
+        assertTrue(compactLargeFont > fiveStepDefault)
+        assertEquals(fiveStepDefault, fiveStepSmallFont, 0.001f)
+    }
+
+    @Test
+    fun `stepsLayoutHeightDp equals remaining viewport height when everything fits`() {
+        // Tall viewport where remaining height exceeds stepsMinHeightDp for 5 steps
+        val tallFiveSteps = stepsLayoutHeightDp(
+            viewportDp = 1100f,
+            heroDp = 280f,
+            stepCount = 5,
+            fontScale = 1.0f,
+        )
+        assertEquals(1100f - 280f, tallFiveSteps, 0.001f)
+
+        // Roomy viewport for 4 steps (Android < 13)
+        val roomyFourSteps = stepsLayoutHeightDp(
+            viewportDp = 900f,
+            heroDp = 220f,
+            stepCount = 4,
+            fontScale = 1.0f,
+        )
+        assertEquals(900f - 220f, roomyFourSteps, 0.001f)
     }
 
     @Test
