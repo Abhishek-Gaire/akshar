@@ -21,7 +21,7 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 		badgeEn: 'Zero INTERNET permission',
 		badgeNe: 'शून्य इन्टरनेट अनुमति',
 		filename: 'akshar-v0.7.0-alpha.1-offline-release.apk',
-		sha256: null,
+		sha256: '3b0444b711404f13be0af859d0b9a381a424ac168e4809c4bf4253b288d3c01f',
 		internetPermission: false,
 		highlightsEn: [
 			'Permanently signed org.projectakshar.keyboard APK matching Google Play with CI-verified zero INTERNET & zero RECORD_AUDIO',
@@ -43,7 +43,7 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 		badgeEn: 'Optional Voice Typing (RECORD_AUDIO)',
 		badgeNe: 'ऐच्छिक भ्वाइस टाइपिङ (RECORD_AUDIO)',
 		filename: 'akshar-v0.7.0-alpha.1-full-release.apk',
-		sha256: null,
+		sha256: '63da9252b0d0480e2129603d38a593b2fc9069759b92d877ea969fafa0741d00',
 		internetPermission: true,
 		highlightsEn: [
 			'Includes everything in Strict Offline Edition (org.projectakshar.keyboard) plus optional in-IME Voice Typing (RECORD_AUDIO, blocked in password fields)',
