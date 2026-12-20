@@ -1299,8 +1299,6 @@
     <string name="akshar__swipe_action__show_subtype_picker">अक्षर लेआउट छनोटकर्ता देखाउनुहोस्</string>
     <string name="akshar__media__pinned_emojis_name">पिन गरिएका इमोजीहरू</string>
     <string name="akshar__media__emoji_history_name">इमोजी इतिहास</string>
-    <string name="akshar__home__guide__title">द्रुत गाइड र सर्टकटहरू</string>
-    <string name="akshar__home__guide__summary">झन्डा स्विच, Shift+Enter, ZWJ/ZWNJ, वि.सं. मिति, स्निपेट र इमोजी खोज</string>
     <string name="akshar__guide__title">अक्षर द्रुत गाइड</string>
     <string name="akshar__guide__skip_btn">छोड्नुहोस्</string>
     <string name="akshar__tour__next">अर्को</string>

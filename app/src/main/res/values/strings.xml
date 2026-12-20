@@ -1317,8 +1317,6 @@
     <string name="akshar__swipe_action__show_subtype_picker">Show Akshar layout picker</string>
     <string name="akshar__media__pinned_emojis_name">pinned emojis</string>
     <string name="akshar__media__emoji_history_name">emoji history</string>
-    <string name="akshar__home__guide__title">Quick Guide &amp; Shortcuts</string>
-    <string name="akshar__home__guide__summary">Flag switching, Shift+Enter, ZWJ/ZWNJ, BS dates, snippets &amp; emoji search</string>
     <string name="akshar__guide__title">Akshar Quick Guide</string>
     <string name="akshar__guide__skip_btn">Skip</string>
     <string name="akshar__tour__next">Next</string>

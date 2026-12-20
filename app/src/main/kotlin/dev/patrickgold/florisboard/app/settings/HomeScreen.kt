@@ -286,6 +286,8 @@ private fun PreferenceUiScope<FlorisPreferenceModel>.HomeSectionBlock(
     section: HomeSection,
     onEntryClick: (HomeEntry) -> Unit,
 ) {
+    val colorScheme = MaterialTheme.colorScheme
+    val cardColor = colorScheme.surfaceContainerLow
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -294,7 +296,7 @@ private fun PreferenceUiScope<FlorisPreferenceModel>.HomeSectionBlock(
             text = stringRes(section.titleRes),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary,
+            color = colorScheme.primary,
             modifier = Modifier
                 .padding(horizontal = 4.dp)
                 .semantics { heading() },
@@ -303,21 +305,27 @@ private fun PreferenceUiScope<FlorisPreferenceModel>.HomeSectionBlock(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(HOME_CARD_CORNER_RADIUS_DP.dp),
             colors = CardDefaults.elevatedCardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                containerColor = cardColor,
             ),
         ) {
-            section.entries.forEachIndexed { index, entry ->
-                Preference(
-                    icon = entry.icon,
-                    title = stringRes(entry.titleRes),
-                    summary = stringRes(entry.summaryRes),
-                    onClick = { onEntryClick(entry) },
-                )
-                if (index < section.entries.lastIndex) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+            MaterialTheme(
+                colorScheme = colorScheme.copy(surface = cardColor),
+                shapes = MaterialTheme.shapes,
+                typography = MaterialTheme.typography,
+            ) {
+                section.entries.forEachIndexed { index, entry ->
+                    Preference(
+                        icon = entry.icon,
+                        title = stringRes(entry.titleRes),
+                        summary = stringRes(entry.summaryRes),
+                        onClick = { onEntryClick(entry) },
                     )
+                    if (index < section.entries.lastIndex) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = colorScheme.outlineVariant.copy(alpha = 0.55f),
+                        )
+                    }
                 }
             }
         }

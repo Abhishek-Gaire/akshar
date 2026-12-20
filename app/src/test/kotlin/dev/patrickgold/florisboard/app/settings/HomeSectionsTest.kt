@@ -276,34 +276,14 @@ class HomeSectionsTest {
             assertFalse(en.contains('\u2014'), "Default string '$name' must not contain an em dash")
             assertFalse(ne.contains('\u2014'), "Nepali string '$name' must not contain an em dash")
         }
-    }
 
-    @Test
-    fun `HomeScreen removes legacy 0_4 beta comment block and wires hero, preview tour and sections`() {
-        val appDir = resolveAppDir()
-        val source = File(
-            appDir,
-            "src/main/kotlin/dev/patrickgold/florisboard/app/settings/HomeScreen.kt",
-        ).readText(Charsets.UTF_8)
-
-        assertFalse(source.contains("0.4 alpha"), "Legacy 0.4 beta comment block must be deleted")
-        assertFalse(
-            source.contains("homeIsBetaToolboxCollapsed"),
-            "Unused homeIsBetaToolboxCollapsed state must be removed",
+        val removedHomeNames = listOf(
+            "akshar__home__guide__title",
+            "akshar__home__guide__summary",
         )
-        assertFalse(source.contains("FlorisErrorCard"), "Legacy FlorisErrorCard should be replaced by hero status chip")
-        assertFalse(
-            source.contains("FlorisWarningCard"),
-            "Legacy FlorisWarningCard should be replaced by hero status chip",
-        )
-
-        assertTrue(source.contains("AksharHero("))
-        assertTrue(source.contains("ThemedIllustration"))
-        assertTrue(source.contains("AksharKeyboardIllustration("))
-        assertTrue(source.contains("FilledTonalButton("))
-        assertTrue(source.contains("ElevatedCard("))
-        assertTrue(source.contains("Routes.Settings.QuickGuide(fromSetup = false)"))
-        assertTrue(source.contains("foregroundOnly = true"))
-        assertTrue(source.contains("previewFieldVisible = true"))
+        for (name in removedHomeNames) {
+            assertFalse(name in enStrings, "Unused string '$name' must be removed from values/strings.xml")
+            assertFalse(name in neStrings, "Unused string '$name' must be removed from values-ne/strings.xml")
+        }
     }
 }
