@@ -81,7 +81,7 @@ python3 benchmarks/tools/evaluate.py \
   --output benchmarks/reports/run_YYYYMMDD.md
 ```
 
-The JVM runner evaluates the frozen seed on pull requests. The job summary shows the baseline, current result and change for each tracked metric. Download `report.json` and `changes.md` to [replay the comparison](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/README.md#compare-a-pull-request-with-the-seed-baseline). Use the [report template](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/reports/REPORT_TEMPLATE.md) for separate physical-device comparisons.
+Pull requests that change the engine, dictionaries or benchmark tools trigger the Android job. Its JVM benchmark evaluates the 215 frozen seed items. The summary shows the baseline, current result and change for each tracked metric. Download `report.json` to [replay the comparison](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/README.md#compare-a-pull-request-with-the-seed-baseline) or read the saved table in `changes.md`. Use the [report template](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/reports/REPORT_TEMPLATE.md) for separate physical-device comparisons.
 
 ---
 

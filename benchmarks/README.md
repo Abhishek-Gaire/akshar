@@ -131,7 +131,8 @@ python3 -B -m unittest discover -v -s benchmarks/tools -p 'test_*.py'
 
 ## Compare a pull request with the seed baseline
 
-Akshar CI runs the offline JVM engine on all 215 seed items. Open the **Akshar benchmark changes**
+When CI runs the Android job, the offline JVM engine evaluates all 215 seed items.
+Open the **Akshar benchmark changes**
 table in the run summary or download `changes.md` from the `akshar-engine-benchmark-report` artifact.
 Run the comparison from the repository root using the artifact's `report.json`.
 
@@ -146,7 +147,7 @@ word error rate or latency is better. A higher accuracy is better.
 
 Only an explicit `min` or `max` can fail a measured result. For example, a drop in word Top-1
 from 99.17% to 98.33% is visible but still passes the 98% minimum. The existing 5 ms word p95
-ceiling still applies. Timing differences between runners are informational.
+ceiling still applies. A timing change from the baseline alone cannot fail the check.
 The command exits 1 when a limit is breached and 2 for incomplete or incompatible input.
 Use the regular evaluator for partial runs and the expanded suite.
 
