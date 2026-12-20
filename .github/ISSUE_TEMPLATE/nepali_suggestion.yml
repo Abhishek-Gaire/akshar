@@ -1,7 +1,7 @@
 name: Nepali Suggestion / Autocorrection Issue
 description: Report missing Nepali vocabulary, wrong predictions, or unwanted autocorrections
 title: "[Nepali Suggestion]: "
-labels: ["prediction", "autocorrection", "nepali-language"]
+labels: ["prediction", "autocorrection", "nepali-language", "area:engine", "needs-triage"]
 body:
   - type: markdown
     attributes:
