@@ -63,8 +63,8 @@ keytool -genkeypair -v \
 # Record the SHA-256 fingerprint (64 hex chars without colons for fdroidrepos:// links)
 keytool -list -v -keystore akshar-fdroid-repo.p12 -alias akshar-fdroid-repo | grep "SHA256:"
 
-# Base64-encode for GitHub Actions Secret (do NOT paste into issues or logs)
-base64 -w 0 akshar-fdroid-repo.p12 > akshar-fdroid-repo.p12.b64
+# Base64-encode for GitHub Actions Secret (works on both macOS and Linux; do NOT paste into issues or logs)
+base64 < akshar-fdroid-repo.p12 | tr -d '\n' > akshar-fdroid-repo.p12.b64
 ```
 
 Back up `akshar-fdroid-repo.p12` securely offline alongside your APK release keystore (rotating or losing it forces F-Droid clients to re-add the repository).
