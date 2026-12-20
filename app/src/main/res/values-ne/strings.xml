@@ -1315,5 +1315,7 @@
     <string name="akshar__guide__manage_layouts_btn">लेआउट व्यवस्थापन</string>
     <string name="akshar__guide__height_settings_btn">किबोर्ड उचाइ</string>
     <string name="akshar__guide__done_btn">अक्षर प्रयोग सुरु गर्नुहोस्</string>
+    <string name="akshar__illustration__keyboard_description">अक्षर नेपाली किबोर्ड चित्रण</string>
+    <string name="akshar__illustration__utilities_description">अक्षर नेपाली उपकरण प्यानल चित्रण</string>
 
 </resources>

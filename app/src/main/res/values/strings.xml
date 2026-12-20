@@ -1333,5 +1333,7 @@
     <string name="akshar__guide__manage_layouts_btn">Manage Layouts</string>
     <string name="akshar__guide__height_settings_btn">Keyboard Height</string>
     <string name="akshar__guide__done_btn">Start Using Akshar</string>
+    <string name="akshar__illustration__keyboard_description">Akshar Nepali keyboard illustration</string>
+    <string name="akshar__illustration__utilities_description">Akshar Nepali utilities panel illustration</string>
 
 </resources>

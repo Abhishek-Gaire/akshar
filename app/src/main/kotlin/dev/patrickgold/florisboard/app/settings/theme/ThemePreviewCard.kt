@@ -314,11 +314,35 @@ internal fun KeyboardThemeMiniPreview(
     }
 }
 
+/**
+ * Resolved color palette for drawn Akshar keyboard previews and tour illustrations, derived from
+ * the active Snygg theme provided by [ProvideSnyggTheme].
+ */
+internal data class IllustrationColors(
+    val windowBg: Color,
+    val onWindow: Color,
+    val isBorderless: Boolean,
+    val keyBg: Color,
+    val keyFg: Color,
+    val modifierKeyBg: Color,
+    val smartbarBg: Color,
+    val accentBg: Color,
+    val enterBg: Color,
+    val enterFg: Color,
+    val candidateHighlightBg: Color,
+    val candidateHighlightFg: Color,
+    val mutedFg: Color,
+    val frameOutline: Color,
+)
+
+/**
+ * Resolves [IllustrationColors] from the current Snygg theme queries, falling back to day or night
+ * defaults when a stylesheet omits specific tokens.
+ */
 @Composable
-private fun MiniKeyboardPreviewContent(
-    isNightTheme: Boolean,
-    modifier: Modifier = Modifier,
-) {
+internal fun rememberIllustrationColors(
+    isNightTheme: Boolean = false,
+): IllustrationColors {
     val windowStyle = rememberSnyggThemeQuery(FlorisImeUi.Window.elementName)
     val keyStyle = rememberSnyggThemeQuery(FlorisImeUi.Key.elementName)
     val cardStyle = rememberSnyggThemeQuery(FlorisImeUi.ClipboardItem.elementName)
@@ -337,41 +361,78 @@ private fun MiniKeyboardPreviewContent(
     )
     val hintStyle = rememberSnyggThemeQuery(FlorisImeUi.KeyHint.elementName)
 
-    val fallbackBg = if (isNightTheme) Color(0xFF181C24) else Color(0xFFECEAE4)
-    val fallbackFg = if (isNightTheme) Color(0xFFF2F5FA) else Color(0xFF1B2A4A)
-    val fallbackSurface = if (isNightTheme) Color(0xFF262D3B) else Color.White
+    return remember(
+        isNightTheme,
+        windowStyle,
+        keyStyle,
+        cardStyle,
+        trackStyle,
+        enterStyle,
+        activeChipStyle,
+        autoCommitStyle,
+        hintStyle,
+    ) {
+        val fallbackBg = if (isNightTheme) Color(0xFF181C24) else Color(0xFFECEAE4)
+        val fallbackFg = if (isNightTheme) Color(0xFFF2F5FA) else Color(0xFF1B2A4A)
+        val fallbackSurface = if (isNightTheme) Color(0xFF262D3B) else Color.White
 
-    val windowBg = windowStyle.background(Color.Unspecified).takeOrElse { fallbackBg }
-    val onWindow = windowStyle.foreground(Color.Unspecified).takeOrElse { fallbackFg }
-    val rawKeyBg = keyStyle.background(Color.Unspecified)
-    val isBorderless = rawKeyBg == Color.Transparent || (rawKeyBg != Color.Unspecified && rawKeyBg.alpha < 0.05f)
-    val keyBg = if (isBorderless) {
-        Color.Transparent
-    } else {
-        rawKeyBg.takeOrElse {
-            cardStyle.background(Color.Unspecified).takeOrElse { fallbackSurface }
+        val windowBg = windowStyle.background(Color.Unspecified).takeOrElse { fallbackBg }
+        val onWindow = windowStyle.foreground(Color.Unspecified).takeOrElse { fallbackFg }
+        val rawKeyBg = keyStyle.background(Color.Unspecified)
+        val isBorderless = rawKeyBg == Color.Transparent || (rawKeyBg != Color.Unspecified && rawKeyBg.alpha < 0.05f)
+        val keyBg = if (isBorderless) {
+            Color.Transparent
+        } else {
+            rawKeyBg.takeOrElse {
+                cardStyle.background(Color.Unspecified).takeOrElse { fallbackSurface }
+            }
         }
+        val keyFg = keyStyle.foreground(Color.Unspecified).takeOrElse { onWindow }
+        val modifierKeyBg = if (isBorderless) {
+            lerp(windowBg, onWindow, 0.08f)
+        } else {
+            trackStyle.background(Color.Unspecified).takeOrElse { lerp(windowBg, keyBg, 0.45f) }
+        }
+        val smartbarBg = trackStyle.background(Color.Unspecified).takeOrElse { lerp(windowBg, onWindow, 0.05f) }
+        val accentBg = activeChipStyle.background(Color.Unspecified).takeOrElse {
+            enterStyle.background(Color.Unspecified).takeOrElse { Color(0xFFC8102E) }
+        }
+        val enterBg = enterStyle.background(Color.Unspecified).takeOrElse { accentBg }
+        val enterFg = activeChipStyle.foreground(Color.Unspecified).takeOrElse {
+            enterStyle.foreground(Color.Unspecified).takeOrElse { Color.White }
+        }
+        val candidateHighlightBg = autoCommitStyle.background(Color.Unspecified).takeOrElse {
+            lerp(smartbarBg, accentBg, 0.16f)
+        }
+        val candidateHighlightFg = autoCommitStyle.foreground(Color.Unspecified).takeOrElse { accentBg }
+        val mutedFg = hintStyle.foreground(Color.Unspecified).takeOrElse { onWindow.copy(alpha = 0.65f) }
+        val frameOutline = onWindow.copy(alpha = 0.14f)
+
+        IllustrationColors(
+            windowBg = windowBg,
+            onWindow = onWindow,
+            isBorderless = isBorderless,
+            keyBg = keyBg,
+            keyFg = keyFg,
+            modifierKeyBg = modifierKeyBg,
+            smartbarBg = smartbarBg,
+            accentBg = accentBg,
+            enterBg = enterBg,
+            enterFg = enterFg,
+            candidateHighlightBg = candidateHighlightBg,
+            candidateHighlightFg = candidateHighlightFg,
+            mutedFg = mutedFg,
+            frameOutline = frameOutline,
+        )
     }
-    val keyFg = keyStyle.foreground(Color.Unspecified).takeOrElse { onWindow }
-    val modifierKeyBg = if (isBorderless) {
-        lerp(windowBg, onWindow, 0.08f)
-    } else {
-        trackStyle.background(Color.Unspecified).takeOrElse { lerp(windowBg, keyBg, 0.45f) }
-    }
-    val smartbarBg = trackStyle.background(Color.Unspecified).takeOrElse { lerp(windowBg, onWindow, 0.05f) }
-    val accentBg = activeChipStyle.background(Color.Unspecified).takeOrElse {
-        enterStyle.background(Color.Unspecified).takeOrElse { Color(0xFFC8102E) }
-    }
-    val enterBg = enterStyle.background(Color.Unspecified).takeOrElse { accentBg }
-    val enterFg = activeChipStyle.foreground(Color.Unspecified).takeOrElse {
-        enterStyle.foreground(Color.Unspecified).takeOrElse { Color.White }
-    }
-    val candidateHighlightBg = autoCommitStyle.background(Color.Unspecified).takeOrElse {
-        lerp(smartbarBg, accentBg, 0.16f)
-    }
-    val candidateHighlightFg = autoCommitStyle.foreground(Color.Unspecified).takeOrElse { accentBg }
-    val mutedFg = hintStyle.foreground(Color.Unspecified).takeOrElse { onWindow.copy(alpha = 0.65f) }
-    val frameOutline = onWindow.copy(alpha = 0.14f)
+}
+
+@Composable
+private fun MiniKeyboardPreviewContent(
+    isNightTheme: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val colors = rememberIllustrationColors(isNightTheme)
 
     val row1 = remember { listOf("क", "ख", "ग", "घ", "च", "ज", "ट") }
     val row2 = remember { listOf("त", "थ", "द", "न", "प", "म", "र") }
@@ -380,8 +441,8 @@ private fun MiniKeyboardPreviewContent(
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(windowBg)
-            .border(0.75.dp, frameOutline, RoundedCornerShape(10.dp))
+            .background(colors.windowBg)
+            .border(0.75.dp, colors.frameOutline, RoundedCornerShape(10.dp))
             .padding(4.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
@@ -391,7 +452,7 @@ private fun MiniKeyboardPreviewContent(
                 .fillMaxWidth()
                 .height(15.dp)
                 .clip(RoundedCornerShape(5.dp))
-                .background(smartbarBg.copy(alpha = 0.85f))
+                .background(colors.smartbarBg.copy(alpha = 0.85f))
                 .padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -399,13 +460,13 @@ private fun MiniKeyboardPreviewContent(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(4.dp))
-                    .background(candidateHighlightBg)
+                    .background(colors.candidateHighlightBg)
                     .padding(horizontal = 4.dp, vertical = 1.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = "नमस्ते",
-                    color = candidateHighlightFg,
+                    color = colors.candidateHighlightFg,
                     fontSize = 6.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -413,7 +474,7 @@ private fun MiniKeyboardPreviewContent(
             }
             Text(
                 text = "नेपाल",
-                color = mutedFg,
+                color = colors.mutedFg,
                 fontSize = 6.5.sp,
                 maxLines = 1,
             )
@@ -422,7 +483,7 @@ private fun MiniKeyboardPreviewContent(
                 modifier = Modifier
                     .size(5.dp)
                     .clip(CircleShape)
-                    .background(accentBg.copy(alpha = 0.85f)),
+                    .background(colors.accentBg.copy(alpha = 0.85f)),
             )
         }
 
@@ -436,9 +497,9 @@ private fun MiniKeyboardPreviewContent(
             for (glyph in row1) {
                 MiniKeyCap(
                     label = glyph,
-                    background = keyBg,
-                    foreground = keyFg,
-                    borderColor = if (isBorderless) Color.Transparent else frameOutline.copy(alpha = 0.10f),
+                    background = colors.keyBg,
+                    foreground = colors.keyFg,
+                    borderColor = if (colors.isBorderless) Color.Transparent else colors.frameOutline.copy(alpha = 0.10f),
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -454,9 +515,9 @@ private fun MiniKeyboardPreviewContent(
             for (glyph in row2) {
                 MiniKeyCap(
                     label = glyph,
-                    background = keyBg,
-                    foreground = keyFg,
-                    borderColor = if (isBorderless) Color.Transparent else frameOutline.copy(alpha = 0.10f),
+                    background = colors.keyBg,
+                    foreground = colors.keyFg,
+                    borderColor = if (colors.isBorderless) Color.Transparent else colors.frameOutline.copy(alpha = 0.10f),
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -471,24 +532,24 @@ private fun MiniKeyboardPreviewContent(
         ) {
             MiniKeyCap(
                 label = "⇧",
-                background = modifierKeyBg,
-                foreground = mutedFg,
+                background = colors.modifierKeyBg,
+                foreground = colors.mutedFg,
                 borderColor = Color.Transparent,
                 modifier = Modifier.weight(1.25f),
             )
             for (glyph in row3) {
                 MiniKeyCap(
                     label = glyph,
-                    background = keyBg,
-                    foreground = keyFg,
-                    borderColor = if (isBorderless) Color.Transparent else frameOutline.copy(alpha = 0.10f),
+                    background = colors.keyBg,
+                    foreground = colors.keyFg,
+                    borderColor = if (colors.isBorderless) Color.Transparent else colors.frameOutline.copy(alpha = 0.10f),
                     modifier = Modifier.weight(1f),
                 )
             }
             MiniKeyCap(
                 label = "⌫",
-                background = modifierKeyBg,
-                foreground = mutedFg,
+                background = colors.modifierKeyBg,
+                foreground = colors.mutedFg,
                 borderColor = Color.Transparent,
                 modifier = Modifier.weight(1.25f),
             )
@@ -503,24 +564,24 @@ private fun MiniKeyboardPreviewContent(
         ) {
             MiniKeyCap(
                 label = "१२३",
-                background = modifierKeyBg,
-                foreground = mutedFg,
+                background = colors.modifierKeyBg,
+                foreground = colors.mutedFg,
                 borderColor = Color.Transparent,
                 fontSizeSp = 6.5f,
                 modifier = Modifier.weight(1.5f),
             )
             MiniKeyCap(
                 label = "नेपाली",
-                background = if (isBorderless) modifierKeyBg else keyBg,
-                foreground = mutedFg,
-                borderColor = if (isBorderless) Color.Transparent else frameOutline.copy(alpha = 0.10f),
+                background = if (colors.isBorderless) colors.modifierKeyBg else colors.keyBg,
+                foreground = colors.mutedFg,
+                borderColor = if (colors.isBorderless) Color.Transparent else colors.frameOutline.copy(alpha = 0.10f),
                 fontSizeSp = 6.5f,
                 modifier = Modifier.weight(3.8f),
             )
             MiniKeyCap(
                 label = "↵",
-                background = enterBg,
-                foreground = enterFg,
+                background = colors.enterBg,
+                foreground = colors.enterFg,
                 borderColor = Color.Transparent,
                 fontSizeSp = 8f,
                 modifier = Modifier.weight(1.6f),
@@ -530,15 +591,16 @@ private fun MiniKeyboardPreviewContent(
 }
 
 @Composable
-private fun MiniKeyCap(
+internal fun MiniKeyCap(
     label: String,
     background: Color,
     foreground: Color,
     borderColor: Color,
     modifier: Modifier = Modifier,
     fontSizeSp: Float = 7.5f,
+    cornerRadius: Dp = 3.5.dp,
 ) {
-    val shape = RoundedCornerShape(3.5.dp)
+    val shape = RoundedCornerShape(cornerRadius)
     Box(
         modifier = modifier
             .fillMaxSize()
