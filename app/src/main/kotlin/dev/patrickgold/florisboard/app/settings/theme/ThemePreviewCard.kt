@@ -61,6 +61,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.patrickgold.florisboard.ime.text.key.KeyCode
@@ -599,6 +600,7 @@ internal fun MiniKeyCap(
     modifier: Modifier = Modifier,
     fontSizeSp: Float = 7.5f,
     cornerRadius: Dp = 3.5.dp,
+    lineHeight: TextUnit = TextUnit.Unspecified,
 ) {
     val shape = RoundedCornerShape(cornerRadius)
     Box(
@@ -619,6 +621,7 @@ internal fun MiniKeyCap(
             text = label,
             color = foreground,
             fontSize = fontSizeSp.sp,
+            lineHeight = lineHeight,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             softWrap = false,

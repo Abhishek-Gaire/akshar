@@ -48,8 +48,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -74,15 +76,21 @@ import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.app.settings.theme.IllustrationColors
 import dev.patrickgold.florisboard.app.settings.theme.MiniKeyCap
+import dev.patrickgold.florisboard.app.settings.theme.loadThemePreviewStylesheet
 import dev.patrickgold.florisboard.app.settings.theme.rememberIllustrationColors
-import dev.patrickgold.florisboard.app.settings.theme.rememberThemePreviewStylesheets
 import dev.patrickgold.florisboard.extensionManager
 import dev.patrickgold.florisboard.ime.core.AksharSubtypeDisplay
+import dev.patrickgold.florisboard.ime.theme.ThemeExtension
+import dev.patrickgold.florisboard.ime.theme.ThemeExtensionComponent
+import dev.patrickgold.florisboard.ime.theme.ThemeManager
+import dev.patrickgold.florisboard.ime.theme.ThemeMode
 import dev.patrickgold.florisboard.ime.theme.migrateLegacyThemeId
 import dev.patrickgold.florisboard.lib.ext.ExtensionComponentName
 import dev.patrickgold.florisboard.themeManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
 import org.florisboard.lib.color.MaterialYouFlags
 import org.florisboard.lib.compose.stringRes
 import org.florisboard.lib.snygg.SnyggStylesheet
@@ -106,14 +114,36 @@ enum class TourTarget {
 
 private val LocalIllustrationIsNightTheme = compositionLocalOf<Boolean?> { null }
 
+private data class ResolvedIllustrationTheme(
+    val stylesheet: SnyggStylesheet,
+    val materialYouFlags: MaterialYouFlags,
+    val isNightTheme: Boolean,
+)
+
+private fun findThemeComponent(
+    extensions: List<ThemeExtension>,
+    themeId: ExtensionComponentName,
+): Pair<ThemeExtension, ThemeExtensionComponent>? {
+    for (ext in extensions) {
+        if (ext.meta.id != themeId.extensionId) continue
+        val config = ext.themes.firstOrNull { it.id == themeId.componentId }
+        if (config != null) {
+            return ext to config
+        }
+    }
+    return null
+}
+
 /**
  * Wraps [content] with [ProvideSnyggTheme] configured for either the user's currently active
  * keyboard theme (when [themeId] is `null`) or a specific theme component identified by [themeId].
  *
  * When [themeId] is `null`, the active theme comes directly from `ThemeManager.activeThemeInfo`
- * (respecting day/night mode, system dark mode, time-of-day schedule, and legacy ID migration).
- * When [themeId] is non-null, stylesheets are loaded and cached via
- * [rememberThemePreviewStylesheets] (which delegates to `loadThemePreviewStylesheet`).
+ * (respecting day/night mode, system dark mode, time-of-day schedule, and legacy ID migration)
+ * without loading preview stylesheets on IO.
+ * When [themeId] is non-null, only that theme's stylesheet is loaded lazily on `Dispatchers.IO`
+ * via [loadThemePreviewStylesheet] (unless it is already active), and while loading all theme
+ * attributes fall back atomically to `activeThemeInfo`.
  */
 @Composable
 fun ThemedIllustration(
@@ -123,44 +153,84 @@ fun ThemedIllustration(
     val context = LocalContext.current
     val prefs by FlorisPreferenceStore
     val themeManager by context.themeManager()
-    val extensionManager by context.extensionManager()
 
     val accentColor by prefs.theme.accentColor.collectAsState()
     val activeThemeInfo by themeManager.activeThemeInfo.collectAsState()
-    val indexedThemeExtensions by extensionManager.themes.collectAsState()
-    val indexedConfigs by themeManager.indexedThemeConfigs.collectAsState()
-    val previewStylesheets = rememberThemePreviewStylesheets(indexedThemeExtensions)
-
-    val systemInDarkTheme = isSystemInDarkTheme()
-    LaunchedEffect(systemInDarkTheme) {
-        themeManager.configurationChangeCounter.update { it + 1 }
-    }
-
     val resolvedThemeId = themeId?.let(::migrateLegacyThemeId)
 
-    val stylesheet: SnyggStylesheet
-    val materialYouFlags: MaterialYouFlags
-    val isNightTheme: Boolean
+    val activeResolved = ResolvedIllustrationTheme(
+        stylesheet = activeThemeInfo.stylesheet,
+        materialYouFlags = activeThemeInfo.config.materialYouFlags,
+        isNightTheme = activeThemeInfo.config.isNightTheme,
+    )
 
-    if (resolvedThemeId == null) {
-        stylesheet = activeThemeInfo.stylesheet
-        materialYouFlags = activeThemeInfo.config.materialYouFlags
-        isNightTheme = activeThemeInfo.config.isNightTheme
+    val resolvedTheme = if (resolvedThemeId == null) {
+        val themeMode by prefs.theme.mode.collectAsState()
+        val systemInDarkTheme = isSystemInDarkTheme()
+        var lastSyncedDarkTheme by remember { mutableStateOf<Boolean?>(null) }
+        LaunchedEffect(themeMode, systemInDarkTheme) {
+            if (themeMode != ThemeMode.FOLLOW_SYSTEM) {
+                lastSyncedDarkTheme = systemInDarkTheme
+                return@LaunchedEffect
+            }
+            val alreadySynced = lastSyncedDarkTheme == systemInDarkTheme
+            lastSyncedDarkTheme = systemInDarkTheme
+            if (alreadySynced) return@LaunchedEffect
+            if (themeManager.previewThemeId.value != null || themeManager.previewThemeInfo.value != null) {
+                return@LaunchedEffect
+            }
+            val currentInfo = themeManager.activeThemeInfo.value
+            if (currentInfo.name == ThemeManager.ThemeInfo.DEFAULT.name) {
+                return@LaunchedEffect
+            }
+            val expectedThemeId = migrateLegacyThemeId(
+                if (systemInDarkTheme) prefs.theme.nightThemeId.get() else prefs.theme.dayThemeId.get()
+            )
+            if (currentInfo.name != expectedThemeId) {
+                themeManager.configurationChangeCounter.update { it + 1 }
+            }
+        }
+        activeResolved
     } else {
-        val targetConfig = indexedConfigs.first[resolvedThemeId]
-        stylesheet = previewStylesheets[resolvedThemeId]
-            ?: activeThemeInfo.takeIf { it.name == resolvedThemeId }?.stylesheet
-            ?: activeThemeInfo.stylesheet
-        materialYouFlags = targetConfig?.materialYouFlags ?: activeThemeInfo.config.materialYouFlags
-        isNightTheme = targetConfig?.isNightTheme ?: activeThemeInfo.config.isNightTheme
+        val extensionManager by context.extensionManager()
+        val indexedThemeExtensions by extensionManager.themes.collectAsState()
+        val activeMatchesTarget = activeThemeInfo.name == resolvedThemeId && activeThemeInfo.loadFailure == null
+        var loadedThemes by remember(indexedThemeExtensions) {
+            mutableStateOf<Map<ExtensionComponentName, ResolvedIllustrationTheme>>(emptyMap())
+        }
+        val cachedTarget = loadedThemes[resolvedThemeId]
+
+        LaunchedEffect(resolvedThemeId, indexedThemeExtensions, activeMatchesTarget) {
+            if (activeMatchesTarget || resolvedThemeId in loadedThemes) {
+                return@LaunchedEffect
+            }
+            val (extension, config) = findThemeComponent(indexedThemeExtensions, resolvedThemeId)
+                ?: return@LaunchedEffect
+            val stylesheet = withContext(Dispatchers.IO) {
+                loadThemePreviewStylesheet(context, extension, config)
+            }
+            loadedThemes = loadedThemes + (
+                resolvedThemeId to ResolvedIllustrationTheme(
+                    stylesheet = stylesheet,
+                    materialYouFlags = config.materialYouFlags,
+                    isNightTheme = config.isNightTheme,
+                )
+            )
+        }
+
+        if (activeMatchesTarget) {
+            activeResolved
+        } else {
+            cachedTarget ?: activeResolved
+        }
     }
 
-    val snyggTheme = rememberSnyggTheme(stylesheet)
-    CompositionLocalProvider(LocalIllustrationIsNightTheme provides isNightTheme) {
+    val snyggTheme = rememberSnyggTheme(resolvedTheme.stylesheet)
+    CompositionLocalProvider(LocalIllustrationIsNightTheme provides resolvedTheme.isNightTheme) {
         ProvideSnyggTheme(
             snyggTheme = snyggTheme,
             dynamicAccentColor = accentColor,
-            materialYouFlags = materialYouFlags,
+            materialYouFlags = resolvedTheme.materialYouFlags,
             content = content,
         )
     }
@@ -226,7 +296,7 @@ fun AksharKeyboardIllustration(
         val heightScale = (illustrationHeight.value / 220f).coerceIn(0.50f, 1.10f)
         val scale = minOf(widthScale, heightScale)
 
-        val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val fontScale = LocalDensity.current.fontScale.coerceAtLeast(0.5f)
         val framePadding = (6f * scale).coerceAtLeast(3.5f).dp
         val rowSpacing = (4.5f * scale).coerceAtLeast(2.5f).dp
         val keySpacing = (3.5f * scale).coerceAtLeast(2f).dp
@@ -234,16 +304,37 @@ fun AksharKeyboardIllustration(
         val keyCorner = (5.5f * scale).coerceAtLeast(3.5f).dp
         val toolbarCorner = (7f * scale).coerceAtLeast(4.5f).dp
 
-        val rowHeightDp = ((illustrationHeight.value - framePadding.value * 2f - rowSpacing.value * 4f) / 5f)
-            .coerceAtLeast(14f)
-        val maxGlyphSp = (rowHeightDp * 0.60f) / fontScale
-        val maxSmallSp = (rowHeightDp * 0.50f) / fontScale
+        val outerAvailableHeightDp = (illustrationHeight.value - framePadding.value * 2f - rowSpacing.value)
+            .coerceAtLeast(16f)
+        val toolbarHeightDp = outerAvailableHeightDp * (0.95f / 4.95f)
+        val bodyHeightDp = outerAvailableHeightDp * (4f / 4.95f)
+        val keyRowHeightDp = ((bodyHeightDp - rowSpacing.value * 3f) / 4f).coerceAtLeast(14f)
+        val panelAvailableHeightDp = (bodyHeightDp - rowSpacing.value * 3f).coerceAtLeast(16f)
+        val panelHeaderHeightDp = panelAvailableHeightDp * (0.95f / 3.95f)
+        val panelSampleRowHeightDp = panelAvailableHeightDp * (1f / 3.95f)
 
-        val keyFontSizeSp = minOf(13f * scale, maxGlyphSp).coerceAtLeast(6.5f)
-        val smallKeyFontSizeSp = minOf(10f * scale, maxSmallSp).coerceAtLeast(6f)
-        val enterFontSizeSp = minOf(14f * scale, maxGlyphSp).coerceAtLeast(7f)
-        val flagFontSizeSp = minOf(13f * scale, maxGlyphSp).coerceAtLeast(6.5f)
-        val tabFontSizeSp = minOf(9.5f * scale, maxSmallSp).coerceAtLeast(6f)
+        val toolbarInnerHeightDp = (toolbarHeightDp - (2f * scale).coerceAtLeast(1.5f) * 2f).coerceAtLeast(12f)
+        val tabChipInnerHeightDp = (panelHeaderHeightDp - (2f * scale).coerceAtLeast(1.5f) * 2f).coerceAtLeast(10f)
+        val badgeInnerHeightDp = (panelSampleRowHeightDp - (2f * scale).coerceAtLeast(1f) * 2f).coerceAtLeast(10f)
+
+        val maxGlyphDp = keyRowHeightDp * 0.60f
+        val maxSmallDp = keyRowHeightDp * 0.50f
+        val maxFlagDp = minOf(maxGlyphDp, toolbarInnerHeightDp * 0.68f)
+        val maxTabWidthDp = maxTabFontSizeDp(
+            effectiveWidthDp = effectiveWidth.value,
+            framePaddingDp = framePadding.value,
+            panelHeaderHeightDp = panelHeaderHeightDp,
+            scale = scale,
+        )
+        val maxTabDp = minOf(maxSmallDp, tabChipInnerHeightDp * 0.62f, maxTabWidthDp)
+        val maxBadgeDp = minOf(maxSmallDp * 0.85f, badgeInnerHeightDp * 0.58f)
+
+        val keyFontSizeSp = boundedSp(baseSp = 13f * scale, minDp = 6.5f, maxDp = maxGlyphDp, fontScale = fontScale)
+        val smallKeyFontSizeSp = boundedSp(baseSp = 10f * scale, minDp = 6f, maxDp = maxSmallDp, fontScale = fontScale)
+        val enterFontSizeSp = boundedSp(baseSp = 14f * scale, minDp = 7f, maxDp = maxGlyphDp, fontScale = fontScale)
+        val flagFontSizeSp = boundedSp(baseSp = 13f * scale, minDp = 6.5f, maxDp = maxFlagDp, fontScale = fontScale)
+        val tabFontSizeSp = boundedSp(baseSp = 9.5f * scale, minDp = 6f, maxDp = maxTabDp, fontScale = fontScale)
+        val badgeFontSizeSp = boundedSp(baseSp = 8.5f * scale, minDp = 5.5f, maxDp = maxBadgeDp, fontScale = fontScale)
         val iconSize = (15f * scale).coerceIn(9.5f, 18f).dp
 
         val frameShape = RoundedCornerShape(frameCorner)
@@ -281,6 +372,7 @@ fun AksharKeyboardIllustration(
                     iconSize = iconSize,
                     tabFontSizeSp = tabFontSizeSp,
                     rowFontSizeSp = smallKeyFontSizeSp,
+                    badgeFontSizeSp = badgeFontSizeSp,
                     rowSpacing = rowSpacing,
                     keyCorner = keyCorner,
                     scale = scale,
@@ -452,6 +544,7 @@ private fun IllustrationToolbarRow(
                 text = AksharSubtypeDisplay.FLAG_NEPAL,
                 color = colors.onWindow,
                 fontSize = flagFontSizeSp.sp,
+                lineHeight = (flagFontSizeSp * 1.15f).sp,
                 maxLines = 1,
                 softWrap = false,
             )
@@ -476,6 +569,9 @@ private fun IllustrationKeyRows(
     modifier: Modifier = Modifier,
 ) {
     val keyBorder = if (colors.isBorderless) Color.Transparent else colors.frameOutline.copy(alpha = 0.14f)
+    val keyLineHeight = (keyFontSizeSp * 1.15f).sp
+    val smallKeyLineHeight = (smallKeyFontSizeSp * 1.15f).sp
+    val enterLineHeight = (enterFontSizeSp * 1.15f).sp
 
     Column(
         modifier = modifier,
@@ -496,6 +592,7 @@ private fun IllustrationKeyRows(
                     borderColor = keyBorder,
                     fontSizeSp = keyFontSizeSp,
                     cornerRadius = keyCorner,
+                    lineHeight = keyLineHeight,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -516,6 +613,7 @@ private fun IllustrationKeyRows(
                     borderColor = keyBorder,
                     fontSizeSp = keyFontSizeSp,
                     cornerRadius = keyCorner,
+                    lineHeight = keyLineHeight,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -535,6 +633,7 @@ private fun IllustrationKeyRows(
                 borderColor = Color.Transparent,
                 fontSizeSp = keyFontSizeSp,
                 cornerRadius = keyCorner,
+                lineHeight = keyLineHeight,
                 modifier = Modifier.weight(1.25f),
             )
             for (glyph in KEY_ROW_3) {
@@ -545,6 +644,7 @@ private fun IllustrationKeyRows(
                     borderColor = keyBorder,
                     fontSizeSp = keyFontSizeSp,
                     cornerRadius = keyCorner,
+                    lineHeight = keyLineHeight,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -555,6 +655,7 @@ private fun IllustrationKeyRows(
                 borderColor = Color.Transparent,
                 fontSizeSp = keyFontSizeSp,
                 cornerRadius = keyCorner,
+                lineHeight = keyLineHeight,
                 modifier = Modifier.weight(1.25f),
             )
         }
@@ -573,6 +674,7 @@ private fun IllustrationKeyRows(
                 borderColor = Color.Transparent,
                 fontSizeSp = smallKeyFontSizeSp,
                 cornerRadius = keyCorner,
+                lineHeight = smallKeyLineHeight,
                 modifier = Modifier.weight(1.35f),
             )
             MiniKeyCap(
@@ -582,6 +684,7 @@ private fun IllustrationKeyRows(
                 borderColor = keyBorder,
                 fontSizeSp = smallKeyFontSizeSp,
                 cornerRadius = keyCorner,
+                lineHeight = smallKeyLineHeight,
                 modifier = Modifier.weight(3.1f),
             )
             MiniKeyCap(
@@ -591,6 +694,7 @@ private fun IllustrationKeyRows(
                 borderColor = Color.Transparent,
                 fontSizeSp = smallKeyFontSizeSp,
                 cornerRadius = keyCorner,
+                lineHeight = smallKeyLineHeight,
                 modifier = Modifier
                     .weight(1.15f)
                     .onGloballyPositioned { coords ->
@@ -604,6 +708,7 @@ private fun IllustrationKeyRows(
                 borderColor = Color.Transparent,
                 fontSizeSp = enterFontSizeSp,
                 cornerRadius = keyCorner,
+                lineHeight = enterLineHeight,
                 modifier = Modifier
                     .weight(1.4f)
                     .onGloballyPositioned { coords ->
@@ -617,16 +722,58 @@ private fun IllustrationKeyRows(
 private data class UtilityTabChipSpec(
     val label: String,
     val weight: Float,
+    val estimatedEmWidth: Float,
     val selected: Boolean = false,
     val target: TourTarget? = null,
 )
 
 private val PANEL_TAB_CHIPS = listOf(
-    UtilityTabChipSpec(label = "मिति", weight = 0.70f, selected = true),
-    UtilityTabChipSpec(label = "वाक्यांश", weight = 1.0f, target = TourTarget.PANEL_WAKYANSA),
-    UtilityTabChipSpec(label = "Preeti ↔ यूनिकोड", weight = 2.1f, target = TourTarget.PANEL_PREETI),
-    UtilityTabChipSpec(label = "शैली", weight = 0.70f),
+    UtilityTabChipSpec(label = "मिति", weight = 0.70f, estimatedEmWidth = 2.8f, selected = true),
+    UtilityTabChipSpec(label = "वाक्यांश", weight = 1.0f, estimatedEmWidth = 4.8f, target = TourTarget.PANEL_WAKYANSA),
+    UtilityTabChipSpec(label = "Preeti ↔ यूनिकोड", weight = 2.1f, estimatedEmWidth = 10.5f, target = TourTarget.PANEL_PREETI),
+    UtilityTabChipSpec(label = "शैली", weight = 0.70f, estimatedEmWidth = 2.8f),
 )
+
+private val PANEL_TAB_TOTAL_WEIGHT = PANEL_TAB_CHIPS.fold(0f) { acc, chip -> acc + chip.weight }
+
+private fun boundedSp(
+    baseSp: Float,
+    minDp: Float,
+    maxDp: Float,
+    fontScale: Float,
+): Float {
+    val safeFontScale = fontScale.coerceAtLeast(0.5f)
+    val effectiveMinDp = minOf(minDp, maxDp)
+    val targetDp = (baseSp * safeFontScale).coerceIn(effectiveMinDp, maxDp)
+    return targetDp / safeFontScale
+}
+
+private fun maxTabFontSizeDp(
+    effectiveWidthDp: Float,
+    framePaddingDp: Float,
+    panelHeaderHeightDp: Float,
+    scale: Float,
+): Float {
+    val contentWidthDp = (effectiveWidthDp - framePaddingDp * 2f).coerceAtLeast(100f)
+    val headerGapDp = (4f * scale).coerceAtLeast(2.5f)
+    val railWidthDp = (contentWidthDp - panelHeaderHeightDp - headerGapDp).coerceAtLeast(60f)
+    val railPadHDp = (3f * scale).coerceAtLeast(2f)
+    val chipGapDp = (3f * scale).coerceAtLeast(2f)
+    val chipsTotalWidthDp = (railWidthDp - railPadHDp * 2f - chipGapDp * (PANEL_TAB_CHIPS.size - 1))
+        .coerceAtLeast(40f)
+    val chipPadHDp = (4f * scale).coerceAtLeast(2f)
+
+    var limitDp = Float.MAX_VALUE
+    for (chip in PANEL_TAB_CHIPS) {
+        val chipTextWidthDp = (chipsTotalWidthDp * (chip.weight / PANEL_TAB_TOTAL_WEIGHT) - chipPadHDp * 2f)
+            .coerceAtLeast(8f)
+        val chipMaxDp = chipTextWidthDp / chip.estimatedEmWidth
+        if (chipMaxDp < limitDp) {
+            limitDp = chipMaxDp
+        }
+    }
+    return limitDp
+}
 
 private data class UtilitySampleRowSpec(
     val primary: String,
@@ -645,6 +792,7 @@ private fun IllustrationUtilitiesPanel(
     iconSize: Dp,
     tabFontSizeSp: Float,
     rowFontSizeSp: Float,
+    badgeFontSizeSp: Float,
     rowSpacing: Dp,
     keyCorner: Dp,
     scale: Float,
@@ -654,7 +802,9 @@ private fun IllustrationUtilitiesPanel(
     val cardBg = if (colors.isBorderless) colors.modifierKeyBg else colors.keyBg
     val cardShape = RoundedCornerShape(keyCorner)
     val badgeShape = RoundedCornerShape((keyCorner.value * 0.75f).dp)
-    val badgeFontSizeSp = (rowFontSizeSp * 0.85f).coerceAtLeast(5.5f)
+    val tabLineHeight = (tabFontSizeSp * 1.15f).sp
+    val rowLineHeight = (rowFontSizeSp * 1.15f).sp
+    val badgeLineHeight = (badgeFontSizeSp * 1.15f).sp
 
     Column(
         modifier = modifier,
@@ -727,6 +877,7 @@ private fun IllustrationUtilitiesPanel(
                             text = tab.label,
                             color = chipFg,
                             fontSize = tabFontSizeSp.sp,
+                            lineHeight = tabLineHeight,
                             fontWeight = if (tab.selected) FontWeight.SemiBold else FontWeight.Medium,
                             maxLines = 1,
                             softWrap = false,
@@ -754,6 +905,7 @@ private fun IllustrationUtilitiesPanel(
                     text = sample.primary,
                     color = colors.keyFg,
                     fontSize = rowFontSizeSp.sp,
+                    lineHeight = rowLineHeight,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -773,6 +925,7 @@ private fun IllustrationUtilitiesPanel(
                         text = sample.badge,
                         color = colors.candidateHighlightFg,
                         fontSize = badgeFontSizeSp.sp,
+                        lineHeight = badgeLineHeight,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         softWrap = false,
