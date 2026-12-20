@@ -20,7 +20,7 @@
 | **प्याकेज ID (आधिकारिक रिलीज र Google Play)** | `org.projectakshar.keyboard` *(Gboard र FlorisBoard सँगै चल्ने)* |
 | **प्याकेज ID (स्थानीय Debug बिल्ड)** | `org.projectakshar.keyboard.debug` |
 | **Google Play** | **क्लोज्ड टेस्टिङ सक्रिय (Active)** - Strict Offline संस्करण (`org.projectakshar.keyboard`) |
-| **F-Droid** | **योजनामा (Planned)** - Beta / v1.0 चरणमा |
+| **F-Droid (स्वतन्त्र रिपो र आधिकारिक तयारी)** | **अक्षर आधिकारिक F-Droid रिपोजिटरी** (`https://rajsitaula.github.io/akshar/fdroid/repo`, QR र गाइड: `projectakshar.org/download#fdroid`); **आधिकारिक F-Droid.org** शुद्ध FOSS रेसिपी तयार (स्वीकृति बाँकी) - हेर्नुहोस् [`docs/FDROID.md`](https://github.com/Rajsitaula/akshar/blob/main/docs/FDROID.md) |
 | **iOS** | **स्थगित (Deferred)** - साझा KMP इन्जिन (`NepaliLinguisticsKit.xcframework`) macOS CI मा प्रमाणित छ; मूल iOS किबोर्ड एप एन्ड्रोइड परिपक्व भएपछि अघि बढाइनेछ ([iOS Development](iOS-Development)) |
 
 ---
@@ -121,7 +121,7 @@ Get-Content .\SHA256SUMS.txt
 
 ## अपडेट गर्ने वा संस्करण फेर्ने तरिका
 
-- **एउटै रिलिज शृङ्खलामा अपडेट (`v0.7.0-alpha.1`+):** GitHub Release का `org.projectakshar.keyboard` APK स्थायी कुञ्जीले हस्ताक्षरित भएकाले सिधै माथिबाट अपडेट गर्न सकिन्छ। Google Play बाट इन्स्टल गरिएको एप र GitHub APK बीच बदल्नुपरेमा पहिले पुरानो एप अनइन्स्टल गर्नुहोस्।
+- **एउटै रिलिज शृङ्खलामा अपडेट (`v0.7.0-alpha.1`+):** GitHub Release APK, Obtainium र अक्षरको आफ्नै F-Droid रिपोजिटरीले एउटै स्थायी हस्ताक्षर कुञ्जी (`org.projectakshar.keyboard`) प्रयोग गर्ने भएकाले सिधै माथिबाट अपडेट गर्न सकिन्छ। Google Play र GitHub/F-Droid बीच बदल्नुपरेमा पहिले ब्याकअप गरी पुरानो एप अनइन्स्टल गरेर नयाँ इन्स्टल गर्नुहोस् ([`docs/FDROID.md`](https://github.com/Rajsitaula/akshar/blob/main/docs/FDROID.md))।
 - **Full बाट Strict Offline मा जान:** अनुमतिहरू सफा रूपमा रिसेट गर्न पहिले पुरानो `org.projectakshar.keyboard` अनइन्स्टल गरी Strict Offline APK इन्स्टल गर्नुहोस्।
 - **स्रोत कोडबाट आफैँ बिल्ड गर्न:** **[Build From Source](Build-From-Source)** हेर्नुहोस्।
 

@@ -21,9 +21,12 @@ import { COPY } from './i18n';
 import {
 	CURRENT_RELEASE_TAG,
 	DOWNLOAD_EDITIONS,
+	FDROID_DISTRIBUTION,
 	PLAY_CLOSED_TESTING,
 	RELEASE_ARTIFACTS,
+	RELEASE_CHANNELS,
 	buildSha256VerifyCommands,
+	getFdroidQrPayload,
 	getReleaseArtifact,
 	releaseDownloadUrl
 } from './releases';
@@ -81,6 +84,17 @@ describe('Release Metadata, Copy Sync & Screenshot Assets', () => {
 		expect(PLAY_CLOSED_TESTING.storeUrl).toBe(
 			'https://play.google.com/store/apps/details?id=org.projectakshar.keyboard'
 		);
+	});
+
+	it('publishes F-Droid repository config and Alpha/Beta/Stable channel metadata', () => {
+		expect(FDROID_DISTRIBUTION.repoUrl).toBe('https://rajsitaula.github.io/akshar/fdroid/repo');
+		expect(FDROID_DISTRIBUTION.packageId).toBe('org.projectakshar.keyboard');
+		expect(FDROID_DISTRIBUTION.edition).toBe('offline');
+		expect(getFdroidQrPayload()).toBe('fdroidrepos://rajsitaula.github.io/akshar/fdroid/repo');
+		expect(RELEASE_CHANNELS.map((c) => c.id)).toEqual(['alpha', 'beta', 'stable']);
+		expect(RELEASE_CHANNELS[0].active).toBe(true);
+		expect(RELEASE_CHANNELS[1].active).toBe(false);
+		expect(RELEASE_CHANNELS[2].active).toBe(false);
 	});
 
 	it('references real physical-device screenshots present in website/static/screenshots/', () => {

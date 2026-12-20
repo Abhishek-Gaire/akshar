@@ -1,0 +1,129 @@
+# Akshar (अक्षर) - F-Droid Distribution & Compliance Guide
+
+Akshar supports **two complementary F-Droid distribution paths** - both **100% free, ad-free, Strict Offline (`org.projectakshar.keyboard`), and zero paid infrastructure**:
+
+1. **Akshar Official Self-Hosted F-Droid Repository (GitHub Pages):**
+   - URL: `https://rajsitaula.github.io/akshar/fdroid/repo`
+   - Built automatically on every GitHub Release via [`.github/workflows/fdroid-repo.yml`](../.github/workflows/fdroid-repo.yml) and [`tools/fdroid/build_pages_repo.py`](../tools/fdroid/build_pages_repo.py).
+   - Distributes our **permanently signed Strict Offline Edition APKs** (`akshar-*-offline-release.apk`), preserving the exact `org.projectakshar.keyboard` application ID and Akshar developer signing identity (`SIGNING_CERT_SHA256.txt`).
+   - Hosted free on GitHub Pages (zero conflict with `projectakshar.org`).
+2. **Official F-Droid.org Main Repository (Compliance-Ready Draft):**
+   - Recipe: [`fdroid/metadata/org.projectakshar.keyboard.yml`](../fdroid/metadata/org.projectakshar.keyboard.yml)
+   - Metadata: [`fastlane/metadata/android/`](../fastlane/metadata/android/) (`en-US` and `ne-NP`)
+   - Builds strictly from source (`gradle: [offline]`), disables `dependenciesInfo` (`includeInApk = false`, `includeInBundle = false`), strips unknown-license `sabdakosh`-derived headwords before scanning, and recompiles `akshar_ne_v1.akd` deterministically using `--foss-only` (50,000 MPP `LGPL-2.1-only` words + Leipzig `CC-BY-4.0` frequencies/bigrams, plus future verified `CC0-1.0` Akshar Corpus community contributions via `--extra-nepali` / `--extra-bigrams`).
+   - **Submission gate:** Do **not** submit the Merge Request to `https://gitlab.com/fdroid/fdroiddata` until all compliance checks pass on a tagged release containing these changes and the project owner explicitly approves submission.
+
+---
+
+## 1. Release Channels (Alpha, Beta & Stable)
+
+Every release distributed through GitHub Releases, Akshar's self-hosted F-Droid repository, and Obtainium is clearly labeled by channel:
+
+| Channel | Tag Pattern | Status Today | Recommended For |
+| :--- | :--- | :--- | :--- |
+| **Alpha** | `v0.x.y-alpha.N` | **Active (`v0.7.0-alpha.1`)** | Early testers willing to report bugs and typing edge cases |
+| **Beta** | `v0.x.y-beta.N` / `v1.0.0-rc.N` | **Upcoming** | Broader community testing ahead of v1.0 |
+| **Stable** | `v1.x.y` | **Upcoming** | Daily-driver production installs (default in `fastlane/obtainium/stable.json`) |
+
+All Fastlane changelogs under `fastlane/metadata/android/{en-US,ne-NP}/changelogs/<versionCode>.txt` explicitly prefix entries with `[Alpha]` / `[अल्फा]`, `[Beta]` / `[बेटा]`, or `[Stable]` / `[स्थिर]`.
+
+---
+
+## 2. Signing & Upgrade Compatibility Matrix
+
+All four distribution channels use the same official application ID: **`org.projectakshar.keyboard`**. Android only permits in-place upgrades when both the package ID **and** APK signing certificate match:
+
+| Distribution Channel | Edition Shipped | APK Signing Key | Seamless In-Place Upgrade With |
+| :--- | :--- | :--- | :--- |
+| **GitHub Releases** | Strict Offline & Full | Akshar Release Key (`98:98:BF:...`) | **Akshar Self-Hosted F-Droid Repo** & **Obtainium** |
+| **Akshar Self-Hosted F-Droid Repo** *(GitHub Pages)* | Strict Offline only | Akshar Release Key (`98:98:BF:...`) | **GitHub Releases** & **Obtainium** |
+| **Google Play Closed Testing** | Strict Offline only | Google Play App Signing Key | Google Play updates only *(uninstall first before switching to/from GitHub or F-Droid)* |
+| **Official F-Droid.org Main Repo** *(planned submission)* | Strict Offline (Pure-FOSS dict) | F-Droid Signing Key *(or Akshar key once Reproducible Builds `Binaries:` matches)* | Official F-Droid.org updates only *(unless Reproducible Builds matches our signed APK)* |
+
+> **Switching between incompatible signers:** Export your Akshar backup (**Settings -> Other -> Back up & Restore**), uninstall `org.projectakshar.keyboard`, install from the new channel, and restore your backup.
+
+---
+
+## 3. One-Time Owner Setup: Activate Akshar Self-Hosted F-Droid Repo
+
+Zero paid services are needed. Perform these steps once on a trusted offline/personal machine:
+
+### Step 1: Generate a dedicated F-Droid repository signing key
+Use a **dedicated** keystore strictly for signing the F-Droid repository index (`index-v2.json` / `entry.jar`) - keep it separate from the APK release keystore and **never** commit it to Git:
+
+```bash
+keytool -genkeypair -v \
+  -keystore akshar-fdroid-repo.p12 \
+  -storetype PKCS12 \
+  -alias akshar-fdroid-repo \
+  -keyalg RSA -keysize 4096 \
+  -validity 10000 \
+  -dname "CN=Akshar Official F-Droid Repo, O=Akshar Contributors, C=NP"
+
+# Record the SHA-256 fingerprint (64 hex chars without colons for fdroidrepos:// links)
+keytool -list -v -keystore akshar-fdroid-repo.p12 -alias akshar-fdroid-repo | grep "SHA256:"
+
+# Base64-encode for GitHub Actions Secret (do NOT paste into issues or logs)
+base64 -w 0 akshar-fdroid-repo.p12 > akshar-fdroid-repo.p12.b64
+```
+
+Back up `akshar-fdroid-repo.p12` securely offline alongside your APK release keystore (rotating or losing it forces F-Droid clients to re-add the repository).
+
+### Step 2: Add 4 GitHub Actions Secrets on `Rajsitaula/akshar`
+Go to **GitHub -> Settings -> Secrets and variables -> Actions -> New repository secret**:
+
+- `FDROID_REPO_KEYSTORE_BASE64`: contents of `akshar-fdroid-repo.p12.b64`
+- `FDROID_REPO_KEYSTORE_PASSWORD`: keystore password chosen in Step 1
+- `FDROID_REPO_KEY_ALIAS`: `akshar-fdroid-repo`
+- `FDROID_REPO_KEY_PASSWORD`: key password chosen in Step 1
+
+### Step 3: Enable GitHub Pages (GitHub Actions source)
+Go to **GitHub -> Settings -> Pages -> Build and deployment -> Source** and select **GitHub Actions**.
+
+### Step 4: Publish the repository
+Go to **GitHub -> Actions -> Akshar Self-Hosted F-Droid Repository (GitHub Pages) -> Run workflow**.
+- Future GitHub Releases automatically re-index and republish `https://rajsitaula.github.io/akshar/fdroid/repo`.
+- After the first run succeeds, copy the printed SHA-256 fingerprint from the workflow summary (or `https://rajsitaula.github.io/akshar/fdroid/repo/fingerprint.txt`) into `FDROID_DISTRIBUTION.repoFingerprint` in `website/src/lib/releases.ts` so the `projectakshar.org` QR code embeds the pinned cryptographic fingerprint automatically.
+
+---
+
+## 4. Official F-Droid.org Submission Checklist (Owner Approval Required)
+
+Before opening a Merge Request to `https://gitlab.com/fdroid/fdroiddata`:
+
+1. Tag a release (e.g., `v0.7.1-alpha.1` or `v0.8.0-beta.1`) that includes:
+   - `dependenciesInfo { includeInApk = false; includeInBundle = false }` in `app/build.gradle.kts`
+   - Rebranded `fastlane/metadata/android/{en-US,ne-NP}/` assets + matching `changelogs/<versionCode>.txt`
+   - `tools/dict-pipeline/build_dictionaries.py --rebuild-akd-only --foss-only`
+2. Verify all automated checks pass locally and in CI:
+   ```bash
+   python3 -B tools/fdroid/validate_fdroid.py
+   python3 -B -m unittest -v tools/fdroid/test_fdroid.py
+   ```
+3. Update `versionName`, `versionCode`, and `commit` in [`fdroid/metadata/org.projectakshar.keyboard.yml`](../fdroid/metadata/org.projectakshar.keyboard.yml) to that tagged release.
+4. Test the build recipe locally with `fdroidserver` (`fdroid build --verbose --latest org.projectakshar.keyboard` and `fdroid scanner org.projectakshar.keyboard`) and verify zero scanner warnings.
+5. **Reproducible Builds (optional next step):** Once a tagged release publishes a matching pure-FOSS signed APK (or community-verified open vocabulary replaces unknown-license headwords in the primary APK), add `Binaries:` to the YAML recipe and verify bit-for-bit equality with `fdroid build --verify` so official F-Droid.org can distribute Akshar signed with Akshar's own developer key.
+6. Obtain explicit project-owner approval, then fork `https://gitlab.com/fdroid/fdroiddata`, copy `fdroid/metadata/org.projectakshar.keyboard.yml` to `metadata/org.projectakshar.keyboard.yml`, and open the Merge Request.
+
+---
+
+## 5. Reproducible Builds Technical Investigation
+
+To minimize signing-key conflicts across distribution channels, we audited every determinism factor in Akshar's Android build pipeline:
+
+| Component | Status | Implementation / Notes |
+| :--- | :--- | :--- |
+| **Google `DEPENDENCY_INFO_BLOCK`** | **Hardened** | Disabled via `dependenciesInfo { includeInApk = false; includeInBundle = false }` in `app/build.gradle.kts`. |
+| **Pure-FOSS `akshar_ne_v1.akd`** | **Verified Deterministic** | Automated unit test (`tools/fdroid/test_fdroid.py`) confirms identical SHA-256 across repeated `--rebuild-akd-only --foss-only` builds (50,000 verified MPP `LGPL-2.1-only` words + Leipzig `CC-BY-4.0` bigrams). |
+| **Rust JNI Native Library (`libfl_native.so`)** | **Hardened** | `lib/native/src/main/rust/CMakeLists.txt` uses pinned Rust `1.93.0`, `--locked` Cargo builds, `-Wl,--build-id=none`, and `--remap-path-prefix` for source and `.cargo` paths to prevent host path leakage across build machines. |
+| **Git Commit Metadata** | **Deterministic on Tags** | `BUILD_COMMIT_HASH` comes from `git rev-parse HEAD` at the tagged commit. |
+| **APK Contents Parity (Current Gap)** | **Documented** | Standard GitHub Release APKs currently bundle the owner-authorized `136,940`-word `akshar_ne_v1.akd`, whereas the official F-Droid.org build recipe compiles the pure-FOSS `50,000`-word `akshar_ne_v1.akd` (excluding unknown-license `sabdakosh` headwords). |
+
+### How to achieve bit-for-bit Official F-Droid.org Reproducible Builds (`Binaries:`)
+Because of the dictionary content difference above, official F-Droid.org will initially sign its source-built APK with F-Droid's own signing key (meaning users cannot upgrade in-place between official F-Droid.org and GitHub Releases / Akshar's self-hosted F-Droid repo). Two clean paths resolve this permanently:
+
+1. **Recommended long-term path:** Replace the unknown-license `sabdakosh`-derived headwords with verified openly licensed & `CC0-1.0` community-contributed Akshar Corpus vocabulary so GitHub Releases and official F-Droid.org build the exact same `akshar_ne_v1.akd` bytes, then add `Binaries:` to `fdroid/metadata/org.projectakshar.keyboard.yml`.
+2. **Interim option:** Publish a companion pure-FOSS signed APK (`akshar-v<ver>-offline-foss-release.apk`) built with `--foss-only` on GitHub Releases and point `Binaries:` in `org.projectakshar.keyboard.yml` to it, verifying bit-for-bit equality with `fdroid build --verify` / `apksigcopier`.
+
+Meanwhile, **Akshar's self-hosted F-Droid repository on GitHub Pages** distributes the exact permanently signed GitHub Release Strict Offline APK (`98:98:BF:...`), giving F-Droid app users immediate 100% seamless in-place upgrade compatibility with GitHub Releases and Obtainium.
+

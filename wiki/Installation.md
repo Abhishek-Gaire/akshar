@@ -17,7 +17,7 @@ Akshar Keyboard is distributed through **Google Play Closed Testing** (Strict Of
 | **Package ID (Signed Release & Google Play)** | `org.projectakshar.keyboard` *(coexists cleanly with Gboard and FlorisBoard)* |
 | **Package ID (Local Dev Debug)** | `org.projectakshar.keyboard.debug` |
 | **Google Play** | **Active Closed Testing** (Strict Offline Edition, `org.projectakshar.keyboard`) - see steps below |
-| **F-Droid** | **Planned** for Beta / v1.0 |
+| **F-Droid (Self-Hosted &amp; Official)** | **Self-Hosted Akshar F-Droid Repo** automated on GitHub Pages (`https://rajsitaula.github.io/akshar/fdroid/repo`, QR &amp; setup at `projectakshar.org/download#fdroid`); **Official F-Droid.org** pure-FOSS recipe prepared (pending compliance check &amp; owner approval) - see [`docs/FDROID.md`](https://github.com/Rajsitaula/akshar/blob/main/docs/FDROID.md) |
 | **iOS** | **Deferred** - shared KMP engine (`NepaliLinguisticsKit.xcframework`) builds and passes tests on macOS CI; native Swift keyboard app is deferred until Android maturity ([iOS Development](iOS-Development)) |
 
 ---
@@ -118,7 +118,7 @@ Confirm that the SHA-256 hex digest matches byte-for-byte.
 
 ## Upgrading or Switching Editions
 
-- **Upgrading within the `org.projectakshar.keyboard` series (`v0.7.0-alpha.1`+):** GitHub Release APKs are permanently signed with Akshar's release key (`SIGNING_CERT_SHA256.txt`) for seamless in-place upgrades. Google Play Closed Testing builds are signed by Google Play App Signing (so do not mix Play-installed and GitHub-sideloaded APKs without uninstalling first).
+- **Upgrading within the `org.projectakshar.keyboard` series (`v0.7.0-alpha.1`+):** GitHub Release APKs, Obtainium, and Akshar's self-hosted F-Droid repository share the exact same Akshar release signing key (`SIGNING_CERT_SHA256.txt`) for seamless in-place upgrades. Google Play Closed Testing uses Google Play App Signing, and official F-Droid.org source builds use F-Droid's signing key unless Reproducible Builds matches - back up (**Settings -> Other -> Back up & Restore**), uninstall, and reinstall when switching between different signers. See the full Signing Compatibility Matrix in [`docs/FDROID.md`](https://github.com/Rajsitaula/akshar/blob/main/docs/FDROID.md).
 - **Upgrading from older `v0.1`-`v0.6` builds (`org.akshar.keyboard.debug`):** This is a clean one-time install under the official `org.projectakshar.keyboard` package ID.
 - **Switching between Strict Offline and Full:** Uninstall `org.projectakshar.keyboard` first if you want a clean permission reset (especially when moving from `full` down to `offline`), then install the desired edition.
 - **Want the latest `main` features before a tagged release?** Developers can compile directly from source - see **[Build From Source](Build-From-Source)** or inspect CI build artifacts on [Akshar CI](https://github.com/Rajsitaula/akshar/actions/workflows/android.yml) (GitHub login required for CI workflow artifacts).

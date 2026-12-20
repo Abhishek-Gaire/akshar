@@ -121,11 +121,18 @@ configure<ApplicationExtension> {
 
     bundle {
         language {
-            // We disable language split because FlorisBoard does not use
+            // We disable language split because Akshar does not use
             // runtime Google Play Service APIs and thus cannot dynamically
             // request to download the language resources for a specific locale.
             enableSplit = false
         }
+    }
+
+    dependenciesInfo {
+        // Omit Google Play's proprietary encrypted DEPENDENCY_INFO_BLOCK signing block
+        // so release APKs pass F-Droid / IzzyOnDroid scanner and reproducibility checks.
+        includeInApk = false
+        includeInBundle = false
     }
 
     buildFeatures {

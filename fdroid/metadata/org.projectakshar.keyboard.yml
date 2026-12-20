@@ -1,0 +1,74 @@
+# Official F-Droid (fdroiddata) Build Metadata Recipe for Akshar Keyboard
+#
+# STATUS: COMPLIANCE-READY DRAFT - DO NOT SUBMIT TO gitlab.com/fdroid/fdroiddata
+# UNTIL ALL COMPLIANCE CHECKS PASS AND THE PROJECT OWNER EXPLICITLY APPROVES
+# SUBMISSION (AND TAGGED RELEASE INCLUDES dependenciesInfo=false + --foss-only).
+#
+# Target file in fdroiddata MR: metadata/org.projectakshar.keyboard.yml
+#
+# Notes on pure-FOSS dataset compliance:
+#   - Builds strictly the Strict Offline flavor (`gradle: [offline]`), which
+#     declares zero INTERNET and zero RECORD_AUDIO permissions.
+#   - Strips the owner-authorized unknown-license extended headword archives
+#     and prebuilt AKD1 blob before scanning, then deterministically recompiles
+#     `akshar_ne_v1.akd` purely from verified open-licensed datasets:
+#       * Madan Puraskar Pustakalaya ne_NP Hunspell base (50,000 words, LGPL-2.1-only)
+#       * University of Leipzig nep_news_2020_100K aggregate frequencies/bigrams (CC-BY-4.0)
+#   - Also builds the English SCOWL wordlist (MIT/Permissive) and Unicode CLDR v48
+#     emoji annotations (Unicode-3.0).
+#   - Uses pinned Rust 1.93.0 via rustup (allowed by F-Droid Inclusion Policy)
+#     for the Apache-2.0 lib/native JNI crate.
+#
+# Reproducible Builds (Binaries:) note:
+#   - Once a release publishes a matching pure-FOSS signed APK on GitHub Releases
+#     (or once community-verified open vocabulary replaces unknown-license headwords
+#     in the primary APK), add `Binaries:` below to enable F-Droid Reproducible Builds
+#     preserving Akshar's developer signing key:
+#       Binaries: https://github.com/Rajsitaula/akshar/releases/download/v%v/akshar-v%v-offline-foss-release.apk
+
+Categories:
+  - Writing
+License: Apache-2.0
+AuthorName: The Akshar Contributors
+WebSite: https://projectakshar.org
+SourceCode: https://github.com/Rajsitaula/akshar
+IssueTracker: https://github.com/Rajsitaula/akshar/issues
+Changelog: https://github.com/Rajsitaula/akshar/blob/main/CHANGELOG.md
+Donate: https://github.com/Rajsitaula/akshar
+
+AutoName: Akshar - Nepali Keyboard
+
+RepoType: git
+Repo: https://github.com/Rajsitaula/akshar.git
+
+Builds:
+  # Update versionName, versionCode, and commit to the tagged release that
+  # includes dependenciesInfo=false, Akshar Fastlane metadata, and --foss-only
+  # before opening the Merge Request against gitlab.com/fdroid/fdroiddata.
+  - versionName: 0.7.0-alpha.1
+    versionCode: 7
+    commit: v0.7.0-alpha.1
+    subdir: app
+    gradle:
+      - offline
+    ndk: 29.0.14206865
+    rm:
+      - tools/dict-pipeline/sources/nepali_extended/extended_headwords.txt.gz
+      - tools/dict-pipeline/sources/nepali_extended/extended_compounds.txt.gz
+      - tools/dict-pipeline/sources/nepali_extended/extended_mwe.txt.gz
+      - app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.akd
+      - app/src/main/config/libraries/nepali-extended-headwords.json
+      - app/src/main/config/licenses/unknown-data-license.json
+    prebuild:
+      - python3 ../tools/dict-pipeline/build_dictionaries.py --rebuild-akd-only --foss-only --output-dir src/main/assets/ime/dict
+      - curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.93.0 --profile minimal
+      - export PATH="$HOME/.cargo/bin:$PATH" && rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+    build:
+      - export PATH="$HOME/.cargo/bin:$PATH"
+      - ../gradlew assembleOfflineRelease
+    output: build/outputs/apk/offline/release/app-offline-release-unsigned.apk
+
+AutoUpdateMode: Version v%v
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$
+CurrentVersion: 0.7.0-alpha.1
+CurrentVersionCode: 7

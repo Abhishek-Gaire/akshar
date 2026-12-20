@@ -1,19 +1,16 @@
-<p><i>FlorisBoard</i> is an open-source keyboard aimed at providing you with an easy way to type while respecting your privacy.</p>
-<p><b>Note:</b> This project is currently in beta stage. If you want to see a feature being implemented or want to report a bug, please visit this project's repository (linked in the end of the description) on GitHub and file an issue. This helps making FlorisBoard even better! Thank you!</p>
-<p><b>Currently implemented and fully working features:</b></p>
+<p><b>Akshar (अक्षर)</b> is a free, open-source, advertisement-free, and offline-first Nepali and English keyboard for Android. Your language. Your keyboard. Your privacy.</p>
+
+<p><b>Early Alpha Notice:</b> Akshar is currently in active early development (Alpha) and is not yet production-ready. Feedback and bug reports are welcome on GitHub.</p>
+
+<p><b>Key Features:</b></p>
 <ul>
-    <li>Huge variety of Latin keyboard layouts</li>
-    <li>Limited support for non-Latin keyboard layouts (Arabic, Persian and Hebrew currently, more are planned)</li>
-    <li>Easy switching between languages/layouts by defining subtypes in the settings</li>
-    <li>Full theme customization + theme presets for day/night themes</li>
-    <li>Automatic day/night theme switching</li>
-    <li>Keyboard layouts for typing in a (phone) number</li>
-    <li>Special characters input</li>
-    <li>Emoji/Emoticon keyboard</li>
-    <li>One-handed/compact mode for easier typing on large devices</li>
-    <li>Customization of key press sound/vibration</li>
-    <li>Customizable actions for gestures: swipe up/down/left/right, space bar left/right, delete key swipe)</li>
-    <li>Integrated special symbols into character layouts</li>
-    <li>Clipboard/Cursor toolbar</li>
-    <li>Clipboard manager/history</li>
+  <li><b>Six built-in layouts:</b> Traditional Nepali Bakaman, Preeti Half-Shift mode, Romanized Nepali (type <i>hamro</i> to get <i>हाम्रो</i>), Direct Unicode Phonetic, Direct Nepali Alphabet (वर्णमाला), and English QWERTY</li>
+  <li><b>100% Offline Strict Offline Edition:</b> Zero INTERNET permission, zero RECORD_AUDIO permission, zero ads, zero trackers, and zero mandatory accounts</li>
+  <li><b>Nepali Language Intelligence:</b> Offline Devanagari transliteration, mixed Nepali-English typing, contextual suggestions, conservative autocorrection with 1-tap Undo, and personal dictionary management</li>
+  <li><b>Devanagari-First Editing:</b> Step-by-step Devanagari Backspace, ZWJ/ZWNJ joiner key, long-press Enter (Shift+Enter soft line break), and Smartbar Flag Language Switch</li>
+  <li><b>Nepali Utilities:</b> Offline Bikram Sambat (BS) date picker and AD-BS converter, Nepali formal snippets, Devanagari-Latin numeral converter, and legacy Preeti-to-Unicode converter</li>
+  <li><b>Offline Emoji Search &amp; Themes:</b> Search emojis in Nepali and English offline (Unicode CLDR), plus Akshar Day/Night and Material You themes with height and sizing controls</li>
+  <li><b>Privacy Hardening:</b> Incognito mode, automatic clipboard and learning suppression in password and sensitive fields, and local data excluded from cloud backups</li>
 </ul>
+
+<p><b>Open Source &amp; Upstream Attribution:</b> Akshar is licensed under the Apache License 2.0 and is an independent derivative of FlorisBoard (Apache 2.0), transparently preserving upstream Git history and copyright notices. Akshar is not affiliated with or endorsed by FlorisBoard.</p>

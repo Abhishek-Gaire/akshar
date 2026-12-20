@@ -83,6 +83,7 @@ jobs:
               + glob.glob("benchmarks/**/*.json", recursive=True)
               + glob.glob("wiki/**/*.json", recursive=True)
               + glob.glob("scripts/project/**/*.json", recursive=True)
+              + glob.glob("fastlane/obtainium/*.json")
           )
           assert files, "No JSON files found to validate"
           for path in sorted(set(files)):
@@ -129,6 +130,11 @@ jobs:
         run: |
           python3 -B -m unittest -v tools/sbom/test_sbom.py
           python3 -B tools/sbom/validate_compliance.py
+
+      - name: Verify F-Droid compliance, Fastlane/Obtainium metadata & pure-FOSS dict mode
+        run: |
+          python3 -B tools/fdroid/validate_fdroid.py
+          python3 -B -m unittest -v tools/fdroid/test_fdroid.py
 
       - name: Verify Akshar Corpus schemas, manifests & CLI unit tests
         run: |

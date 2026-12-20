@@ -1359,6 +1359,15 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         action="store_true",
         help="Recompile akshar_ne_v1.akd from existing akshar_ne_v1.tsv and tools/dict-pipeline/sources/nepali_extended/ without downloading upstream Hunspell files.",
     )
+    parser.add_argument(
+        "--foss-only",
+        action="store_true",
+        help=(
+            "Build pure-FOSS akshar_ne_v1.akd strictly from verified open-licensed datasets "
+            "(MPP ne_NP LGPL-2.1-only + Leipzig CC-BY-4.0 frequencies/bigrams), excluding "
+            "unknown-license extended headwords for official F-Droid.org source builds."
+        ),
+    )
     return parser.parse_args(argv)
 
 
@@ -1377,12 +1386,20 @@ def compile_public_nepali_akd(
     ne_dir: Path,
     ne_tsv_path: Path,
     extra_bigram_path: Optional[Path] = None,
+    foss_only: bool = False,
 ) -> Tuple[Dict[str, object], Dict[str, object]]:
-    """Compiles app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.akd from MPP base + extended headwords + Leipzig CC-BY-4.0."""
+    """Compiles ne_NP/akshar_ne_v1.akd from MPP LGPL-2.1 base + Leipzig CC-BY-4.0 (and optional extended headwords)."""
     ext = _extended_source_paths()
-    ext_words = [ext["headwords"]] if ext["headwords"].is_file() else []
-    ext_compounds = [ext["compounds"]] if ext["compounds"].is_file() else []
-    ext_mwes = [ext["mwes"]] if ext["mwes"].is_file() else []
+    if foss_only:
+        ext_words: List[Path] = []
+        ext_compounds: List[Path] = []
+        ext_mwes: List[Path] = []
+        prov_tag = "akshar_ne_v1-foss;base=mpp-ne-np-lgpl2.1;freq=leipzig-nep-news-2020-100k-cc-by-4.0"
+    else:
+        ext_words = [ext["headwords"]] if ext["headwords"].is_file() else []
+        ext_compounds = [ext["compounds"]] if ext["compounds"].is_file() else []
+        ext_mwes = [ext["mwes"]] if ext["mwes"].is_file() else []
+        prov_tag = "akshar_ne_v1;base=mpp-ne-np-lgpl2.1;extended=headwords-only;freq=leipzig-nep-news-2020-100k-cc-by-4.0"
     corpus_freqs = [ext["leipzig_freq"]] if ext["leipzig_freq"].is_file() else []
     bigrams: List[Path] = []
     if ext["leipzig_bigrams"].is_file():
@@ -1399,7 +1416,7 @@ def compile_public_nepali_akd(
         extended_mwes=ext_mwes,
         bigrams_tsvs=bigrams,
         corpus_freq_tsvs=corpus_freqs,
-        provenance_tag="akshar_ne_v1;base=mpp-ne-np-lgpl2.1;extended=headwords-only;freq=leipzig-nep-news-2020-100k-cc-by-4.0",
+        provenance_tag=prov_tag,
     )
     akd_verify = akd_compiler.verify_akd(ne_akd_path)
     akd_meta: Dict[str, object] = {
@@ -1412,9 +1429,11 @@ def compile_public_nepali_akd(
         "corpus_calibrated_extended": akd_stats["corpus_calibrated_extended"],
         "format": "AKD1-v1",
         "payload_crc32": akd_verify["payload_crc32"],
+        "foss_only": foss_only,
     }
-    ext_meta: Dict[str, object] = {
-        "headword_only_vocabulary": {
+    ext_meta: Dict[str, object] = {}
+    if not foss_only:
+        ext_meta["headword_only_vocabulary"] = {
             "upstream_repository": "https://github.com/bikashpadhikari/nepali-brihat-sabdakosh-json",
             "repository_license_scope": "MIT covers repository code only; underlying dictionary data license is unknown",
             "underlying_work": "Nepali Brihat Sabdakosh (Nepal Academy), extracted from a third-party Android app",
@@ -1435,21 +1454,27 @@ def compile_public_nepali_akd(
                 for k in ("headwords", "compounds", "mwes")
                 if ext[k].is_file()
             },
-        },
-        "independent_corpus_calibration": {
-            "source": "University of Leipzig Corpora Collection (nep_news_2020_100K)",
-            "url": "https://downloads.wortschatz-leipzig.de/corpora/nep_news_2020_100K.tar.gz",
-            "license": "CC-BY-4.0",
-            "contents": "Aggregate word frequencies and adjacent word-pair bigram weights only (zero raw sentences)",
-            "files": {
-                k: {
-                    "path": str(ext[k].relative_to(_PIPELINE_DIR.parent.parent)),
-                    "sha256": sha256_file(ext[k]),
-                    "bytes": ext[k].stat().st_size,
-                }
-                for k in ("leipzig_freq", "leipzig_bigrams")
-                if ext[k].is_file()
-            },
+        }
+    else:
+        ext_meta["foss_only"] = True
+        ext_meta["excluded_unknown_license_sources"] = [
+            "extended_headwords.txt.gz",
+            "extended_compounds.txt.gz",
+            "extended_mwe.txt.gz",
+        ]
+    ext_meta["independent_corpus_calibration"] = {
+        "source": "University of Leipzig Corpora Collection (nep_news_2020_100K)",
+        "url": "https://downloads.wortschatz-leipzig.de/corpora/nep_news_2020_100K.tar.gz",
+        "license": "CC-BY-4.0",
+        "contents": "Aggregate word frequencies and adjacent word-pair bigram weights only (zero raw sentences)",
+        "files": {
+            k: {
+                "path": str(ext[k].relative_to(_PIPELINE_DIR.parent.parent)),
+                "sha256": sha256_file(ext[k]),
+                "bytes": ext[k].stat().st_size,
+            }
+            for k in ("leipzig_freq", "leipzig_bigrams")
+            if ext[k].is_file()
         },
     }
     return akd_meta, ext_meta
@@ -1467,7 +1492,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         ne_tsv_path = ne_dir / "akshar_ne_v1.tsv"
         prov_path = ne_dir / "PROVENANCE.json"
         prov = json.loads(prov_path.read_text(encoding="utf-8"))
-        akd_meta, ext_meta = compile_public_nepali_akd(ne_dir=ne_dir, ne_tsv_path=ne_tsv_path)
+        akd_meta, ext_meta = compile_public_nepali_akd(
+            ne_dir=ne_dir,
+            ne_tsv_path=ne_tsv_path,
+            foss_only=args.foss_only,
+        )
         prov["generated_date_utc"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
         prov["provisional_frequencies"] = False
         prov["frequency_note"] = (
@@ -1478,8 +1507,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         prov["extended_akd_sources"] = ext_meta
         prov["outputs"]["akshar_ne_v1.akd"] = akd_meta
         write_json_pretty(prov_path, prov)
+        mode_tag = "pure-FOSS" if args.foss_only else "standard"
         print(
-            f"[OK] Rebuilt akshar_ne_v1.akd: {akd_meta['entries']:,} words, "
+            f"[OK] Rebuilt {mode_tag} akshar_ne_v1.akd: {akd_meta['entries']:,} words, "
             f"{akd_meta['mwe_and_bigram_heads']:,} MWE/bigram heads, "
             f"raw={akd_meta['bytes']/1024:.1f} KB, gzip9={akd_meta['gzip_bytes']/1024:.1f} KB"
         )
@@ -1562,11 +1592,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "entries": len(bigram_rows),
         }
 
-    # Compile AKD1 v1 compact binary lexicon from verified LGPL-2.1 base + extended headwords + Leipzig CC-BY-4.0
+    # Compile AKD1 v1 compact binary lexicon (pure-FOSS or standard with owner-authorized headwords)
     akd_meta, ext_meta = compile_public_nepali_akd(
         ne_dir=ne_dir,
         ne_tsv_path=ne_tsv_path,
         extra_bigram_path=bigram_path,
+        foss_only=args.foss_only,
     )
     ne_outputs_meta["akshar_ne_v1.akd"] = akd_meta
 
