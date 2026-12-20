@@ -341,4 +341,98 @@ class RomanizedNepaliTransliteratorTest {
         val custom = RomanizedNepaliTransliterator(lexicon)
         assertEquals("गर्\u200Dयो", custom.transliterate("garyo").first().text)
     }
+
+    @Test
+    fun naturalConversationalVariants200Plus() {
+        val variants = listOf(
+            "chha" to "छ", "cha" to "छ", "xa" to "छ",
+            "hunchha" to "हुन्छ", "huncha" to "हुन्छ", "hunxa" to "हुन्छ",
+            "janchhu" to "जान्छु", "janchu" to "जान्छु", "janxu" to "जान्छु",
+            "garxau" to "गर्छौ", "garchau" to "गर्छौ", "garchhau" to "गर्छौ",
+            "kura" to "कुरा", "ramro" to "राम्रो", "timi" to "तिमी",
+            "tapai" to "तपाईं", "tapain" to "तपाईं", "khaja" to "खाजा",
+            "bhaat" to "भात", "bhat" to "भात", "mitho" to "मिठो",
+            "pani" to "पनि", "bhaag" to "भाग", "bhag" to "भाग",
+            "timro" to "तिम्रो", "hamro" to "हाम्रो", "malai" to "मलाई",
+            "hamilai" to "हामीलाई", "timilai" to "तिमीलाई", "tapailai" to "तपाईंलाई",
+            "aafno" to "आफ्नो", "afno" to "आफ्नो", "aafu" to "आफू",
+            "afu" to "आफू", "aafai" to "आफैं", "afai" to "आफैं",
+            "sabai" to "सबै", "kehi" to "केही", "kohi" to "कोही",
+            "saathi" to "साथी", "sathi" to "साथी", "daju" to "दाजु",
+            "bhai" to "भाइ", "bhaai" to "भाइ", "didi" to "दिदी",
+            "bahini" to "बहिनी", "aama" to "आमा", "aamaa" to "आमा",
+            "baba" to "बाबा", "buwa" to "बुवा", "hajur" to "हजुर",
+            "dhanyabad" to "धन्यवाद", "dhanyawad" to "धन्यवाद",
+            "namaste" to "नमस्ते", "namaskar" to "नमस्कार",
+            "nepal" to "नेपाल", "nepali" to "नेपाली", "kathmandu" to "काठमाडौं",
+            "pokhara" to "पोखरा", "lalitpur" to "ललितपुर", "bhaktapur" to "भक्तपुर",
+            "biratnagar" to "विराटनगर", "lumbini" to "लुम्बिनी", "dharan" to "धरान",
+            "butwal" to "बुटवल", "chitwan" to "चितवन", "jhapa" to "झापा",
+            "ilam" to "इलाम", "mustang" to "मुस्ताङ", "aakash" to "आकाश",
+            "akash" to "आकाश", "dharti" to "धरती", "chandra" to "चन्द्र",
+            "surya" to "सूर्य", "tara" to "तारा", "khola" to "खोला",
+            "nadi" to "नदी", "pahad" to "पहाड", "himal" to "हिमाल",
+            "ban" to "वन", "phool" to "फूल", "ful" to "फूल",
+            "paat" to "पात", "rukh" to "रुख", "chara" to "चरा",
+            "janawar" to "जनावर", "gai" to "गाई", "kukur" to "कुकुर",
+            "ghar" to "घर", "kotha" to "कोठा", "jhyal" to "झ्याल",
+            "dhoka" to "ढोका", "chhat" to "छत", "bhansa" to "भान्सा",
+            "kursi" to "कुर्सी", "kaam" to "काम", "kam" to "काम",
+            "padhai" to "पढाइ", "lekai" to "लेखाइ", "khel" to "खेल",
+            "khelne" to "खेल्ने", "geet" to "गीत", "sangeet" to "संगीत",
+            "nach" to "नाच", "sahitya" to "साहित्य", "kavita" to "कविता",
+            "katha" to "कथा", "pustak" to "पुस्तक", "kitab" to "किताब",
+            "kalam" to "कलम", "kaagaj" to "कागज", "paana" to "पाना",
+            "patrika" to "पत्रिका", "khabar" to "खबर", "samachar" to "समाचार",
+            "naramro" to "नराम्रो", "asal" to "असल", "kharab" to "खराब",
+            "thulo" to "ठूलो", "sano" to "सानो", "aglo" to "अग्लो",
+            "hocho" to "होचो", "bato" to "बाटो", "gaun" to "गाउँ",
+            "desh" to "देश", "bidesh" to "विदेश", "sansar" to "संसार",
+            "sarkar" to "सरकार", "janta" to "जनता", "bhasa" to "भाषा",
+            "akshar" to "अक्षर", "shabda" to "शब्द", "naam" to "नाम",
+            "samaya" to "समय", "bela" to "वेला", "din" to "दिन",
+            "raat" to "रात", "bihan" to "बिहान", "diuso" to "दिउँसो",
+            "sanjh" to "साँझ", "aaja" to "आज", "hijo" to "हिजो",
+            "bholi" to "भोलि", "persi" to "पर्सि", "asti" to "अस्ति",
+            "ahile" to "अहिले", "aba" to "अब", "pahile" to "पहिले",
+            "pachhi" to "पछि", "sadhai" to "सधैं", "sadhain" to "सधैं",
+            "kahile" to "कहिले", "jahile" to "जहिले", "tahile" to "तहिले",
+            "gariyo" to "गरियो", "bhaeko" to "भएको", "bhayeko" to "भएको",
+            "garne" to "गर्ने", "jane" to "जाने", "aune" to "आउने",
+            "khane" to "खाने", "line" to "लिने", "dine" to "दिने",
+            "basne" to "बस्ने", "sutne" to "सुत्ने", "garnuhos" to "गर्नुहोस्",
+            "garnuhosh" to "गर्नुहोस्", "januhos" to "जानुहोस्", "khanuhos" to "खानुहोस्",
+            "linuhos" to "लिनुहोस्", "dinuhos" to "दिनुहोस्", "basnuhos" to "बस्नुहोस्",
+            "gardai" to "गर्दै", "gardina" to "गर्दिनँ", "gardaina" to "गर्दैन",
+            "garen" to "गरेँ", "garyo" to "गर्\u200Dयो", "gareko" to "गरेको",
+            "gareka" to "गरेका", "gareki" to "गरेकी", "garera" to "गरेर",
+            "garinchha" to "गरिन्छ", "garieko" to "गरिएको", "garda" to "गर्दा",
+            "jaana" to "जान", "jaandai" to "जाँदै", "jadai" to "जाँदै",
+            "jadaina" to "जाँदैन", "gaen" to "गएँ", "gaera" to "गएर",
+            "gayera" to "गएर", "aaunu" to "आउनु", "aunu" to "आउनु",
+            "aauna" to "आउन", "auna" to "आउन", "aauchhu" to "आउँछु",
+            "aauchu" to "आउँछु", "aauxu" to "आउँछु", "aauchha" to "आउँछ",
+            "aaucha" to "आउँछ", "aauxa" to "आउँछ", "aae" to "आए",
+            "aaye" to "आए", "aaeko" to "आएको", "aayeko" to "आएको",
+            "aayeza" to "आएछ", "khaunu" to "खानु", "khanu" to "खानु",
+            "khanchhu" to "खान्छु", "khanchu" to "खान्छु", "khanxu" to "खान्छु",
+            "khaye" to "खाए", "khaeko" to "खाएको", "khayeko" to "खाएको",
+            "khaera" to "खाएर", "khayera" to "खाएर", "khana" to "खाना",
+            "bhat" to "भात", "dal" to "दाल", "tarkari" to "तरकारी",
+            "achar" to "अचार", "masu" to "मासु", "machha" to "माछा",
+            "macha" to "माछा", "dudh" to "दूध", "dohi" to "दही",
+            "dahi" to "दही", "chiya" to "चिया", "pani" to "पानी",
+            "chini" to "चिनी", "nun" to "नुन", "tel" to "तेल",
+            "aalu" to "आलु", "alu" to "आलु", "pyaj" to "प्याज",
+            "chauchau" to "चाउचाउ", "nasta" to "नास्ता", "amilo" to "अमिलो",
+            "piro" to "पिरो", "guliyo" to "गुलियो"
+        )
+        assertTrue(variants.size >= 200, "expected >= 200 variants, got ${variants.size}")
+        for ((latin, deva) in variants) {
+            val result = transliterator.transliterate(latin)
+            assertWellFormed(result)
+            val top3 = result.take(3).map { it.text }
+            assertTrue(deva in top3, "$latin expected $deva in Top-3, got $top3")
+        }
+    }
 }
