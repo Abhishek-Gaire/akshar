@@ -69,15 +69,23 @@ import dev.patrickgold.florisboard.ime.theme.FlorisImeThemeBaseStyle
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
 import dev.patrickgold.florisboard.ime.theme.ThemeExtension
 import dev.patrickgold.florisboard.ime.theme.ThemeExtensionComponent
+import dev.patrickgold.florisboard.ime.theme.ThemeManager
 import dev.patrickgold.florisboard.lib.ext.ExtensionComponentName
 import dev.patrickgold.florisboard.lib.io.ZipUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.florisboard.lib.color.MaterialYouFlags
+import org.florisboard.lib.kotlin.io.FsDir
+import org.florisboard.lib.kotlin.io.FsFile
+import org.florisboard.lib.kotlin.io.subFile
 import org.florisboard.lib.snygg.SnyggStylesheet
 import org.florisboard.lib.snygg.ui.ProvideSnyggTheme
+import org.florisboard.lib.snygg.ui.SnyggBox
 import org.florisboard.lib.snygg.ui.rememberSnyggTheme
 import org.florisboard.lib.snygg.ui.rememberSnyggThemeQuery
+import org.florisboard.lib.snygg.ui.uriOrNull
+import org.florisboard.lib.snygg.value.SnyggAssetResolver
+import java.net.URI
 
 internal enum class ThemePreviewFilter(val label: String) {
     ALL("All"),
@@ -143,6 +151,139 @@ internal fun filterThemeConfigs(
 }
 
 /**
+ * No-op [SnyggAssetResolver] used when no readable asset directory or APK asset base is available.
+ */
+internal object NoOpSnyggAssetResolver : SnyggAssetResolver {
+    override fun resolveAbsolutePath(uri: String): Result<String> {
+        return Result.failure(UnsupportedOperationException("No asset resolver available for URI '$uri'"))
+    }
+}
+
+/**
+ * Resolves a `flex:/<relativePath>` Snygg asset URI against an APK asset base directory,
+ * returning a `file:///android_asset/...` URI understood by Coil's asset fetcher.
+ */
+internal fun resolveFlexUriToAndroidAsset(
+    uri: String,
+    assetBasePath: String,
+): Result<String> = runCatching {
+    val parsed = URI.create(uri)
+    require(parsed.scheme == "flex") { "Unsupported URI scheme '${parsed.scheme}' in '$uri'" }
+    require(parsed.authority.isNullOrEmpty()) { "Unexpected URI authority '${parsed.authority}' in '$uri'" }
+    val rawPath = requireNotNull(parsed.path) { "URI path is null in '$uri'" }
+    require('\u0000' !in rawPath && '\\' !in rawPath) { "Invalid characters in URI path '$uri'" }
+    val normalized = parsed.normalize()
+    val decodedPath = requireNotNull(normalized.path) { "Normalized URI path is null in '$uri'" }
+    val decodedRel = decodedPath.removePrefix("/")
+    require(decodedRel.isNotEmpty()) { "Empty URI path in '$uri'" }
+    val decodedSegments = decodedRel.split('/')
+    require(decodedSegments.none { it == ".." || it == "." || it.isEmpty() }) {
+        "Path traversal or invalid segment in URI '$uri'"
+    }
+    val encodedRel = (normalized.rawPath ?: decodedPath).removePrefix("/")
+    require(encodedRel.isNotEmpty()) { "Empty encoded URI path in '$uri'" }
+    val base = assetBasePath.trim('/')
+    require(base.isNotEmpty()) { "Asset base path is empty" }
+    "file:///android_asset/$base/$encodedRel"
+}
+
+/**
+ * Resolves a `flex:/<relativePath>` Snygg asset URI against an extracted directory on disk,
+ * enforcing canonical prefix containment identical to [dev.patrickgold.florisboard.ime.theme.FlorisAssetResolver].
+ */
+internal fun resolveFlexUriInDirectory(
+    uri: String,
+    baseDir: FsDir,
+): Result<String> = runCatching {
+    val parsed = URI.create(uri)
+    require(parsed.scheme == "flex") { "Unsupported URI scheme '${parsed.scheme}' in '$uri'" }
+    require(parsed.authority.isNullOrEmpty()) { "Unexpected URI authority '${parsed.authority}' in '$uri'" }
+    val rawPath = requireNotNull(parsed.path) { "URI path is null in '$uri'" }
+    require('\u0000' !in rawPath && '\\' !in rawPath) { "Invalid characters in URI path '$uri'" }
+    val canonicalBase = baseDir.canonicalPath
+    val canonicalBasePrefix = if (canonicalBase.endsWith(FsFile.separator)) {
+        canonicalBase
+    } else {
+        canonicalBase + FsFile.separator
+    }
+    val canonicalFile = baseDir.subFile(rawPath).canonicalFile
+    val canonicalPath = canonicalFile.path
+    check(canonicalPath.startsWith(canonicalBasePrefix)) {
+        "Calculated path '$canonicalPath' does not start with base path '$canonicalBase'"
+    }
+    check(canonicalFile.exists()) {
+        "Calculated path '$canonicalPath' does not exist"
+    }
+    check(canonicalFile.isFile) {
+        "Calculated path '$canonicalPath' is not a file"
+    }
+    canonicalPath
+}
+
+private data class AssetBaseSnyggAssetResolver(
+    val assetBasePath: String,
+) : SnyggAssetResolver {
+    override fun resolveAbsolutePath(uri: String): Result<String> {
+        return resolveFlexUriToAndroidAsset(uri, assetBasePath)
+    }
+}
+
+private data class DirectorySnyggAssetResolver(
+    val baseDir: FsDir,
+) : SnyggAssetResolver {
+    override fun resolveAbsolutePath(uri: String): Result<String> {
+        return resolveFlexUriInDirectory(uri, baseDir)
+    }
+}
+
+/**
+ * Builds a [SnyggAssetResolver] for [extension] without extracting archives on disk.
+ *
+ * Asset-bundled extensions resolve directly to stable `file:///android_asset/...` URIs (so Coil
+ * decodes asynchronously off the main thread and shares cached bitmaps across preview cards).
+ * Non-asset extensions fall back to an extracted [loadedDir] or [ThemeExtension.workingDir] when
+ * available, and otherwise to [NoOpSnyggAssetResolver].
+ */
+internal fun createThemeExtensionAssetResolver(
+    extension: ThemeExtension,
+    loadedDir: FsDir? = null,
+): SnyggAssetResolver {
+    val sourceRef = extension.sourceRef
+    if (sourceRef != null && sourceRef.isAssets) {
+        val assetBase = sourceRef.relativePath.trim('/')
+        if (assetBase.isNotEmpty()) {
+            return AssetBaseSnyggAssetResolver(assetBase)
+        }
+    }
+    val dir = loadedDir ?: extension.workingDir
+    if (dir != null) {
+        return DirectorySnyggAssetResolver(dir)
+    }
+    return NoOpSnyggAssetResolver
+}
+
+/**
+ * Remembers one [SnyggAssetResolver] per indexed [ThemeExtension] (keyed by extension ID) so
+ * theme preview grids share stable resolver instances without per-card allocations.
+ */
+@Composable
+internal fun rememberThemePreviewAssetResolvers(
+    extensions: List<ThemeExtension>,
+    activeThemeInfo: ThemeManager.ThemeInfo? = null,
+): Map<String, SnyggAssetResolver> {
+    val activeExtId = activeThemeInfo?.takeIf { it.loadFailure == null && it.loadedDir != null }?.name?.extensionId
+    val activeLoadedDir = activeThemeInfo?.takeIf { it.loadFailure == null }?.loadedDir
+    return remember(extensions, activeExtId, activeLoadedDir) {
+        buildMap {
+            for (ext in extensions) {
+                val fallbackDir = if (ext.meta.id == activeExtId) activeLoadedDir else null
+                put(ext.meta.id, createThemeExtensionAssetResolver(ext, fallbackDir))
+            }
+        }
+    }
+}
+
+/**
  * Reads and parses a theme's Snygg stylesheet directly from its asset folder or `.flex` archive
  * without extracting temporary files to disk.
  */
@@ -200,6 +341,7 @@ internal fun ThemePreviewCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     previewHeight: Dp = 96.dp,
+    assetResolver: SnyggAssetResolver? = null,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val borderColor = if (selected) colorScheme.primary else colorScheme.outlineVariant
@@ -238,6 +380,7 @@ internal fun ThemePreviewCard(
                     materialYouFlags = config.materialYouFlags,
                     dynamicAccentColor = dynamicAccentColor,
                     isNightTheme = config.isNightTheme,
+                    assetResolver = assetResolver,
                     modifier = Modifier.fillMaxSize(),
                 )
                 if (selected) {
@@ -301,11 +444,13 @@ internal fun KeyboardThemeMiniPreview(
     dynamicAccentColor: Color,
     isNightTheme: Boolean,
     modifier: Modifier = Modifier,
+    assetResolver: SnyggAssetResolver? = null,
 ) {
     val snyggTheme = rememberSnyggTheme(stylesheet)
     ProvideSnyggTheme(
         snyggTheme = snyggTheme,
         dynamicAccentColor = dynamicAccentColor,
+        assetResolver = assetResolver ?: NoOpSnyggAssetResolver,
         materialYouFlags = materialYouFlags,
     ) {
         MiniKeyboardPreviewContent(
@@ -334,6 +479,7 @@ internal data class IllustrationColors(
     val candidateHighlightFg: Color,
     val mutedFg: Color,
     val frameOutline: Color,
+    val hasBackgroundImage: Boolean = false,
 )
 
 /**
@@ -379,6 +525,7 @@ internal fun rememberIllustrationColors(
 
         val windowBg = windowStyle.background(Color.Unspecified).takeOrElse { fallbackBg }
         val onWindow = windowStyle.foreground(Color.Unspecified).takeOrElse { fallbackFg }
+        val hasBackgroundImage = windowStyle.backgroundImage.uriOrNull() != null
         val rawKeyBg = keyStyle.background(Color.Unspecified)
         val isBorderless = rawKeyBg == Color.Transparent || (rawKeyBg != Color.Unspecified && rawKeyBg.alpha < 0.05f)
         val keyBg = if (isBorderless) {
@@ -424,6 +571,7 @@ internal fun rememberIllustrationColors(
             candidateHighlightFg = candidateHighlightFg,
             mutedFg = mutedFg,
             frameOutline = frameOutline,
+            hasBackgroundImage = hasBackgroundImage,
         )
     }
 }
@@ -434,159 +582,173 @@ private fun MiniKeyboardPreviewContent(
     modifier: Modifier = Modifier,
 ) {
     val colors = rememberIllustrationColors(isNightTheme)
+    val frameShape = RoundedCornerShape(10.dp)
 
     val row1 = remember { listOf("क", "ख", "ग", "घ", "च", "ज", "ट") }
     val row2 = remember { listOf("त", "थ", "द", "न", "प", "म", "र") }
     val row3 = remember { listOf("ल", "व", "स", "ह", "य") }
 
-    Column(
+    Box(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(frameShape)
             .background(colors.windowBg)
-            .border(0.75.dp, colors.frameOutline, RoundedCornerShape(10.dp))
-            .padding(4.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+            .border(0.75.dp, colors.frameOutline, frameShape),
     ) {
-        // Mini Smartbar with auto-commit highlight chip
-        Row(
+        if (colors.hasBackgroundImage) {
+            SnyggBox(
+                elementName = FlorisImeUi.Window.elementName,
+                modifier = Modifier.matchParentSize(),
+                supportsBackgroundImage = true,
+                allowClip = false,
+            ) {}
+        }
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(15.dp)
-                .clip(RoundedCornerShape(5.dp))
-                .background(colors.smartbarBg.copy(alpha = 0.85f))
-                .padding(horizontal = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .fillMaxSize()
+                .padding(4.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            Box(
+            // Mini Smartbar with auto-commit highlight chip
+            Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(colors.candidateHighlightBg)
-                    .padding(horizontal = 4.dp, vertical = 1.dp),
-                contentAlignment = Alignment.Center,
+                    .fillMaxWidth()
+                    .height(15.dp)
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(colors.smartbarBg.copy(alpha = 0.85f))
+                    .padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(colors.candidateHighlightBg)
+                        .padding(horizontal = 4.dp, vertical = 1.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "नमस्ते",
+                        color = colors.candidateHighlightFg,
+                        fontSize = 6.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                }
                 Text(
-                    text = "नमस्ते",
-                    color = colors.candidateHighlightFg,
+                    text = "नेपाल",
+                    color = colors.mutedFg,
                     fontSize = 6.5.sp,
-                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                 )
+                Spacer(modifier = Modifier.weight(1f))
+                Box(
+                    modifier = Modifier
+                        .size(5.dp)
+                        .clip(CircleShape)
+                        .background(colors.accentBg.copy(alpha = 0.85f)),
+                )
             }
-            Text(
-                text = "नेपाल",
-                color = colors.mutedFg,
-                fontSize = 6.5.sp,
-                maxLines = 1,
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            Box(
+
+            // Row 1 keys
+            Row(
                 modifier = Modifier
-                    .size(5.dp)
-                    .clip(CircleShape)
-                    .background(colors.accentBg.copy(alpha = 0.85f)),
-            )
-        }
+                    .fillMaxWidth()
+                    .weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(2.5.dp),
+            ) {
+                for (glyph in row1) {
+                    MiniKeyCap(
+                        label = glyph,
+                        background = colors.keyBg,
+                        foreground = colors.keyFg,
+                        borderColor = if (colors.isBorderless) Color.Transparent else colors.frameOutline.copy(alpha = 0.10f),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
 
-        // Row 1 keys
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(2.5.dp),
-        ) {
-            for (glyph in row1) {
+            // Row 2 keys
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(2.5.dp),
+            ) {
+                for (glyph in row2) {
+                    MiniKeyCap(
+                        label = glyph,
+                        background = colors.keyBg,
+                        foreground = colors.keyFg,
+                        borderColor = if (colors.isBorderless) Color.Transparent else colors.frameOutline.copy(alpha = 0.10f),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+
+            // Row 3 keys (Shift + letters + Backspace)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(2.5.dp),
+            ) {
                 MiniKeyCap(
-                    label = glyph,
-                    background = colors.keyBg,
-                    foreground = colors.keyFg,
-                    borderColor = if (colors.isBorderless) Color.Transparent else colors.frameOutline.copy(alpha = 0.10f),
-                    modifier = Modifier.weight(1f),
+                    label = "⇧",
+                    background = colors.modifierKeyBg,
+                    foreground = colors.mutedFg,
+                    borderColor = Color.Transparent,
+                    modifier = Modifier.weight(1.25f),
+                )
+                for (glyph in row3) {
+                    MiniKeyCap(
+                        label = glyph,
+                        background = colors.keyBg,
+                        foreground = colors.keyFg,
+                        borderColor = if (colors.isBorderless) Color.Transparent else colors.frameOutline.copy(alpha = 0.10f),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                MiniKeyCap(
+                    label = "⌫",
+                    background = colors.modifierKeyBg,
+                    foreground = colors.mutedFg,
+                    borderColor = Color.Transparent,
+                    modifier = Modifier.weight(1.25f),
                 )
             }
-        }
 
-        // Row 2 keys
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(2.5.dp),
-        ) {
-            for (glyph in row2) {
+            // Bottom row (Symbols + Spacebar + Accent Enter key)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(2.5.dp),
+            ) {
                 MiniKeyCap(
-                    label = glyph,
-                    background = colors.keyBg,
-                    foreground = colors.keyFg,
+                    label = "१२३",
+                    background = colors.modifierKeyBg,
+                    foreground = colors.mutedFg,
+                    borderColor = Color.Transparent,
+                    fontSizeSp = 6.5f,
+                    modifier = Modifier.weight(1.5f),
+                )
+                MiniKeyCap(
+                    label = "नेपाली",
+                    background = if (colors.isBorderless) colors.modifierKeyBg else colors.keyBg,
+                    foreground = colors.mutedFg,
                     borderColor = if (colors.isBorderless) Color.Transparent else colors.frameOutline.copy(alpha = 0.10f),
-                    modifier = Modifier.weight(1f),
+                    fontSizeSp = 6.5f,
+                    modifier = Modifier.weight(3.8f),
+                )
+                MiniKeyCap(
+                    label = "↵",
+                    background = colors.enterBg,
+                    foreground = colors.enterFg,
+                    borderColor = Color.Transparent,
+                    fontSizeSp = 8f,
+                    modifier = Modifier.weight(1.6f),
                 )
             }
-        }
-
-        // Row 3 keys (Shift + letters + Backspace)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(2.5.dp),
-        ) {
-            MiniKeyCap(
-                label = "⇧",
-                background = colors.modifierKeyBg,
-                foreground = colors.mutedFg,
-                borderColor = Color.Transparent,
-                modifier = Modifier.weight(1.25f),
-            )
-            for (glyph in row3) {
-                MiniKeyCap(
-                    label = glyph,
-                    background = colors.keyBg,
-                    foreground = colors.keyFg,
-                    borderColor = if (colors.isBorderless) Color.Transparent else colors.frameOutline.copy(alpha = 0.10f),
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            MiniKeyCap(
-                label = "⌫",
-                background = colors.modifierKeyBg,
-                foreground = colors.mutedFg,
-                borderColor = Color.Transparent,
-                modifier = Modifier.weight(1.25f),
-            )
-        }
-
-        // Bottom row (Symbols + Spacebar + Accent Enter key)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(2.5.dp),
-        ) {
-            MiniKeyCap(
-                label = "१२३",
-                background = colors.modifierKeyBg,
-                foreground = colors.mutedFg,
-                borderColor = Color.Transparent,
-                fontSizeSp = 6.5f,
-                modifier = Modifier.weight(1.5f),
-            )
-            MiniKeyCap(
-                label = "नेपाली",
-                background = if (colors.isBorderless) colors.modifierKeyBg else colors.keyBg,
-                foreground = colors.mutedFg,
-                borderColor = if (colors.isBorderless) Color.Transparent else colors.frameOutline.copy(alpha = 0.10f),
-                fontSizeSp = 6.5f,
-                modifier = Modifier.weight(3.8f),
-            )
-            MiniKeyCap(
-                label = "↵",
-                background = colors.enterBg,
-                foreground = colors.enterFg,
-                borderColor = Color.Transparent,
-                fontSizeSp = 8f,
-                modifier = Modifier.weight(1.6f),
-            )
         }
     }
 }

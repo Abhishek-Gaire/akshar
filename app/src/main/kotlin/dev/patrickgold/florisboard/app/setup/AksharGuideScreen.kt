@@ -185,6 +185,7 @@ fun AksharGuideScreen(fromSetup: Boolean = false) = FlorisScreen {
                     AksharKeyboardIllustration(
                         modifier = Modifier.fillMaxWidth(),
                         showUtilitiesPanel = currentStep.showsPanel,
+                        activePanelTarget = currentStep.target,
                         onTargetBounds = { target, rect ->
                             if (target == TourTarget.WHOLE_KEYBOARD && targetBounds[target] != rect) {
                                 if (currentStep.showsPanel) {

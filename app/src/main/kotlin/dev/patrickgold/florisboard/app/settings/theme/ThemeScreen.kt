@@ -86,6 +86,7 @@ import org.florisboard.lib.color.MaterialYouFlags
 import org.florisboard.lib.compose.florisHorizontalScroll
 import org.florisboard.lib.compose.stringRes
 import org.florisboard.lib.snygg.SnyggStylesheet
+import org.florisboard.lib.snygg.value.SnyggAssetResolver
 
 @Composable
 fun ThemeScreen() = FlorisScreen {
@@ -117,7 +118,9 @@ fun ThemeScreen() = FlorisScreen {
 
         val indexedThemeExtensions by extensionManager.themes.collectAsState()
         val indexedConfigs by themeManager.indexedThemeConfigs.collectAsState()
+        val activeThemeInfo by themeManager.activeThemeInfo.collectAsState()
         val stylesheets = rememberThemePreviewStylesheets(indexedThemeExtensions)
+        val assetResolvers = rememberThemePreviewAssetResolvers(indexedThemeExtensions, activeThemeInfo)
 
         val dayEnabled = themeMode != ThemeMode.ALWAYS_NIGHT
         val nightEnabled = themeMode != ThemeMode.ALWAYS_DAY
@@ -172,6 +175,7 @@ fun ThemeScreen() = FlorisScreen {
                     themeLabel = themeManager.getThemeLabel(dayThemeId),
                     config = indexedConfigs.first[dayThemeId],
                     stylesheet = stylesheets[dayThemeId],
+                    assetResolver = assetResolvers[dayThemeId.extensionId],
                     dynamicAccentColor = accentColor,
                     enabled = dayEnabled,
                     onClick = {
@@ -185,6 +189,7 @@ fun ThemeScreen() = FlorisScreen {
                     themeLabel = themeManager.getThemeLabel(nightThemeId),
                     config = indexedConfigs.first[nightThemeId],
                     stylesheet = stylesheets[nightThemeId],
+                    assetResolver = assetResolvers[nightThemeId.extensionId],
                     dynamicAccentColor = accentColor,
                     enabled = nightEnabled,
                     onClick = {
@@ -271,6 +276,7 @@ fun ThemeScreen() = FlorisScreen {
                                     }
                                 },
                                 previewHeight = 86.dp,
+                                assetResolver = assetResolvers[entry.id.extensionId],
                                 modifier = Modifier.width(164.dp),
                             )
                         }
@@ -325,6 +331,7 @@ private fun ActiveThemeSlotCard(
     themeLabel: String,
     config: ThemeExtensionComponent?,
     stylesheet: SnyggStylesheet?,
+    assetResolver: SnyggAssetResolver?,
     dynamicAccentColor: Color,
     enabled: Boolean,
     onClick: () -> Unit,
@@ -383,6 +390,7 @@ private fun ActiveThemeSlotCard(
                 materialYouFlags = config?.materialYouFlags ?: MaterialYouFlags(),
                 dynamicAccentColor = dynamicAccentColor,
                 isNightTheme = config?.isNightTheme ?: false,
+                assetResolver = assetResolver,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(80.dp),

@@ -107,6 +107,15 @@ class AksharTourStepsTest {
     }
 
     @Test
+    fun `resolveSelectedPanelTabIndex selects matching panel target and defaults to date tab`() {
+        assertEquals(0, resolveSelectedPanelTabIndex(null))
+        assertEquals(1, resolveSelectedPanelTabIndex(TourTarget.PANEL_WAKYANSA))
+        assertEquals(2, resolveSelectedPanelTabIndex(TourTarget.PANEL_PREETI))
+        assertEquals(0, resolveSelectedPanelTabIndex(TourTarget.CALENDAR))
+        assertEquals(0, resolveSelectedPanelTabIndex(TourTarget.WHOLE_KEYBOARD))
+    }
+
+    @Test
     fun `AksharTourState tracks index boundaries and signals exit on back from first`() {
         val state = AksharTourState(9)
         assertEquals(0, state.index)
