@@ -18,10 +18,10 @@ A Nepali keyboard succeeds or fails on **Devanagari Unicode correctness, Bakaman
 | CycloneDX SBOM & Compliance Tests | [`tools/sbom`](https://github.com/Rajsitaula/akshar/tree/main/tools/sbom) | 1 | 6 | `python3 -B -m unittest -v tools/sbom/test_sbom.py` |
 | Akshar Corpus CLI Tests | [`tools/corpus`](https://github.com/Rajsitaula/akshar/tree/main/tools/corpus) | 1 | 27 | `python3 -B -m unittest -v tools/corpus/test_corpus.py` |
 | Akshar Benchmark Tests | [`benchmarks/tools`](https://github.com/Rajsitaula/akshar/tree/main/benchmarks/tools) | 2 | 27 | `python3 -B -m unittest discover -v -s benchmarks/tools -p 'test_*.py'` |
-| Website & Akshar Lab Tests | [`website/src`](https://github.com/Rajsitaula/akshar/tree/main/website/src) | 7 | 32 | `cd website && npm test` |
+| Website & Akshar Lab Tests | [`website/src`](https://github.com/Rajsitaula/akshar/tree/main/website/src) | 8 | 36 | `cd website && npm test` |
 | Wiki Automation Tests | [`scripts/wiki`](https://github.com/Rajsitaula/akshar/tree/main/scripts/wiki) | 1 | 28 | `python3 -B -m unittest -v scripts/wiki/test_wiki.py` |
 | Project Automation Tests | [`scripts/project`](https://github.com/Rajsitaula/akshar/tree/main/scripts/project) | 1 | 23 | `python3 -B -m unittest -v scripts/project/test_project_automation.py` |
-| **Total** | - | **51** | **434** | See [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **Total** | - | **52** | **438** | See [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
 <!-- AKSHAR:GENERATED:END id="test-suites" -->
 
 ---

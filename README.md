@@ -19,6 +19,7 @@
 
 <p align="center">
   <a href="#google-play-closed-testing"><strong>Google Play Closed Testing</strong></a> &middot;
+  <a href="#f-droid--obtainium"><strong>F-Droid &amp; Obtainium</strong></a> &middot;
   <a href="https://github.com/Rajsitaula/akshar/releases/tag/v0.7.0-alpha.1"><strong>Download Android Alpha</strong></a> &middot;
   <a href="https://github.com/Rajsitaula/akshar/wiki"><strong>Wiki (EN / नेपाली)</strong></a> &middot;
   <a href="https://github.com/Rajsitaula/akshar/discussions"><strong>Community Discussions</strong></a> &middot;
@@ -74,6 +75,12 @@ https://play.google.com/store/apps/details?id=org.projectakshar.keyboard
 | **Full Edition** | **[Download `akshar-v0.7.0-alpha.1-full-release.apk`](https://github.com/Rajsitaula/akshar/releases/download/v0.7.0-alpha.1/akshar-v0.7.0-alpha.1-full-release.apk)** | Everything in Strict Offline plus optional in-IME Voice Typing (`RECORD_AUDIO`, strictly blocked in password fields). |
 
 - **[Release Notes, SBOMs, Signing Cert &amp; `SHA256SUMS.txt` (`v0.7.0-alpha.1`)](https://github.com/Rajsitaula/akshar/releases/tag/v0.7.0-alpha.1)** &middot; **[Installation Guide](https://github.com/Rajsitaula/akshar/wiki/Installation)** &middot; **[नेपाली इन्स्टलेसन गाइड](https://github.com/Rajsitaula/akshar/wiki/Installation-ne)**
+
+### F-Droid &amp; Obtainium
+
+- **Akshar Official F-Droid Repository (GitHub Pages - Strict Offline Edition):** `https://rajsitaula.github.io/akshar/fdroid/repo` - automated via [`.github/workflows/fdroid-repo.yml`](.github/workflows/fdroid-repo.yml) using a dedicated repository signing key and the same permanently signed `org.projectakshar.keyboard` APKs as GitHub Releases (seamless in-place upgrades with GitHub Releases and Obtainium). Scan the QR code and follow step-by-step setup at **[projectakshar.org/download#fdroid](https://projectakshar.org/download#fdroid)** or read **[docs/FDROID.md](docs/FDROID.md)** (including Alpha/Beta/Stable channels and signing compatibility across Google Play, GitHub, and F-Droid).
+- **Obtainium:** Import [`fastlane/obtainium/preview.json`](fastlane/obtainium/preview.json) *(Alpha/Beta)* or [`fastlane/obtainium/stable.json`](fastlane/obtainium/stable.json) *(Stable v1.0+)* for automatic updates straight from GitHub Releases.
+- **Official F-Droid.org Main Repository:** Compliance-ready pure-FOSS build recipe prepared in [`fdroid/metadata/org.projectakshar.keyboard.yml`](fdroid/metadata/org.projectakshar.keyboard.yml) (builds Strict Offline with verified open-licensed dictionaries only, excluding unknown-license headwords) - **not yet submitted** pending full compliance verification and explicit project-owner approval.
 
 > [!WARNING]
 > **Early Alpha Notice:** Akshar is in active early development and is **not yet production-ready**. Starting with `v0.7.0-alpha.1`, GitHub Releases ship permanently signed `org.projectakshar.keyboard` APKs matching Google Play (see [docs/RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md) - if upgrading from earlier `org.akshar.keyboard.debug` alpha builds, this is a clean one-time install). Bundled Nepali dictionary frequencies remain provisional pending community-verified corpora, and broad physical-device QA is ongoing. Native iOS app development and public SDK stability commitments are deferred while Android daily-driver reliability and offline Nepali accuracy remain our focus.
@@ -171,7 +178,7 @@ Akshar is organized into six complementary pillars in one repository, currently 
 | **User Guides (EN / नेपाली)** | [Akshar Wiki](https://github.com/Rajsitaula/akshar/wiki) &middot; [Getting Started](https://github.com/Rajsitaula/akshar/wiki/Getting-Started) &middot; [FAQ](https://github.com/Rajsitaula/akshar/wiki/FAQ) &middot; [Troubleshooting](https://github.com/Rajsitaula/akshar/wiki/Troubleshooting) |
 | **Architecture &amp; Engine** | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) &middot; [docs/LANGUAGE_ENGINE.md](docs/LANGUAGE_ENGINE.md) &middot; [docs/NEPALI_LAYOUTS.md](docs/NEPALI_LAYOUTS.md) &middot; [Wiki: Testing](https://github.com/Rajsitaula/akshar/wiki/Testing) |
 | **Corpus, Lab &amp; Benchmarks** | [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) &middot; [docs/CORPUS_GOVERNANCE.md](docs/CORPUS_GOVERNANCE.md) &middot; [docs/BENCHMARK_METHODOLOGY.md](docs/BENCHMARK_METHODOLOGY.md) &middot; [benchmarks/](benchmarks/) &middot; [website/](website/) |
-| **Roadmap &amp; Releases** | [ROADMAP.md](ROADMAP.md) &middot; [CHANGELOG.md](CHANGELOG.md) &middot; [docs/RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md) &middot; [Wiki: Development Progress](https://github.com/Rajsitaula/akshar/wiki/Development-Progress) |
+| **Roadmap &amp; Releases** | [ROADMAP.md](ROADMAP.md) &middot; [CHANGELOG.md](CHANGELOG.md) &middot; [docs/RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md) &middot; [docs/FDROID.md](docs/FDROID.md) &middot; [Wiki: Development Progress](https://github.com/Rajsitaula/akshar/wiki/Development-Progress) |
 | **Privacy, Security &amp; Governance** | [PRIVACY.md](PRIVACY.md) &middot; [SECURITY.md](SECURITY.md) &middot; [GOVERNANCE.md](GOVERNANCE.md) &middot; [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) &middot; [CONTRIBUTING.md](CONTRIBUTING.md) |
 | **Licensing &amp; Upstream** | [LICENSE](LICENSE) &middot; [NOTICE](NOTICE) &middot; [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) &middot; [docs/LICENSING.md](docs/LICENSING.md) &middot; [docs/UPSTREAM.md](docs/UPSTREAM.md) |
 

@@ -47,6 +47,8 @@ add_custom_target(
     fl_native_rust_build ALL
     COMMAND ${CARGO_EXECUTABLE} rustc --release --locked --target ${RUST_TARGET} --
         -C linker="${LLVM_TOOLCHAIN}/${ANDROID_TARGET}${CMAKE_ANDROID_API}-clang"
+        --remap-path-prefix=${CMAKE_CURRENT_SOURCE_DIR}=/akshar-native
+        --remap-path-prefix=${USER_HOME}/.cargo=/cargo
     DEPENDS setup_rust_target
     BYPRODUCTS ${FL_NATIVE_RUST_PATH}
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}

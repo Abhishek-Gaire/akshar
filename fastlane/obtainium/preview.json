@@ -1,7 +1,7 @@
 {
-  "id": "dev.patrickgold.florisboard.beta",
-  "url": "https://github.com/florisboard/florisboard",
-  "author": "florisboard",
-  "name": "FlorisBoard Preview",
-  "additionalSettings": "{\"includePrereleases\":true,\"fallbackToOlderReleases\":true,\"apkFilterRegEx\":\"preview\"}"
+  "id": "org.projectakshar.keyboard",
+  "url": "https://github.com/Rajsitaula/akshar",
+  "author": "Rajsitaula",
+  "name": "Akshar Keyboard (Strict Offline - Alpha/Beta)",
+  "additionalSettings": "{\"includePrereleases\":true,\"fallbackToOlderReleases\":true,\"apkFilterRegEx\":\"akshar-.*-offline-release\\\\.apk\"}"
 }

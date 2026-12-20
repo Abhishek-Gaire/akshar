@@ -1,0 +1,6 @@
+[Alpha] v0.7.0-alpha.1
+- Adopted official package ID org.projectakshar.keyboard matching Google Play Strict Offline Edition
+- Redesigned Bikram Sambat (Miti) date and Nepali Snippets (Wakyansa) panels
+- Added live visual Theme Preview cards, Post-Setup Quick Guide, subtle Spacebar watermark, and distinct Preeti badge
+- Fixed long-press Enter (Shift+Enter) double-firing and improved offline Nepali contextual ranking
+- Preserved in-app Third-Party Licenses and reproducible CycloneDX 1.5 SBOMs

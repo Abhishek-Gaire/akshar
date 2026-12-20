@@ -20,6 +20,30 @@ export interface PlayClosedTestingConfig {
 	storeUrl: string;
 }
 
+export interface FdroidDistributionConfig {
+	repoUrl: string;
+	repoWebUrl: string;
+	fdroidAppUri: string;
+	repoFingerprint: string | null;
+	packageId: string;
+	edition: 'offline';
+	officialFdroidStatus: 'compliance-ready-pending-submission';
+	recipePath: string;
+	docsPath: string;
+}
+
+export interface ReleaseChannelInfo {
+	id: 'alpha' | 'beta' | 'stable';
+	labelEn: string;
+	labelNe: string;
+	statusEn: string;
+	statusNe: string;
+	active: boolean;
+	tagPattern: string;
+	summaryEn: string;
+	summaryNe: string;
+}
+
 export const CURRENT_RELEASE_TAG = 'v0.7.0-alpha.1';
 
 export const PLAY_CLOSED_TESTING: PlayClosedTestingConfig = {
@@ -30,6 +54,62 @@ export const PLAY_CLOSED_TESTING: PlayClosedTestingConfig = {
 	optInUrl: 'https://play.google.com/apps/testing/org.projectakshar.keyboard',
 	storeUrl: 'https://play.google.com/store/apps/details?id=org.projectakshar.keyboard'
 };
+
+export const FDROID_DISTRIBUTION: FdroidDistributionConfig = {
+	repoUrl: 'https://rajsitaula.github.io/akshar/fdroid/repo',
+	repoWebUrl: 'https://rajsitaula.github.io/akshar/fdroid/',
+	fdroidAppUri: 'fdroidrepos://rajsitaula.github.io/akshar/fdroid/repo',
+	repoFingerprint: null,
+	packageId: 'org.projectakshar.keyboard',
+	edition: 'offline',
+	officialFdroidStatus: 'compliance-ready-pending-submission',
+	recipePath: 'fdroid/metadata/org.projectakshar.keyboard.yml',
+	docsPath: 'docs/FDROID.md'
+};
+
+export const RELEASE_CHANNELS: readonly ReleaseChannelInfo[] = [
+	{
+		id: 'alpha',
+		labelEn: 'Alpha Channel',
+		labelNe: 'अल्फा च्यानल (Alpha)',
+		statusEn: `Active · ${CURRENT_RELEASE_TAG}`,
+		statusNe: `सक्रिय · ${CURRENT_RELEASE_TAG}`,
+		active: true,
+		tagPattern: 'v0.x.y-alpha.N',
+		summaryEn: 'Early community testing builds for Google Play Closed Testing, GitHub Releases, and Akshar F-Droid repo.',
+		summaryNe: 'गुगल प्ले क्लोज्ड टेस्टिङ, GitHub Releases र अक्षर F-Droid रिपोजिटरीका लागि प्रारम्भिक परीक्षण संस्करण।'
+	},
+	{
+		id: 'beta',
+		labelEn: 'Beta Channel',
+		labelNe: 'बेटा च्यानल (Beta)',
+		statusEn: 'Upcoming',
+		statusNe: 'आगामी',
+		active: false,
+		tagPattern: 'v0.x.y-beta.N',
+		summaryEn: 'Stabilizing release candidates after broader physical-device QA and verified Nepali corpus expansion.',
+		summaryNe: 'विस्तृत भौतिक उपकरण परीक्षण र प्रमाणित नेपाली शब्दकोश विस्तारपछिको स्थिर परीक्षण संस्करण।'
+	},
+	{
+		id: 'stable',
+		labelEn: 'Stable Channel',
+		labelNe: 'स्थिर च्यानल (Stable)',
+		statusEn: 'Upcoming (v1.0)',
+		statusNe: 'आगामी (v1.0)',
+		active: false,
+		tagPattern: 'v1.x.y',
+		summaryEn: 'Production-ready daily-driver releases for all users across Google Play, F-Droid, and GitHub Releases.',
+		summaryNe: 'गुगल प्ले, F-Droid र GitHub Releases मा दैनिक प्रयोगका लागि उत्पादन-तयार संस्करण।'
+	}
+];
+
+export function getFdroidQrPayload(config: FdroidDistributionConfig = FDROID_DISTRIBUTION): string {
+	const fp = config.repoFingerprint?.replace(/:/g, '').trim();
+	if (fp) {
+		return `${config.fdroidAppUri}?fingerprint=${fp.toUpperCase()}`;
+	}
+	return config.fdroidAppUri;
+}
 
 export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 	{

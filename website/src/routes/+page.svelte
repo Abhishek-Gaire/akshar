@@ -134,6 +134,9 @@
 				>
 					{t.home.ctaDownload} ↓
 				</a>
+				<a href="/download#fdroid" class="btn btn-ghost">
+					{pickText(prefs.locale, 'F-Droid & QR', 'F-Droid र QR')}
+				</a>
 				<a href="/playground" class="btn btn-ghost">{t.home.ctaPlayground}</a>
 			</div>
 

@@ -5,11 +5,16 @@
 	import {
 		CURRENT_RELEASE_TAG,
 		DOWNLOAD_EDITIONS,
+		FDROID_DISTRIBUTION,
 		PLAY_CLOSED_TESTING,
+		RELEASE_CHANNELS,
 		buildSha256VerifyCommands,
+		getFdroidQrPayload,
+		githubBlobUrl,
 		releaseDownloadUrl,
 		releasePageUrl
 	} from '$lib/releases';
+	import { encodeQrCode, renderQrSvgPath } from '$lib/qr';
 	import { HERO_COLLAGE_GRAPHIC } from '$lib/screenshots';
 
 	interface Props {
@@ -20,8 +25,21 @@
 	const prefs = usePreferences();
 	let copiedId = $state<string | null>(null);
 	let copiedVerifyCmd = $state(false);
+	let copiedFdroidUrl = $state(false);
 
 	const shaVerifySnippet = $derived(buildSha256VerifyCommands(DOWNLOAD_EDITIONS));
+	const fdroidQrPayload = getFdroidQrPayload(FDROID_DISTRIBUTION);
+	const fdroidQrSvg = renderQrSvgPath(encodeQrCode(fdroidQrPayload), 4);
+
+	async function copyFdroidRepoUrl() {
+		if (typeof navigator !== 'undefined' && navigator.clipboard) {
+			await navigator.clipboard.writeText(FDROID_DISTRIBUTION.repoUrl);
+			copiedFdroidUrl = true;
+			setTimeout(() => {
+				copiedFdroidUrl = false;
+			}, 2000);
+		}
+	}
 
 	async function copySha(id: string, sha: string) {
 		if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -224,6 +242,239 @@
 		</div>
 	</article>
 
+	<article id="fdroid" class="card stack-md fdroid-card">
+		<div class="row-wrap" style="justify-content: space-between;">
+			<div class="row-wrap">
+				<span class="badge badge-forest">
+					{pickText(
+						prefs.locale,
+						'Akshar Official F-Droid Repo · GitHub Pages',
+						'अक्षर आधिकारिक F-Droid रिपोजिटरी · GitHub Pages'
+					)}
+				</span>
+				<span class="badge">
+					{pickText(
+						prefs.locale,
+						'Strict Offline · Zero Ads · Same Key as GitHub APKs',
+						'पूर्ण अफलाइन · शून्य विज्ञापन · GitHub APK सँग एउटै हस्ताक्षर'
+					)}
+				</span>
+			</div>
+			<span class="badge badge-amber">{CURRENT_RELEASE_TAG}</span>
+		</div>
+
+		<div class="fdroid-grid">
+			<div class="stack-md">
+				<div class="stack-sm">
+					<h2 style="margin: 0;">
+						{pickText(
+							prefs.locale,
+							'Install via F-Droid (Self-Hosted Repo & Official Readiness)',
+							'F-Droid बाट अक्षर इन्स्टल गर्नुहोस्'
+						)}
+					</h2>
+					<p style="margin: 0; color: var(--text-muted);">
+						{pickText(
+							prefs.locale,
+							'Add Akshar\'s official self-hosted F-Droid repository on GitHub Pages to receive signed Strict Offline Edition updates directly inside the F-Droid app without any Google account. Our pure-FOSS build recipe for the main F-Droid.org repository is also prepared and awaiting compliance review and owner approval.',
+							'कुनै गुगल खाता बिना F-Droid एपबाट सिधै हस्ताक्षरित पूर्ण अफलाइन संस्करणका अपडेटहरू पाउन अक्षरको आधिकारिक F-Droid रिपोजिटरी थप्नुहोस्। मुख्य F-Droid.org का लागि शुद्ध FOSS बिल्ड रेसिपी पनि तयार भइसकेको छ।'
+						)}
+					</p>
+				</div>
+
+				<div class="stack-sm">
+					<div class="row-wrap" style="justify-content: space-between;">
+						<strong style="font-size: 0.85rem;">
+							{pickText(prefs.locale, 'Repository URL', 'रिपोजिटरी URL')}
+						</strong>
+						<button type="button" class="btn btn-sm btn-ghost" onclick={copyFdroidRepoUrl}>
+							{copiedFdroidUrl ? 'Copied ✓' : 'Copy Repo URL'}
+						</button>
+					</div>
+					<div class="sha-box">{FDROID_DISTRIBUTION.repoUrl}</div>
+					{#if FDROID_DISTRIBUTION.repoFingerprint}
+						<div class="sha-box" style="font-size: 0.78rem;">
+							SHA-256 Fingerprint: {FDROID_DISTRIBUTION.repoFingerprint}
+						</div>
+					{:else}
+						<p class="form-hint" style="margin: 0;">
+							{pickText(
+								prefs.locale,
+								'One-time owner activation pending: once the GitHub Pages workflow publishes the first signed repo index, the permanent repository SHA-256 fingerprint is published at /fdroid/repo/fingerprint.txt and pinned into this QR code.',
+								'एकपटक सक्रियता बाँकी: GitHub Pages बाट पहिलो हस्ताक्षरित रिपोजिटरी प्रकाशित भएपछि स्थायी SHA-256 फिंगरप्रिन्ट /fdroid/repo/fingerprint.txt र यो QR कोडमा थपिनेछ।'
+							)}
+						</p>
+					{/if}
+				</div>
+
+				<ol class="clean-list">
+					<li>
+						{pickText(
+							prefs.locale,
+							'Install the F-Droid app on Android (f-droid.org).',
+							'आफ्नो एन्ड्रोइड फोनमा F-Droid एप (f-droid.org) इन्स्टल गर्नुहोस्।'
+						)}
+					</li>
+					<li>
+						{pickText(
+							prefs.locale,
+							'Open F-Droid -> Settings -> Repositories -> "+" and scan the QR code or paste the Repository URL above.',
+							'F-Droid खोल्नुहोस् -> Settings -> Repositories -> "+" मा थिचेर QR कोड स्क्यान गर्नुहोस् वा माथिको URL पेस्ट गर्नुहोस्।'
+						)}
+					</li>
+					<li>
+						{pickText(
+							prefs.locale,
+							'Verify the repository SHA-256 fingerprint against fingerprint.txt and tap Add Repository.',
+							'fingerprint.txt सँग SHA-256 फिंगरप्रिन्ट रुजु गरी Add Repository मा ट्याप गर्नुहोस्।'
+						)}
+					</li>
+					<li>
+						{pickText(
+							prefs.locale,
+							'Search for "Akshar" and install the Strict Offline Edition (org.projectakshar.keyboard).',
+							'"Akshar" खोज्नुहोस् र पूर्ण अफलाइन संस्करण (org.projectakshar.keyboard) इन्स्टल गर्नुहोस्।'
+						)}
+					</li>
+				</ol>
+
+				<div class="row-wrap">
+					<a href={fdroidQrPayload} class="btn btn-primary">
+						{pickText(prefs.locale, 'Open in F-Droid App ↗', 'F-Droid एपमा खोल्नुहोस् ↗')}
+					</a>
+					<a
+						href={githubBlobUrl(data.siteConfig.githubRepoUrl, FDROID_DISTRIBUTION.docsPath)}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="btn btn-secondary"
+					>
+						{pickText(prefs.locale, 'F-Droid & Signing Docs ↗', 'F-Droid र हस्ताक्षर विवरण ↗')}
+					</a>
+					<a
+						href={githubBlobUrl(data.siteConfig.githubRepoUrl, FDROID_DISTRIBUTION.recipePath)}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="btn btn-ghost"
+					>
+						{pickText(prefs.locale, 'Official fdroiddata Recipe ↗', 'आधिकारिक fdroiddata रेसिपी ↗')}
+					</a>
+				</div>
+			</div>
+
+			<div class="qr-panel">
+				<div class="qr-frame" role="img" aria-label={`Scannable QR code for ${fdroidQrPayload}`}>
+					<svg
+						viewBox={fdroidQrSvg.viewBox}
+						xmlns="http://www.w3.org/2000/svg"
+						shape-rendering="crispEdges"
+						class="qr-svg"
+					>
+						<rect width="100%" height="100%" fill="#ffffff" />
+						<path d={fdroidQrSvg.pathData} fill="#0f172a" />
+					</svg>
+				</div>
+				<span class="qr-caption">
+					{pickText(
+						prefs.locale,
+						'Scan inside F-Droid -> Repositories -> +',
+						'F-Droid -> Repositories -> + बाट स्क्यान गर्नुहोस्'
+					)}
+				</span>
+				<code class="qr-uri">{fdroidQrPayload}</code>
+			</div>
+		</div>
+
+		<div class="callout callout-amber" style="margin: 0;">
+			<strong>
+				{pickText(
+					prefs.locale,
+					'Official F-Droid.org Main Repository Status:',
+					'आधिकारिक F-Droid.org मुख्य रिपोजिटरी स्थिति:'
+				)}
+			</strong>
+			{pickText(
+				prefs.locale,
+				' Compliance-ready draft (pure-FOSS dictionary mode without unknown-license headwords, dependenciesInfo disabled, Akshar Fastlane metadata verified). Not yet submitted to gitlab.com/fdroid/fdroiddata - awaiting compliance verification and explicit owner approval.',
+				' अनुपालन-तयार मस्यौदा (अज्ञात इजाजतपत्र भएका शब्दरहित शुद्ध FOSS शब्दकोश मोड र Akshar Fastlane मेटाडेटा प्रमाणित)। मालिकको स्वीकृतिपछि मात्र F-Droid.org मा पेश गरिनेछ।'
+			)}
+		</div>
+	</article>
+
+	<div class="card stack-md">
+		<div class="stack-sm">
+			<h3 style="margin: 0;">
+				{pickText(
+					prefs.locale,
+					'Release Channels (Alpha, Beta & Stable) & Signing Compatibility',
+					'रिलिज च्यानलहरू (Alpha, Beta, Stable) र हस्ताक्षर अनुकूलता'
+				)}
+			</h3>
+			<p style="margin: 0; color: var(--text-muted); font-size: 0.93rem;">
+				{pickText(
+					prefs.locale,
+					'All channels share package ID org.projectakshar.keyboard. Android requires matching signing certificates for in-place upgrades.',
+					'सबै च्यानलले org.projectakshar.keyboard प्याकेज ID प्रयोग गर्छन्। सिधै अपडेट हुन हस्ताक्षर प्रमाणपत्र मिल्नुपर्छ।'
+				)}
+			</p>
+		</div>
+
+		<div class="grid-3">
+			{#each RELEASE_CHANNELS as channel (channel.id)}
+				<div class="channel-box">
+					<div class="row-wrap" style="justify-content: space-between;">
+						<strong>{pickText(prefs.locale, channel.labelEn, channel.labelNe)}</strong>
+						<span class={`badge ${channel.active ? 'badge-amber' : ''}`}>
+							{pickText(prefs.locale, channel.statusEn, channel.statusNe)}
+						</span>
+					</div>
+					<code style="font-size: 0.78rem;">{channel.tagPattern}</code>
+					<p style="margin: 0; font-size: 0.88rem; color: var(--text-muted);">
+						{pickText(prefs.locale, channel.summaryEn, channel.summaryNe)}
+					</p>
+				</div>
+			{/each}
+		</div>
+
+		<div class="table-scroll">
+			<table class="compat-table">
+				<thead>
+					<tr>
+						<th>{pickText(prefs.locale, 'Channel', 'च्यानल')}</th>
+						<th>{pickText(prefs.locale, 'Edition', 'संस्करण')}</th>
+						<th>{pickText(prefs.locale, 'APK Signer', 'APK हस्ताक्षर')}</th>
+						<th>{pickText(prefs.locale, 'In-Place Upgrades With', 'सिधा अपडेट मिल्ने')}</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td><strong>GitHub Releases</strong></td>
+						<td>Strict Offline &amp; Full</td>
+						<td>Akshar Release Key (<code>98:98:BF:...</code>)</td>
+						<td>Akshar F-Droid Repo &amp; Obtainium</td>
+					</tr>
+					<tr>
+						<td><strong>Akshar F-Droid Repo</strong></td>
+						<td>Strict Offline only</td>
+						<td>Akshar Release Key (<code>98:98:BF:...</code>)</td>
+						<td>GitHub Releases &amp; Obtainium</td>
+					</tr>
+					<tr>
+						<td><strong>Google Play Closed Testing</strong></td>
+						<td>Strict Offline only</td>
+						<td>Google Play App Signing</td>
+						<td>Google Play only *(back up, uninstall, reinstall to switch)*</td>
+					</tr>
+					<tr>
+						<td><strong>Official F-Droid.org</strong> *(planned)*</td>
+						<td>Strict Offline (Pure-FOSS dict)</td>
+						<td>F-Droid Key *(or Akshar key if Reproducible Builds matches)*</td>
+						<td>Official F-Droid.org only</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+
 	<div class="grid-2">
 		{#each DOWNLOAD_EDITIONS as artifact (artifact.id)}
 			{@const url = releaseDownloadUrl(data.siteConfig.githubRepoUrl, artifact.filename)}
@@ -341,6 +592,239 @@
 		</p>
 	</div>
 
+	<article id="fdroid" class="card stack-md fdroid-card">
+		<div class="row-wrap" style="justify-content: space-between;">
+			<div class="row-wrap">
+				<span class="badge badge-forest">
+					{pickText(
+						prefs.locale,
+						'Akshar Official F-Droid Repo · GitHub Pages',
+						'अक्षर आधिकारिक F-Droid रिपोजिटरी · GitHub Pages'
+					)}
+				</span>
+				<span class="badge">
+					{pickText(
+						prefs.locale,
+						'Strict Offline · Zero Ads · Same Key as GitHub APKs',
+						'पूर्ण अफलाइन · शून्य विज्ञापन · GitHub APK सँग एउटै हस्ताक्षर'
+					)}
+				</span>
+			</div>
+			<span class="badge badge-amber">{CURRENT_RELEASE_TAG}</span>
+		</div>
+
+		<div class="fdroid-grid">
+			<div class="stack-md">
+				<div class="stack-sm">
+					<h2 style="margin: 0;">
+						{pickText(
+							prefs.locale,
+							'Install via F-Droid (Self-Hosted Repo & Official Readiness)',
+							'F-Droid बाट अक्षर इन्स्टल गर्नुहोस्'
+						)}
+					</h2>
+					<p style="margin: 0; color: var(--text-muted);">
+						{pickText(
+							prefs.locale,
+							'Add Akshar\'s official self-hosted F-Droid repository on GitHub Pages to receive signed Strict Offline Edition updates directly inside the F-Droid app without any Google account. Our pure-FOSS build recipe for the main F-Droid.org repository is also prepared and awaiting compliance review and owner approval.',
+							'कुनै गुगल खाता बिना F-Droid एपबाट सिधै हस्ताक्षरित पूर्ण अफलाइन संस्करणका अपडेटहरू पाउन अक्षरको आधिकारिक F-Droid रिपोजिटरी थप्नुहोस्। मुख्य F-Droid.org का लागि शुद्ध FOSS बिल्ड रेसिपी पनि तयार भइसकेको छ।'
+						)}
+					</p>
+				</div>
+
+				<div class="stack-sm">
+					<div class="row-wrap" style="justify-content: space-between;">
+						<strong style="font-size: 0.85rem;">
+							{pickText(prefs.locale, 'Repository URL', 'रिपोजिटरी URL')}
+						</strong>
+						<button type="button" class="btn btn-sm btn-ghost" onclick={copyFdroidRepoUrl}>
+							{copiedFdroidUrl ? 'Copied ✓' : 'Copy Repo URL'}
+						</button>
+					</div>
+					<div class="sha-box">{FDROID_DISTRIBUTION.repoUrl}</div>
+					{#if FDROID_DISTRIBUTION.repoFingerprint}
+						<div class="sha-box" style="font-size: 0.78rem;">
+							SHA-256 Fingerprint: {FDROID_DISTRIBUTION.repoFingerprint}
+						</div>
+					{:else}
+						<p class="form-hint" style="margin: 0;">
+							{pickText(
+								prefs.locale,
+								'One-time owner activation pending: once the GitHub Pages workflow publishes the first signed repo index, the permanent repository SHA-256 fingerprint is published at /fdroid/repo/fingerprint.txt and pinned into this QR code.',
+								'एकपटक सक्रियता बाँकी: GitHub Pages बाट पहिलो हस्ताक्षरित रिपोजिटरी प्रकाशित भएपछि स्थायी SHA-256 फिंगरप्रिन्ट /fdroid/repo/fingerprint.txt र यो QR कोडमा थपिनेछ।'
+							)}
+						</p>
+					{/if}
+				</div>
+
+				<ol class="clean-list">
+					<li>
+						{pickText(
+							prefs.locale,
+							'Install the F-Droid app on Android (f-droid.org).',
+							'आफ्नो एन्ड्रोइड फोनमा F-Droid एप (f-droid.org) इन्स्टल गर्नुहोस्।'
+						)}
+					</li>
+					<li>
+						{pickText(
+							prefs.locale,
+							'Open F-Droid -> Settings -> Repositories -> "+" and scan the QR code or paste the Repository URL above.',
+							'F-Droid खोल्नुहोस् -> Settings -> Repositories -> "+" मा थिचेर QR कोड स्क्यान गर्नुहोस् वा माथिको URL पेस्ट गर्नुहोस्।'
+						)}
+					</li>
+					<li>
+						{pickText(
+							prefs.locale,
+							'Verify the repository SHA-256 fingerprint against fingerprint.txt and tap Add Repository.',
+							'fingerprint.txt सँग SHA-256 फिंगरप्रिन्ट रुजु गरी Add Repository मा ट्याप गर्नुहोस्।'
+						)}
+					</li>
+					<li>
+						{pickText(
+							prefs.locale,
+							'Search for "Akshar" and install the Strict Offline Edition (org.projectakshar.keyboard).',
+							'"Akshar" खोज्नुहोस् र पूर्ण अफलाइन संस्करण (org.projectakshar.keyboard) इन्स्टल गर्नुहोस्।'
+						)}
+					</li>
+				</ol>
+
+				<div class="row-wrap">
+					<a href={fdroidQrPayload} class="btn btn-primary">
+						{pickText(prefs.locale, 'Open in F-Droid App ↗', 'F-Droid एपमा खोल्नुहोस् ↗')}
+					</a>
+					<a
+						href={githubBlobUrl(data.siteConfig.githubRepoUrl, FDROID_DISTRIBUTION.docsPath)}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="btn btn-secondary"
+					>
+						{pickText(prefs.locale, 'F-Droid & Signing Docs ↗', 'F-Droid र हस्ताक्षर विवरण ↗')}
+					</a>
+					<a
+						href={githubBlobUrl(data.siteConfig.githubRepoUrl, FDROID_DISTRIBUTION.recipePath)}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="btn btn-ghost"
+					>
+						{pickText(prefs.locale, 'Official fdroiddata Recipe ↗', 'आधिकारिक fdroiddata रेसिपी ↗')}
+					</a>
+				</div>
+			</div>
+
+			<div class="qr-panel">
+				<div class="qr-frame" role="img" aria-label={`Scannable QR code for ${fdroidQrPayload}`}>
+					<svg
+						viewBox={fdroidQrSvg.viewBox}
+						xmlns="http://www.w3.org/2000/svg"
+						shape-rendering="crispEdges"
+						class="qr-svg"
+					>
+						<rect width="100%" height="100%" fill="#ffffff" />
+						<path d={fdroidQrSvg.pathData} fill="#0f172a" />
+					</svg>
+				</div>
+				<span class="qr-caption">
+					{pickText(
+						prefs.locale,
+						'Scan inside F-Droid -> Repositories -> +',
+						'F-Droid -> Repositories -> + बाट स्क्यान गर्नुहोस्'
+					)}
+				</span>
+				<code class="qr-uri">{fdroidQrPayload}</code>
+			</div>
+		</div>
+
+		<div class="callout callout-amber" style="margin: 0;">
+			<strong>
+				{pickText(
+					prefs.locale,
+					'Official F-Droid.org Main Repository Status:',
+					'आधिकारिक F-Droid.org मुख्य रिपोजिटरी स्थिति:'
+				)}
+			</strong>
+			{pickText(
+				prefs.locale,
+				' Compliance-ready draft (pure-FOSS dictionary mode without unknown-license headwords, dependenciesInfo disabled, Akshar Fastlane metadata verified). Not yet submitted to gitlab.com/fdroid/fdroiddata - awaiting compliance verification and explicit owner approval.',
+				' अनुपालन-तयार मस्यौदा (अज्ञात इजाजतपत्र भएका शब्दरहित शुद्ध FOSS शब्दकोश मोड र Akshar Fastlane मेटाडेटा प्रमाणित)। मालिकको स्वीकृतिपछि मात्र F-Droid.org मा पेश गरिनेछ।'
+			)}
+		</div>
+	</article>
+
+	<div class="card stack-md">
+		<div class="stack-sm">
+			<h3 style="margin: 0;">
+				{pickText(
+					prefs.locale,
+					'Release Channels (Alpha, Beta & Stable) & Signing Compatibility',
+					'रिलिज च्यानलहरू (Alpha, Beta, Stable) र हस्ताक्षर अनुकूलता'
+				)}
+			</h3>
+			<p style="margin: 0; color: var(--text-muted); font-size: 0.93rem;">
+				{pickText(
+					prefs.locale,
+					'All channels share package ID org.projectakshar.keyboard. Android requires matching signing certificates for in-place upgrades.',
+					'सबै च्यानलले org.projectakshar.keyboard प्याकेज ID प्रयोग गर्छन्। सिधै अपडेट हुन हस्ताक्षर प्रमाणपत्र मिल्नुपर्छ।'
+				)}
+			</p>
+		</div>
+
+		<div class="grid-3">
+			{#each RELEASE_CHANNELS as channel (channel.id)}
+				<div class="channel-box">
+					<div class="row-wrap" style="justify-content: space-between;">
+						<strong>{pickText(prefs.locale, channel.labelEn, channel.labelNe)}</strong>
+						<span class={`badge ${channel.active ? 'badge-amber' : ''}`}>
+							{pickText(prefs.locale, channel.statusEn, channel.statusNe)}
+						</span>
+					</div>
+					<code style="font-size: 0.78rem;">{channel.tagPattern}</code>
+					<p style="margin: 0; font-size: 0.88rem; color: var(--text-muted);">
+						{pickText(prefs.locale, channel.summaryEn, channel.summaryNe)}
+					</p>
+				</div>
+			{/each}
+		</div>
+
+		<div class="table-scroll">
+			<table class="compat-table">
+				<thead>
+					<tr>
+						<th>{pickText(prefs.locale, 'Channel', 'च्यानल')}</th>
+						<th>{pickText(prefs.locale, 'Edition', 'संस्करण')}</th>
+						<th>{pickText(prefs.locale, 'APK Signer', 'APK हस्ताक्षर')}</th>
+						<th>{pickText(prefs.locale, 'In-Place Upgrades With', 'सिधा अपडेट मिल्ने')}</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td><strong>GitHub Releases</strong></td>
+						<td>Strict Offline &amp; Full</td>
+						<td>Akshar Release Key (<code>98:98:BF:...</code>)</td>
+						<td>Akshar F-Droid Repo &amp; Obtainium</td>
+					</tr>
+					<tr>
+						<td><strong>Akshar F-Droid Repo</strong></td>
+						<td>Strict Offline only</td>
+						<td>Akshar Release Key (<code>98:98:BF:...</code>)</td>
+						<td>GitHub Releases &amp; Obtainium</td>
+					</tr>
+					<tr>
+						<td><strong>Google Play Closed Testing</strong></td>
+						<td>Strict Offline only</td>
+						<td>Google Play App Signing</td>
+						<td>Google Play only *(back up, uninstall, reinstall to switch)*</td>
+					</tr>
+					<tr>
+						<td><strong>Official F-Droid.org</strong> *(planned)*</td>
+						<td>Strict Offline (Pure-FOSS dict)</td>
+						<td>F-Droid Key *(or Akshar key if Reproducible Builds matches)*</td>
+						<td>Official F-Droid.org only</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+
 	<div class="grid-2">
 		<div class="card stack-sm">
 			<span class="badge">iOS Status (Deferred - 0% Active Focus)</span>
@@ -433,5 +917,101 @@
 	.step-note {
 		font-size: 0.83rem;
 		color: var(--text-muted);
+	}
+
+	.fdroid-card {
+		border-color: color-mix(in srgb, var(--accent-forest, #1f6f50) 30%, var(--border));
+	}
+
+	.fdroid-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.6fr) minmax(220px, 260px);
+		gap: 1.25rem;
+		align-items: start;
+	}
+
+	@media (max-width: 780px) {
+		.fdroid-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.qr-panel {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.55rem;
+		padding: 0.9rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--border);
+		background: var(--surface-subtle, var(--surface));
+		text-align: center;
+	}
+
+	.qr-frame {
+		background: #ffffff;
+		padding: 8px;
+		border-radius: 10px;
+		border: 1px solid #cbd5e1;
+		width: 210px;
+		height: 210px;
+	}
+
+	.qr-svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	.qr-caption {
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--text-muted);
+	}
+
+	.qr-uri {
+		font-size: 0.72rem;
+		word-break: break-all;
+		color: var(--text-muted);
+	}
+
+	.grid-3 {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.85rem;
+	}
+
+	@media (max-width: 780px) {
+		.grid-3 {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.channel-box {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+		padding: 0.85rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--border);
+		background: var(--surface-subtle, var(--surface));
+	}
+
+	.table-scroll {
+		overflow-x: auto;
+	}
+
+	.compat-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.87rem;
+	}
+
+	.compat-table th,
+	.compat-table td {
+		text-align: left;
+		padding: 0.55rem 0.65rem;
+		border-bottom: 1px solid var(--border);
+		vertical-align: top;
 	}
 </style>
