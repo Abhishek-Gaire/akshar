@@ -1196,6 +1196,12 @@
     <string name="akshar__translate__tap_notice">ट्याप गरेपछि मात्र अनुवाद - किस्ट्रोक कहिल्यै स्वतः पठाइँदैन।</string>
 
     <!-- Akshar keyboard height, layout controls & settings discoverability -->
+    <string name="akshar__home__status_ready">तयार छ</string>
+    <string name="akshar__home__take_tour">द्रुत गाइड हेर्नुहोस्</string>
+    <string name="akshar__home__section_typing">टाइपिङ</string>
+    <string name="akshar__home__section_look">रूप र शैली</string>
+    <string name="akshar__home__section_extras">थप सुविधा</string>
+    <string name="akshar__home__section_app">एप</string>
     <string name="akshar__home__localization__summary">नेपाली (बकमान, रोमनाइज्ड, युनिकोड ध्वन्यात्मक, वर्णमाला, प्रीति), अङ्ग्रेजी र लेआउट परिवर्तन</string>
     <string name="akshar__home__theme__summary">दिन र रातका थिम, अक्षर शैली, Material You र कुञ्जी किनारा</string>
     <string name="akshar__home__keyboard__summary">किबोर्ड उचाइ, चौडाइ, एक-हाते मोड, अङ्क पङ्क्ति, फन्ट आकार, ध्वनि र कम्पन</string>

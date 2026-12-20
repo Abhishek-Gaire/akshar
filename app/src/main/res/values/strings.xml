@@ -1214,6 +1214,12 @@
     <string name="akshar__translate__tap_notice">Manual tap-to-translate only - keystrokes are never auto-transmitted.</string>
 
     <!-- Akshar keyboard height, layout controls & settings discoverability -->
+    <string name="akshar__home__status_ready">Ready</string>
+    <string name="akshar__home__take_tour">Take the tour</string>
+    <string name="akshar__home__section_typing">Typing</string>
+    <string name="akshar__home__section_look">Look</string>
+    <string name="akshar__home__section_extras">Extras</string>
+    <string name="akshar__home__section_app">App</string>
     <string name="akshar__home__localization__summary">Nepali (Bakaman, Romanized, Unicode Phonetic, Alphabet, Preeti), English &amp; layout switching</string>
     <string name="akshar__home__theme__summary">Day &amp; night themes, Akshar styles, Material You &amp; key borders</string>
     <string name="akshar__home__keyboard__summary">Keyboard height, width, one-handed mode, number row, font size, sound &amp; vibration</string>
