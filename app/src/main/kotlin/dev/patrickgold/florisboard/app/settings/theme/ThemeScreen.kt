@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,24 +17,57 @@
 
 package dev.patrickgold.florisboard.app.settings.theme
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Brightness2
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.WbTwilight
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
 import dev.patrickgold.florisboard.app.enumDisplayEntriesOf
 import dev.patrickgold.florisboard.app.ext.AddonManagementReferenceBox
 import dev.patrickgold.florisboard.app.ext.ExtensionListScreenType
+import dev.patrickgold.florisboard.extensionManager
+import dev.patrickgold.florisboard.ime.theme.FlorisImeThemeBaseStyle
+import dev.patrickgold.florisboard.ime.theme.ThemeExtensionComponent
 import dev.patrickgold.florisboard.ime.theme.ThemeManager
 import dev.patrickgold.florisboard.ime.theme.ThemeMode
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
@@ -43,10 +77,13 @@ import dev.patrickgold.jetpref.datastore.model.collectAsState
 import dev.patrickgold.jetpref.datastore.ui.ColorPickerPreference
 import dev.patrickgold.jetpref.datastore.ui.ListPreference
 import dev.patrickgold.jetpref.datastore.ui.LocalTimePickerPreference
-import dev.patrickgold.jetpref.datastore.ui.Preference
 import dev.patrickgold.jetpref.datastore.ui.isMaterialYou
+import kotlinx.coroutines.launch
 import org.florisboard.lib.color.ColorMappings
+import org.florisboard.lib.color.MaterialYouFlags
+import org.florisboard.lib.compose.florisHorizontalScroll
 import org.florisboard.lib.compose.stringRes
+import org.florisboard.lib.snygg.SnyggStylesheet
 
 @Composable
 fun ThemeScreen() = FlorisScreen {
@@ -56,6 +93,8 @@ fun ThemeScreen() = FlorisScreen {
     val context = LocalContext.current
     val navController = LocalNavController.current
     val themeManager by context.themeManager()
+    val extensionManager by context.extensionManager()
+    val scope = rememberCoroutineScope()
 
     @Composable
     fun ThemeManager.getThemeLabel(id: ExtensionComponentName): String {
@@ -65,32 +104,180 @@ fun ThemeScreen() = FlorisScreen {
     }
 
     content {
+        val themeMode by prefs.theme.mode.collectAsState()
         val dayThemeId by prefs.theme.dayThemeId.collectAsState()
         val nightThemeId by prefs.theme.nightThemeId.collectAsState()
+        val accentColor by prefs.theme.accentColor.collectAsState()
+
+        val indexedThemeExtensions by extensionManager.themes.collectAsState()
+        val indexedConfigs by themeManager.indexedThemeConfigs.collectAsState()
+        val stylesheets = rememberThemePreviewStylesheets(indexedThemeExtensions)
+
+        val dayEnabled = themeMode != ThemeMode.ALWAYS_NIGHT
+        val nightEnabled = themeMode != ThemeMode.ALWAYS_DAY
+        var quickPickTarget by remember(themeMode) {
+            mutableStateOf(
+                if (themeMode == ThemeMode.ALWAYS_NIGHT) {
+                    ThemeManagerScreenAction.SELECT_NIGHT
+                } else {
+                    ThemeManagerScreenAction.SELECT_DAY
+                }
+            )
+        }
+        val activeQuickThemeId = when (quickPickTarget) {
+            ThemeManagerScreenAction.SELECT_DAY -> dayThemeId
+            ThemeManagerScreenAction.SELECT_NIGHT -> nightThemeId
+        }
+
+        val quickEntries = remember(indexedThemeExtensions, quickPickTarget) {
+            val preferNight = quickPickTarget == ThemeManagerScreenAction.SELECT_NIGHT
+            val allEntries = indexedThemeExtensions.flatMap { ext ->
+                ext.themes.map { config ->
+                    ThemePreviewEntry(
+                        id = ExtensionComponentName(ext.meta.id, config.id),
+                        extensionTitle = ext.meta.title,
+                        config = config,
+                    )
+                }
+            }
+            allEntries.sortedWith(
+                compareBy<ThemePreviewEntry>(
+                    { if (it.config.id.startsWith("akshar_")) 0 else 1 },
+                    { if (it.config.isNightTheme == preferNight) 0 else 1 },
+                    { it.config.label.lowercase() },
+                )
+            )
+        }
+
+        // Visual Day & Night active theme summary cards
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                ActiveThemeSlotCard(
+                    slotTitle = stringRes(R.string.pref__theme__day),
+                    slotIcon = Icons.Default.LightMode,
+                    themeLabel = themeManager.getThemeLabel(dayThemeId),
+                    config = indexedConfigs.first[dayThemeId],
+                    stylesheet = stylesheets[dayThemeId],
+                    dynamicAccentColor = accentColor,
+                    enabled = dayEnabled,
+                    onClick = {
+                        navController.navigate(Routes.Settings.ThemeManager(ThemeManagerScreenAction.SELECT_DAY))
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                ActiveThemeSlotCard(
+                    slotTitle = stringRes(R.string.pref__theme__night),
+                    slotIcon = Icons.Default.DarkMode,
+                    themeLabel = themeManager.getThemeLabel(nightThemeId),
+                    config = indexedConfigs.first[nightThemeId],
+                    stylesheet = stylesheets[nightThemeId],
+                    dynamicAccentColor = accentColor,
+                    enabled = nightEnabled,
+                    onClick = {
+                        navController.navigate(Routes.Settings.ThemeManager(ThemeManagerScreenAction.SELECT_NIGHT))
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            // Live visual theme gallery strip directly inside Theme Settings
+            if (quickEntries.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            FilterChip(
+                                selected = quickPickTarget == ThemeManagerScreenAction.SELECT_DAY,
+                                enabled = dayEnabled,
+                                onClick = { quickPickTarget = ThemeManagerScreenAction.SELECT_DAY },
+                                label = { Text("Day") },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.LightMode,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                },
+                            )
+                            FilterChip(
+                                selected = quickPickTarget == ThemeManagerScreenAction.SELECT_NIGHT,
+                                enabled = nightEnabled,
+                                onClick = { quickPickTarget = ThemeManagerScreenAction.SELECT_NIGHT },
+                                label = { Text("Night") },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.DarkMode,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                },
+                            )
+                        }
+                        TextButton(
+                            onClick = {
+                                navController.navigate(Routes.Settings.ThemeManager(quickPickTarget))
+                            },
+                        ) {
+                            Text("All themes")
+                            Spacer(modifier = Modifier.width(2.dp))
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .florisHorizontalScroll(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        for (entry in quickEntries) {
+                            ThemePreviewCard(
+                                config = entry.config,
+                                stylesheet = stylesheets[entry.id],
+                                dynamicAccentColor = accentColor,
+                                selected = activeQuickThemeId == entry.id,
+                                onClick = {
+                                    scope.launch {
+                                        when (quickPickTarget) {
+                                            ThemeManagerScreenAction.SELECT_DAY ->
+                                                prefs.theme.dayThemeId.set(entry.id)
+                                            ThemeManagerScreenAction.SELECT_NIGHT ->
+                                                prefs.theme.nightThemeId.set(entry.id)
+                                        }
+                                    }
+                                },
+                                previewHeight = 86.dp,
+                                modifier = Modifier.width(164.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
 
         ListPreference(
             prefs.theme.mode,
             icon = Icons.Default.BrightnessAuto,
             title = stringRes(R.string.pref__theme__mode__label),
             entries = enumDisplayEntriesOf(ThemeMode::class),
-        )
-        Preference(
-            icon = Icons.Default.LightMode,
-            title = stringRes(R.string.pref__theme__day),
-            summary = themeManager.getThemeLabel(dayThemeId),
-            enabledIf = { prefs.theme.mode isNotEqualTo ThemeMode.ALWAYS_NIGHT },
-            onClick = {
-                navController.navigate(Routes.Settings.ThemeManager(ThemeManagerScreenAction.SELECT_DAY))
-            },
-        )
-        Preference(
-            icon = Icons.Default.DarkMode,
-            title = stringRes(R.string.pref__theme__night),
-            summary = themeManager.getThemeLabel(nightThemeId),
-            enabledIf = { prefs.theme.mode isNotEqualTo ThemeMode.ALWAYS_DAY },
-            onClick = {
-                navController.navigate(Routes.Settings.ThemeManager(ThemeManagerScreenAction.SELECT_NIGHT))
-            },
         )
         LocalTimePickerPreference(
             pref = prefs.theme.sunriseTime,
@@ -118,9 +305,91 @@ fun ThemeScreen() = FlorisScreen {
                 } else {
                     it
                 }
-            }
+            },
         )
 
         AddonManagementReferenceBox(type = ExtensionListScreenType.EXT_THEME)
+    }
+}
+
+@Composable
+private fun ActiveThemeSlotCard(
+    slotTitle: String,
+    slotIcon: ImageVector,
+    themeLabel: String,
+    config: ThemeExtensionComponent?,
+    stylesheet: SnyggStylesheet?,
+    dynamicAccentColor: Color,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(16.dp),
+        color = colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, colorScheme.outlineVariant),
+        modifier = modifier.alpha(if (enabled) 1f else 0.5f),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(
+                        imageVector = slotIcon,
+                        contentDescription = null,
+                        tint = colorScheme.primary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = slotTitle,
+                        color = colorScheme.onSurface,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+
+            KeyboardThemeMiniPreview(
+                stylesheet = stylesheet ?: FlorisImeThemeBaseStyle,
+                materialYouFlags = config?.materialYouFlags ?: MaterialYouFlags(),
+                dynamicAccentColor = dynamicAccentColor,
+                isNightTheme = config?.isNightTheme ?: false,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(80.dp),
+            )
+
+            Text(
+                text = themeLabel,
+                color = colorScheme.onSurfaceVariant,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }

@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified 2026 by The Akshar Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,23 +17,33 @@
 
 package dev.patrickgold.florisboard.app.settings.theme
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.extensionManager
@@ -41,11 +52,9 @@ import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.lib.ext.ExtensionComponentName
 import dev.patrickgold.florisboard.themeManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState
-import dev.patrickgold.jetpref.material.ui.JetPrefListItem
 import kotlinx.coroutines.launch
 import org.florisboard.lib.compose.FlorisOutlinedBox
 import org.florisboard.lib.compose.defaultFlorisOutlinedBox
-import org.florisboard.lib.compose.rippleClickable
 import org.florisboard.lib.compose.stringRes
 
 enum class ThemeManagerScreenAction(val id: String) {
@@ -69,12 +78,20 @@ fun ThemeManagerScreen(action: ThemeManagerScreenAction?) = FlorisScreen {
     val scope = rememberCoroutineScope()
 
     val indexedThemeExtensions by extensionManager.themes.collectAsState()
-    val extGroupedThemes = remember(indexedThemeExtensions) {
+    val accentColor by prefs.theme.accentColor.collectAsState()
+    val stylesheets = rememberThemePreviewStylesheets(indexedThemeExtensions)
+    val preferNight = action == ThemeManagerScreenAction.SELECT_NIGHT
+    var activeFilter by remember(action) { mutableStateOf(ThemePreviewFilter.ALL) }
+
+    val extGroupedThemes = remember(indexedThemeExtensions, activeFilter, preferNight) {
         buildMap<String, List<ThemeExtensionComponent>> {
             for (ext in indexedThemeExtensions) {
-                put(ext.meta.id, ext.themes)
+                val filtered = filterThemeConfigs(ext.themes, activeFilter)
+                if (filtered.isNotEmpty()) {
+                    put(ext.meta.id, sortThemeConfigsForDisplay(filtered, preferNight = preferNight))
+                }
             }
-        }.mapValues { (_, configs) -> configs.sortedBy { it.label } }
+        }
     }
 
     fun getThemeIdPref() = when (action) {
@@ -105,40 +122,70 @@ fun ThemeManagerScreen(action: ThemeManagerScreenAction?) = FlorisScreen {
                 themeManager.previewThemeId.value = null
             }
         }
-        val grayColor = LocalContentColor.current.copy(alpha = 0.56f)
+
+        // Quick Day / Night / All filter bar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            for (filter in ThemePreviewFilter.entries) {
+                val icon = when (filter) {
+                    ThemePreviewFilter.ALL -> Icons.Default.Palette
+                    ThemePreviewFilter.DAY -> Icons.Default.LightMode
+                    ThemePreviewFilter.NIGHT -> Icons.Default.DarkMode
+                }
+                FilterChip(
+                    selected = activeFilter == filter,
+                    onClick = { activeFilter = filter },
+                    label = { Text(filter.label) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    },
+                )
+            }
+        }
+
         for ((extensionId, configs) in extGroupedThemes) key(extensionId) {
-            val ext = extensionManager.getExtensionById(extensionId)!!
+            val ext = extensionManager.getExtensionById(extensionId) ?: continue
             FlorisOutlinedBox(
                 modifier = Modifier.defaultFlorisOutlinedBox(),
                 title = ext.meta.title,
                 subtitle = extensionId,
             ) {
-                for (config in configs) key(extensionId, config.id) {
-                    JetPrefListItem(
-                        modifier = Modifier.rippleClickable {
-                            setTheme(extensionId, config.id)
-                        },
-                        icon = {
-                            RadioButton(
-                                selected = activeThemeId.extensionId == extensionId &&
-                                    activeThemeId.componentId == config.id,
-                                onClick = null,
-                            )
-                        },
-                        text = config.label,
-                        trailing = {
-                            Icon(
-                                modifier = Modifier.size(ButtonDefaults.IconSize),
-                                imageVector = if (config.isNightTheme) {
-                                    Icons.Default.DarkMode
-                                } else {
-                                    Icons.Default.LightMode
-                                },
-                                contentDescription = null,
-                                tint = grayColor,
-                            )
-                        },
-                    )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    for (pair in configs.chunked(2)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            for (config in pair) key(extensionId, config.id) {
+                                val componentName = ExtensionComponentName(extensionId, config.id)
+                                ThemePreviewCard(
+                                    config = config,
+                                    stylesheet = stylesheets[componentName],
+                                    dynamicAccentColor = accentColor,
+                                    selected = activeThemeId == componentName,
+                                    onClick = { setTheme(extensionId, config.id) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            if (pair.size == 1) {
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
                 }
             }
         }
