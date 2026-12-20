@@ -11,9 +11,15 @@
         <include
             domain="file"
             path="ime"/>
-        <exclude
-            domain="database"
-            path="floris_user_dictionary"/>
+        <!--
+            database/floris_user_dictionary is intentionally excluded from
+            cloud backup by omission. Once any <include> rule is present,
+            backup rules use allowlist semantics: only the paths included
+            above are backed up, and no "database" domain path is included.
+            An explicit <exclude> here is rejected by Android Lint
+            (FullBackupContent) because the path is not inside an included
+            path. Device-to-device transfer below still includes it.
+        -->
     </cloud-backup>
     <device-transfer>
         <include

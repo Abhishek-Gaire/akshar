@@ -50,7 +50,7 @@ jobs:
           export AKSHAR_KEYSTORE_PATH="$RUNNER_TEMP/play-upload.jks"
           umask 077
           trap 'rm -f "$AKSHAR_KEYSTORE_PATH"' EXIT
-          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$AKSHAR_KEYSTORE_PATH"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > "$AKSHAR_KEYSTORE_PATH"
           unset KEYSTORE_BASE64
           ./gradlew ":app:test${EDITION^}DebugUnitTest" ":app:bundle${EDITION^}Release"
           aab=$(find "app/build/outputs/bundle/${EDITION}Release" -type f -name '*.aab' -print -quit)
