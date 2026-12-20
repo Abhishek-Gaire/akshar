@@ -1,0 +1,78 @@
+name: Akshar Website Production Image
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/website-publish.yml"
+      - "website/**"
+      - "deploy/rajlab/**"
+      - "scripts/ci/publish-web.sh"
+      - "scripts/ci/smoke-web.sh"
+      - "core/**"
+      - "gradle/**"
+      - "gradle.properties"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/website-publish.yml"
+      - "website/**"
+      - "deploy/rajlab/**"
+      - "scripts/ci/publish-web.sh"
+      - "scripts/ci/smoke-web.sh"
+      - "core/**"
+      - "gradle/**"
+      - "gradle.properties"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+
+concurrency:
+  group: akshar-website-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate website and production image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Check, test and build website
+        working-directory: website
+        run: |
+          npm ci
+          npm run check
+          npm test
+          npm run build
+      - name: Build and smoke-test production container
+        run: bash scripts/ci/smoke-web.sh ghcr.io/rajsitaula/akshar-web:ci-${GITHUB_SHA}
+
+  publish:
+    name: Publish validated production image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish immutable SHA and stable production tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ci/publish-web.sh
