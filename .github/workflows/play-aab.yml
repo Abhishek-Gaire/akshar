@@ -1,0 +1,68 @@
+name: Prepare signed Google Play bundle
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: "Choose the edition for the existing Play application ID"
+        required: true
+        type: choice
+        options: [offline, full]
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    if: github.repository == 'Rajsitaula/akshar' && github.ref == 'refs/heads/main' && github.ref_protected
+    runs-on: ubuntu-latest
+    environment: google-play
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+        with:
+          validate-wrappers: true
+          cache-read-only: true
+      - name: Install Android and Rust toolchains
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "cmake;4.1.2" "ndk;29.0.14206865"
+          rustup toolchain install 1.93.0 --profile minimal
+          rustup default 1.93.0
+          rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+      - name: Build and verify signed AAB (no upload to Play)
+        env:
+          EDITION: ${{ inputs.edition }}
+          KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+          AKSHAR_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          AKSHAR_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+          AKSHAR_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_BASE64:?Missing Play upload keystore}" "${AKSHAR_KEYSTORE_PASSWORD:?}" "${AKSHAR_KEY_ALIAS:?}" "${AKSHAR_KEY_PASSWORD:?}"
+          case "$EDITION" in offline|full) ;; *) exit 1 ;; esac
+          export AKSHAR_KEYSTORE_PATH="$RUNNER_TEMP/play-upload.jks"
+          umask 077
+          trap 'rm -f "$AKSHAR_KEYSTORE_PATH"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$AKSHAR_KEYSTORE_PATH"
+          unset KEYSTORE_BASE64
+          ./gradlew ":app:test${EDITION^}DebugUnitTest" ":app:bundle${EDITION^}Release"
+          aab=$(find "app/build/outputs/bundle/${EDITION}Release" -type f -name '*.aab' -print -quit)
+          test -n "$aab"
+          jarsigner -verify "$aab" | tee "$RUNNER_TEMP/aab-verification"
+          grep -q 'jar verified' "$RUNNER_TEMP/aab-verification"
+          mkdir -p play-artifacts
+          cp "$aab" "play-artifacts/akshar-$EDITION-${GITHUB_SHA}.aab"
+          (cd play-artifacts && sha256sum *.aab > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: signed-play-bundle-${{ inputs.edition }}
+          path: play-artifacts/
+          if-no-files-found: error
+          retention-days: 7

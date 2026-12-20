@@ -1,0 +1,11 @@
+[Unit]
+Description=Check for Akshar website updates every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+AccuracySec=15s
+Unit=akshar-deploy.service
+
+[Install]
+WantedBy=timers.target
