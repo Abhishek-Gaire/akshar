@@ -27,6 +27,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -46,7 +47,7 @@ class AksharTourStepsTest {
         val result = LinkedHashMap<String, String>(nodes.length)
         for (i in 0 until nodes.length) {
             val element = nodes.item(i) as? Element ?: continue
-            val name = element.getAttribute("name")
+            val name = element.getAttribute("name").orEmpty()
             if (name.isNotBlank()) {
                 result[name] = element.textContent.orEmpty()
             }
@@ -197,10 +198,10 @@ class AksharTourStepsTest {
         }
 
         for (name in requiredNames) {
-            val en = enStrings[name]
-            val ne = neStrings[name]
-            assertTrue(!en.isNullOrBlank(), "Missing or blank default string '$name'")
-            assertTrue(!ne.isNullOrBlank(), "Missing or blank Nepali string '$name'")
+            val en = assertNotNull(enStrings[name], "Missing default string '$name'")
+            val ne = assertNotNull(neStrings[name], "Missing Nepali string '$name'")
+            assertTrue(en.isNotBlank(), "Blank default string '$name'")
+            assertTrue(ne.isNotBlank(), "Blank Nepali string '$name'")
             assertFalse(en.contains('\u2014'), "Default string '$name' must not contain an em dash")
             assertFalse(ne.contains('\u2014'), "Nepali string '$name' must not contain an em dash")
         }

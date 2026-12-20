@@ -212,7 +212,7 @@ fun AksharGuideScreen(fromSetup: Boolean = false) = FlorisScreen {
             TourCaptionCard(
                 step = currentStep,
                 stepOfLabel = stepOfLabel,
-                onAction = ::handleTourAction,
+                onAction = { handleTourAction(it) },
             )
 
             TourStepDots(
@@ -220,7 +220,7 @@ fun AksharGuideScreen(fromSetup: Boolean = false) = FlorisScreen {
                 currentIndex = currentIndex,
                 stepOfTemplate = stepOfTemplate,
                 reducedMotion = reducedMotion,
-                onSelectStep = ::stepJumpTo,
+                onSelectStep = { stepJumpTo(it) },
             )
 
             Row(
@@ -230,8 +230,12 @@ fun AksharGuideScreen(fromSetup: Boolean = false) = FlorisScreen {
             ) {
                 OutlinedButton(
                     modifier = Modifier.weight(1f),
-                    enabled = !isFirst,
-                    onClick = { stepBack() },
+                    enabled = !isFirst || !fromSetup,
+                    onClick = {
+                        if (!stepBack()) {
+                            exitTour()
+                        }
+                    },
                 ) {
                     Text(text = stringRes(R.string.akshar__tour__back))
                 }
@@ -345,7 +349,7 @@ private fun TourStepDots(
 
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         for (dotIndex in 0 until stepCount) {
@@ -371,7 +375,7 @@ private fun TourStepDots(
                         selected = isSelected
                         role = Role.Tab
                     }
-                    .padding(horizontal = 3.dp, vertical = 6.dp),
+                    .padding(horizontal = 6.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
