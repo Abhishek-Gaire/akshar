@@ -63,6 +63,7 @@ export interface InsertModerationEventParams {
 }
 
 export interface ContributionStore {
+	checkHealth(): Promise<void>;
 	readonly mode: 'postgres' | 'memory';
 	findByContentHash(hash: string): Promise<ContributionRecord | null>;
 	findById(id: string): Promise<ContributionRecord | null>;
@@ -126,7 +127,11 @@ class PostgresContributionStore implements ContributionStore {
 	private readonly pool: pg.Pool;
 
 	constructor(connectionString: string) {
-		this.pool = new Pool({ connectionString, max: 10 });
+		this.pool = new Pool({ connectionString, max: 10, connectionTimeoutMillis: 3000, query_timeout: 3000 });
+	}
+
+	async checkHealth(): Promise<void> {
+		await this.pool.query("SELECT 1 FROM contributions LIMIT 0");
 	}
 
 	async findByContentHash(hash: string): Promise<ContributionRecord | null> {
@@ -643,6 +648,8 @@ export class InMemoryContributionStore implements ContributionStore {
 			});
 		}
 	}
+
+	async checkHealth(): Promise<void> {}
 
 	async findByContentHash(hash: string): Promise<ContributionRecord | null> {
 		const id = this.hashIndex.get(hash);

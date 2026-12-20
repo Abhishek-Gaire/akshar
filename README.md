@@ -159,3 +159,7 @@ We respect FlorisBoard's independent contribution policies ([upstream `AI_POLICY
 Akshar preserves FlorisBoard's original Git history to respect upstream authorship and maintain transparent development practices. As a result, GitHub's contributor count includes historical FlorisBoard contributors alongside Akshar's own contributors.
 
 We gratefully acknowledge their foundational work and welcome new contributors to the Akshar community.
+
+### Official website hosting
+
+See [production deployment and Google Play bundle preparation](docs/PRODUCTION_DEPLOYMENT.md).

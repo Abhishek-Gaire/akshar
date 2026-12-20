@@ -1,12 +1,16 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getContributionService } from '$lib/server/contributions';
+import { getStore } from '$lib/server/db';
 
 export const GET: RequestHandler = async () => {
-	const service = getContributionService();
-	return json({
-		ok: true,
-		storage: service.storageMode,
-		timestamp: new Date().toISOString()
-	});
+	const store = getStore();
+	try {
+		if (process.env.AKSHAR_REQUIRE_POSTGRES === 'true' && store.mode !== 'postgres') {
+			throw new Error('PostgreSQL required');
+		}
+		await store.checkHealth();
+		return json({ ok: true, storage: store.mode }, { headers: { 'cache-control': 'no-store' } });
+	} catch {
+		return json({ ok: false, storage: store.mode }, { status: 503, headers: { 'cache-control': 'no-store' } });
+	}
 };
