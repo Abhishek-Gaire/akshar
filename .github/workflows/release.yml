@@ -92,8 +92,8 @@ jobs:
 
       - name: Run KMP & Android Unit Tests
         run: |
-          ./gradlew :core:nepali-linguistics:jvmTest :lib:kotlin:test
-          ./gradlew :app:testOfflineDebugUnitTest :app:testFullDebugUnitTest
+          bash scripts/ci/gradlew-retry.sh :core:nepali-linguistics:jvmTest :lib:kotlin:test
+          bash scripts/ci/gradlew-retry.sh :app:testOfflineDebugUnitTest :app:testFullDebugUnitTest
 
       - name: Decode permanent release keystore
         id: keystore
@@ -114,12 +114,7 @@ jobs:
           AKSHAR_KEYSTORE_PASSWORD: ${{ secrets.AKSHAR_KEYSTORE_PASSWORD }}
           AKSHAR_KEY_ALIAS: ${{ secrets.AKSHAR_KEY_ALIAS }}
           AKSHAR_KEY_PASSWORD: ${{ secrets.AKSHAR_KEY_PASSWORD }}
-        run: |
-          ./gradlew assembleOfflineRelease assembleFullRelease || {
-            echo "Retrying release APK build after transient repository/network error..."
-            sleep 20
-            ./gradlew assembleOfflineRelease assembleFullRelease
-          }
+        run: bash scripts/ci/gradlew-retry.sh assembleOfflineRelease assembleFullRelease
 
       - name: Clean up temporary release keystore
         if: always()
@@ -130,7 +125,7 @@ jobs:
 
       - name: Build Installable Strict Offline & Full Debug APKs (Fallback)
         if: steps.signing.outputs.enabled != 'true'
-        run: ./gradlew assembleOfflineDebug assembleFullDebug
+        run: bash scripts/ci/gradlew-retry.sh assembleOfflineDebug assembleFullDebug
 
       - name: Verify Strict Offline APK has zero INTERNET & zero RECORD_AUDIO permissions
         run: |
@@ -214,7 +209,7 @@ jobs:
             OFF_APK="app/build/outputs/apk/offline/debug/app-offline-debug.apk"
             FULL_APK="app/build/outputs/apk/full/debug/app-full-debug.apk"
           fi
-          ./gradlew "$OFF_TASK" "$FULL_TASK" --stacktrace
+          bash scripts/ci/gradlew-retry.sh "$OFF_TASK" "$FULL_TASK" --stacktrace
           test -n "$OFF_MANIFEST"
           test -n "$FULL_MANIFEST"
           BUILD_TOOLS_DIR="$ANDROID_HOME/build-tools/36.0.0"

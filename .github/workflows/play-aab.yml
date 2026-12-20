@@ -56,7 +56,7 @@ jobs:
           trap 'rm -f "$AKSHAR_KEYSTORE_PATH"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > "$AKSHAR_KEYSTORE_PATH"
           unset KEYSTORE_BASE64
-          ./gradlew :app:testOfflineDebugUnitTest :app:bundleOfflineRelease
+          bash scripts/ci/gradlew-retry.sh :app:testOfflineDebugUnitTest :app:bundleOfflineRelease
           merged_manifest=$(find "app/build/intermediates/merged_manifests/offlineRelease" -name AndroidManifest.xml -print -quit)
           test -n "$merged_manifest"
           grep -q 'package="org.projectakshar.keyboard"' "$merged_manifest"

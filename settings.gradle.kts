@@ -19,15 +19,36 @@ rootProject.name = "Akshar"
 
 pluginManagement {
     repositories {
-        gradlePluginPortal()
-        google()
+        google {
+            content {
+                includeGroupByRegex("com\\.android(\\..*)?")
+                includeGroupByRegex("com\\.google\\..*")
+                includeGroupByRegex("androidx\\..*")
+            }
+        }
         mavenCentral()
+        gradlePluginPortal()
     }
 }
 
 dependencyResolutionManagement {
     repositories {
-        google()
+        // Keep AndroidX and Android tooling lookups exclusively on Google Maven so
+        // missing metadata/variant probes never add unnecessary traffic to Maven Central.
+        exclusiveContent {
+            forRepository {
+                google()
+            }
+            filter {
+                includeGroupByRegex("androidx\\..*")
+                includeGroupByRegex("com\\.android(\\..*)?")
+            }
+        }
+        google {
+            content {
+                includeGroupByRegex("com\\.google\\..*")
+            }
+        }
         mavenCentral()
         // Uncomment the following if testing snapshots from Maven Central
         // maven("https://central.sonatype.com/repository/maven-snapshots/")

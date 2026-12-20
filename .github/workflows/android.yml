@@ -201,14 +201,14 @@ jobs:
           rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
 
       - name: Run Shared KMP Akshar Engine & Kotlin Unit Tests
-        run: ./gradlew :core:nepali-linguistics:jvmTest :lib:kotlin:test
+        run: bash scripts/ci/gradlew-retry.sh :core:nepali-linguistics:jvmTest :lib:kotlin:test
 
       - name: Run Akshar Engine Offline JVM Benchmark & Generate Report
         id: benchmark
         run: |
           mkdir -p build/benchmark
           ENGINE_VER="$(awk -F= '/^projectVersionName=/{print $2}' gradle.properties)"
-          ./gradlew :core:nepali-linguistics:runBenchmark --args="--datasets-dir benchmarks/datasets --ne-akd app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.akd --en-dict app/src/main/assets/ime/dict/en_US/akshar_en_v1.tsv --predictions-out build/benchmark/predictions.jsonl --device-info-out build/benchmark/device-info.json --engine-version ${ENGINE_VER} --git-sha ${GITHUB_SHA} --device-model GitHub-Actions-ubuntu-latest"
+          bash scripts/ci/gradlew-retry.sh :core:nepali-linguistics:runBenchmark --args="--datasets-dir benchmarks/datasets --ne-akd app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.akd --en-dict app/src/main/assets/ime/dict/en_US/akshar_en_v1.tsv --predictions-out build/benchmark/predictions.jsonl --device-info-out build/benchmark/device-info.json --engine-version ${ENGINE_VER} --git-sha ${GITHUB_SHA} --device-model GitHub-Actions-ubuntu-latest"
           python3 benchmarks/tools/evaluate.py \
             --predictions build/benchmark/predictions.jsonl \
             --device-info build/benchmark/device-info.json \
@@ -262,24 +262,15 @@ jobs:
           path: build/benchmark/
 
       - name: Build Strict Offline & Full Debug APKs
-        run: |
-          mkdir -p build/ci-logs
-          set -o pipefail
-          ./gradlew assembleOfflineDebug assembleFullDebug --stacktrace 2>&1 | tee build/ci-logs/apk-build.log
+        run: bash scripts/ci/gradlew-retry.sh --log-file build/ci-logs/apk-build.log -- assembleOfflineDebug assembleFullDebug --stacktrace
 
       - name: Run Android App Unit Tests (Offline & Full)
-        run: |
-          mkdir -p build/ci-logs
-          set -o pipefail
-          ./gradlew :app:testOfflineDebugUnitTest :app:testFullDebugUnitTest --stacktrace 2>&1 | tee build/ci-logs/unit-tests.log
+        run: bash scripts/ci/gradlew-retry.sh --log-file build/ci-logs/unit-tests.log -- :app:testOfflineDebugUnitTest :app:testFullDebugUnitTest --stacktrace
 
       # Release lint is otherwise only run by play-aab.yml / release.yml after merge.
       # Needs no signing secrets: the release build type falls back to unsigned.
       - name: Run release lintVital checks (Offline & Full) used by Play AAB bundling
-        run: |
-          mkdir -p build/ci-logs
-          set -o pipefail
-          ./gradlew :app:lintVitalOfflineRelease :app:lintVitalFullRelease --stacktrace 2>&1 | tee build/ci-logs/lint-vital.log
+        run: bash scripts/ci/gradlew-retry.sh --log-file build/ci-logs/lint-vital.log -- :app:lintVitalOfflineRelease :app:lintVitalFullRelease --stacktrace
 
       - name: Verify Strict Offline merged manifest has zero INTERNET & zero RECORD_AUDIO
         run: |
@@ -303,7 +294,7 @@ jobs:
       - name: Generate & Verify Reproducible CycloneDX 1.5 SBOMs (Offline, Full, Rust, Website)
         run: |
           set -euo pipefail
-          ./gradlew :app:exportSbomGraphOfflineDebug :app:exportSbomGraphFullDebug --stacktrace
+          bash scripts/ci/gradlew-retry.sh :app:exportSbomGraphOfflineDebug :app:exportSbomGraphFullDebug --stacktrace
           TAG="v$(awk -F= '/^projectVersionName=/{print $2}' gradle.properties)"
           BUILD_TOOLS_DIR="$ANDROID_HOME/build-tools/36.0.0"
           MERGED_OFFLINE=$(find app/build/intermediates/merged_manifests/offlineDebug -name AndroidManifest.xml | head -n 1)
@@ -434,7 +425,7 @@ jobs:
 
       - name: Compile iosArm64, run iosSimulatorArm64Test & link NepaliLinguisticsKit framework
         run: |
-          ./gradlew -Pakshar.kmpOnly=true \
+          bash scripts/ci/gradlew-retry.sh -Pakshar.kmpOnly=true \
             :core:nepali-linguistics:compileKotlinIosArm64 \
             :core:nepali-linguistics:iosSimulatorArm64Test \
             :core:nepali-linguistics:linkDebugFrameworkIosSimulatorArm64
