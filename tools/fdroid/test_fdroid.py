@@ -160,6 +160,26 @@ class TestFdroidComplianceAndRepoBuilder(unittest.TestCase):
             self.assertIn('apksigner: "/sdk/build-tools/36.0.0/apksigner"', txt)
             self.assertEqual(cfg.stat().st_mode & 0o777, 0o600)
 
+    def test_keystore_classification_and_secret_redaction(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            p12 = t / "test.p12"
+            p12.write_bytes(b"\x30\x82\x0a\x00" + b"\x00" * 40)
+            self.assertEqual(build_pages_repo.classify_keystore_file(p12), "PKCS12/DER")
+
+            jks = t / "test.jks"
+            jks.write_bytes(b"\xfe\xed\xfe\xed" + b"\x00" * 40)
+            self.assertEqual(build_pages_repo.classify_keystore_file(jks), "JKS")
+
+            txt = t / "bad.p12"
+            txt.write_text("base64: invalid option -- w\n", encoding="utf-8")
+            self.assertIn("ASCII text", build_pages_repo.classify_keystore_file(txt))
+
+            self.assertEqual(
+                build_pages_repo._redact_secrets("bad pass secret123 for myalias", ["secret123", "myalias"]),
+                "bad pass *** for ***",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

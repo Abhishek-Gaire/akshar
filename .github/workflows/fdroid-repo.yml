@@ -63,8 +63,9 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/fdroid-signing"
           chmod 700 "$RUNNER_TEMP/fdroid-signing"
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/fdroid-signing/repo-keystore.p12"
+          printf '%s' "$KEYSTORE_B64" | tr -d ' \t\r\n' | base64 --decode > "$RUNNER_TEMP/fdroid-signing/repo-keystore.p12"
           chmod 600 "$RUNNER_TEMP/fdroid-signing/repo-keystore.p12"
+          test -s "$RUNNER_TEMP/fdroid-signing/repo-keystore.p12"
 
       - name: Build verified Strict Offline F-Droid repository
         env:

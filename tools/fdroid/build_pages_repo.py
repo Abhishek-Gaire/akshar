@@ -134,10 +134,71 @@ def verify_apk_permissions_and_signing(apk_path: Path, aapt2_bin: str, apksigner
         )
 
 
-def extract_keystore_sha256_fingerprint(keystore_path: Path, key_alias: str, store_pass: str) -> str:
+def classify_keystore_file(path: Path) -> str:
+    """Classifies keystore container format by public magic header without revealing content."""
+    if not path.is_file():
+        return "missing"
+    data = path.read_bytes()
+    if not data:
+        return "empty (0 bytes)"
+    if data.startswith(b"\xfe\xed\xfe\xed"):
+        return "JKS"
+    if data[0] == 0x30:
+        return "PKCS12/DER"
+    if all(b in (9, 10, 13) or 32 <= b <= 126 for b in data[:64]):
+        return "ASCII text (not a binary PKCS12/JKS keystore - check base64 encoding)"
+    return "unrecognized binary format"
+
+
+def _redact_secrets(text: str, secrets: Sequence[str]) -> str:
+    out = text
+    for sec in secrets:
+        if sec:
+            out = out.replace(sec, "***")
+    return out
+
+
+def validate_repo_keystore(keystore_path: Path, key_alias: str, store_pass: str) -> str:
+    """Validates keystore readability, password, alias, and keytool -exportcert before fdroid update.
+
+    Returns the 64-char uppercase SHA-256 certificate fingerprint on success.
+    """
+    fmt = classify_keystore_file(keystore_path)
+    size = keystore_path.stat().st_size if keystore_path.is_file() else 0
+    print(f"[KEYSTORE] Validating repo keystore ({size} bytes, detected format: {fmt})...", flush=True)
+    if size < 32 or fmt.startswith(("missing", "empty", "ASCII text")):
+        raise RuntimeError(
+            f"Decoded FDROID_REPO_KEYSTORE_BASE64 is invalid ({size} bytes, format={fmt}). "
+            "Re-encode akshar-fdroid-repo.p12 cleanly with: "
+            "base64 < akshar-fdroid-repo.p12 | tr -d '\\n' > akshar-fdroid-repo.p12.b64"
+        )
+
     env = os.environ.copy()
     env["AKSHAR_FDROID_STOREPASS"] = store_pass
-    out = subprocess.check_output(
+
+    # 1. Open keystore without -alias to distinguish bad file/password from bad alias.
+    list_all = subprocess.run(
+        [
+            "keytool",
+            "-list",
+            "-keystore",
+            str(keystore_path),
+            "-storepass:env",
+            "AKSHAR_FDROID_STOREPASS",
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    if list_all.returncode != 0:
+        diag = _redact_secrets((list_all.stdout + "\n" + list_all.stderr).strip(), [store_pass])[:600]
+        raise RuntimeError(
+            f"Cannot open F-Droid repo keystore (size={size} bytes, format={fmt}). "
+            f"Verify FDROID_REPO_KEYSTORE_BASE64 and FDROID_REPO_KEYSTORE_PASSWORD.\nkeytool diagnostic:\n{diag}"
+        )
+
+    # 2. Verify the configured alias exists and extract its SHA-256 fingerprint.
+    list_alias = subprocess.run(
         [
             "keytool",
             "-list",
@@ -149,16 +210,52 @@ def extract_keystore_sha256_fingerprint(keystore_path: Path, key_alias: str, sto
             "-storepass:env",
             "AKSHAR_FDROID_STOREPASS",
         ],
+        capture_output=True,
         text=True,
         env=env,
-        stderr=subprocess.STDOUT,
     )
-    fp = extract_keytool_sha256(out)
+    if list_alias.returncode != 0:
+        diag = _redact_secrets((list_alias.stdout + "\n" + list_alias.stderr).strip(), [store_pass, key_alias])[:600]
+        raise RuntimeError(
+            "Keystore opened OK (FDROID_REPO_KEYSTORE_BASE64 and FDROID_REPO_KEYSTORE_PASSWORD are valid), "
+            "but FDROID_REPO_KEY_ALIAS does not match an entry in the keystore. "
+            "Run 'keytool -list -keystore akshar-fdroid-repo.p12' locally to confirm the exact alias.\n"
+            f"keytool diagnostic:\n{diag}"
+        )
+
+    fp = extract_keytool_sha256(list_alias.stdout + "\n" + list_alias.stderr)
     if not fp:
         raise RuntimeError(
-            f"Could not extract SHA-256 fingerprint from F-Droid repo keystore. keytool output:\n{out.strip()[:800]}"
+            "Keystore opened OK, but could not parse SHA-256 fingerprint from keytool -list -v."
         )
+
+    # 3. Verify keytool -exportcert (exact command fdroidserver uses in extract_pubkey()).
+    export_res = subprocess.run(
+        [
+            "keytool",
+            "-exportcert",
+            "-alias",
+            key_alias,
+            "-keystore",
+            str(keystore_path),
+            "-storepass:env",
+            "AKSHAR_FDROID_STOREPASS",
+        ],
+        capture_output=True,
+        env=env,
+    )
+    if export_res.returncode != 0 or len(export_res.stdout) < 20:
+        err_txt = _redact_secrets(export_res.stderr.decode("utf-8", errors="replace").strip(), [store_pass, key_alias])[:600]
+        raise RuntimeError(
+            f"keytool -exportcert failed (rc={export_res.returncode}, bytes={len(export_res.stdout)}):\n{err_txt}"
+        )
+
+    print(f"[KEYSTORE OK] Repo keystore valid (format={fmt}, SHA-256={format_colon_fingerprint(fp)})", flush=True)
     return fp
+
+
+def extract_keystore_sha256_fingerprint(keystore_path: Path, key_alias: str, store_pass: str) -> str:
+    return validate_repo_keystore(keystore_path=keystore_path, key_alias=key_alias, store_pass=store_pass)
 
 
 def format_colon_fingerprint(hex64: str) -> str:
@@ -327,12 +424,20 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parse_args(argv)
-    store_pass = os.environ.get("FDROID_REPO_KEYSTORE_PASSWORD", "")
-    key_pass = os.environ.get("FDROID_REPO_KEY_PASSWORD", "")
+    store_pass = os.environ.get("FDROID_REPO_KEYSTORE_PASSWORD", "").rstrip("\r\n")
+    key_pass = os.environ.get("FDROID_REPO_KEY_PASSWORD", "").rstrip("\r\n")
+    key_alias = args.key_alias.strip()
     gh_token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
-    if not store_pass or not key_pass:
-        print("[ERROR] FDROID_REPO_KEYSTORE_PASSWORD and FDROID_REPO_KEY_PASSWORD must be set.", file=sys.stderr)
+    if not store_pass or not key_pass or not key_alias:
+        print("[ERROR] FDROID_REPO_KEYSTORE_PASSWORD, FDROID_REPO_KEY_PASSWORD, and FDROID_REPO_KEY_ALIAS must be set.", file=sys.stderr)
         return 1
+
+    keystore_path = args.keystore.resolve()
+    fingerprint_hex = validate_repo_keystore(
+        keystore_path=keystore_path,
+        key_alias=key_alias,
+        store_pass=store_pass,
+    )
 
     work_dir: Path = args.work_dir.resolve()
     pages_dir: Path = args.pages_dir.resolve()
@@ -381,8 +486,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     write_fdroid_config(
         work_dir=work_dir,
         repo_url=args.repo_url,
-        keystore_path=args.keystore.resolve(),
-        key_alias=args.key_alias,
+        keystore_path=keystore_path,
+        key_alias=key_alias,
         store_pass=store_pass,
         key_pass=key_pass,
         apksigner_bin=args.apksigner,
@@ -450,15 +555,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 1
 
     subprocess.run(
-        ["fdroid", "update", "--create-metadata", "--pretty"],
+        ["fdroid", "update", "--create-metadata", "--pretty", "--verbose"],
         cwd=str(work_dir),
         check=True,
-    )
-
-    fingerprint_hex = extract_keystore_sha256_fingerprint(
-        keystore_path=args.keystore.resolve(),
-        key_alias=args.key_alias,
-        store_pass=store_pass,
     )
 
     # Assemble clean GitHub Pages output directory (never copying config.yml or keystore!).
