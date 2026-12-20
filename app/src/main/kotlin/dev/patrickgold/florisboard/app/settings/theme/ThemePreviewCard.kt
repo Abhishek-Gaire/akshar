@@ -95,6 +95,12 @@ private val AKSHAR_SIGNATURE_THEME_IDS = setOf(
     "akshar_himalayan_night",
     "akshar_crimson_day",
     "akshar_amoled_night",
+    "akshar_everest_day",
+    "akshar_chandra_surya_night",
+    "akshar_jhanda_night",
+    "akshar_rastriya_day",
+    "akshar_dhaka_topi_day",
+    "akshar_daura_day",
 )
 
 internal fun themeDisplaySortTier(id: String): Int = when {

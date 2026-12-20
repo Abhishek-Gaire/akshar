@@ -34,6 +34,42 @@
       "isNight": true
     },
     {
+      "id": "akshar_everest_day",
+      "label": "Akshar Everest (Day)",
+      "authors": [ "Akshar Contributors" ],
+      "isNight": false
+    },
+    {
+      "id": "akshar_chandra_surya_night",
+      "label": "Akshar Chandra-Surya (Night)",
+      "authors": [ "Akshar Contributors" ],
+      "isNight": true
+    },
+    {
+      "id": "akshar_jhanda_night",
+      "label": "Akshar Jhanda (Night)",
+      "authors": [ "Akshar Contributors" ],
+      "isNight": true
+    },
+    {
+      "id": "akshar_rastriya_day",
+      "label": "Akshar Rastriya (Day)",
+      "authors": [ "Akshar Contributors" ],
+      "isNight": false
+    },
+    {
+      "id": "akshar_dhaka_topi_day",
+      "label": "Akshar Dhaka Topi (Day)",
+      "authors": [ "Akshar Contributors" ],
+      "isNight": false
+    },
+    {
+      "id": "akshar_daura_day",
+      "label": "Akshar Daura (Day)",
+      "authors": [ "Akshar Contributors" ],
+      "isNight": false
+    },
+    {
       "id": "akshar_day",
       "label": "Akshar Day",
       "authors": [ "Akshar Contributors" ],
