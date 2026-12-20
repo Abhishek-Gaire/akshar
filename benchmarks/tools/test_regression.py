@@ -75,6 +75,22 @@ class TestRegressionGate(unittest.TestCase):
         table = self.check(self.evaluate(), 1)
         self.assertIn("False autocorrection (FAR) | 0.00% | 5.00% | +5.00 pp", table)
 
+    def test_multiple_regressions_keep_the_full_summary(self):
+        for rid in ("rw-001", "rw-002", "rw-003"):
+            self.predictions[rid]["candidates"].insert(0, "wrong")
+        self.predictions["sc-021"]["auto_commit"] = "wrong"
+
+        table = self.check(self.evaluate(), 1)
+        baseline = json.loads((TOOLS.parent / "ci_baseline.json").read_text(encoding="utf-8"))
+        # Skip the Markdown header and separator, then check every track/metric pair.
+        rows = [line.strip("| ").split(" | ") for line in table.splitlines() if line.startswith("| ")][2:]
+        self.assertEqual(len(rows), len(baseline["metrics"]))
+        self.assertEqual(len({(row[0], row[1]) for row in rows}), len(rows))
+        self.assertCountEqual(
+            [(row[0], row[1]) for row in rows if row[-1] == "**FAIL**"],
+            [("Romanized words", "Top-1"), ("Spelling correction", "False autocorrection (FAR)")],
+        )
+
     def test_latency_is_in_ms_and_thresholds_are_inclusive(self):
         report = self.evaluate()
         words = report["results"]["romanized_words"]
