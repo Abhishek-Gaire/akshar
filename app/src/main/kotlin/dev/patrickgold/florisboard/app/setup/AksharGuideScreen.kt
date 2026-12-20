@@ -16,111 +16,63 @@
 
 package dev.patrickgold.florisboard.app.setup
 
-import androidx.annotation.StringRes
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.CompareArrows
-import androidx.compose.material.icons.automirrored.filled.KeyboardReturn
-import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.EmojiFlags
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.SentimentSatisfiedAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
+import dev.patrickgold.florisboard.ime.theme.AKSHAR_CORE_THEMES_EXT_ID
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
-import org.florisboard.lib.compose.FlorisCanvasIcon
+import dev.patrickgold.florisboard.lib.ext.ExtensionComponentName
+import kotlinx.coroutines.delay
 import org.florisboard.lib.compose.stringRes
+import java.util.Locale
 
-internal data class AksharGuideTopic(
-    val id: String,
-    val badge: String,
-    @StringRes val titleRes: Int,
-    @StringRes val summaryRes: Int,
-)
-
-internal object AksharGuideTopics {
-    val ALL: List<AksharGuideTopic> = listOf(
-        AksharGuideTopic(
-            id = "flag_switch",
-            badge = "🇳🇵 / 🇺🇸→🇳🇵",
-            titleRes = R.string.akshar__guide__flag_switch__title,
-            summaryRes = R.string.akshar__guide__flag_switch__summary,
-        ),
-        AksharGuideTopic(
-            id = "shift_enter",
-            badge = "Hold ↵",
-            titleRes = R.string.akshar__guide__shift_enter__title,
-            summaryRes = R.string.akshar__guide__shift_enter__summary,
-        ),
-        AksharGuideTopic(
-            id = "zwj_zwnj",
-            badge = "▸|◂ · ◂|▸",
-            titleRes = R.string.akshar__guide__zwj_zwnj__title,
-            summaryRes = R.string.akshar__guide__zwj_zwnj__summary,
-        ),
-        AksharGuideTopic(
-            id = "bs_date",
-            badge = "BS · AD",
-            titleRes = R.string.akshar__guide__bs_date__title,
-            summaryRes = R.string.akshar__guide__bs_date__summary,
-        ),
-        AksharGuideTopic(
-            id = "preformatted_snippets",
-            badge = "Snippets",
-            titleRes = R.string.akshar__guide__snippets__title,
-            summaryRes = R.string.akshar__guide__snippets__summary,
-        ),
-        AksharGuideTopic(
-            id = "emoji_search",
-            badge = "😊 Emoji",
-            titleRes = R.string.akshar__guide__emoji__title,
-            summaryRes = R.string.akshar__guide__emoji__summary,
-        ),
-        AksharGuideTopic(
-            id = "toolbar_tools",
-            badge = "··· Tools",
-            titleRes = R.string.akshar__guide__toolbar__title,
-            summaryRes = R.string.akshar__guide__toolbar__summary,
-        ),
-    )
-
-    fun iconFor(id: String): ImageVector = when (id) {
-        "flag_switch" -> Icons.Default.EmojiFlags
-        "shift_enter" -> Icons.AutoMirrored.Filled.KeyboardReturn
-        "zwj_zwnj" -> Icons.AutoMirrored.Filled.CompareArrows
-        "bs_date" -> Icons.Default.CalendarMonth
-        "preformatted_snippets" -> Icons.AutoMirrored.Outlined.LibraryBooks
-        "emoji_search" -> Icons.Default.SentimentSatisfiedAlt
-        else -> Icons.Default.MoreHoriz
-    }
-}
+private const val THEME_CYCLE_INTERVAL_MS = 1600L
 
 @Composable
 fun AksharGuideScreen(fromSetup: Boolean = false) = FlorisScreen {
@@ -138,6 +90,24 @@ fun AksharGuideScreen(fromSetup: Boolean = false) = FlorisScreen {
         }
     }
 
+    fun exitTour() {
+        if (fromSetup) {
+            openHome()
+        } else {
+            navController.popBackStack()
+        }
+    }
+
+    fun handleTourAction(action: TourAction) {
+        if (fromSetup) {
+            openHome()
+        }
+        when (action) {
+            TourAction.OPEN_LAYOUTS -> navController.navigate(Routes.Settings.Localization)
+            TourAction.OPEN_THEMES -> navController.navigate(Routes.Settings.Theme)
+        }
+    }
+
     if (fromSetup) {
         actions {
             TextButton(onClick = { openHome() }) {
@@ -147,86 +117,141 @@ fun AksharGuideScreen(fromSetup: Boolean = false) = FlorisScreen {
     }
 
     content {
+        val steps = AksharTourSteps.ALL
+        var savedIndex by rememberSaveable { mutableIntStateOf(0) }
+        val tourState = remember(steps.size) {
+            AksharTourState(stepCount = steps.size, initialIndex = savedIndex)
+        }
+
+        fun stepNext(): Boolean {
+            val moved = tourState.next()
+            savedIndex = tourState.index
+            return moved
+        }
+
+        fun stepBack(): Boolean {
+            val moved = tourState.back()
+            savedIndex = tourState.index
+            return moved
+        }
+
+        fun stepJumpTo(targetIndex: Int) {
+            tourState.jumpTo(targetIndex)
+            savedIndex = tourState.index
+        }
+
+        BackHandler {
+            if (!stepBack()) {
+                exitTour()
+            }
+        }
+
+        val currentIndex = savedIndex.coerceIn(0, steps.lastIndex)
+        val currentStep = steps[currentIndex]
+        val isFirst = tourState.isFirst
+        val isLast = tourState.isLast
+        val reducedMotion = rememberReducedMotionEnabled()
+
+        val previewThemeIds = remember { cycleThemePreviewIds() }
+        var themeCycleIndex by remember { mutableIntStateOf(0) }
+        LaunchedEffect(currentStep.target, reducedMotion) {
+            themeCycleIndex = 0
+            if (currentStep.target == TourTarget.THEME && !reducedMotion && previewThemeIds.size > 1) {
+                while (true) {
+                    delay(THEME_CYCLE_INTERVAL_MS)
+                    themeCycleIndex = (themeCycleIndex + 1) % previewThemeIds.size
+                }
+            }
+        }
+
+        val illustrationThemeId = if (currentStep.target == TourTarget.THEME && previewThemeIds.isNotEmpty()) {
+            ExtensionComponentName(AKSHAR_CORE_THEMES_EXT_ID, previewThemeIds[themeCycleIndex])
+        } else {
+            null
+        }
+
+        val targetBounds = remember { mutableStateMapOf<TourTarget, Rect>() }
+        val stepOfTemplate = stringRes(R.string.akshar__tour__step_of)
+        val stepOfLabel = String.format(Locale.getDefault(), stepOfTemplate, currentIndex + 1, steps.size)
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    FlorisCanvasIcon(
-                        modifier = Modifier.requiredSize(44.dp),
-                        iconId = R.mipmap.floris_app_icon,
-                        contentDescription = stringRes(R.string.about__app_icon_content_description),
+            Box(modifier = Modifier.fillMaxWidth()) {
+                ThemedIllustration(themeId = illustrationThemeId) {
+                    AksharKeyboardIllustration(
+                        modifier = Modifier.fillMaxWidth(),
+                        showUtilitiesPanel = currentStep.showsPanel,
+                        onTargetBounds = { target, rect ->
+                            if (target == TourTarget.WHOLE_KEYBOARD && targetBounds[target] != rect) {
+                                if (currentStep.showsPanel) {
+                                    targetBounds.remove(TourTarget.ENTER)
+                                    targetBounds.remove(TourTarget.JOINER)
+                                } else {
+                                    targetBounds.remove(TourTarget.PANEL_WAKYANSA)
+                                    targetBounds.remove(TourTarget.PANEL_PREETI)
+                                }
+                            }
+                            if (targetBounds[target] != rect) {
+                                targetBounds[target] = rect
+                            }
+                        },
                     )
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringRes(R.string.akshar__guide__hero_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = stringRes(R.string.akshar__guide__hero_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
-                        )
-                    }
                 }
+                GuideSpotlight(
+                    target = targetBounds[currentStep.target],
+                    ringColor = MaterialTheme.colorScheme.primary,
+                    reducedMotion = reducedMotion,
+                    modifier = Modifier.matchParentSize(),
+                )
             }
 
-            for (topic in AksharGuideTopics.ALL) {
-                GuideTopicCard(topic = topic)
-            }
+            TourCaptionCard(
+                step = currentStep,
+                stepOfLabel = stepOfLabel,
+                onAction = ::handleTourAction,
+            )
 
-            Spacer(modifier = Modifier.height(4.dp))
+            TourStepDots(
+                stepCount = steps.size,
+                currentIndex = currentIndex,
+                stepOfTemplate = stepOfTemplate,
+                reducedMotion = reducedMotion,
+                onSelectStep = ::stepJumpTo,
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 OutlinedButton(
                     modifier = Modifier.weight(1f),
-                    onClick = {
-                        if (fromSetup) {
-                            openHome()
-                        }
-                        navController.navigate(Routes.Settings.Localization)
-                    },
+                    enabled = !isFirst,
+                    onClick = { stepBack() },
                 ) {
-                    Text(text = stringRes(R.string.akshar__guide__manage_layouts_btn))
+                    Text(text = stringRes(R.string.akshar__tour__back))
                 }
-                OutlinedButton(
+                Button(
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        if (fromSetup) {
-                            openHome()
+                        if (!stepNext()) {
+                            exitTour()
                         }
-                        navController.navigate(Routes.Settings.Keyboard)
                     },
                 ) {
-                    Text(text = stringRes(R.string.akshar__guide__height_settings_btn))
-                }
-            }
-
-            if (fromSetup) {
-                Button(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = { openHome() },
-                ) {
-                    Text(text = stringRes(R.string.akshar__guide__done_btn))
+                    Text(
+                        text = stringRes(
+                            if (isLast) {
+                                R.string.akshar__tour__finish
+                            } else {
+                                R.string.akshar__tour__next
+                            }
+                        ),
+                    )
                 }
             }
 
@@ -236,63 +261,125 @@ fun AksharGuideScreen(fromSetup: Boolean = false) = FlorisScreen {
 }
 
 @Composable
-private fun GuideTopicCard(topic: AksharGuideTopic) {
+private fun TourCaptionCard(
+    step: AksharTourStep,
+    stepOfLabel: String,
+    onAction: (TourAction) -> Unit,
+) {
     ElevatedCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.elevatedCardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.Top,
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                modifier = Modifier.size(40.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = AksharGuideTopics.iconFor(topic.id),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(8.dp),
+                Text(
+                    text = stringRes(step.titleRes),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
                 )
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer,
                 ) {
                     Text(
-                        text = stringRes(topic.titleRes),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.weight(1f),
+                        text = stepOfLabel,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
-                    ) {
-                        Text(
-                            text = topic.badge,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        )
-                    }
                 }
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = stringRes(topic.summaryRes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            }
+
+            Text(
+                text = stringRes(step.bodyRes),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            val action = step.action
+            if (action != null) {
+                OutlinedButton(
+                    onClick = { onAction(action) },
+                ) {
+                    Text(
+                        text = stringRes(
+                            when (action) {
+                                TourAction.OPEN_THEMES -> R.string.akshar__tour__open_themes
+                                TourAction.OPEN_LAYOUTS -> R.string.akshar__tour__open_layouts
+                            }
+                        ),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TourStepDots(
+    stepCount: Int,
+    currentIndex: Int,
+    stepOfTemplate: String,
+    reducedMotion: Boolean,
+    onSelectStep: (Int) -> Unit,
+) {
+    val dotSpec: AnimationSpec<Dp> = if (reducedMotion) {
+        snap()
+    } else {
+        tween(durationMillis = 200)
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        for (dotIndex in 0 until stepCount) {
+            val isSelected = dotIndex == currentIndex
+            val dotWidth by animateDpAsState(
+                targetValue = if (isSelected) 20.dp else 8.dp,
+                animationSpec = dotSpec,
+                label = "tourDotWidth_$dotIndex",
+            )
+            val dotColor = if (isSelected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            }
+            val dotLabel = String.format(Locale.getDefault(), stepOfTemplate, dotIndex + 1, stepCount)
+
+            Box(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable(onClick = { onSelectStep(dotIndex) })
+                    .semantics {
+                        contentDescription = dotLabel
+                        selected = isSelected
+                        role = Role.Tab
+                    }
+                    .padding(horizontal = 3.dp, vertical = 6.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .width(dotWidth)
+                        .height(8.dp)
+                        .clip(CircleShape)
+                        .background(dotColor),
                 )
             }
         }
