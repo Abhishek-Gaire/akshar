@@ -170,18 +170,19 @@ internal fun resolveFlexUriToAndroidAsset(
     val parsed = URI.create(uri)
     require(parsed.scheme == "flex") { "Unsupported URI scheme '${parsed.scheme}' in '$uri'" }
     require(parsed.authority.isNullOrEmpty()) { "Unexpected URI authority '${parsed.authority}' in '$uri'" }
-    val rawPath = requireNotNull(parsed.path) { "URI path is null in '$uri'" }
-    require('\u0000' !in rawPath && '\\' !in rawPath) { "Invalid characters in URI path '$uri'" }
-    val normalized = parsed.normalize()
-    val decodedPath = requireNotNull(normalized.path) { "Normalized URI path is null in '$uri'" }
+    require(parsed.rawQuery == null && parsed.rawFragment == null) { "Unexpected query or fragment in '$uri'" }
+    // Validate the path as written: URI.normalize() would silently collapse "//", "." and "..".
+    val decodedPath = requireNotNull(parsed.path) { "URI path is null in '$uri'" }
+    val encodedPath = requireNotNull(parsed.rawPath) { "URI raw path is null in '$uri'" }
+    require('\u0000' !in decodedPath && '\\' !in decodedPath) { "Invalid characters in URI path '$uri'" }
+    require(decodedPath.startsWith("/") && encodedPath.startsWith("/")) { "URI path must be absolute in '$uri'" }
     val decodedRel = decodedPath.removePrefix("/")
-    require(decodedRel.isNotEmpty()) { "Empty URI path in '$uri'" }
-    val decodedSegments = decodedRel.split('/')
-    require(decodedSegments.none { it == ".." || it == "." || it.isEmpty() }) {
+    val encodedRel = encodedPath.removePrefix("/")
+    require(decodedRel.isNotEmpty() && encodedRel.isNotEmpty()) { "Empty URI path in '$uri'" }
+    val invalidSegment: (String) -> Boolean = { it == ".." || it == "." || it.isEmpty() }
+    require(decodedRel.split('/').none(invalidSegment) && encodedRel.split('/').none(invalidSegment)) {
         "Path traversal or invalid segment in URI '$uri'"
     }
-    val encodedRel = (normalized.rawPath ?: decodedPath).removePrefix("/")
-    require(encodedRel.isNotEmpty()) { "Empty encoded URI path in '$uri'" }
     val base = assetBasePath.trim('/')
     require(base.isNotEmpty()) { "Asset base path is empty" }
     "file:///android_asset/$base/$encodedRel"
