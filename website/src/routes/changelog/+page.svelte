@@ -27,7 +27,7 @@
 <section class="container stack-lg">
 	<article class="card stack-sm">
 		<div class="row-wrap" style="justify-content: space-between;">
-			<h2 style="margin: 0;">{CURRENT_RELEASE_TAG} - 136k Nepali Lexicon, ZWJ/ZWNJ Key, Shift+Enter &amp; CycloneDX 1.5 SBOMs</h2>
+			<h2 style="margin: 0;">{CURRENT_RELEASE_TAG} - Redesigned Miti/Wakyansa, Theme Previews, Quick Guide &amp; Shift+Enter Fix</h2>
 			<div class="row-wrap">
 				<span class="badge badge-forest">Latest Pre-Release</span>
 				<a
@@ -39,6 +39,18 @@
 					GitHub Release ↗
 				</a>
 			</div>
+		</div>
+		<ul class="clean-list">
+			<li>Redesigned the <strong>Miti (Bikram Sambat date)</strong> and <strong>Wakyansa (Nepali snippets)</strong> utility panels, added live visual <strong>Theme Preview cards</strong> with Day/Night/All filters, and promoted <strong>Emoji</strong> ahead of Handwriting in the default Smartbar.</li>
+			<li>Added an interactive <strong>Post-Setup Quick Guide</strong> (English &amp; Nepali, with a live typing box and Settings Home shortcut), replaced verbose Spacebar text with a whisper-subtle <code>अक्षर</code> / <code>AKSHAR</code> brand watermark, and assigned Preeti Half-Shift its own <code>🇳🇵प</code> flag badge.</li>
+			<li>Fixed long-press Enter (<code>Shift+Enter</code>) double-firing regular Enter on finger release, optimized single-pass Nepali next-word context ranking, and hardened Android privacy/backup/Play AAB permission checks.</li>
+		</ul>
+	</article>
+
+	<article class="card stack-sm">
+		<div class="row-wrap" style="justify-content: space-between;">
+			<h2 style="margin: 0;">v0.5.0-alpha.1 - 136k Nepali Lexicon, ZWJ/ZWNJ Key, Shift+Enter &amp; CycloneDX 1.5 SBOMs</h2>
+			<span class="badge">Published Pre-Release</span>
 		</div>
 		<ul class="clean-list">
 			<li>Added a dedicated <strong>ZWJ / ZWNJ button</strong> (<code>▸|◂</code> tap for ZWJ <code>U+200D</code>, long-press or Shift <code>◂|▸</code> for ZWNJ <code>U+200C</code>) immediately left of Enter on all 4 direct Devanagari layouts (omitted on English &amp; Romanized), plus <strong>Long-Press Enter = Shift+Enter</strong> soft line break across all layouts.</li>

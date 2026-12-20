@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+---
+
+## [0.6.0-alpha.1] - 2026-12-20
+
+Android Alpha pre-release published on [GitHub Releases](https://github.com/Rajsitaula/akshar/releases/tag/v0.6.0-alpha.1) with Strict Offline (`akshar-v0.6.0-alpha.1-offline-debug.apk`), Full (`akshar-v0.6.0-alpha.1-full-debug.apk`), reproducible CycloneDX 1.5 SBOMs (Offline, Full, Rust, Website), and `SHA256SUMS.txt`.
+
+### Redesigned Miti/Wakyansa Panels, Visual Theme Previews & Smarter Toolbar (PR #47)
+- **Redesigned Nepali Utilities Panel (`NepaliUtilitiesPanel`, `NepaliSnippets`):** Modern rounded Material surface cards, pill tab rail, refined Bikram Sambat (Miti) date controls, and expanded categorized Nepali snippets (Wakyansa), preserving `isPasswordField`, `isIncognito`, and non-sensitive clipboard guards (`UtilitiesAndThemePreviewTest`).
+- **Visual Theme Preview Cards (`ThemePreviewCard`, `ThemeScreen`, `ThemeManagerScreen`):** Live mini-keyboard theme preview cards with **All / Day / Night** filter chips rendered 100% locally from bundled Snygg stylesheets.
+- **Reordered Smartbar Toolbar (`QuickActionArrangement`, `FlorisApplication`):** Promoted Emoji ahead of Handwriting in the default Smartbar with an automatic one-time upgrade migration (`SmartbarLanguageSwitchTest`).
+
 ### Post-Setup Quick Guide, Subtle Spacebar Branding & Long-Press Enter Fix
 - **Interactive Post-Setup Quick Guide (`AksharGuideScreen`, `SetupScreen`, `HomeScreen`, `Routes`):**
   - Automatically displays a guided keyboard tour with a live **"Try out your setup"** preview box right after completing setup (and re-openable anytime from **Settings Home -> Quick Guide & Shortcuts**).
@@ -18,6 +29,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Fixed Long-Press Enter Double-Firing (`Shift+Enter` + Regular `Enter`) (`InputEventDispatcher`, `TextKeyboardLayout`):**
   - Fixed a race condition where `PressedKeyInfo.blockUp` was set asynchronously on `Dispatchers.Default` (without `@Volatile`) after `withContext(Dispatchers.Main) { onLongPress() }`, allowing finger release right after the long-press haptic buzz to cancel the job before `blockUp` was set and fire regular `Enter` after `Shift+Enter`.
   - Marked `PressedKeyInfo.blockUp` `@Volatile`, set it synchronously inside `Dispatchers.Main` (and before dispatching `SHIFT_ENTER`), guarded `onTouchMoveInternal` against canceling and re-pressing Enter on slight thumb drift after long-press completes, and ensured `onTouchUpInternal` cancels blocked long-press keys even when `computedData` recomputes (`AksharEnterLongPressTest`).
+
+### Offline Engine Optimization, Privacy Hardening & Release Automation (PRs #42-#50)
+- **Single-Pass Next-Word Ranking (PR #48 by `@nomobuilds`):** Ranked Nepali next words once after merging bigram, trigram, phrase, and user-overlay weights (`NepaliWordPredictor`, `NepaliCoreLexicon`, `UserLexiconOverlay`, `NepaliMorphologyAndContextTest`).
+- **Benchmark Delta Gate (PR #45 by `@nomobuilds`):** Added `benchmarks/ci_baseline.json` and `benchmarks/tools/check_regression.py` to diff all 215 seed benchmark metrics against pinned CI baselines.
+- **Privacy & Offline Compliance Hardening (PR #50 + Privacy Audit):**
+  - Fixed `lintVital` `FullBackupContent` errors in `app/src/main/res/xml{,-v31}/backup_rules.xml` while preserving strict allowlist cloud backup rules (keeping `floris_user_dictionary`, `clipboard_history`, and `no_backup/clipboard_files` excluded from cloud backup), and enabled release `lintVital` checks in PR CI.
+  - Redacted raw spell-checked word text from debug `flogInfo` in `FlorisSpellCheckerService`.
+  - Added merged-manifest zero-`INTERNET` / zero-`RECORD_AUDIO` assertions to `.github/workflows/play-aab.yml`.
+  - Removed accidentally tracked `.kotlin/*.klib` cache artifacts and root `*.bundle` files, and hardened `.gitignore` against secrets, signing material, caches, and bundles.
+- **Google Play Listing Assets & Website Production CI/CD (PRs #42, #43, #44, #46):** Added `en-US` and `ne-NP` Play Store graphics (`store/google-play/`, build-time rendering fonts never packaged in APKs), manual signed AAB workflow (`play-aab.yml`), PostgreSQL pool outage handling, and `projectakshar.org` deployment tooling (`deploy/rajlab/`).
 
 ---
 

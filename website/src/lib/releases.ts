@@ -11,7 +11,7 @@ export interface ReleaseArtifact {
 	highlightsNe: string[];
 }
 
-export const CURRENT_RELEASE_TAG = 'v0.5.0-alpha.1';
+export const CURRENT_RELEASE_TAG = 'v0.6.0-alpha.1';
 
 export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 	{
@@ -20,20 +20,20 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 		nameNe: 'पूर्ण अफलाइन संस्करण (डिबग अल्फा)',
 		badgeEn: 'Zero INTERNET permission',
 		badgeNe: 'शून्य इन्टरनेट अनुमति',
-		filename: 'akshar-v0.5.0-alpha.1-offline-debug.apk',
-		sha256: '586cc169578967f619400ce8b0835356719ed7e528300e64b35b96e7b55edb8f',
+		filename: 'akshar-v0.6.0-alpha.1-offline-debug.apk',
+		sha256: null,
 		internetPermission: false,
 		highlightsEn: [
 			'CI-verified zero android.permission.INTERNET and zero RECORD_AUDIO (aapt2 + merged manifest + CycloneDX 1.5 SBOM)',
-			'136,940-word compiled AKD1 Nepali binary lexicon with Leipzig CC-BY-4.0 frequencies/bigrams (0.50 ms p50, 0.00% FAR)',
-			'Dedicated ZWJ / ZWNJ button left of Enter on all 4 direct Devanagari layouts + Long-Press Enter as Shift+Enter soft line break',
-			'Onboarding layout picker, Smartbar Flag Language Switch, wider Spacebar, offline CLDR Nepali emoji search & in-app NOTICE/licenses'
+			'Redesigned Miti (BS Date) & Wakyansa (Snippets) panels, live visual Theme Preview cards & Emoji-first Smartbar',
+			'Post-Setup Interactive Quick Guide (EN + NE), whisper-subtle अक्षर / AKSHAR Spacebar watermark & distinct 🇳🇵प Preeti badge',
+			'Fixed long-press Enter (Shift+Enter) double-firing + single-pass offline Nepali context ranking on 136,940-word AKD1 lexicon'
 		],
 		highlightsNe: [
 			'मर्ज गरिएको म्यानिफेस्ट र APK मा INTERNET र RECORD_AUDIO अनुमति पूर्णतः अनुपस्थित (CI र CycloneDX SBOM प्रमाणित)',
-			'१,३६,९४० शब्दको कम्प्याक्ट AKD1 नेपाली शब्दकोश र Leipzig फ्रिक्वेन्सी/बाइग्राम (०.००% गलत अटोकरेक्ट)',
-			'चारै प्रत्यक्ष देवनागरी लेआउटमा Enter को बायाँ ZWJ/ZWNJ बटन + Enter लामो थिच्दा Shift+Enter सफ्ट लाइन ब्रेक',
-			'अनबोर्डिङ लेआउट छनोट, Smartbar झण्डा स्विच, फराकिलो स्पेसबार र अफलाइन CLDR नेपाली इमोजी खोज'
+			'नयाँ डिजाइनको मिति (वि.सं.) र वाक्यांश प्यानल, प्रत्यक्ष थिम पूर्वावलोकन कार्ड र इमोजी-प्रथम स्मार्टबार',
+			'सेटअपपछिको अन्तरक्रियात्मक द्रुत गाइड, सूक्ष्म अक्षर / AKSHAR स्पेसबार र छुट्टै 🇳🇵प प्रीति ब्याज',
+			'Enter लामो थिच्दा Shift+Enter दोहोरिने समस्या समाधान र १,३६,९४० शब्दको AKD1 अफलाइन सन्दर्भ सुधार'
 		]
 	},
 	{
@@ -42,19 +42,19 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 		nameNe: 'पूर्ण संस्करण (डिबग अल्फा)',
 		badgeEn: 'Optional Voice Typing (RECORD_AUDIO)',
 		badgeNe: 'ऐच्छिक भ्वाइस टाइपिङ (RECORD_AUDIO)',
-		filename: 'akshar-v0.5.0-alpha.1-full-debug.apk',
-		sha256: 'e2a8daccf301da0b6aa533b19ae2262b6819bff9bc098ea0d6d41382fd566ed2',
+		filename: 'akshar-v0.6.0-alpha.1-full-debug.apk',
+		sha256: null,
 		internetPermission: true,
 		highlightsEn: [
 			'Includes everything in Strict Offline Edition plus optional in-IME Voice Typing (RECORD_AUDIO, blocked in password fields)',
-			'136,940-word offline Nepali lexicon, ZWJ/ZWNJ joiner key, Shift+Enter soft line break & reproducible CycloneDX 1.5 SBOMs',
-			'Optional on-device handwriting, stylish text & offline phrase translation isolated from core typing',
+			'Redesigned Miti/Wakyansa utilities, live visual Theme Previews, Post-Setup Quick Guide & subtle अक्षर / AKSHAR Spacebar',
+			'Fixed long-press Enter (Shift+Enter) double-firing, ZWJ/ZWNJ joiner key & reproducible CycloneDX 1.5 SBOMs',
 			'Zero ads, zero trackers, zero background telemetry, zero keystroke uploads'
 		],
 		highlightsNe: [
 			'पूर्ण अफलाइन संस्करणका सबै सुविधाका साथ ऐच्छिक भ्वाइस टाइपिङ (RECORD_AUDIO, पासवर्ड फिल्डमा बन्द)',
-			'१,३६,९४० शब्दको अफलाइन नेपाली शब्दकोश, ZWJ/ZWNJ बटन, Shift+Enter र CycloneDX 1.5 SBOM',
-			'ऐच्छिक हस्तलेखन र अनुवाद मोड्युलहरू मूल टाइपिङबाट अलग',
+			'नयाँ मिति/वाक्यांश उपकरण, प्रत्यक्ष थिम पूर्वावलोकन, द्रुत गाइड र सूक्ष्म अक्षर / AKSHAR स्पेसबार',
+			'Shift+Enter दोहोरिने समस्या समाधान, ZWJ/ZWNJ कुञ्जी र CycloneDX 1.5 SBOM',
 			'शून्य विज्ञापन, शून्य ट्र्याकर, शून्य पृष्ठभूमि टेलिमेट्री'
 		]
 	}

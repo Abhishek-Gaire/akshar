@@ -53,6 +53,20 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > "$AKSHAR_KEYSTORE_PATH"
           unset KEYSTORE_BASE64
           ./gradlew ":app:test${EDITION^}DebugUnitTest" ":app:bundle${EDITION^}Release"
+          merged_manifest=$(find "app/build/intermediates/merged_manifests/${EDITION}Release" -name AndroidManifest.xml -print -quit)
+          test -n "$merged_manifest"
+          if grep -q "android.permission.INTERNET" "$merged_manifest"; then
+            echo "ERROR: Unexpected android.permission.INTERNET found in ${EDITION}Release manifest!"
+            exit 1
+          fi
+          if [ "$EDITION" = "offline" ]; then
+            if grep -q "android.permission.RECORD_AUDIO" "$merged_manifest"; then
+              echo "ERROR: Unexpected android.permission.RECORD_AUDIO found in offlineRelease manifest!"
+              exit 1
+            fi
+          else
+            grep -q "android.permission.RECORD_AUDIO" "$merged_manifest"
+          fi
           aab=$(find "app/build/outputs/bundle/${EDITION}Release" -type f -name '*.aab' -print -quit)
           test -n "$aab"
           jarsigner -verify "$aab" | tee "$RUNNER_TEMP/aab-verification"

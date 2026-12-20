@@ -138,3 +138,7 @@ secrets.yaml
 .akshar-keys/
 secrets/
 *.secrets/
+
+# Local Kotlin metadata caches & git bundles
+.kotlin/
+*.bundle
