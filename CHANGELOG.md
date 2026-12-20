@@ -8,10 +8,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
----
-
-## [0.7.1-alpha.1] - 2026-12-21
-
 Signed Android Alpha pre-release (`org.projectakshar.keyboard`, `versionCode 8`) introducing the graphical 9-step Quick Guide tour, polished Welcome setup and grouped Settings Home screens, six original Nepali themes, About screen branding cleanup, and self-hosted F-Droid repository fixes.
 
 ### Graphical Quick Guide Tour
