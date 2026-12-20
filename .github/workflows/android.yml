@@ -482,7 +482,7 @@ jobs:
   publish-website:
     name: Publish validated production website
     needs: [changes, validation]
-    if: github.repository == 'Rajsitaula/akshar' && github.ref == 'refs/heads/main' && github.ref_protected && github.event_name != 'pull_request' && needs.changes.outputs.website == 'true'
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.validation.result == 'success' && github.repository == 'Rajsitaula/akshar' && github.ref == 'refs/heads/main' && github.ref_protected && github.event_name != 'pull_request' && needs.changes.outputs.website == 'true' }}
     runs-on: ubuntu-latest
     environment: website-production
     concurrency:
