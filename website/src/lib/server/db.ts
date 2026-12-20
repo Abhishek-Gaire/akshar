@@ -128,6 +128,10 @@ class PostgresContributionStore implements ContributionStore {
 
 	constructor(connectionString: string) {
 		this.pool = new Pool({ connectionString, max: 10, connectionTimeoutMillis: 3000, query_timeout: 3000 });
+		// Handle idle client errors so PostgreSQL outages do not crash Node.
+		this.pool.on('error', () => {
+			console.error('PostgreSQL idle connection failed');
+		});
 	}
 
 	async checkHealth(): Promise<void> {
