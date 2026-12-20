@@ -32,7 +32,7 @@ Akshar welcomes contributions from developers, QA testers, typists, linguists, t
 - Report issues using the **[Bug Report Template](https://github.com/Rajsitaula/akshar/issues/new?template=bug_report.yml)** or **[Crash Report Template](https://github.com/Rajsitaula/akshar/issues/new?template=crash_report.yml)**.
 
 #### Track C: Typists, Linguists & Akshar Lab Reviewers (No Coding Required)
-- **Akshar Lab (`/lab`)**: Review and verify Romanized→Nepali transliteration pairs, dictionary entries, and natural Nepali sentences on the [Akshar Website](https://akshar.org/lab).
+- **Akshar Lab (`/lab`)**: Review and verify Romanized→Nepali transliteration pairs, dictionary entries, and natural Nepali sentences on the [Akshar Website](https://projectakshar.org/lab).
 - **Bakaman Ergonomics**: Test traditional Bakaman (बकमान) layouts and report muscle-memory gaps via the **[Bakaman Layout Issue Template](https://github.com/Rajsitaula/akshar/issues/new?template=bakaman_layout.yml)**.
 - **Transliteration & Vocabulary**: Suggest missing words or corrections via **[Transliteration Template](https://github.com/Rajsitaula/akshar/issues/new?template=transliteration.yml)** or **[Nepali Suggestion Template](https://github.com/Rajsitaula/akshar/issues/new?template=nepali_suggestion.yml)**.
 
@@ -59,7 +59,7 @@ Maintainers follow the operational triage workflow defined in [docs/PROJECT_MANA
 ### १. योगदानका पाटाहरू (Contribution Tracks)
 
 #### १) नेपाली भाषा, शब्दकोश र अक्षर ल्याब (Akshar Lab - बिना कोडिङ)
-- **अक्षर ल्याब (`/lab`)**: [akshar.org/lab](https://akshar.org/lab) मा गई रोमानाइज्ड-नेपाली शब्द जोडाहरू र वाक्यहरू परीक्षण तथा प्रमाणीकरण गर्नुहोस्।
+- **अक्षर ल्याब (`/lab`)**: [projectakshar.org/lab](https://projectakshar.org/lab) मा गई रोमानाइज्ड-नेपाली शब्द जोडाहरू र वाक्यहरू परीक्षण तथा प्रमाणीकरण गर्नुहोस्।
 - **बकमान (Bakaman) लेआउट**: परम्परागत बकमान लेआउट प्रयोग गरी गल्ती वा अप्ठ्यारो कुञ्जीहरू **[Bakaman Issue Template](https://github.com/Rajsitaula/akshar/issues/new?template=bakaman_layout.yml)** मार्फत रिपोर्ट गर्नुहोस्।
 - **शब्दकोश र सुझाव**: छुटिएका शब्द वा अटो-करेक्टका समस्याहरू **[Nepali Suggestion Template](https://github.com/Rajsitaula/akshar/issues/new?template=nepali_suggestion.yml)** बाट पठाउनुहोस्।
 
