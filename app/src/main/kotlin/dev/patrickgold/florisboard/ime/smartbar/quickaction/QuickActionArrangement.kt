@@ -65,15 +65,37 @@ data class QuickActionArrangement(
         )
     }
 
+    /**
+     * Upgrades Akshar's legacy default Smartbar order (`[Patro, Handwriting, Text Editing,
+     * Clipboard, Emoji, ...]`) so Emoji appears directly on the visible top bar beside Patro while
+     * Handwriting moves cleanly into the overflow option panel. User-customized arrangements are
+     * preserved unchanged.
+     */
+    fun migrateLegacyHandwritingFirstDefault(): QuickActionArrangement {
+        val patro = QuickAction.InsertKey(TextKeyData.IME_UI_MODE_NEPALI_UTILITIES)
+        val handwriting = QuickAction.InsertKey(TextKeyData.IME_UI_MODE_HANDWRITING)
+        val textEditing = QuickAction.InsertKey(TextKeyData.IME_UI_MODE_TEXT_EDITING)
+        val clipboard = QuickAction.InsertKey(TextKeyData.IME_UI_MODE_CLIPBOARD)
+        val emoji = QuickAction.InsertKey(TextKeyData.IME_UI_MODE_MEDIA)
+        val legacyPrefix = listOf(patro, handwriting, textEditing, clipboard, emoji)
+        if (dynamicActions.size >= legacyPrefix.size && dynamicActions.take(legacyPrefix.size) == legacyPrefix) {
+            return copy(
+                dynamicActions = listOf(patro, emoji, textEditing, clipboard, handwriting) +
+                    dynamicActions.drop(legacyPrefix.size),
+            )
+        }
+        return this
+    }
+
     companion object {
         val Default = QuickActionArrangement(
             stickyAction = QuickAction.InsertKey(TextKeyData.VOICE_INPUT),
             dynamicActions = listOf(
                 QuickAction.InsertKey(TextKeyData.IME_UI_MODE_NEPALI_UTILITIES),
-                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_HANDWRITING),
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_MEDIA),
                 QuickAction.InsertKey(TextKeyData.IME_UI_MODE_TEXT_EDITING),
                 QuickAction.InsertKey(TextKeyData.IME_UI_MODE_CLIPBOARD),
-                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_MEDIA),
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_HANDWRITING),
                 QuickAction.InsertKey(TextKeyData.UNDO),
                 QuickAction.InsertKey(TextKeyData.REDO),
                 QuickAction.InsertKey(TextKeyData.SETTINGS),

@@ -107,4 +107,62 @@ class SmartbarLanguageSwitchTest {
         assertTrue(unicodePhoneticSpec.shiftPreviewKeys != null, "Unicode Phonetic card should expose Shift preview")
         assertTrue(unicodePhoneticSpec.fullNormalRows != null && unicodePhoneticSpec.fullShiftRows != null)
     }
+
+    @Test
+    fun `default Smartbar quick action order places Patro Emoji TextEditing Clipboard before overflow and moves Handwriting to overflow`() {
+        val topFive = QuickActionArrangement.Default.dynamicActions.take(5)
+        assertEquals(
+            listOf(
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_NEPALI_UTILITIES),
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_MEDIA),
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_TEXT_EDITING),
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_CLIPBOARD),
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_HANDWRITING),
+            ),
+            topFive,
+        )
+        assertEquals(QuickAction.InsertKey(TextKeyData.VOICE_INPUT), QuickActionArrangement.Default.stickyAction)
+    }
+
+    @Test
+    fun `legacy handwriting-first Smartbar default migrates cleanly to emoji-first while preserving custom layouts`() {
+        val legacy = QuickActionArrangement(
+            stickyAction = QuickAction.InsertKey(TextKeyData.VOICE_INPUT),
+            dynamicActions = listOf(
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_NEPALI_UTILITIES),
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_HANDWRITING),
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_TEXT_EDITING),
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_CLIPBOARD),
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_MEDIA),
+                QuickAction.InsertKey(TextKeyData.UNDO),
+            ),
+            hiddenActions = emptyList(),
+        )
+        val migrated = legacy.migrateLegacyHandwritingFirstDefault()
+        assertEquals(
+            listOf(
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_NEPALI_UTILITIES),
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_MEDIA),
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_TEXT_EDITING),
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_CLIPBOARD),
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_HANDWRITING),
+                QuickAction.InsertKey(TextKeyData.UNDO),
+            ),
+            migrated.dynamicActions,
+        )
+        // Idempotent on second call
+        assertEquals(migrated, migrated.migrateLegacyHandwritingFirstDefault())
+
+        // Custom user arrangement is left completely untouched
+        val custom = QuickActionArrangement(
+            stickyAction = QuickAction.InsertKey(TextKeyData.VOICE_INPUT),
+            dynamicActions = listOf(
+                QuickAction.InsertKey(TextKeyData.SETTINGS),
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_HANDWRITING),
+                QuickAction.InsertKey(TextKeyData.IME_UI_MODE_CLIPBOARD),
+            ),
+            hiddenActions = emptyList(),
+        )
+        assertEquals(custom, custom.migrateLegacyHandwritingFirstDefault())
+    }
 }

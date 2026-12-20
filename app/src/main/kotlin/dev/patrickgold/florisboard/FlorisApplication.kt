@@ -132,6 +132,14 @@ class FlorisApplication : Application() {
                 }
                 prefs.localization.hasSeededDefaultSubtypes.set(true)
             }
+            if (!prefs.smartbar.hasMigratedEmojiSmartbarOrder.get()) {
+                val existingArrangement = prefs.smartbar.actionArrangement.get()
+                val upgradedArrangement = existingArrangement.migrateLegacyHandwritingFirstDefault()
+                if (upgradedArrangement != existingArrangement) {
+                    prefs.smartbar.actionArrangement.set(upgradedArrangement)
+                }
+                prefs.smartbar.hasMigratedEmojiSmartbarOrder.set(true)
+            }
             preferenceStoreLoaded.value = true
         }
         extensionManager.value.init()

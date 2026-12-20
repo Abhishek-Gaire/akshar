@@ -16,21 +16,24 @@
 
 package dev.patrickgold.florisboard.ime.utilities
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
@@ -45,7 +48,10 @@ import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,6 +63,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -89,9 +100,9 @@ import org.florisboard.lib.snygg.ui.SnyggButton
 import org.florisboard.lib.snygg.ui.SnyggChip
 import org.florisboard.lib.snygg.ui.SnyggColumn
 import org.florisboard.lib.snygg.ui.SnyggIcon
-import org.florisboard.lib.snygg.ui.SnyggIconButton
 import org.florisboard.lib.snygg.ui.SnyggRow
 import org.florisboard.lib.snygg.ui.SnyggText
+import org.florisboard.lib.snygg.ui.rememberSnyggThemeQuery
 import java.util.TimeZone
 
 private enum class NepaliUtilityTab(val label: String) {
@@ -198,38 +209,51 @@ fun NepaliUtilitiesPanel(
         }
     }
 
+    val palette = rememberUtilitiesPalette()
+
     SnyggColumn(
         modifier = modifier
             .fillMaxWidth()
             .height(FlorisImeSizing.imeUiHeight()),
     ) {
-        // Header row: Back-to-keyboard + scrollable utility tabs
-        SnyggRow(
-            elementName = FlorisImeUi.ClipboardHeader.elementName,
+        // Header row: circular outlined back button + rounded pill segmented tab rail
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(FlorisImeSizing.smartbarHeight),
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val sizeModifier = Modifier
-                .sizeIn(maxHeight = FlorisImeSizing.smartbarHeight)
-                .aspectRatio(1f)
-            SnyggIconButton(
-                elementName = FlorisImeUi.ClipboardHeaderButton.elementName,
+            Surface(
                 onClick = { keyboardManager.activeState.imeUiMode = ImeUiMode.TEXT },
-                modifier = sizeModifier,
+                shape = CircleShape,
+                color = palette.surface,
+                contentColor = palette.onSurface,
+                border = BorderStroke(1.dp, palette.cardBorder),
+                modifier = Modifier
+                    .size(36.dp)
+                    .semantics {
+                        contentDescription = "Back to keyboard"
+                        role = Role.Button
+                    },
             ) {
-                SnyggIcon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back to keyboard",
-                )
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
             }
-            SnyggRow(
+
+            Row(
                 modifier = Modifier
                     .weight(1f)
+                    .clip(CircleShape)
+                    .background(palette.surfaceVariant)
                     .florisHorizontalScroll()
-                    .padding(horizontal = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    .padding(horizontal = 4.dp, vertical = 3.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 for (tab in NepaliUtilityTab.entries) {
@@ -246,12 +270,12 @@ fun NepaliUtilitiesPanel(
                         NepaliUtilityTab.TRANSLATE -> stringRes(R.string.akshar__utilities__tab_translate)
                         else -> tab.label
                     }
-                    SnyggChip(
-                        elementName = FlorisImeUi.ClipboardFilterChip.elementName,
-                        attributes = mapOf("state" to if (activeTab == tab) "active" else "inactive"),
+                    UtilityTabPill(
+                        label = tabLabel,
+                        icon = icon,
+                        selected = activeTab == tab,
+                        palette = palette,
                         onClick = { activeTab = tab },
-                        imageVector = icon,
-                        text = tabLabel,
                     )
                 }
             }
@@ -262,19 +286,22 @@ fun NepaliUtilitiesPanel(
             elementName = FlorisImeUi.ClipboardContent.elementName,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 8.dp, vertical = 6.dp)
+                .padding(horizontal = 10.dp, vertical = 4.dp)
                 .florisVerticalScroll(),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             when (activeTab) {
                 NepaliUtilityTab.DATE -> BikramSambatDateSection(
+                    palette = palette,
                     onInsert = { text -> runCatching { editorInstance.commitText(text) } },
                 )
                 NepaliUtilityTab.SNIPPETS -> NepaliSnippetsSection(
+                    palette = palette,
                     onInsert = { text -> runCatching { editorInstance.commitText(text) } },
                 )
                 NepaliUtilityTab.NUMERALS -> NumeralConverterSection(
                     sourceText = safeSourceText,
+                    palette = palette,
                     onInsert = { text -> runCatching { editorInstance.commitText(text) } },
                 )
                 NepaliUtilityTab.PREETI -> PreetiConverterSection(
@@ -291,6 +318,7 @@ fun NepaliUtilitiesPanel(
                     val copiedToast = stringRes(R.string.akshar__stylish__copied)
                     StylishTextSection(
                         sourceText = safeSourceText,
+                        palette = palette,
                         onInsert = { text -> runCatching { editorInstance.commitText(text) } },
                         onCopy = { text ->
                             runCatching {
@@ -316,13 +344,144 @@ fun NepaliUtilitiesPanel(
                     )
                 }
             }
+            Spacer(modifier = Modifier.height(6.dp))
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+private data class UtilitiesPalette(
+    val windowBg: Color,
+    val onWindow: Color,
+    val surface: Color,
+    val onSurface: Color,
+    val surfaceVariant: Color,
+    val subtleAccentSurface: Color,
+    val badgeSurface: Color,
+    val accent: Color,
+    val onAccent: Color,
+    val muted: Color,
+    val cardBorder: Color,
+    val divider: Color,
+)
+
+@Composable
+private fun rememberUtilitiesPalette(): UtilitiesPalette {
+    val windowStyle = rememberSnyggThemeQuery(FlorisImeUi.Window.elementName)
+    val cardStyle = rememberSnyggThemeQuery(FlorisImeUi.ClipboardItem.elementName)
+    val trackStyle = rememberSnyggThemeQuery(FlorisImeUi.ClipboardFilterRow.elementName)
+    val activeChipStyle = rememberSnyggThemeQuery(
+        elementName = FlorisImeUi.ClipboardFilterChip.elementName,
+        attributes = mapOf("state" to "active"),
+    )
+    val accentButtonStyle = rememberSnyggThemeQuery(FlorisImeUi.ClipboardHistoryDisabledButton.elementName)
+    val hintStyle = rememberSnyggThemeQuery(FlorisImeUi.KeyHint.elementName)
+
+    val windowBg = windowStyle.background(Color.Unspecified).takeOrElse { Color(0xFFEFEAE2) }
+    val onWindow = windowStyle.foreground(Color.Unspecified).takeOrElse { Color(0xFF1B2A4A) }
+    val rawSurface = cardStyle.background(Color.Unspecified).takeOrElse {
+        lerp(windowBg, Color.White, 0.25f)
+    }
+    val surface = if (rawSurface.alpha < 0.1f) {
+        lerp(windowBg, onWindow, 0.08f).copy(alpha = 0.92f)
+    } else {
+        rawSurface
+    }
+    val onSurface = cardStyle.foreground(Color.Unspecified).takeOrElse { onWindow }
+    val rawTrack = trackStyle.background(Color.Unspecified).takeOrElse {
+        lerp(windowBg, onWindow, 0.07f)
+    }
+    val surfaceVariant = if (rawTrack.alpha < 0.1f) {
+        lerp(windowBg, onWindow, 0.09f)
+    } else {
+        rawTrack
+    }
+    val accent = activeChipStyle.background(Color.Unspecified).takeOrElse {
+        accentButtonStyle.background(Color.Unspecified).takeOrElse { Color(0xFFC8102E) }
+    }
+    val onAccent = activeChipStyle.foreground(Color.Unspecified).takeOrElse {
+        accentButtonStyle.foreground(Color.Unspecified).takeOrElse { Color.White }
+    }
+    val muted = hintStyle.foreground(Color.Unspecified).takeOrElse {
+        onSurface.copy(alpha = 0.68f)
+    }
+    val subtleAccentSurface = lerp(surface, accent, 0.045f)
+    val badgeSurface = lerp(surfaceVariant, accent, 0.06f)
+    val cardBorder = lerp(onSurface, accent, 0.45f).copy(alpha = 0.22f)
+    val divider = lerp(onSurface, accent, 0.30f).copy(alpha = 0.14f)
+
+    return UtilitiesPalette(
+        windowBg = windowBg,
+        onWindow = onWindow,
+        surface = surface,
+        onSurface = onSurface,
+        surfaceVariant = surfaceVariant,
+        subtleAccentSurface = subtleAccentSurface,
+        badgeSurface = badgeSurface,
+        accent = accent,
+        onAccent = onAccent,
+        muted = muted,
+        cardBorder = cardBorder,
+        divider = divider,
+    )
+}
+
+@Composable
+private fun UtilityTabPill(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    palette: UtilitiesPalette,
+    onClick: () -> Unit,
+) {
+    val bg = if (selected) palette.accent else Color.Transparent
+    val fg = if (selected) palette.onAccent else palette.onSurface.copy(alpha = 0.86f)
+    val iconTint = if (selected) palette.onAccent else palette.muted
+    Row(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(bg)
+            .clickable(role = Role.Tab, onClick = onClick)
+            .padding(horizontal = if (selected) 11.dp else 9.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = iconTint,
+            modifier = Modifier.size(14.dp),
+        )
+        Text(
+            text = label,
+            color = fg,
+            fontSize = 12.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+internal fun formatDayOffsetBadge(dayOffset: Int): String = when {
+    dayOffset == 0 -> "आज · Today"
+    dayOffset == -1 -> "हिजो · Yesterday"
+    dayOffset == 1 -> "भोलि · Tomorrow"
+    dayOffset > 1 -> "+${DevanagariScript.toNepaliDigits(dayOffset.toString())} दिन · +${dayOffset}d"
+    else -> "-${DevanagariScript.toNepaliDigits((-dayOffset).toString())} दिन · ${dayOffset}d"
+}
+
+internal fun snippetCategoryLabels(category: NepaliSnippets.Category): Pair<String, String> = when (category) {
+    NepaliSnippets.Category.GREETINGS -> "अभिवादन" to "Greetings"
+    NepaliSnippets.Category.HONORIFICS -> "आदरार्थी" to "Honorifics"
+    NepaliSnippets.Category.FORMAL_LETTER -> "निवेदन/पत्र" to "Formal Letters"
+    NepaliSnippets.Category.ADMINISTRATIVE -> "प्रशासनिक" to "Administrative"
+    NepaliSnippets.Category.PUNCTUATION -> "चिह्न/प्रतीक" to "Symbols"
+}
+
 @Composable
 private fun BikramSambatDateSection(
+    palette: UtilitiesPalette,
     onInsert: (String) -> Unit,
 ) {
     val todayEpochDay = remember { currentLocalEpochDay() }
@@ -333,103 +492,455 @@ private fun BikramSambatDateSection(
         runCatching { BikramSambatCalendar.bsFromEpochDay(targetEpochDay) }.getOrNull()
     }
 
-    // Day stepper row
-    SnyggRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SnyggChip(
-            elementName = FlorisImeUi.ClipboardFilterChip.elementName,
-            onClick = { dayOffset -= 1 },
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-            text = "Prev",
-        )
-        SnyggChip(
-            elementName = FlorisImeUi.ClipboardFilterChip.elementName,
-            attributes = mapOf("state" to if (dayOffset == 0) "active" else "inactive"),
-            onClick = { dayOffset = 0 },
-            text = if (dayOffset == 0) "आज / Today" else "Reset Today",
-        )
-        SnyggChip(
-            elementName = FlorisImeUi.ClipboardFilterChip.elementName,
-            onClick = { dayOffset += 1 },
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            text = "Next",
-        )
-    }
-
     if (bsDate != null) {
-        val formats = remember(bsDate, adDate) {
-            listOf(
-                "नेपाली मिति" to BikramSambatCalendar.formatNepali(bsDate),
-                "बार सहित" to BikramSambatCalendar.formatNepaliWithWeekday(bsDate),
-                "अङ्क (वि.सं.)" to BikramSambatCalendar.formatNepaliNumeric(bsDate),
-                "BS (English)" to BikramSambatCalendar.formatEnglish(bsDate),
-                "AD (ISO)" to adDate.toString(),
-                "BS (ISO)" to bsDate.toString(),
+        val nepaliDate = remember(bsDate) { BikramSambatCalendar.formatNepali(bsDate) }
+        val nepaliWithWeekday = remember(bsDate) { BikramSambatCalendar.formatNepaliWithWeekday(bsDate) }
+        val nepaliNumeric = remember(bsDate) { BikramSambatCalendar.formatNepaliNumeric(bsDate) }
+        val bsEnglish = remember(bsDate) { BikramSambatCalendar.formatEnglish(bsDate) }
+        val weekdayNepali = remember(bsDate) { BikramSambatCalendar.weekdayNepali(bsDate) }
+        val adIso = remember(adDate) { adDate.toString() }
+        val bsIso = remember(bsDate) { bsDate.toString() }
+        val dayBadge = remember(dayOffset) { formatDayOffsetBadge(dayOffset) }
+
+        // Hero date card with integrated day stepper controls
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = palette.surface,
+            border = BorderStroke(1.dp, palette.cardBorder),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .semantics(mergeDescendants = true) {
+                            contentDescription = "$dayBadge: $nepaliDate ($weekdayNepali, $adIso). Tap to insert."
+                            role = Role.Button
+                        }
+                        .clickable(role = Role.Button) { onInsert(nepaliDate) },
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = dayBadge,
+                            color = palette.accent,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(palette.badgeSurface)
+                                .padding(horizontal = 10.dp, vertical = 3.dp),
+                        ) {
+                            Text(
+                                text = "Tap to insert",
+                                color = palette.muted,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                    Text(
+                        text = nepaliDate,
+                        color = palette.onSurface,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = "$weekdayNepali · $adIso",
+                        color = palette.muted,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Normal,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                HorizontalDivider(
+                    thickness = 1.dp,
+                    color = palette.divider,
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    DateStepperPillButton(
+                        modifier = Modifier.weight(1f),
+                        text = "Prev",
+                        leadingIcon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        filled = false,
+                        palette = palette,
+                        onClick = { dayOffset -= 1 },
+                    )
+                    DateStepperPillButton(
+                        modifier = Modifier.weight(1f),
+                        text = "आज / Today",
+                        filled = true,
+                        palette = palette,
+                        onClick = { dayOffset = 0 },
+                    )
+                    DateStepperPillButton(
+                        modifier = Modifier.weight(1f),
+                        text = "Next",
+                        trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        filled = false,
+                        palette = palette,
+                        onClick = { dayOffset += 1 },
+                    )
+                }
+            }
+        }
+
+        // Section 1: Nepali (वि.सं.)
+        Text(
+            text = "Nepali (वि.सं.)",
+            color = palette.muted,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(start = 2.dp, top = 2.dp),
+        )
+        DateFormatCard(
+            label = "बार सहित",
+            value = nepaliWithWeekday,
+            palette = palette,
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { onInsert(nepaliWithWeekday) },
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            DateFormatCard(
+                label = "नेपाली मिति",
+                value = nepaliDate,
+                palette = palette,
+                modifier = Modifier.weight(1f),
+                onClick = { onInsert(nepaliDate) },
+            )
+            DateFormatCard(
+                label = "अङ्क (वि.सं.)",
+                value = nepaliNumeric,
+                palette = palette,
+                modifier = Modifier.weight(1f),
+                onClick = { onInsert(nepaliNumeric) },
             )
         }
-        FlowRow(
+
+        // Section 2: English & ISO
+        Text(
+            text = "English & ISO",
+            color = palette.muted,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(start = 2.dp, top = 2.dp),
+        )
+        DateFormatCard(
+            label = "BS (English)",
+            value = bsEnglish,
+            palette = palette,
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            onClick = { onInsert(bsEnglish) },
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            for ((label, value) in formats) {
-                UtilityInsertCard(
-                    label = label,
-                    value = value,
-                    onClick = { onInsert(value) },
+            DateFormatCard(
+                label = "AD (ISO)",
+                value = adIso,
+                palette = palette,
+                modifier = Modifier.weight(1f),
+                onClick = { onInsert(adIso) },
+            )
+            DateFormatCard(
+                label = "BS (ISO)",
+                value = bsIso,
+                palette = palette,
+                modifier = Modifier.weight(1f),
+                onClick = { onInsert(bsIso) },
+            )
+        }
+    } else {
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = palette.surface,
+            border = BorderStroke(1.dp, palette.cardBorder),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = "AD: $adDate (outside BS ${BikramSambatCalendar.SUPPORTED_RANGE} range)",
+                    color = palette.onSurface,
+                    fontSize = 13.sp,
+                )
+                DateStepperPillButton(
+                    text = "आज / Today",
+                    filled = true,
+                    palette = palette,
+                    onClick = { dayOffset = 0 },
                 )
             }
         }
-    } else {
-        SnyggText(text = "AD: $adDate (outside BS ${BikramSambatCalendar.SUPPORTED_RANGE} range)")
+    }
+}
+
+@Composable
+private fun DateStepperPillButton(
+    text: String,
+    filled: Boolean,
+    palette: UtilitiesPalette,
+    modifier: Modifier = Modifier,
+    leadingIcon: ImageVector? = null,
+    trailingIcon: ImageVector? = null,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = if (filled) palette.accent else palette.subtleAccentSurface,
+        contentColor = if (filled) palette.onAccent else palette.onSurface,
+        border = if (filled) null else BorderStroke(1.dp, palette.cardBorder),
+        modifier = modifier.height(36.dp),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (leadingIcon != null) {
+                Icon(
+                    imageVector = leadingIcon,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(modifier = Modifier.width(2.dp))
+            }
+            Text(
+                text = text,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (trailingIcon != null) {
+                Spacer(modifier = Modifier.width(2.dp))
+                Icon(
+                    imageVector = trailingIcon,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DateFormatCard(
+    label: String,
+    value: String,
+    palette: UtilitiesPalette,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val cardA11y = "$label: $value"
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = palette.surface,
+        contentColor = palette.onSurface,
+        border = BorderStroke(1.dp, palette.cardBorder),
+        modifier = modifier.semantics(mergeDescendants = true) {
+            contentDescription = cardA11y
+            role = Role.Button
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = label,
+                    color = palette.muted,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Normal,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Icon(
+                    imageVector = Icons.Default.ContentCopy,
+                    contentDescription = null,
+                    tint = palette.muted.copy(alpha = 0.78f),
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+            Text(
+                text = value,
+                color = palette.onSurface,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun NepaliSnippetsSection(
+    palette: UtilitiesPalette,
     onInsert: (String) -> Unit,
 ) {
     var selectedCategory by remember { mutableStateOf(NepaliSnippets.Category.GREETINGS) }
     val snippets = remember(selectedCategory) { NepaliSnippets.byCategory(selectedCategory) }
+    val (selectedNepaliLabel, selectedEnglishLabel) = remember(selectedCategory) {
+        snippetCategoryLabels(selectedCategory)
+    }
 
-    SnyggRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .florisHorizontalScroll(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    // Category selector card
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = palette.subtleAccentSurface,
+        border = BorderStroke(1.dp, palette.cardBorder),
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        val labels = mapOf(
-            NepaliSnippets.Category.GREETINGS to "अभिवादन",
-            NepaliSnippets.Category.HONORIFICS to "आदरार्थी",
-            NepaliSnippets.Category.FORMAL_LETTER to "निवेदन/पत्र",
-            NepaliSnippets.Category.ADMINISTRATIVE to "प्रशासनिक",
-            NepaliSnippets.Category.PUNCTUATION to "चिह्न/प्रतीक",
-        )
-        for (cat in NepaliSnippets.Category.entries) {
-            SnyggChip(
-                elementName = FlorisImeUi.ClipboardFilterChip.elementName,
-                attributes = mapOf("state" to if (selectedCategory == cat) "active" else "inactive"),
-                onClick = { selectedCategory = cat },
-                text = labels[cat] ?: cat.name,
-            )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Category",
+                    color = palette.muted,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    text = "${snippets.size} phrases",
+                    color = palette.accent,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (cat in NepaliSnippets.Category.entries) {
+                    val isSelected = selectedCategory == cat
+                    val (catLabel, _) = snippetCategoryLabels(cat)
+                    Surface(
+                        onClick = { selectedCategory = cat },
+                        shape = CircleShape,
+                        color = if (isSelected) palette.accent else palette.surface,
+                        contentColor = if (isSelected) palette.onAccent else palette.onSurface,
+                        border = if (isSelected) null else BorderStroke(1.dp, palette.cardBorder),
+                    ) {
+                        Text(
+                            text = catLabel,
+                            fontSize = 13.sp,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
+                        )
+                    }
+                }
+            }
         }
     }
 
+    // Active category subheader + tap hint
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 2.dp, vertical = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "$selectedNepaliLabel · $selectedEnglishLabel",
+            color = palette.muted,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = "Tap to insert",
+            color = palette.muted,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Normal,
+            maxLines = 1,
+        )
+    }
+
+    // Ordered phrase tiles
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         for (snippet in snippets) {
-            SnyggChip(
-                elementName = FlorisImeUi.ClipboardFilterChip.elementName,
+            Surface(
                 onClick = { onInsert(snippet.text) },
-                text = snippet.text,
-            )
+                shape = RoundedCornerShape(14.dp),
+                color = palette.surface,
+                contentColor = palette.onSurface,
+                border = BorderStroke(1.dp, palette.cardBorder),
+                modifier = Modifier.semantics {
+                    contentDescription = snippet.text
+                    role = Role.Button
+                },
+            ) {
+                Text(
+                    text = snippet.text,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
+                )
+            }
         }
     }
 }
@@ -438,6 +949,7 @@ private fun NepaliSnippetsSection(
 @Composable
 private fun NumeralConverterSection(
     sourceText: String,
+    palette: UtilitiesPalette,
     onInsert: (String) -> Unit,
 ) {
     // Quick Nepali digits & currency row
@@ -446,27 +958,40 @@ private fun NumeralConverterSection(
     }
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         for (item in quickItems) {
-            SnyggChip(
-                elementName = FlorisImeUi.ClipboardFilterChip.elementName,
+            Surface(
                 onClick = { onInsert(item) },
-                text = item,
-            )
+                shape = RoundedCornerShape(12.dp),
+                color = palette.surface,
+                contentColor = palette.onSurface,
+                border = BorderStroke(1.dp, palette.cardBorder),
+            ) {
+                Text(
+                    text = item,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                )
+            }
         }
     }
 
     if (sourceText.isBlank()) {
-        SnyggBox(
-            elementName = FlorisImeUi.ClipboardItem.elementName,
-            attributes = mapOf("type" to "text"),
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = palette.surface,
+            contentColor = palette.onSurface,
+            border = BorderStroke(1.dp, palette.cardBorder),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            SnyggText(
-                modifier = Modifier.padding(8.dp),
+            Text(
+                modifier = Modifier.padding(12.dp),
                 text = "Select text or copy numbers to convert between नेपाली (०-९) and English (0-9) digits.",
+                color = palette.muted,
+                fontSize = 12.sp,
             )
         }
     } else {
@@ -475,12 +1000,14 @@ private fun NumeralConverterSection(
         UtilityInsertCard(
             label = "→ नेपाली अङ्क (Tap to insert)",
             value = toNepali,
+            palette = palette,
             modifier = Modifier.fillMaxWidth(),
             onClick = { onInsert(toNepali) },
         )
         UtilityInsertCard(
             label = "→ English digits (Tap to insert)",
             value = toAscii,
+            palette = palette,
             modifier = Modifier.fillMaxWidth(),
             onClick = { onInsert(toAscii) },
         )
@@ -587,6 +1114,7 @@ private fun PreetiConverterSection(
 @Composable
 private fun StylishTextSection(
     sourceText: String,
+    palette: UtilitiesPalette,
     onInsert: (String) -> Unit,
     onCopy: (String) -> Unit,
 ) {
@@ -645,6 +1173,7 @@ private fun StylishTextSection(
             UtilityInsertCard(
                 label = "${style.displayName} (${style.sampleGlyphs})",
                 value = converted.take(120),
+                palette = palette,
                 onClick = {
                     selectedStyle = style
                     onInsert(converted)
@@ -953,35 +1482,37 @@ private fun TranslationSection(
 private fun UtilityInsertCard(
     label: String,
     value: String,
+    palette: UtilitiesPalette,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val cardA11y = "$label: $value"
-    SnyggBox(
-        elementName = FlorisImeUi.Key.elementName,
-        modifier = modifier,
-        clickAndSemanticsModifier = Modifier
-            .semantics(mergeDescendants = true) {
-                contentDescription = cardA11y
-                role = Role.Button
-            }
-            .clickable(role = Role.Button, onClick = onClick),
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = palette.surface,
+        contentColor = palette.onSurface,
+        border = BorderStroke(1.dp, palette.cardBorder),
+        modifier = modifier.semantics(mergeDescendants = true) {
+            contentDescription = cardA11y
+            role = Role.Button
+        },
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Text(
                 text = label,
-                color = LocalContentColor.current.copy(alpha = 0.7f),
-                fontSize = 10.sp,
+                color = palette.muted,
+                fontSize = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = value,
-                color = LocalContentColor.current,
-                fontSize = 13.sp,
+                color = palette.onSurface,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

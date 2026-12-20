@@ -646,6 +646,10 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             default = QuickActionArrangement.Default,
             serializer = QuickActionArrangement.Serializer,
         )
+        val hasMigratedEmojiSmartbarOrder = boolean(
+            key = "smartbar__has_migrated_emoji_order",
+            default = false,
+        )
         val flipToggles = boolean(
             key = "smartbar__flip_toggles",
             default = false,
@@ -870,7 +874,9 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
                         dynamicActions = newArrangement.dynamicActions.plus(QuickAction.InsertKey(TextKeyData.IME_UI_MODE_TEXT_EDITING))
                     )
                 }
-                val json = QuickActionJsonConfig.encodeToString(newArrangement.distinct())
+                val json = QuickActionJsonConfig.encodeToString(
+                    newArrangement.distinct().migrateLegacyHandwritingFirstDefault(),
+                )
                 entry.transform(rawValue = json)
             }
 
