@@ -1,0 +1,11 @@
+node_modules
+.svelte-kit
+build
+coverage
+.git
+.env*
+!.env.example
+*.log
+*.pem
+*.jks
+*.keystore

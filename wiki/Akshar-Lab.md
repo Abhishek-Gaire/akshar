@@ -84,3 +84,16 @@ For PostgreSQL + Docker self-hosting, configure `PUBLIC_APP_URL`, `ORIGIN`, `POS
 
 - **Wiki:** [Akshar Corpus](Akshar-Corpus) · [Linguistic Contributions](Linguistic-Contributions) · [नेपालीमा भाषागत योगदान](Linguistic-Contributions-ne) · [Security](Security) · [Offline Privacy](Offline-Privacy)
 - **Repository:** [`website/README.md`](https://github.com/Rajsitaula/akshar/blob/main/website/README.md) · [`docs/LAB_MODERATION.md`](https://github.com/Rajsitaula/akshar/blob/main/docs/LAB_MODERATION.md) · [`website/db/migrations/001_init.sql`](https://github.com/Rajsitaula/akshar/blob/main/website/db/migrations/001_init.sql)
+## Production deployment
+
+The official website and Language Lab use a protected-main, GitHub-hosted
+CI pipeline, immutable SHA-tagged AMD64 images in GHCR, and a pull-only
+deployment timer on rajlab (separate from the development Raspberry Pi
+tailnet). Cloudflare Tunnel serves projectakshar.org from the loopback
+origin on port 8090. PostgreSQL uses an external persistent Docker volume.
+Every new image is checked against database readiness; failed releases
+roll back to the previous digest. Google Play AAB generation is manual,
+with upload/promotion performed by the maintainer in Play Console.
+
+See the [production deployment runbook](https://github.com/Rajsitaula/akshar/blob/main/docs/PRODUCTION_DEPLOYMENT.md)
+for the one-time setup commands, security controls, rollback, backups and troubleshooting.

@@ -1,0 +1,55 @@
+name: akshar-production
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: akshar_lab
+      POSTGRES_USER: akshar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U akshar -d akshar_lab"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+  website:
+    image: ${AKSHAR_IMAGE:-ghcr.io/rajsitaula/akshar-web:stable}
+    platform: linux/amd64
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${AKSHAR_HOST_PORT:-8090}:3000"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      ORIGIN: https://projectakshar.org
+      PUBLIC_SITE_URL: https://projectakshar.org
+      DATABASE_URL: postgres://akshar:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/akshar_lab
+      AKSHAR_REQUIRE_POSTGRES: "true"
+      ADMIN_API_TOKEN: ${ADMIN_API_TOKEN:?Set ADMIN_API_TOKEN}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:?Set ADMIN_SESSION_SECRET}
+      PUBLIC_TURNSTILE_SITE_KEY: ${PUBLIC_TURNSTILE_SITE_KEY:?Set Turnstile site key}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?Set Turnstile secret}
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+volumes:
+  pg_data:
+    external: true
+    name: ${AKSHAR_DATA_VOLUME:-akshar-production-pg}
