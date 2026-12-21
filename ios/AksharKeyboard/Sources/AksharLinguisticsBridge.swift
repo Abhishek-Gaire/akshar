@@ -253,8 +253,7 @@ public final class KmpAksharLinguisticsBridge: AksharLinguisticsEngine {
     /// Call `loadNepaliDictionaryTsv(_:overrideFrequencies:)` and `loadEnglishDictionaryTsv(_:bigramsTsv:)`
     /// to layer bundled or App Group `akshar-dict-v1` packs at runtime.
     public init() throws {
-        // Kotlin/Native exports `NepaliCoreLexicon.default()` as `default_()` because `default` is a C keyword.
-        self.nepaliLexicon = NepaliCoreLexicon.companion.default_()
+        self.nepaliLexicon = NepaliCoreLexicon.companion.`default`()
         self.englishEngine = EnglishWordEngine.companion.builtIn()
         self.userOverlay = UserLexiconOverlay(initial: UserLexiconOverlay.Snapshot.companion.EMPTY)
     }
@@ -379,7 +378,8 @@ public final class KmpAksharLinguisticsBridge: AksharLinguisticsEngine {
             maxCandidates: Int32(max(0, maxCandidates)),
             overlay: userOverlay,
             allowPossiblyOffensive: allowPossiblyOffensive,
-            englishEngine: englishEngine
+            englishEngine: englishEngine,
+            previousPreviousNepaliWord: nil
         ).map(Self.mapCandidate)
     }
 
@@ -394,7 +394,8 @@ public final class KmpAksharLinguisticsBridge: AksharLinguisticsEngine {
             previousNepaliWord: previousNepaliWord,
             maxCandidates: Int32(max(0, maxCandidates)),
             overlay: userOverlay,
-            allowPossiblyOffensive: allowPossiblyOffensive
+            allowPossiblyOffensive: allowPossiblyOffensive,
+            previousPreviousNepaliWord: nil
         ).map(Self.mapCandidate)
     }
 
@@ -407,7 +408,8 @@ public final class KmpAksharLinguisticsBridge: AksharLinguisticsEngine {
             previousNepaliWord: previousNepaliWord,
             maxCandidates: Int32(max(0, maxCandidates)),
             overlay: userOverlay,
-            allowPossiblyOffensive: allowPossiblyOffensive
+            allowPossiblyOffensive: allowPossiblyOffensive,
+            previousPreviousNepaliWord: nil
         ).map(Self.mapCandidate)
     }
 
@@ -426,7 +428,8 @@ public final class KmpAksharLinguisticsBridge: AksharLinguisticsEngine {
             autoCommitThreshold: NepaliAutocorrectEngine.companion.DEFAULT_AUTO_COMMIT_THRESHOLD,
             allowPossiblyOffensive: allowPossiblyOffensive,
             overlay: userOverlay,
-            isLikelyProperNoun: false
+            isLikelyProperNoun: false,
+            previousPreviousWord: nil
         ).map(Self.mapCandidate)
     }
 

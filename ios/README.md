@@ -17,15 +17,39 @@
 # Akshar for iOS - Native Architecture & KMP Bridge Scaffold
 
 > [!IMPORTANT]
-> **Honest Implementation Status (Verified):**
-> - **What exists today:** The shared Kotlin Multiplatform linguistic core ([`:core:nepali-linguistics`](../core/nepali-linguistics)) targets Apple silicon & Intel simulators/devices (`iosArm64`, `iosSimulatorArm64`, `iosX64`), packages static `NepaliLinguisticsKit.xcframework`, and is built/tested on `macos-latest` CI. This `ios/` directory contains the **Weeks 6–10 Swift bridge and state-coordinator scaffold** ([`AksharLinguisticsBridge.swift`](./AksharKeyboard/Sources/AksharLinguisticsBridge.swift) and [`AksharKeyboardViewModel.swift`](./AksharKeyboard/Sources/AksharKeyboardViewModel.swift)).
-> - **What does NOT exist yet:** There is **no Xcode project (`.xcodeproj` / `.xcworkspace`), UIKit keyboard view renderer, SwiftUI companion UI, TestFlight beta, or App Store build yet.** Native UIKit/SwiftUI wiring and physical-device Instruments profiling are scheduled for the Weeks 6–10 iOS foundation milestone.
+> **Implementation status:** This folder now includes an Xcode project with a SwiftUI companion app and a native UIKit keyboard extension. The extension supports Bakaman, Romanized Nepali, Direct Alphabet, and English through the shared Kotlin Multiplatform engine. The app guides keyboard setup and offers a typing sandbox. It is an early development build, not a TestFlight or App Store release; physical-device profiling and broader parity work remain.
 
 For the full Apple platform feasibility analysis and Android-vs-iOS feature parity matrix, see [`docs/IOS.md`](../docs/IOS.md).
 
 ---
 
-## 1. System Architecture
+## 1. Run the iOS app
+
+Requires macOS, Xcode 16 or newer, JDK 17+, and the repository's Gradle prerequisites. The shared engine framework is built locally and is not checked into git.
+
+```bash
+# From the repository root: produce the static KMP framework for iOS.
+./gradlew :core:nepali-linguistics:assembleNepaliLinguisticsKitXCFramework
+
+# Build the companion app and keyboard extension for an installed simulator runtime.
+xcodebuild \
+  -project ios/Akshar.xcodeproj \
+  -scheme Akshar \
+  -destination 'platform=iOS Simulator,name=iPhone 17' \
+  -derivedDataPath ios/build \
+  CODE_SIGNING_ALLOWED=NO \
+  build
+
+# Install and launch the app on the currently booted simulator.
+xcrun simctl install booted ios/build/Build/Products/Debug-iphonesimulator/Akshar.app
+xcrun simctl launch booted org.projectakshar.keyboard.ios
+```
+
+In the simulator, enable the keyboard under **Settings → General → Keyboard → Keyboards → Add New Keyboard → Akshar**. Full Access is not needed for core offline typing. For a physical device, select a signing team for both Xcode targets.
+
+The SwiftUI app includes setup guidance and a typing test field. The extension provides Bakaman, Romanized, Direct Alphabet, and English modes, candidate selection, smart backspace, layout switching, and the required iOS input-mode switch key. Core language logic is delegated to the shared KMP bridge; Swift does not implement its own transliterator.
+
+## 2. System Architecture
 
 iOS isolates third-party keyboards inside a tightly sandboxed **App Extension** (`UIInputViewController`) with strict physical RAM ceilings and startup latency requirements. Akshar therefore pairs a **native Swift UIKit keyboard extension + SwiftUI companion app** with the shared **Kotlin Multiplatform XCFramework (`NepaliLinguisticsKit.xcframework`)** - **never** duplicating Nepali linguistic logic in Swift, and **never** embedding Compose Multiplatform inside the keyboard extension.
 
@@ -37,43 +61,49 @@ flowchart LR
         KMP --> XCF
     end
 
-    subgraph Extension["AksharKeyboardExtension (Planned Native UIKit)"]
+    subgraph Extension["AksharKeyboardExtension (Native UIKit)"]
         VC["UIInputViewController\n(Keycaps, Popups, Candidate Bar, Globe Key)"]
         VM["AksharKeyboardViewModel\n(Mode State, Buffer, 1-Tap Revert)"]
         Bridge["AksharLinguisticsBridge\n(Swifty Protocol + KMP Adapter)"]
-        BundledDict["Bundled Read-Only Dictionaries\n(akshar_ne_v1.tsv, akshar_en_v1.tsv)"]
+        BundledDict["KMP Built-In Offline Starter Lexicons"]
         VC <--> VM
         VM <--> Bridge
         BundledDict -->|"Works WITHOUT Full Access"| Bridge
     end
 
-    subgraph Companion["AksharApp (Planned SwiftUI Companion)"]
-        AppUI["Onboarding, Typing Sandbox,\nTheme Studio, User Dictionary, BS Calendar"]
-        AppGroup["App Group Container\n(group.org.akshar.keyboard.shared)\nUserLexiconOverlay TSV, Custom Themes, Prefs"]
+    subgraph Companion["AksharApp (SwiftUI Companion)"]
+        AppUI["Keyboard Setup,\nTyping Sandbox, Privacy Guide"]
+        AppGroup["Planned App Group\n(User Lexicon, Themes, Preferences)"]
         AppUI <--> AppGroup
     end
 
     XCF --> Bridge
-    XCF --> AppUI
     Bridge -. "Optional Read/Write Sync\n(When Full Access Allowed)" .-> AppGroup
 ```
 
-### Scaffolded Swift Modules (`ios/AksharKeyboard/Sources/`)
+The App Group and its synced data are design targets, not part of the current Xcode targets.
+
+### Swift Modules (`ios/AksharKeyboard/Sources/`)
 
 | File | Role | Status |
 | :--- | :--- | :--- |
-| [`AksharLinguisticsBridge.swift`](./AksharKeyboard/Sources/AksharLinguisticsBridge.swift) | Protocol (`AksharLinguisticsEngine`), Swifty value types (`AksharCandidate`, `AksharComposeResult`, `AksharInputMode`, `AksharBakamanVariant`), `#if canImport(NepaliLinguisticsKit)` KMP adapter (`KmpAksharLinguisticsBridge`), and explicit unlinked stub error (`AksharBridgeError.xcframeworkNotLinked`). | Scaffolded |
-| [`AksharKeyboardViewModel.swift`](./AksharKeyboard/Sources/AksharKeyboardViewModel.swift) | Platform-independent Swift state coordinator for **Bakaman**, **Romanized Nepali**, **Direct Alphabet**, and **English** modes, `UITextDocumentProxy`-compatible composing buffer management, candidate selection, **1-tap auto-commit revert** with private-session-safe rejection learning, and memory-warning cache eviction. | Scaffolded (awaiting Xcode UIKit/SwiftUI view wiring) |
+| [`AksharLinguisticsBridge.swift`](./AksharKeyboard/Sources/AksharLinguisticsBridge.swift) | Protocol (`AksharLinguisticsEngine`), Swifty value types (`AksharCandidate`, `AksharComposeResult`, `AksharInputMode`, `AksharBakamanVariant`), `#if canImport(NepaliLinguisticsKit)` KMP adapter (`KmpAksharLinguisticsBridge`), and explicit unlinked stub error (`AksharBridgeError.xcframeworkNotLinked`). | Linked into the extension |
+| [`AksharKeyboardViewModel.swift`](./AksharKeyboard/Sources/AksharKeyboardViewModel.swift) | Platform-independent Swift state coordinator for **Bakaman**, **Romanized Nepali**, **Direct Alphabet**, and **English** modes, `UITextDocumentProxy`-compatible composing buffer management, candidate selection, **1-tap auto-commit revert** with private-session-safe rejection learning, and memory-warning cache eviction. | Wired into the keyboard extension |
+| [`AksharKeyboardLayoutView.swift`](./AksharKeyboard/Sources/AksharKeyboardLayoutView.swift) | Native UIKit keycaps, candidates, mode switch, Devanagari punctuation, and parchment/indigo styling. | Implemented |
+| [`AksharKeyboardViewController.swift`](./AksharKeyboard/Sources/AksharKeyboardViewController.swift) | `UIInputViewController`, host text proxy adapter, required globe key, and cache eviction. | Implemented |
+| [`AksharApp/`](./AksharApp) | SwiftUI companion app, keyboard setup steps, offline privacy summary, layouts, and typing sandbox. | Implemented |
 
 > **Why `UITextDocumentProxy` drives our composing buffer design:** Unlike Android's `InputConnection.setComposingText(...)`, Apple's `UITextDocumentProxy` exposes only `insertText(_:)`, `deleteBackward()`, and a limited `documentContextBeforeInput` window - with no native composing underline span. `AksharKeyboardViewModel` isolates all document mutations behind `AksharTextDocumentSink` (`applyComposeResult(_:)` and `deletePlatformBackward()`) using UTF-16 code unit counts matching Kotlin/ObjC `NSString` indexing.
 
 ---
 
-## 2. Full Access Privacy Policy (Zero Full Access Required for Offline Typing!)
+## 3. Full Access Privacy Policy (Zero Full Access Required for Offline Typing!)
 
 Akshar enforces a **non-negotiable iOS privacy guarantee**:
 
 > **Core Nepali and English typing MUST work 100% with "Allow Full Access" turned OFF (`RequestsOpenAccess = NO` / user toggle disabled).**
+
+The current prototype provides the four basic layouts and the KMP built-in starter lexicons without Full Access. The additional capabilities in the following table are long-term parity targets; they are not all implemented in this early build.
 
 ### Capability Breakdown by Full Access State
 
@@ -91,13 +121,13 @@ Akshar enforces a **non-negotiable iOS privacy guarantee**:
 | **Keystroke Telemetry, Ads, or Background Network Calls** | **NEVER** | **NEVER** |
 
 Additional iOS privacy & App Review commitments:
-- **Secure Fields (`isSecureTextEntry`):** iOS automatically switches to the system keyboard on password fields. Whenever `textDidChange(_:)` fires, `AksharKeyboardViewModel.handleContextDidChange(isSecureTextEntry:)` clears the composing buffer and revert history immediately.
+- **Secure Fields (`isSecureTextEntry`):** iOS automatically switches to the system keyboard on password fields. The extension clears transient composing state when it disappears.
 - **Private / Incognito Sessions:** When `isPrivateSession == true`, `UserLexiconOverlay.recordRejection` is a guaranteed no-op inside `:core:nepali-linguistics`.
-- **Mandatory Globe Key (App Store Review Guideline 4.4.1):** The future `UIInputViewController` MUST inspect `needsInputModeSwitchKey` and render the system globe switcher (`advanceToNextInputMode()` / `handleInputModeList(from:with:)`) whenever `true`.
+- **Mandatory Globe Key (App Store Review Guideline 4.4.1):** `UIInputViewController` inspects `needsInputModeSwitchKey` and renders the system globe switcher (`advanceToNextInputMode()` / `handleInputModeList(from:with:)`) whenever `true`.
 
 ---
 
-## 3. App Group Offline Dictionary Sharing Design
+## 4. App Group Offline Dictionary Sharing Design
 
 To keep offline typing functional without Full Access while still supporting user customization and companion-edited dictionaries when permitted:
 
@@ -115,7 +145,7 @@ To keep offline typing functional without Full Access while still supporting use
 
 ---
 
-## 4. iOS Keyboard Extension Memory Budget (~30–48 MB Strict Jetsam Limit)
+## 5. iOS Keyboard Extension Memory Budget (~30–48 MB Strict Jetsam Limit)
 
 Apple's kernel Jetsam daemon enforces a hard, undocumented physical memory ceiling on keyboard extensions (typically **~30–48 MB** on memory-constrained iPhones, up to ~48–60 MB on newer hardware). Breaching the ceiling causes an immediate, silent **`SIGKILL` (`EXC_RESOURCE`)**, dropping the user back to Apple's system keyboard mid-sentence.
 
@@ -132,7 +162,7 @@ Apple's kernel Jetsam daemon enforces a hard, undocumented physical memory ceili
 
 ---
 
-## 5. Building `NepaliLinguisticsKit.xcframework` on macOS (Xcode 16+)
+## 6. Building `NepaliLinguisticsKit.xcframework` on macOS (Xcode 16+)
 
 > [!NOTE]
 > Apple targets (`iosArm64`, `iosSimulatorArm64`, `iosX64`) can only be compiled on **macOS** with **Xcode 16+** installed. Linux CI runs JVM/Android checks; macOS CI builds and tests the KMP Apple framework.
@@ -160,12 +190,11 @@ Generated artifact paths:
 - Release: `core/nepali-linguistics/build/XCFrameworks/release/NepaliLinguisticsKit.xcframework`
 - Debug: `core/nepali-linguistics/build/XCFrameworks/debug/NepaliLinguisticsKit.xcframework`
 
-### Step 3 - Linking in Xcode 16+ (Weeks 6–10 Workspace Setup)
-When creating the Xcode project for `AksharApp` and `AksharKeyboardExtension`:
-1. Drag `NepaliLinguisticsKit.xcframework` into **Frameworks, Libraries, and Embedded Content** for **both** `AksharApp` and `AksharKeyboardExtension`.
-2. Set Embed mode to **Do Not Embed** - `:core:nepali-linguistics/build.gradle.kts` builds `NepaliLinguisticsKit` with `isStatic = true`, so embedding a static framework into an app bundle triggers App Store validation error `ITMS-90206`.
-3. Add `ios/AksharKeyboard/Sources/AksharLinguisticsBridge.swift` and `ios/AksharKeyboard/Sources/AksharKeyboardViewModel.swift` to the `AksharKeyboardExtension` target (and optionally share them with `AksharApp` for the interactive typing sandbox).
-4. Keep `RequestsOpenAccess` set to `NO` during core offline validation and verify all four modes (Bakaman, Romanized, Direct Alphabet, English) plus `< 20 MB` RSS in Xcode Instruments before enabling optional Full Access features.
+### Step 3 - Build the Xcode app and extension
+
+The shared `Akshar` scheme in [`Akshar.xcodeproj`](./Akshar.xcodeproj) builds the SwiftUI app and embeds `AksharKeyboardExtension`. The extension links the static XCFramework using **Do Not Embed** behavior. `RequestsOpenAccess` remains `NO`; the extension starts with the KMP built-in offline lexicons. Physical-device memory profiling and the additional App Group, theme, calendar, and personal-dictionary features are still future work.
+
+Use the simulator build and install commands in [Run the iOS app](#1-run-the-ios-app). For physical-device builds, select an Apple Developer signing team for both targets in Xcode.
 
 ---
 

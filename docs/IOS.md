@@ -1,18 +1,18 @@
-# Akshar iOS Feasibility Analysis & Planned Architecture
+# Akshar iOS Architecture & Development Status
 
 > [!IMPORTANT]
-> **Implementation Status (Verified)**: This repository is currently an Android Gradle project derived from FlorisBoard (`2a44855c`). No iOS Xcode target exists yet. This document defines Akshar's **technical feasibility assessment, hard Apple platform constraints, planned Swift + KMP architecture, and transparent Android-vs-iOS feature parity matrix** so shared linguistic work (`:core:nepali-linguistics`) is designed cleanly for iOS from day one.
+> **Implementation status:** The repository now includes an early native iOS prototype in [`ios/`](../ios/): a SwiftUI companion app, UIKit keyboard extension, and shared KMP bridge for Bakaman, Romanized, Direct Alphabet, and English typing. It has not been released through TestFlight/App Store or profiled on physical iPhones. The broader feature-parity matrix below describes long-term targets, not all features shipped in the current prototype.
 
 - **Related ADRs**: [ADR-0002 (Shared KMP Linguistic Core)](./adr/0002-shared-cross-platform-linguistic-core.md), [ADR-0003 (Branding & Identity)](./adr/0003-branding-and-coexistence.md), [ADR-0004 (Offline vs Full Variants)](./adr/0004-distribution-variants-offline-vs-full.md)
 - **Related Docs**: [ARCHITECTURE.md](./ARCHITECTURE.md), [UI_UX_DESIGN.md](./UI_UX_DESIGN.md)
 
 ---
 
-## 1. Planned iOS System Architecture
+## 1. iOS System Architecture
 
 Unlike Android - where Jetpack Compose renders both the companion app and the IME service inside a single process - iOS strictly isolates custom keyboards into a memory-constrained **App Extension** (`UIInputViewController`) hosted inside a separate sandboxed process.
 
-For this reason, Akshar's planned iOS architecture uses **native Swift UI (`UIInputViewController` + SwiftUI companion app)** combined with the shared **Kotlin Multiplatform (`:core:nepali-linguistics`) XCFramework** and versioned read-only linguistic resource bundles - **NOT** Compose Multiplatform inside the keyboard extension (which would risk violating Apple's strict Jetsam memory ceiling and cold-start latency budget).
+For this reason, Akshar uses **native Swift UI (`UIInputViewController` + SwiftUI companion app)** combined with the shared **Kotlin Multiplatform (`:core:nepali-linguistics`) XCFramework** - **NOT** Compose Multiplatform inside the keyboard extension. The current extension uses the KMP built-in offline starter lexicons; versioned dictionary resource bundles and the App Group remain future work.
 
 ```mermaid
 flowchart LR
@@ -110,7 +110,7 @@ To pass Apple App Review reliably (particularly **Guideline 4.4.1 - Keyboard Ext
 
 ## 3. Transparent Android vs. iOS Feature Parity Matrix
 
-This matrix sets honest user and engineering expectations between Android (Phase 1 primary platform) and iOS (planned Phase 2+ platform).
+This matrix sets long-term user and engineering expectations between Android and iOS. It is not a checklist of features already present in the current iOS prototype.
 
 | Feature / Capability | Android (`offline` / `full`) | Planned iOS (`No Full Access`) | Planned iOS (`With Full Access`) | Parity Classification & Notes |
 | :--- | :--- | :--- | :--- | :--- |
@@ -134,12 +134,12 @@ This matrix sets honest user and engineering expectations between Android (Phase
 
 ---
 
-## 4. Planned iOS Build, Verification & Release Milestones (Targets)
+## 4. iOS Build, Verification & Release Milestones
 
 > [!NOTE]
-> These milestones are **Targets** scheduled after Android core Nepali layouts and `:core:nepali-linguistics` stabilize.
+> The milestones below track prototype completion versus release readiness.
 
-1. **Milestone I1 - KMP XCFramework Packaging**: Add Apple targets (`iosArm64`, `iosSimulatorArm64`) and Gradle `XCFramework` build task to `:core:nepali-linguistics`; run full Devanagari/Romanized Kotest/KMP unit test suite on macOS CI.
-2. **Milestone I2 - Minimal Swift `UIInputViewController` Prototype**: Render Bakaman, Romanized, Direct, and English layouts using bundled resources with **Full Access OFF**; verify `< 20 MB` steady-state RSS on physical iPhones via Xcode Instruments.
-3. **Milestone I3 - Companion SwiftUI App & Theme/Dictionary Sync**: Build onboarding wizard, interactive Nepali test editor, built-in themes, optional App Group sync, and manual Pinned Snippets.
-4. **Milestone I4 - TestFlight Beta & App Store Review Audit**: Validate Guideline 4.4.1 compliance, globe key behavior across iPhone SE / Face ID iPhones / iPad split-view, VoiceOver Nepali/English labels, and Privacy Nutrition Labels.
+1. **KMP XCFramework packaging - available**: Apple targets and Gradle XCFramework tasks exist. Build instructions are in [`ios/README.md`](../ios/README.md).
+2. **Native keyboard prototype - implemented, device QA pending**: Bakaman, Romanized, Direct Alphabet, English, candidate selection, smart backspace, mode switching, and the system globe key are wired through the shared KMP engine. Physical-device memory and accessibility profiling remain.
+3. **Companion app - initial version implemented**: Includes keyboard setup, privacy guidance, a typing sandbox, and layout overview. App Group sync, themes, calendar, and personal dictionary management remain future work.
+4. **TestFlight/App Store release - not started**: Requires device validation, signing, accessibility and App Review audits, and release setup.
