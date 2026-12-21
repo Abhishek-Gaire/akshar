@@ -18,6 +18,7 @@ package dev.patrickgold.florisboard.ime.nlp
 
 import dev.patrickgold.florisboard.ime.editor.EditorRange
 import dev.patrickgold.florisboard.ime.editor.InputAttributes
+import dev.patrickgold.florisboard.ime.nlp.nepali.NepaliRomanizedProvider
 import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import org.akshar.linguistics.DevanagariScript
 
@@ -80,9 +81,34 @@ object AksharInputPolicy {
     }
 
     /**
+     * Returns `true` when the active input field is a non-text specialized input class
+     * (numeric, OTP/PIN number pad, phone number, or date/time).
+     */
+    fun isNonTextField(inputType: InputAttributes.Type): Boolean {
+        return when (inputType) {
+            InputAttributes.Type.NUMBER,
+            InputAttributes.Type.PHONE,
+            InputAttributes.Type.DATETIME -> true
+            else -> false
+        }
+    }
+
+    /**
+     * Returns `true` when [suggestionProviderId] represents a fundamental input-method
+     * transliteration provider (Romanized Nepali) whose Latin-to-Devanagari conversion is core
+     * text input rather than optional predictive text or autocorrection.
+     */
+    fun isTransliterationInputMethod(suggestionProviderId: String): Boolean {
+        return suggestionProviderId == NepaliRomanizedProvider.ProviderId
+    }
+
+    /**
      * Returns `true` when user typing must never be recorded into local word frequency, bigram,
      * or rejection-learning overlays (Incognito, Android's `flagNoPersonalizedLearning`, or any
      * password/PIN field).
+     *
+     * Note: Private sessions disable learning and data retention only; offline Romanized Nepali
+     * transliteration remains active in ordinary and search fields.
      */
     fun isPrivateOrSensitiveInput(
         isIncognitoMode: Boolean,
@@ -95,18 +121,114 @@ object AksharInputPolicy {
     }
 
     /**
-     * Returns `true` if automatic Space/punctuation commit of top transliteration or autocorrect
-     * candidates is safe for this field. Disabled in Password, Email, and URI fields so logins,
-     * email addresses, and domains are never silently rewritten.
+     * Returns `true` if automatic Space/punctuation/Enter/Search commit of top transliteration
+     * or autocorrect candidates is safe for this field. Disabled in Password, Email, URI, and
+     * numeric/phone/datetime fields so logins, OTPs, email addresses, and URLs are never rewritten.
+     *
+     * Ordinary search fields (including `IME_ACTION_SEARCH`, `TYPE_TEXT_VARIATION_FILTER`,
+     * `TYPE_TEXT_VARIATION_WEB_EDIT_TEXT`, and `TYPE_TEXT_FLAG_NO_SUGGESTIONS`) remain allowed.
      */
     fun isAutoCommitAllowedForField(
         keyVariation: KeyVariation,
         inputVariation: InputAttributes.Variation,
+        inputType: InputAttributes.Type = InputAttributes.Type.TEXT,
     ): Boolean {
+        if (isNonTextField(inputType)) return false
         if (isPasswordField(keyVariation, inputVariation)) return false
         if (isEmailField(keyVariation, inputVariation)) return false
         if (isUriField(keyVariation, inputVariation)) return false
         return true
+    }
+
+    /**
+     * Determines whether Akshar should track the active composing word for linguistic processing.
+     *
+     * - For optional suggestion providers (English, direct Devanagari), Android's
+     *   `TYPE_TEXT_FLAG_NO_SUGGESTIONS` disables word tracking as before.
+     * - For Romanized Nepali (a fundamental transliteration input method), word tracking remains
+     *   enabled across ordinary text and search fields even when the host app sets
+     *   `TYPE_TEXT_FLAG_NO_SUGGESTIONS`, `TYPE_TEXT_VARIATION_FILTER`, `IME_ACTION_SEARCH`, or
+     *   `flagNoPersonalizedLearning`, while still respecting Password, Email, URI, and
+     *   Numeric/Phone/DateTime safeguards.
+     */
+    fun shouldTrackComposingWord(
+        isRichInputEditor: Boolean,
+        flagTextNoSuggestions: Boolean,
+        inputType: InputAttributes.Type,
+        keyVariation: KeyVariation,
+        inputVariation: InputAttributes.Variation,
+        suggestionProviderId: String,
+    ): Boolean {
+        if (!isRichInputEditor) return false
+        if (isNonTextField(inputType) || isPasswordField(keyVariation, inputVariation)) return false
+        if (isTransliterationInputMethod(suggestionProviderId)) {
+            if (isEmailField(keyVariation, inputVariation)) return false
+            if (isUriField(keyVariation, inputVariation)) {
+                return !flagTextNoSuggestions
+            }
+            return true
+        }
+        return !flagTextNoSuggestions
+    }
+
+    /**
+     * Determines whether Akshar should attach an Android composing underline span to the host
+     * editor via `InputConnection.setComposingRegion()`.
+     *
+     * On editors declaring `TYPE_TEXT_FLAG_NO_SUGGESTIONS` (common in Facebook, Messenger,
+     * Instagram, YouTube, SearchView, React Native, and WebView search bars), we keep composing
+     * tracking internal to Akshar and commit replacements atomically via
+     * `deleteSurroundingText()` + `commitText()` so host TextWatchers cannot strip or fight
+     * composing spans.
+     */
+    fun shouldSendEditorComposingSpan(
+        isRichInputEditor: Boolean,
+        flagTextNoSuggestions: Boolean,
+    ): Boolean {
+        return isRichInputEditor && !flagTextNoSuggestions
+    }
+
+    /**
+     * Determines whether Romanized Nepali should activate its internal shadow composing buffer
+     * because the host editor is raw (`TYPE_NULL`) or failed to supply a valid selection/text
+     * window (e.g. `initialSelStart = -1` with `getTextBeforeCursor() == null`).
+     */
+    fun shouldUseShadowComposingFallback(
+        isRichInputEditor: Boolean,
+        hasValidSelection: Boolean,
+        inputType: InputAttributes.Type,
+        keyVariation: KeyVariation,
+        inputVariation: InputAttributes.Variation,
+        suggestionProviderId: String,
+    ): Boolean {
+        if (!isTransliterationInputMethod(suggestionProviderId)) return false
+        if (isRichInputEditor && hasValidSelection) return false
+        if (isNonTextField(inputType)) return false
+        if (isPasswordField(keyVariation, inputVariation)) return false
+        if (isEmailField(keyVariation, inputVariation)) return false
+        if (isUriField(keyVariation, inputVariation)) return false
+        return true
+    }
+
+    /**
+     * Returns `true` for characters that can belong inside an in-progress Romanized Nepali token
+     * (including Latin letters, digits, Romanized markers, and URL/email/handle chars so English
+     * and structured tokens remain intact instead of splitting mid-token).
+     */
+    fun isRomanizedTokenChar(ch: Char): Boolean {
+        return (ch in 'a'..'z') ||
+            (ch in 'A'..'Z') ||
+            (ch in '0'..'9') ||
+            ch == '\'' ||
+            ch == '*' ||
+            ch == '^' ||
+            ch == '@' ||
+            ch == '#' ||
+            ch == '.' ||
+            ch == '_' ||
+            ch == '-' ||
+            ch == ':' ||
+            ch == '/'
     }
 
     /**
@@ -132,8 +254,9 @@ object AksharInputPolicy {
         composingText: String,
         keyVariation: KeyVariation,
         inputVariation: InputAttributes.Variation,
+        inputType: InputAttributes.Type = InputAttributes.Type.TEXT,
     ): Boolean {
-        if (!isAutoCommitAllowedForField(keyVariation, inputVariation)) return false
+        if (!isAutoCommitAllowedForField(keyVariation, inputVariation, inputType)) return false
         if (insertedText.isEmpty() || composingText.isEmpty()) return false
 
         val cp = Character.codePointAt(insertedText, 0)

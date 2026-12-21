@@ -26,6 +26,7 @@ import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.inputmethod.InputConnection
 import dev.patrickgold.florisboard.FlorisImeService
+import dev.patrickgold.florisboard.ime.nlp.AksharInputPolicy
 import dev.patrickgold.florisboard.ime.nlp.BreakIteratorGroup
 import dev.patrickgold.florisboard.ime.text.composing.Composer
 import dev.patrickgold.florisboard.ime.text.composing.DevanagariUnicodeComposer
@@ -100,6 +101,8 @@ abstract class AbstractEditorInstance(context: Context) {
     private val _lastCommitPosition = LastCommitPosition()
     val lastCommitPosition
         get() = LastCommitPosition(_lastCommitPosition)
+    @Volatile
+    private var lastObservedEditorComposing: EditorRange = EditorRange.Unspecified
 
     fun expectedContent(): EditorContent? {
         return runBlocking { expectedContentQueue.peekNewestOrNull() }
@@ -110,6 +113,7 @@ abstract class AbstractEditorInstance(context: Context) {
     open fun handleStartInput(editorInfo: FlorisEditorInfo) {
         runBlocking { expectedContentQueue.clear() }
         _lastCommitPosition.reset()
+        lastObservedEditorComposing = EditorRange.Unspecified
         activeInfo = editorInfo
         currentInputConnection()?.requestCursorUpdates(CursorUpdateAll)
         hydrateContentFromInputConnection(editorInfo, sync = true)
@@ -126,7 +130,7 @@ abstract class AbstractEditorInstance(context: Context) {
     private fun hydrateContentFromInputConnection(editorInfo: FlorisEditorInfo, sync: Boolean) {
         val ic = currentInputConnection()
         var selection = editorInfo.initialSelection
-        if (ic == null || selection.isNotValid || editorInfo.isRawInputEditor) {
+        if (ic == null || editorInfo.isRawInputEditor) {
             activeCursorCapsMode = if (sync) editorInfo.initialCapsMode else InputAttributes.CapsMode.NONE
             activeContent = EditorContent.Unspecified
             keyboardManager.reevaluateInputShiftState()
@@ -134,12 +138,22 @@ abstract class AbstractEditorInstance(context: Context) {
         }
 
         // Get text (ignore initial text of EditorInfo because some apps like to provide an old or invalid state)
-        val textBeforeSelection = ic.getTextBeforeCursor(NumCharsBeforeCursor, 0) ?: ""
-        val textAfterSelection = ic.getTextAfterCursor(NumCharsAfterCursor, 0) ?: ""
-        val selectedText = ic.getSelectedText(0) ?: ""
+        val rawBefore = ic.getTextBeforeCursor(NumCharsBeforeCursor, 0)
+        val rawAfter = ic.getTextAfterCursor(NumCharsAfterCursor, 0)
+        val rawSelected = ic.getSelectedText(0)
+        if (selection.isNotValid && rawBefore == null && rawAfter == null) {
+            activeCursorCapsMode = if (sync) editorInfo.initialCapsMode else InputAttributes.CapsMode.NONE
+            activeContent = EditorContent.Unspecified
+            keyboardManager.reevaluateInputShiftState()
+            return
+        }
+        val textBeforeSelection = rawBefore ?: ""
+        val textAfterSelection = rawAfter ?: ""
+        val selectedText = rawSelected ?: ""
 
-        // Adjust initial selection issues as some apps like to do everything but provide the correct initial selection
-        if (selection.length != selectedText.length) {
+        // Adjust initial selection issues as some apps (including WebViews and custom search inputs)
+        // omit initialSelStart/initialSelEnd (-1) or report an outdated initial selection.
+        if (selection.isNotValid || selection.length != selectedText.length) {
             selection = EditorRange(textBeforeSelection.length, textBeforeSelection.length + selectedText.length)
         } else if (selection.start > 0 || selection.end > 0) {
             if (textBeforeSelection.isEmpty() && textAfterSelection.isEmpty() && selectedText.isEmpty()) {
@@ -160,7 +174,7 @@ abstract class AbstractEditorInstance(context: Context) {
             activeCursorCapsMode = content.cursorCapsMode()
             activeContent = content
             keyboardManager.reevaluateInputShiftState()
-            ic.setComposingRegion(content.composing)
+            ic.applyEditorComposingRegion(content.composing)
         } else {
             scope.launch {
                 val content = generateContent(
@@ -173,21 +187,23 @@ abstract class AbstractEditorInstance(context: Context) {
                 activeCursorCapsMode = content.cursorCapsMode()
                 activeContent = content
                 keyboardManager.reevaluateInputShiftState()
-                ic.setComposingRegion(content.composing)
+                ic.applyEditorComposingRegion(content.composing)
             }
         }
     }
 
     protected fun handleMassSelectionUpdate(newSelection: EditorRange, composing: EditorRange) {
+        lastObservedEditorComposing = composing
         activeCursorCapsMode = InputAttributes.CapsMode.NONE
         activeContent = EditorContent.selectionOnly(newSelection)
         if (composing.isValid) {
-            currentInputConnection()?.setComposingRegion(EditorRange.Unspecified)
+            currentInputConnection()?.applyEditorComposingRegion(EditorRange.Unspecified)
         }
         _lastCommitPosition.handleUpdateSelection(newSelection)
     }
 
     open fun handleSelectionUpdate(oldSelection: EditorRange, newSelection: EditorRange, composing: EditorRange) {
+        lastObservedEditorComposing = composing
         val ic = currentInputConnection()
         val editorInfo = activeInfo
         if (ic == null || newSelection.isNotValid || editorInfo.isRawInputEditor) {
@@ -198,9 +214,11 @@ abstract class AbstractEditorInstance(context: Context) {
         }
 
         _lastCommitPosition.handleUpdateSelection(newSelection)
+        val useEditorSpan = shouldSendEditorComposingSpan(editorInfo)
         val expected = runBlocking {
             expectedContentQueue.popUntilOrNull {
-                it.selection == newSelection && it.composing == composing &&
+                val expectedSpan = if (useEditorSpan) it.composing else EditorRange.Unspecified
+                it.selection == newSelection && expectedSpan == composing &&
                     it.textBeforeSelection.length >= NumCharsSafeMarginBeforeCursor.coerceAtMost(it.selection.start)
             }
         }
@@ -228,8 +246,8 @@ abstract class AbstractEditorInstance(context: Context) {
             activeCursorCapsMode = content.cursorCapsMode()
             activeContent = content
             keyboardManager.reevaluateInputShiftState()
-            if (content.composing != composing) {
-                ic.setComposingRegion(content.composing)
+            if (useEditorSpan && content.composing != composing) {
+                ic.applyEditorComposingRegion(content.composing)
             }
         }
     }
@@ -247,6 +265,7 @@ abstract class AbstractEditorInstance(context: Context) {
         activeInfo = FlorisEditorInfo.Unspecified
         activeCursorCapsMode = InputAttributes.CapsMode.NONE
         activeContent = EditorContent.Unspecified
+        lastObservedEditorComposing = EditorRange.Unspecified
         runBlocking { expectedContentQueue.clear() }
         _lastCommitPosition.reset()
     }
@@ -319,17 +338,33 @@ abstract class AbstractEditorInstance(context: Context) {
         return editorInfo.isRichInputEditor && !editorInfo.inputAttributes.flagTextNoSuggestions
     }
 
+    protected open fun shouldSendEditorComposingSpan(editorInfo: FlorisEditorInfo): Boolean {
+        return AksharInputPolicy.shouldSendEditorComposingSpan(
+            isRichInputEditor = editorInfo.isRichInputEditor,
+            flagTextNoSuggestions = editorInfo.inputAttributes.flagTextNoSuggestions,
+        )
+    }
+
     private suspend fun determineLocalComposing(
         textBeforeSelection: CharSequence, localLastCommitPosition: Int
     ): EditorRange {
         return nlpManager.determineLocalComposing(textBeforeSelection, breakIterators, localLastCommitPosition)
     }
 
-    private fun InputConnection.setComposingRegion(composing: EditorRange) {
+    private fun InputConnection.applyEditorComposingRegion(composing: EditorRange) {
+        if (!shouldSendEditorComposingSpan(activeInfo)) {
+            if (lastObservedEditorComposing.isValid) {
+                this.finishComposingText()
+                lastObservedEditorComposing = EditorRange.Unspecified
+            }
+            return
+        }
         if (composing.isValid) {
             this.setComposingRegion(composing.start, composing.end)
+            lastObservedEditorComposing = composing
         } else {
             this.finishComposingText()
+            lastObservedEditorComposing = EditorRange.Unspecified
         }
     }
 
@@ -345,7 +380,7 @@ abstract class AbstractEditorInstance(context: Context) {
                 .generateCopy(selection = selection)
             expectedContentQueue.push(newContent)
             ic.setSelection(selection.start, selection.end)
-            ic.setComposingRegion(newContent.composing)
+            ic.applyEditorComposingRegion(newContent.composing)
         }
         ic.endBatchEdit()
         return true
@@ -409,12 +444,25 @@ abstract class AbstractEditorInstance(context: Context) {
                 selectedText = "",
             )
             expectedContentQueue.push(newContent)
-            // Utilize composing region to replace previous chars without using delete. This avoids flickering in the
-            // target editor and improves the UX
-            ic.setComposingRegion(content.selection.start - rm, content.selection.start)
-            ic.setComposingText(finalText, 1)
-            // Now set the proper composing region we expect
-            ic.setComposingRegion(newContent.composing)
+            if (shouldSendEditorComposingSpan(activeInfo)) {
+                // Utilize composing region to replace previous chars without using delete. This avoids flickering in the
+                // target editor and improves the UX
+                ic.setComposingRegion(content.selection.start - rm, content.selection.start)
+                ic.setComposingText(finalText, 1)
+                lastObservedEditorComposing = EditorRange(
+                    content.selection.start - rm,
+                    content.selection.start - rm + finalText.length,
+                )
+                // Now set the proper composing region we expect
+                ic.applyEditorComposingRegion(newContent.composing)
+            } else {
+                ic.finishComposingText()
+                lastObservedEditorComposing = EditorRange.Unspecified
+                ic.deleteSurroundingText(rm, 0)
+                if (finalText.isNotEmpty()) {
+                    ic.commitText(finalText, 1)
+                }
+            }
             ic.endBatchEdit()
         }
         return true
@@ -428,6 +476,7 @@ abstract class AbstractEditorInstance(context: Context) {
         val selection = content.selection
         ic.beginBatchEdit()
         ic.finishComposingText()
+        lastObservedEditorComposing = EditorRange.Unspecified
         if (activeInfo.isRawInputEditor || selection.isNotValid) {
             ic.commitText(text, 1)
         } else runBlocking {
@@ -442,7 +491,7 @@ abstract class AbstractEditorInstance(context: Context) {
             )
             expectedContentQueue.push(newContent)
             ic.commitText(text, 1)
-            ic.setComposingRegion(newContent.composing)
+            ic.applyEditorComposingRegion(newContent.composing)
         }
         ic.endBatchEdit()
         return true
@@ -455,23 +504,59 @@ abstract class AbstractEditorInstance(context: Context) {
         if (activeInfo.isRawInputEditor || composing.isNotValid) {
             return false
         }
+        val rawComposingText = content.composingText
+        val editorHoldsMatchingSpan = shouldSendEditorComposingSpan(activeInfo) &&
+            lastObservedEditorComposing == composing
         ic.beginBatchEdit()
         try {
             runBlocking {
-                val newSelection = EditorRange.cursor(composing.end + (text.length - content.composingText.length))
+                val newSelection = EditorRange.cursor(composing.end + (text.length - rawComposingText.length))
                 val newContent = content.generateCopy(
                     selection = newSelection,
                     textBeforeSelection = buildString {
-                        append(content.textBeforeSelection.removeSuffix(content.composingText))
+                        append(content.textBeforeSelection.removeSuffix(rawComposingText))
                         append(text)
                     },
                     selectedText = "",
                 )
                 expectedContentQueue.push(newContent)
-                ic.setComposingText(text, 1)
-                ic.finishComposingText()
+                if (editorHoldsMatchingSpan) {
+                    ic.setComposingText(text, 1)
+                    ic.finishComposingText()
+                } else {
+                    ic.finishComposingText()
+                    if (rawComposingText.isNotEmpty() && content.textBeforeSelection.endsWith(rawComposingText)) {
+                        ic.deleteSurroundingText(rawComposingText.length, 0)
+                    }
+                    ic.commitText(text, 1)
+                }
+                lastObservedEditorComposing = EditorRange.Unspecified
                 _lastCommitPosition.handleCommit(newContent.selection)
             }
+        } finally {
+            ic.endBatchEdit()
+        }
+        return true
+    }
+
+    /**
+     * Replaces [rawTokenLength] Romanized characters immediately before the cursor with
+     * [replacement] on raw (`TYPE_NULL`) or selection-less editors via [RomanizedComposingTracker].
+     * Uses `deleteSurroundingText` first and falls back to `KEYCODE_DEL` events if the editor
+     * rejects surrounding deletion.
+     */
+    protected fun replaceViaShadowBuffer(rawTokenLength: Int, replacement: String): Boolean {
+        val ic = currentInputConnection() ?: return false
+        if (rawTokenLength <= 0 || replacement.isEmpty()) return false
+        ic.beginBatchEdit()
+        try {
+            ic.finishComposingText()
+            lastObservedEditorComposing = EditorRange.Unspecified
+            val deleted = ic.deleteSurroundingText(rawTokenLength, 0)
+            if (!deleted) {
+                sendDownUpKeyEvent(KeyEvent.KEYCODE_DEL, count = rawTokenLength)
+            }
+            ic.commitText(replacement, 1)
         } finally {
             ic.endBatchEdit()
         }
@@ -524,8 +609,9 @@ abstract class AbstractEditorInstance(context: Context) {
                     expectedContentQueue.push(newContent)
                     ic.beginBatchEdit()
                     ic.finishComposingText()
+                    lastObservedEditorComposing = EditorRange.Unspecified
                     ic.deleteSurroundingText(length, 0)
-                    ic.setComposingRegion(newContent.composing)
+                    ic.applyEditorComposingRegion(newContent.composing)
                     ic.endBatchEdit()
                 }
                 OperationScope.AFTER_CURSOR -> {
@@ -541,8 +627,9 @@ abstract class AbstractEditorInstance(context: Context) {
                     expectedContentQueue.push(newContent)
                     ic.beginBatchEdit()
                     ic.finishComposingText()
+                    lastObservedEditorComposing = EditorRange.Unspecified
                     ic.deleteSurroundingText(0, length)
-                    ic.setComposingRegion(newContent.composing)
+                    ic.applyEditorComposingRegion(newContent.composing)
                     ic.endBatchEdit()
                 }
             }
@@ -560,7 +647,7 @@ abstract class AbstractEditorInstance(context: Context) {
             val newContent = content.generateCopy()
             if (newContent.composing != content.composing) {
                 expectedContentQueue.push(newContent)
-                ic.setComposingRegion(newContent.composing)
+                ic.applyEditorComposingRegion(newContent.composing)
             }
         }
     }
@@ -593,11 +680,12 @@ abstract class AbstractEditorInstance(context: Context) {
             expectedContentQueue.push(newContent)
             ic.beginBatchEdit()
             ic.finishComposingText()
+            lastObservedEditorComposing = EditorRange.Unspecified
             ic.deleteSurroundingText(charsToDelete, 0)
             if (replacement.isNotEmpty()) {
                 ic.commitText(replacement, 1)
             }
-            ic.setComposingRegion(newContent.composing)
+            ic.applyEditorComposingRegion(newContent.composing)
             ic.endBatchEdit()
         }
         return true

@@ -192,8 +192,10 @@ class NlpManager(context: Context) {
     }
 
     fun providerForcesSuggestionOn(subtype: Subtype): Boolean {
+        val providerId = subtype.nlpProviders.suggestion
+        if (AksharInputPolicy.isTransliterationInputMethod(providerId)) return true
         // Using a cache because I have no idea how fast the runBlocking is
-        return providersForceSuggestionOn.getOrPut(subtype.nlpProviders.suggestion) {
+        return providersForceSuggestionOn.getOrPut(providerId) {
             runBlocking {
                 getSuggestionProvider(subtype).forcesSuggestionOn
             }
@@ -316,28 +318,39 @@ class NlpManager(context: Context) {
     }
 
     fun getAutoCommitCandidate(): SuggestionCandidate? {
+        val inputAttributes = editorInstance.activeInfo.inputAttributes
         if (!AksharInputPolicy.isAutoCommitAllowedForField(
                 keyVariation = keyboardManager.activeState.keyVariation,
-                inputVariation = editorInstance.activeInfo.inputAttributes.variation,
+                inputVariation = inputAttributes.variation,
+                inputType = inputAttributes.type,
             )
         ) {
             return null
         }
-        val content = editorInstance.activeContent
+        val content = editorInstance.effectiveContentForNlp()
         val composing = content.composingText
         if (composing.isEmpty() || composing == lastRevertedRawWord) {
             return null
         }
         val activeSubtype = subtypeManager.activeSubtype
         val activeProviderId = activeSubtype.nlpProviders.suggestion
-        if (activeProviderId == NepaliRomanizedProvider.ProviderId &&
-            (lastSuggestedSubtypeId != activeSubtype.id || lastSuggestedComposing != composing)
-        ) {
-            return nepaliRomanizedProvider.resolveAutoCommitCandidateSync(
-                content = content,
-                allowPossiblyOffensive = !prefs.suggestion.blockPossiblyOffensive.get(),
-                isPrivateSession = keyboardManager.activeState.isIncognitoMode,
-            )
+        val isRomanizedSubtype = AksharInputPolicy.isTransliterationInputMethod(activeProviderId)
+        if (isRomanizedSubtype) {
+            val hasFreshRomanizedCandidates = lastSuggestedSubtypeId == activeSubtype.id &&
+                lastSuggestedComposing == composing &&
+                activeCandidates.any {
+                    AksharInputPolicy.isCandidateMatchingActiveSubtype(
+                        candidateProviderId = it.sourceProvider?.providerId,
+                        activeSubtypeProviderId = activeProviderId,
+                    )
+                }
+            if (!hasFreshRomanizedCandidates) {
+                return nepaliRomanizedProvider.resolveAutoCommitCandidateSync(
+                    content = content,
+                    allowPossiblyOffensive = !prefs.suggestion.blockPossiblyOffensive.get(),
+                    isPrivateSession = keyboardManager.activeState.isIncognitoMode,
+                )
+            }
         }
         val candidate = activeCandidates.firstOrNull { candidate ->
             candidate.isEligibleForAutoCommit &&
