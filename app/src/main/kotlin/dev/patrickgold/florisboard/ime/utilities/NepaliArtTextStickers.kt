@@ -390,4 +390,39 @@ object NepaliArtTextStickers {
             else -> 76f
         }
     }
+
+    /**
+     * Computes tight, proportional 3D extrusion and outline metrics for an artistic Devanagari
+     * sticker at [textSizePx], keeping shadows close to glyphs so complex Devanagari matras and
+     * two-line phrases remain crisp and legible.
+     */
+    fun extrusionMetrics(design: ArtisticTextDesign, textSizePx: Float): ArtTextExtrusionMetrics {
+        val depth = when (design) {
+            ArtisticTextDesign.POP_3D, ArtisticTextDesign.COMIC_SLAM -> 6
+            ArtisticTextDesign.ROYAL_SEAL, ArtisticTextDesign.FESTIVAL_SWASH, ArtisticTextDesign.BRUSH_SLASH -> 4
+            ArtisticTextDesign.NEON_VIBE -> 3
+        }
+        val stepX = (textSizePx * 0.0085f).coerceIn(0.65f, 1.15f)
+        val stepY = (textSizePx * 0.0115f).coerceIn(0.85f, 1.45f)
+        val strokeWidth = (textSizePx * 0.135f).coerceIn(9f, 17f)
+        return ArtTextExtrusionMetrics(
+            depth = depth,
+            stepX = stepX,
+            stepY = stepY,
+            strokeWidth = strokeWidth,
+        )
+    }
+}
+
+/**
+ * Proportional extrusion and outline geometry for [NepaliStickerRenderer].
+ */
+data class ArtTextExtrusionMetrics(
+    val depth: Int,
+    val stepX: Float,
+    val stepY: Float,
+    val strokeWidth: Float,
+) {
+    val totalOffsetX: Float get() = depth * stepX
+    val totalOffsetY: Float get() = depth * stepY
 }

@@ -110,6 +110,29 @@ class NepaliArtTextStickersTest {
     }
 
     @Test
+    fun extrusionAndStrokeMetricsStayTightlyBoundedForReadability() {
+        val sampleSizes = listOf(56f, 76f, 88f, 104f, 124f, 148f)
+        for (design in ArtisticTextDesign.entries) {
+            for (size in sampleSizes) {
+                val m = NepaliArtTextStickers.extrusionMetrics(design, size)
+                assertTrue(m.depth in 3..6, "Unexpected extrusion depth ${m.depth} for $design")
+                assertTrue(m.strokeWidth in 9f..17f, "Stroke ${m.strokeWidth} out of legible range for $design @ $size")
+                assertTrue(
+                    m.totalOffsetY <= size * 0.10f,
+                    "Shadow drop ${m.totalOffsetY}px too far from text at size $size for $design",
+                )
+                if (design == ArtisticTextDesign.ROYAL_SEAL) {
+                    assertEquals(4, m.depth)
+                    assertTrue(
+                        m.totalOffsetY <= size * 0.065f,
+                        "Royal seal shadow drop ${m.totalOffsetY}px must stay tight at size $size",
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
     fun animatedAndArtTextStringsExistInEnglishAndNepaliWithoutEmDashes() {
         val appDir = resolveAppDir()
         val en = parseStrings(File(appDir, "src/main/res/values/strings.xml"))
