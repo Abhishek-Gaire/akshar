@@ -57,7 +57,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.patrickgold.florisboard.R
-import dev.patrickgold.florisboard.app.FlorisPreferenceModel
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
 import dev.patrickgold.florisboard.app.setup.AksharHero
@@ -66,7 +65,6 @@ import dev.patrickgold.florisboard.app.setup.ThemedIllustration
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.lib.util.InputMethodUtils
 import dev.patrickgold.jetpref.datastore.ui.Preference
-import dev.patrickgold.jetpref.datastore.ui.PreferenceUiScope
 import org.florisboard.lib.compose.stringRes
 
 private const val HOME_CARD_CORNER_RADIUS_DP = 16
@@ -282,7 +280,7 @@ private fun HomePreviewTourCard(
 }
 
 @Composable
-private fun PreferenceUiScope<FlorisPreferenceModel>.HomeSectionBlock(
+private fun HomeSectionBlock(
     section: HomeSection,
     onEntryClick: (HomeEntry) -> Unit,
 ) {
