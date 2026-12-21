@@ -31,6 +31,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.akshar.linguistics.NepaliSnippets
 import java.io.File
+import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -173,6 +174,75 @@ class UtilitiesAndThemePreviewTest {
                 content.contains("<string name=\"app_name\">FlorisBoard</string>", ignoreCase = true),
                 "Localized ${valuesDir.name}/strings.xml still brands app_name as FlorisBoard",
             )
+        }
+    }
+
+    @Test
+    fun `resolveFlexUriToAndroidAsset maps bundled flex URIs and rejects invalid or traversal paths`() {
+        val resolved = resolveFlexUriToAndroidAsset(
+            uri = "flex:/images/everest.png",
+            assetBasePath = "ime/theme/org.projectakshar.themes",
+        )
+        assertTrue(resolved.isSuccess)
+        assertEquals(
+            "file:///android_asset/ime/theme/org.projectakshar.themes/images/everest.png",
+            resolved.getOrThrow(),
+        )
+
+        val trimmedBase = resolveFlexUriToAndroidAsset(
+            uri = "flex:/images/jhanda.png",
+            assetBasePath = "/ime/theme/org.projectakshar.themes/",
+        )
+        assertEquals(
+            "file:///android_asset/ime/theme/org.projectakshar.themes/images/jhanda.png",
+            trimmedBase.getOrThrow(),
+        )
+
+        val invalidUris = listOf(
+            "flex:/images/../../etc/passwd",
+            "flex:/../secret.png",
+            "flex:/images/%2e%2e/secret.png",
+            "flex:/images//everest.png",
+            "flex:/images/./everest.png",
+            "flex:/images/sub/../everest.png",
+            "flex:/images/everest.png?x=1",
+            "flex:/",
+            "https://example.com/everest.png",
+            "flex://host/images/everest.png",
+            "flex:/images\\everest.png",
+        )
+        for (badUri in invalidUris) {
+            assertTrue(
+                resolveFlexUriToAndroidAsset(badUri, "ime/theme/org.projectakshar.themes").isFailure,
+                "Expected failure for URI: $badUri",
+            )
+        }
+        assertTrue(resolveFlexUriToAndroidAsset("flex:/images/everest.png", "").isFailure)
+    }
+
+    @Test
+    fun `resolveFlexUriInDirectory resolves existing contained files and rejects escapes`() {
+        val tempRoot = Files.createTempDirectory("akshar-theme-asset-test-").toFile()
+        try {
+            val baseDir = File(tempRoot, "theme").apply { mkdirs() }
+            val imageFile = File(baseDir, "images/everest.png").apply {
+                parentFile?.mkdirs()
+                writeBytes(byteArrayOf(1, 2, 3))
+            }
+            val outsideFile = File(tempRoot, "outside.png").apply {
+                writeBytes(byteArrayOf(4, 5, 6))
+            }
+
+            val resolved = resolveFlexUriInDirectory("flex:/images/everest.png", baseDir)
+            assertTrue(resolved.isSuccess)
+            assertEquals(imageFile.canonicalPath, resolved.getOrThrow())
+
+            assertTrue(resolveFlexUriInDirectory("flex:/images/missing.png", baseDir).isFailure)
+            assertTrue(resolveFlexUriInDirectory("flex:/images", baseDir).isFailure)
+            assertTrue(resolveFlexUriInDirectory("flex:/../${outsideFile.name}", baseDir).isFailure)
+            assertTrue(resolveFlexUriInDirectory("flex:/", baseDir).isFailure)
+        } finally {
+            tempRoot.deleteRecursively()
         }
     }
 }

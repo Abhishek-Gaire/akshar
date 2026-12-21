@@ -589,8 +589,6 @@
     <string name="about__title" comment="Title of About activity">About</string>
     <string name="about__app_icon_content_description" comment="Content description of app icon in About">App icon of Akshar</string>
     <string name="about__tagline" comment="Project tagline displayed in About">Your language. Your keyboard. Your privacy.</string>
-    <string name="about__upstream__title" comment="Preference title acknowledging upstream FlorisBoard">Upstream foundation (FlorisBoard)</string>
-    <string name="about__upstream__summary" comment="Preference summary acknowledging FlorisBoard contributors">Akshar is an independent derivative of FlorisBoard (Apache 2.0), not affiliated with or endorsed by FlorisBoard.</string>
     <string name="about__view_licenses" comment="Label of View licenses button in About">Open source licenses</string>
     <string name="about__view_privacy_policy" comment="Label of View privacy policy button in About">Privacy policy</string>
     <string name="about__view_source_code" comment="Label of View source code button in About">Source code</string>
@@ -1225,6 +1223,12 @@
     <string name="akshar__translate__tap_notice">Manual tap-to-translate only - keystrokes are never auto-transmitted.</string>
 
     <!-- Akshar keyboard height, layout controls & settings discoverability -->
+    <string name="akshar__home__status_ready">Ready</string>
+    <string name="akshar__home__take_tour">Take the tour</string>
+    <string name="akshar__home__section_typing">Typing</string>
+    <string name="akshar__home__section_look">Look</string>
+    <string name="akshar__home__section_extras">Extras</string>
+    <string name="akshar__home__section_app">App</string>
     <string name="akshar__home__localization__summary">Nepali (Bakaman, Romanized, Unicode Phonetic, Alphabet, Preeti), English &amp; layout switching</string>
     <string name="akshar__home__theme__summary">Day &amp; night themes, Akshar styles, Material You &amp; key borders</string>
     <string name="akshar__home__keyboard__summary">Keyboard height, width, one-handed mode, number row, font size, sound &amp; vibration</string>
@@ -1310,6 +1314,7 @@
     <string name="akshar__localization__cannot_disable_last_layout">At least one keyboard layout must stay enabled</string>
     <string name="akshar__localization__layout_enabled_toast">{layout} enabled - tap or long-press the top-bar flag button to switch</string>
     <string name="akshar__subtype_panel__manage_layouts">Manage / Add layouts (Unicode Phonetic, Preeti...)</string>
+    <string name="akshar__welcome__tagline">Type Nepali your way. Offline and private.</string>
     <string name="akshar__setup__choose_layouts__title">Choose your layouts</string>
     <string name="akshar__setup__choose_layouts__description">Select the Nepali and English keyboard layouts you want ready from the start. You can change them anytime in Settings.</string>
     <string name="akshar__setup__choose_layouts__continue_btn">Continue</string>
@@ -1321,28 +1326,33 @@
     <string name="akshar__swipe_action__show_subtype_picker">Show Akshar layout picker</string>
     <string name="akshar__media__pinned_emojis_name">pinned emojis</string>
     <string name="akshar__media__emoji_history_name">emoji history</string>
-    <string name="akshar__home__guide__title">Quick Guide &amp; Shortcuts</string>
-    <string name="akshar__home__guide__summary">Flag switching, Shift+Enter, ZWJ/ZWNJ, BS dates, snippets &amp; emoji search</string>
     <string name="akshar__guide__title">Akshar Quick Guide</string>
     <string name="akshar__guide__skip_btn">Skip</string>
-    <string name="akshar__guide__hero_title">You\'re ready to type with Akshar</string>
-    <string name="akshar__guide__hero_subtitle">Here is what each key and toolbar button does. Try them live in the typing box below.</string>
-    <string name="akshar__guide__flag_switch__title">Switch layouts &amp; keyboards</string>
-    <string name="akshar__guide__flag_switch__summary">Tap the top-right flag badge (🇳🇵 Bakaman, 🇳🇵प Preeti, 🇺🇸→🇳🇵 Romanized, 🇳🇵य Unicode Phonetic, 🇳🇵अ Alphabet, 🇺🇸 English) to switch layouts. Long-press the flag to pick or manage layouts. Long-press the Spacebar to switch to another keyboard app.</string>
-    <string name="akshar__guide__shift_enter__title">Long-press Enter = Shift+Enter</string>
-    <string name="akshar__guide__shift_enter__summary">Tap Enter normally to submit or start a new paragraph. Hold Enter to send Shift+Enter - inserts a soft line break in Word/Docs or a newline in chat apps without sending.</string>
-    <string name="akshar__guide__zwj_zwnj__title">Devanagari Joiner (ZWJ / ZWNJ)</string>
-    <string name="akshar__guide__zwj_zwnj__summary">On direct Nepali layouts, the ▸|◂ key left of Enter inserts ZWJ for half-forms like गर्‍यो. Long-press or Shift it (◂|▸) to insert ZWNJ to keep conjuncts separate (e.g. क्‌ष).</string>
-    <string name="akshar__guide__bs_date__title">Bikram Sambat (BS) Date &amp; Converter</string>
-    <string name="akshar__guide__bs_date__summary">Tap the Calendar icon in the top toolbar to insert today\'s BS date in Nepali or English with 1 tap, or convert any BS and AD date completely offline.</string>
-    <string name="akshar__guide__snippets__title">Pre-formatted Texts, Preeti &amp; Stylish</string>
-    <string name="akshar__guide__snippets__summary">Inside the Calendar utilities panel, switch tabs for ready-to-insert Nepali greetings &amp; formal templates, offline Preeti ↔ Unicode conversion, and Stylish English text.</string>
-    <string name="akshar__guide__emoji__title">Offline Nepali &amp; English Emoji Search</string>
-    <string name="akshar__guide__emoji__summary">Tap the Smiley icon on the toolbar to browse emojis and search offline in Nepali, Romanized Nepali (like \"khusi\", \"maya\", \"namaste\"), or English.</string>
-    <string name="akshar__guide__toolbar__title">More Tools in the Top Bar</string>
-    <string name="akshar__guide__toolbar__summary">Use the top bar and ··· menu for Clipboard History (with password privacy), Devanagari Handwriting, Text Editing cursor pad, One-Handed / Live Resize, and Voice Typing (Full Edition).</string>
-    <string name="akshar__guide__manage_layouts_btn">Manage Layouts</string>
-    <string name="akshar__guide__height_settings_btn">Keyboard Height</string>
-    <string name="akshar__guide__done_btn">Start Using Akshar</string>
+    <string name="akshar__tour__next">Next</string>
+    <string name="akshar__tour__back">Back</string>
+    <string name="akshar__tour__finish">Finish</string>
+    <string name="akshar__tour__step_of">%1$d / %2$d</string>
+    <string name="akshar__tour__open_themes">Browse Themes</string>
+    <string name="akshar__tour__open_layouts">Manage Layouts</string>
+    <string name="akshar__tour__keyboard__title">Meet Akshar Keyboard</string>
+    <string name="akshar__tour__keyboard__body">Everything you need for Nepali and English typing lives in one clean keyboard. Tap Next to see each highlight, or try typing in the box below.</string>
+    <string name="akshar__tour__flag__title">Switch layouts with the flag</string>
+    <string name="akshar__tour__flag__body">Tap the top-right flag badge to switch between Bakaman, Preeti, Romanized, Unicode Phonetic, Alphabet, and English. Long-press the flag to pick or manage layouts, or hold Spacebar to change keyboard apps.</string>
+    <string name="akshar__tour__calendar__title">Bikram Sambat (BS) dates</string>
+    <string name="akshar__tour__calendar__body">Tap the Calendar icon in the top bar to insert today\'s BS date in Nepali or English with one tap. You can also convert any BS and AD date completely offline.</string>
+    <string name="akshar__tour__wakyansa__title">Ready-made Nepali snippets (वाक्यांश)</string>
+    <string name="akshar__tour__wakyansa__body">Inside the Calendar panel, open the वाक्यांश tab for ready-to-insert Nepali greetings, replies, and formal letter templates. Tap any snippet to insert it right away.</string>
+    <string name="akshar__tour__long_press_enter__title">Hold Enter for a new line</string>
+    <string name="akshar__tour__long_press_enter__body">Tap Enter normally to send or start a new paragraph. Long-press Enter to send Shift+Enter, adding a new line in chat apps without sending or a soft break in documents.</string>
+    <string name="akshar__tour__themes__title">Nepal-inspired day &amp; night themes</string>
+    <string name="akshar__tour__themes__body">Pick from built-in themes like Everest, Chandra-Surya, Dhaka Topi, and Himalayan Night. Set separate day and night themes to follow your phone\'s dark mode automatically.</string>
+    <string name="akshar__tour__emoji__title">Offline Nepali emoji search</string>
+    <string name="akshar__tour__emoji__body">Tap the Smiley icon on the toolbar to browse emojis and search completely offline. Type in Nepali, Romanized Nepali like \"khusi\" or \"maya\", or English.</string>
+    <string name="akshar__tour__preeti__title">Offline Preeti ↔ Unicode converter</string>
+    <string name="akshar__tour__preeti__body">Open the Preeti ↔ यूनिकोड tab in the Calendar panel to convert text in either direction offline. Paste or type text, preview the result, and insert or copy it in one tap.</string>
+    <string name="akshar__tour__joiner__title">Devanagari joiner (ZWJ / ZWNJ)</string>
+    <string name="akshar__tour__joiner__body">On direct Nepali layouts, tap the ▸|◂ key left of Enter for ZWJ half-forms like गर्‍यो. Long-press or Shift it (◂|▸) to insert ZWNJ and keep conjuncts separate, like क्‌ष.</string>
+    <string name="akshar__illustration__keyboard_description">Akshar Nepali keyboard illustration</string>
+    <string name="akshar__illustration__utilities_description">Akshar Nepali utilities panel illustration</string>
 
 </resources>

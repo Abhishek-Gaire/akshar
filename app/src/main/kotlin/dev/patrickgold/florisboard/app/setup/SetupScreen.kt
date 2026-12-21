@@ -22,24 +22,34 @@ import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import dev.patrickgold.florisboard.R
@@ -64,6 +74,7 @@ import org.florisboard.lib.compose.FlorisBulletSpacer
 import org.florisboard.lib.compose.FlorisStep
 import org.florisboard.lib.compose.FlorisStepLayout
 import org.florisboard.lib.compose.FlorisStepState
+import org.florisboard.lib.compose.florisVerticalScroll
 import org.florisboard.lib.compose.stringRes
 
 @Composable
@@ -162,26 +173,90 @@ private fun FlorisScreenScope.content(
                 }
             }
         }
-        FlorisStepLayout(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            stepState = stepState,
-            header = {
-                StepText(stringRes(R.string.setup__intro_message))
-                Spacer(modifier = Modifier.height(16.dp))
-            },
-            steps = steps(
-                context = context,
-                navController = navController,
-                requestNotification = requestNotification,
-                scope = scope,
-                onLayoutsConfirmed = { hasConfirmedLayouts = true },
-            ),
-            footer = {
-                footer(context)
-            },
+        val stepItems = steps(
+            context = context,
+            navController = navController,
+            requestNotification = requestNotification,
+            scope = scope,
+            onLayoutsConfirmed = { hasConfirmedLayouts = true },
         )
+        val configuration = LocalConfiguration.current
+        val density = LocalDensity.current
+        val fontScale = density.fontScale
+        val scrollState = rememberScrollState()
+        var measuredHeroHeightPx by remember { mutableIntStateOf(0) }
+
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val availableWidth = if (constraints.hasBoundedWidth) {
+                maxWidth
+            } else {
+                configuration.screenWidthDp.coerceAtLeast(1).dp
+            }
+            val availableHeight = if (constraints.hasBoundedHeight) {
+                maxHeight
+            } else {
+                configuration.screenHeightDp.coerceAtLeast(1).dp
+            }
+            val showIllustration = shouldShowWelcomeIllustration(
+                availableWidthDp = availableWidth.value,
+                availableHeightDp = availableHeight.value,
+            )
+            val measuredHeroHeight = with(density) { measuredHeroHeightPx.toDp() }
+            val stepsHeight = stepsLayoutHeightDp(
+                viewportDp = availableHeight.value,
+                heroDp = measuredHeroHeight.value,
+                stepCount = stepItems.size,
+                fontScale = fontScale,
+            ).dp
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .florisVerticalScroll(scrollState),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onSizeChanged { size -> measuredHeroHeightPx = size.height }
+                        .padding(horizontal = 16.dp),
+                ) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    AksharHero(
+                        subtitle = stringRes(R.string.akshar__welcome__tagline),
+                    )
+                    if (showIllustration) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        ThemedIllustration {
+                            AksharKeyboardIllustration(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(WELCOME_ILLUSTRATION_HEIGHT_DP.dp),
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = stringRes(R.string.setup__intro_message),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Justify,
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+                FlorisStepLayout(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(stepsHeight)
+                        .padding(horizontal = 16.dp),
+                    stepState = stepState,
+                    header = { },
+                    steps = stepItems,
+                    footer = {
+                        footer(context)
+                    },
+                )
+            }
+        }
     }
 }
 
@@ -300,4 +375,40 @@ private sealed class Steps(val id: Int) {
     data object SelectNotification : Steps(id = 3)
     data object ChooseLayouts : Steps(id = 4)
     data object FinishUp : Steps(id = 5)
+}
+
+private const val WELCOME_ILLUSTRATION_HEIGHT_DP = 120f
+private const val WELCOME_ILLUSTRATION_MIN_WIDTH_DP = 340f
+private const val WELCOME_ILLUSTRATION_MIN_HEIGHT_DP = 600f
+internal const val WELCOME_STEP_HEADER_HEIGHT_DP = 56f
+internal const val WELCOME_FOOTER_HEIGHT_DP = 64f
+internal const val WELCOME_MIN_ACTIVE_STEP_HEIGHT_DP = 320f
+
+internal fun shouldShowWelcomeIllustration(
+    availableWidthDp: Float,
+    availableHeightDp: Float,
+): Boolean = availableWidthDp >= WELCOME_ILLUSTRATION_MIN_WIDTH_DP &&
+    availableHeightDp >= WELCOME_ILLUSTRATION_MIN_HEIGHT_DP
+
+internal fun stepsMinHeightDp(
+    stepCount: Int,
+    fontScale: Float,
+): Float {
+    val safeStepCount = stepCount.coerceAtLeast(1)
+    val safeFontScale = fontScale.coerceAtLeast(1f)
+    val stepHeadersDp = safeStepCount * WELCOME_STEP_HEADER_HEIGHT_DP * safeFontScale
+    val footerDp = WELCOME_FOOTER_HEIGHT_DP * safeFontScale
+    return stepHeadersDp + WELCOME_MIN_ACTIVE_STEP_HEIGHT_DP + footerDp
+}
+
+internal fun stepsLayoutHeightDp(
+    viewportDp: Float,
+    heroDp: Float,
+    stepCount: Int,
+    fontScale: Float,
+): Float {
+    val safeViewportDp = viewportDp.coerceAtLeast(0f)
+    val safeHeroDp = heroDp.coerceAtLeast(0f)
+    val remainingDp = (safeViewportDp - safeHeroDp).coerceAtLeast(0f)
+    return maxOf(remainingDp, stepsMinHeightDp(stepCount = stepCount, fontScale = fontScale))
 }

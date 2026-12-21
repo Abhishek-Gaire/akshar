@@ -27,7 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Policy
 import androidx.compose.material3.MaterialTheme
@@ -144,12 +143,6 @@ fun AboutScreen() = FlorisScreen {
             title = stringRes(id = R.string.about__third_party_licenses__title),
             summary = stringRes(id = R.string.about__third_party_licenses__summary),
             onClick = { navController.navigate(Routes.Settings.ThirdPartyLicenses) },
-        )
-        Preference(
-            icon = Icons.Outlined.FavoriteBorder,
-            title = stringRes(R.string.about__upstream__title),
-            summary = stringRes(R.string.about__upstream__summary),
-            onClick = { context.launchUrl(R.string.akshar__upstream_repo_url) },
         )
     }
 }

@@ -1,0 +1,6 @@
+[Alpha] v0.7.1-alpha.1
+- New graphical 9-step Quick Guide tour on a themed keyboard with spotlight callouts
+- Polished Welcome setup screen and redesigned Settings Home with status chip and grouped cards
+- Six new Nepali themes: Everest, Chandra-Surya, Jhanda, Rastriya, Dhaka Topi, and Daura
+- Cleaner About screen branding with full upstream credits kept in Open-source licenses
+- Hardened self-hosted F-Droid repository signing, preflight checks, and key setup tooling
