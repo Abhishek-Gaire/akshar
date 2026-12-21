@@ -19,6 +19,8 @@ package dev.patrickgold.florisboard.ime.utilities
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class NepaliStickerPacksTest {
@@ -94,6 +96,55 @@ class NepaliStickerPacksTest {
         assertEquals(emptyList<String>(), NepaliStickerPacks.selectFilesToPrune(listOf("a", "b"), 3))
         assertEquals(emptyList<String>(), NepaliStickerPacks.selectFilesToPrune(listOf("a", "b", "c"), 3))
         assertEquals(listOf("a", "b"), NepaliStickerPacks.selectFilesToPrune(listOf("a", "b", "c", "d"), 2))
+    }
+
+    @Test
+    fun curatedStickersAreIllustratedCharactersWithinPackBudget() {
+        val stickers = NepaliStickerPacks.curatedStickers
+        assertTrue(stickers.size in 20..24, "Expected 20-24 illustrated stickers, got ${stickers.size}")
+        val knownCharacters = setOf("dai", "didi", "momo", "chiya", "red_panda", "diyo", "himal")
+        for (sticker in stickers) {
+            assertNotNull(sticker.drawableRes, "Curated sticker must have character artwork: ${sticker.id}")
+            assertTrue(sticker.characterTag in knownCharacters, "Unknown character tag for ${sticker.id}")
+        }
+        assertEquals(stickers.size, stickers.mapNotNull { it.drawableRes }.toSet().size)
+        // Every recurring mascot appears at least once.
+        for (tag in listOf("dai", "didi", "momo", "chiya", "red_panda")) {
+            assertTrue(stickers.any { it.characterTag == tag }, "Missing mascot $tag")
+        }
+        assertTrue(NepaliStickerPacks.stickersForCategory(NepaliStickerCategory.FUNNY).size >= 5)
+    }
+
+    @Test
+    fun stickerByIdResolvesCuratedArtworkOnly() {
+        val namaste = assertNotNull(NepaliStickerPacks.stickerById("greet_namaste"))
+        assertEquals("नमस्ते!", namaste.text)
+        assertNotNull(namaste.drawableRes)
+        assertNull(NepaliStickerPacks.stickerById(NepaliStickerPacks.CUSTOM_STICKER_ID))
+        assertNull(NepaliStickerPacks.stickerById("does_not_exist"))
+    }
+
+    @Test
+    fun cacheFileNamesAreVersionedSoUpgradesNeverReuseOldPlainStickers() {
+        val name = NepaliStickerPacks.safeFileName("greet_namaste", NepaliStickerStyle.CRIMSON_FESTIVE, "नमस्ते!")
+        assertTrue(name.startsWith(NepaliStickerPacks.CACHE_FILE_PREFIX))
+        assertEquals("akshar_nepal_characters_v2", NepaliStickerPacks.PACK_ID)
+
+        // Files written by the v1 plain-box renderer are stale; current and custom files are kept.
+        assertTrue(NepaliStickerPacks.isStaleCacheFile("sticker_greet_namaste_crimson_0123456789abcdef.png"))
+        assertFalse(NepaliStickerPacks.isStaleCacheFile(name))
+        assertFalse(NepaliStickerPacks.isStaleCacheFile(NepaliStickerPacks.CUSTOM_EPHEMERAL_FILE_NAME))
+        assertFalse(NepaliStickerPacks.isStaleCacheFile("notes.txt"))
+    }
+
+    @Test
+    fun captionTextSizeShrinksForLongerCaptions() {
+        val shortSize = NepaliStickerPacks.captionTextSizePx("हस्!")
+        val mediumSize = NepaliStickerPacks.captionTextSizePx("चिया खाऔं!")
+        val longSize = NepaliStickerPacks.captionTextSizePx("नयाँ वर्षको शुभकामना!")
+        assertTrue(shortSize > mediumSize)
+        assertTrue(mediumSize > longSize)
+        assertTrue(longSize >= 34f)
     }
 
     @Test

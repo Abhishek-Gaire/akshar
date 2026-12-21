@@ -1572,7 +1572,7 @@ private fun NepaliStickersSection(
     palette: UtilitiesPalette,
     onSendSticker: (id: String, text: String, subtitle: String, style: NepaliStickerStyle) -> Unit,
 ) {
-    var selectedCategory by remember { mutableStateOf(NepaliStickerCategory.GREETINGS) }
+    var selectedCategory by remember { mutableStateOf(NepaliStickerCategory.entries.first()) }
     var selectedStyle by remember { mutableStateOf(NepaliStickerStyle.CRIMSON_FESTIVE) }
     val stickers = remember(selectedCategory) { NepaliStickerPacks.stickersForCategory(selectedCategory) }
     val normalizedCustom = remember(sourceText) { NepaliStickerPacks.normalizeStickerText(sourceText) }
@@ -1711,7 +1711,8 @@ private fun NepaliStickersSection(
     }
 
     Text(
-        text = stringRes(R.string.akshar__stickers__tap_to_send),
+        text = "${stringRes(R.string.akshar__stickers__characters_title)} • " +
+            stringRes(R.string.akshar__stickers__tap_to_send),
         color = palette.muted,
         fontSize = 11.sp,
         modifier = Modifier.padding(horizontal = 2.dp),
@@ -1723,37 +1724,10 @@ private fun NepaliStickersSection(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         for (item in stickers) {
-            val itemStyle = item.defaultStyle
-            Surface(
-                onClick = { onSendSticker(item.id, item.text, item.subtitle, itemStyle) },
-                shape = RoundedCornerShape(16.dp),
-                color = Color(itemStyle.bgTopArgb),
-                border = BorderStroke(1.5.dp, Color(itemStyle.borderArgb)),
-                modifier = Modifier.semantics(mergeDescendants = true) {
-                    contentDescription = "${item.text} ${item.subtitle}"
-                    role = Role.Button
-                },
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(
-                        text = item.text,
-                        color = Color(itemStyle.textArgb),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 2,
-                    )
-                    Text(
-                        text = item.subtitle,
-                        color = Color(itemStyle.subtitleArgb),
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                    )
-                }
-            }
+            NepaliStickerTile(
+                sticker = item,
+                onClick = { onSendSticker(item.id, item.text, item.subtitle, item.defaultStyle) },
+            )
         }
     }
 }
