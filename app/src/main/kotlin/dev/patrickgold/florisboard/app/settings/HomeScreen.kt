@@ -87,6 +87,12 @@ fun HomeScreen() = FlorisScreen {
     val navController = LocalNavController.current
     val context = LocalContext.current
 
+    actions {
+        AksharAppLanguageToggle(
+            modifier = Modifier.padding(end = 8.dp),
+        )
+    }
+
     content {
         val isFlorisBoardEnabled by InputMethodUtils.observeIsFlorisboardEnabled(foregroundOnly = true)
         val isFlorisBoardSelected by InputMethodUtils.observeIsFlorisboardSelected(foregroundOnly = true)

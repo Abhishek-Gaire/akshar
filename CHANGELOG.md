@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Onboarding Wizard & App Language Switcher
+- **One-Step-Per-Screen Onboarding Wizard (`SetupScreen`, `SetupWizard`, `AppPrefs`):**
+  - Replaced the compressed single-page setup accordion with a spacious one-option-per-screen wizard featuring a progress indicator, Back/Continue navigation, and automatic advance when returning from Android System Settings or the input-method picker.
+  - Added an initial **Choose App Language** first screen (`English` / `नेपाली`) that switches the app UI live on tap and persists `internal.hasChosenAppLanguage` across Activity recreation, followed by dedicated full-screen steps for Enable Akshar, Select Akshar, optional Android 13+ Crash Report Notifications (with a Skip option), full-size Keyboard Layout selection, and Finish Up.
+- **Top-Right English / Nepali App Language Toggle (`AppLanguageToggle`, `HomeScreen`, `Resources`):**
+  - Added a one-tap **EN | ने** language toggle pill to the top-right app bar of Settings Home (and onboarding steps 2+) to switch the app interface live between English and Nepali without restarting, and fixed `ProvideLocalizedResources` so `{app_name}` updates immediately with the selected app language (`Akshar` / `अक्षर`).
+
 ### Offline Gesture / Swipe Typing for English & Transliteration-Aided Romanized Nepali (Enabled by Default)
 - **Enabled Swipe Typing by Default (`AppPrefs`, `FlorisApplication`):** Set `prefs.glide.enabled` default to `true` with a one-time upgrade migration (`glide__has_migrated_enabled_default`) so both fresh installs and upgraders get offline gesture typing immediately on **English QWERTY** (`qwerty`) and **Romanized Nepali** (`nepali_romanized`), while continuing to suppress swipe detection on Traditional Bakaman, Preeti, Unicode Phonetic, and Direct Alphabet to prevent accidental misfires (toggleable anytime in **Settings -> Gestures**).
 - **Transliteration-Aided Nepali & Contextual English Swipe Engine (`AksharSwipeTypingPolicy`, `StatisticalGlideTypingClassifier`, `GlideTypingManager`, `AksharBinaryLexicon`, `NepaliCoreLexicon`, `EnglishWordEngine`):**

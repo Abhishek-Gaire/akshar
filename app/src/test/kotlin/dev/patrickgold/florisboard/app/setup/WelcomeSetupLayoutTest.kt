@@ -16,6 +16,8 @@
 
 package dev.patrickgold.florisboard.app.setup
 
+import dev.patrickgold.florisboard.app.settings.AksharAppLanguage
+import dev.patrickgold.florisboard.app.settings.AksharAppLanguagePolicy
 import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
@@ -23,6 +25,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class WelcomeSetupLayoutTest {
@@ -71,72 +74,179 @@ class WelcomeSetupLayoutTest {
     }
 
     @Test
-    fun `stepsLayoutHeightDp preserves active step minimum on compact and large-font viewports`() {
-        assertTrue(
-            WELCOME_MIN_ACTIVE_STEP_HEIGHT_DP >= 300f,
-            "Active step minimum must fit compact layout checklist cards and Continue button",
+    fun `setup wizard builds ordered single-step-per-screen flow with and without notifications`() {
+        assertEquals(
+            listOf(
+                SetupWizardStep.CHOOSE_LANGUAGE,
+                SetupWizardStep.ENABLE_IME,
+                SetupWizardStep.SELECT_IME,
+                SetupWizardStep.NOTIFICATIONS,
+                SetupWizardStep.CHOOSE_LAYOUTS,
+                SetupWizardStep.FINISH_UP,
+            ),
+            SetupWizard.steps(requiresNotificationPermission = true),
         )
 
-        // 568dp viewport with 300dp measured hero, 5 steps, 1.3x font scale
-        val compactLargeFont = stepsLayoutHeightDp(
-            viewportDp = 568f,
-            heroDp = 300f,
-            stepCount = 5,
-            fontScale = 1.3f,
+        assertEquals(
+            listOf(
+                SetupWizardStep.CHOOSE_LANGUAGE,
+                SetupWizardStep.ENABLE_IME,
+                SetupWizardStep.SELECT_IME,
+                SetupWizardStep.CHOOSE_LAYOUTS,
+                SetupWizardStep.FINISH_UP,
+            ),
+            SetupWizard.steps(requiresNotificationPermission = false),
         )
-        val chrome13 = 5 * WELCOME_STEP_HEADER_HEIGHT_DP * 1.3f + WELCOME_FOOTER_HEIGHT_DP * 1.3f
-        assertTrue(
-            compactLargeFont - chrome13 >= WELCOME_MIN_ACTIVE_STEP_HEIGHT_DP,
-            "Expected active step room >= $WELCOME_MIN_ACTIVE_STEP_HEIGHT_DP, got ${compactLargeFont - chrome13}",
-        )
-
-        // Even at 1.5x and 2.0x font scale or when measured hero exceeds viewport height
-        for (scale in listOf(1.5f, 2.0f)) {
-            val height = stepsLayoutHeightDp(
-                viewportDp = 432f,
-                heroDp = 460f,
-                stepCount = 5,
-                fontScale = scale,
-            )
-            val chrome = 5 * WELCOME_STEP_HEADER_HEIGHT_DP * scale + WELCOME_FOOTER_HEIGHT_DP * scale
-            assertTrue(
-                height - chrome >= WELCOME_MIN_ACTIVE_STEP_HEIGHT_DP,
-                "Scale $scale left only ${height - chrome}dp for active step",
-            )
-        }
-
-        // Monotonic scaling across step count and font scale; sub-1.0 font scale never shrinks minimums
-        val fourStepDefault = stepsLayoutHeightDp(viewportDp = 568f, heroDp = 300f, stepCount = 4, fontScale = 1.0f)
-        val fiveStepDefault = stepsLayoutHeightDp(viewportDp = 568f, heroDp = 300f, stepCount = 5, fontScale = 1.0f)
-        val fiveStepSmallFont = stepsLayoutHeightDp(viewportDp = 568f, heroDp = 300f, stepCount = 5, fontScale = 0.85f)
-        assertTrue(fiveStepDefault > fourStepDefault)
-        assertTrue(compactLargeFont > fiveStepDefault)
-        assertEquals(fiveStepDefault, fiveStepSmallFont, 0.001f)
     }
 
     @Test
-    fun `stepsLayoutHeightDp equals remaining viewport height when everything fits`() {
-        // Tall viewport where remaining height exceeds stepsMinHeightDp for 5 steps
-        val tallFiveSteps = stepsLayoutHeightDp(
-            viewportDp = 1100f,
-            heroDp = 280f,
-            stepCount = 5,
-            fontScale = 1.0f,
+    fun `setup wizard resolves initial step across fresh install and partial completion states`() {
+        // Brand-new launch always asks app language first
+        assertEquals(
+            SetupWizardStep.CHOOSE_LANGUAGE,
+            SetupWizard.resolveInitialStep(
+                hasChosenLanguage = false,
+                isImeEnabled = false,
+                isImeSelected = false,
+                requiresNotificationPermission = true,
+                notificationPermissionState = NotificationPermissionState.NOT_SET,
+                hasConfirmedLayouts = false,
+            ),
         )
-        assertEquals(1100f - 280f, tallFiveSteps, 0.001f)
 
-        // Roomy viewport for 4 steps (Android < 13)
-        val roomyFourSteps = stepsLayoutHeightDp(
-            viewportDp = 900f,
-            heroDp = 220f,
-            stepCount = 4,
-            fontScale = 1.0f,
+        // Language chosen, IME not yet enabled
+        assertEquals(
+            SetupWizardStep.ENABLE_IME,
+            SetupWizard.resolveInitialStep(
+                hasChosenLanguage = true,
+                isImeEnabled = false,
+                isImeSelected = false,
+                requiresNotificationPermission = true,
+                notificationPermissionState = NotificationPermissionState.NOT_SET,
+                hasConfirmedLayouts = false,
+            ),
         )
-        assertEquals(900f - 220f, roomyFourSteps, 0.001f)
+
+        // Returning from System Settings after enabling Akshar advances directly to Select IME
+        assertEquals(
+            SetupWizardStep.SELECT_IME,
+            SetupWizard.resolveInitialStep(
+                hasChosenLanguage = true,
+                isImeEnabled = true,
+                isImeSelected = false,
+                requiresNotificationPermission = true,
+                notificationPermissionState = NotificationPermissionState.NOT_SET,
+                hasConfirmedLayouts = false,
+            ),
+        )
+
+        // API 33+ asks notification permission before layout selection
+        assertEquals(
+            SetupWizardStep.NOTIFICATIONS,
+            SetupWizard.resolveInitialStep(
+                hasChosenLanguage = true,
+                isImeEnabled = true,
+                isImeSelected = true,
+                requiresNotificationPermission = true,
+                notificationPermissionState = NotificationPermissionState.NOT_SET,
+                hasConfirmedLayouts = false,
+            ),
+        )
+
+        // Pre-API 33 skips notifications and proceeds to Choose Layouts
+        assertEquals(
+            SetupWizardStep.CHOOSE_LAYOUTS,
+            SetupWizard.resolveInitialStep(
+                hasChosenLanguage = true,
+                isImeEnabled = true,
+                isImeSelected = true,
+                requiresNotificationPermission = false,
+                notificationPermissionState = NotificationPermissionState.NOT_SET,
+                hasConfirmedLayouts = false,
+            ),
+        )
+
+        // API 33+ with permission denied (skipped) proceeds to Choose Layouts
+        assertEquals(
+            SetupWizardStep.CHOOSE_LAYOUTS,
+            SetupWizard.resolveInitialStep(
+                hasChosenLanguage = true,
+                isImeEnabled = true,
+                isImeSelected = true,
+                requiresNotificationPermission = true,
+                notificationPermissionState = NotificationPermissionState.DENIED,
+                hasConfirmedLayouts = false,
+            ),
+        )
+
+        // All prerequisites done reaches Finish Up
+        assertEquals(
+            SetupWizardStep.FINISH_UP,
+            SetupWizard.resolveInitialStep(
+                hasChosenLanguage = true,
+                isImeEnabled = true,
+                isImeSelected = true,
+                requiresNotificationPermission = true,
+                notificationPermissionState = NotificationPermissionState.GRANTED,
+                hasConfirmedLayouts = true,
+            ),
+        )
     }
 
     @Test
-    fun `welcome tagline string exists in default and Nepali strings without em dashes`() {
+    fun `setup wizard next, previous, progress and name parsing obey step boundaries`() {
+        val api33Steps = SetupWizard.steps(requiresNotificationPermission = true)
+
+        assertNull(SetupWizard.previousStep(api33Steps, SetupWizardStep.CHOOSE_LANGUAGE))
+        assertEquals(SetupWizardStep.ENABLE_IME, SetupWizard.nextStep(api33Steps, SetupWizardStep.CHOOSE_LANGUAGE))
+        assertEquals(SetupWizardStep.CHOOSE_LANGUAGE, SetupWizard.previousStep(api33Steps, SetupWizardStep.ENABLE_IME))
+        assertEquals(SetupWizardStep.CHOOSE_LAYOUTS, SetupWizard.previousStep(api33Steps, SetupWizardStep.FINISH_UP))
+        assertNull(SetupWizard.nextStep(api33Steps, SetupWizardStep.FINISH_UP))
+
+        assertEquals(1 to 6, SetupWizard.progress(api33Steps, SetupWizardStep.CHOOSE_LANGUAGE))
+        assertEquals(6 to 6, SetupWizard.progress(api33Steps, SetupWizardStep.FINISH_UP))
+
+        val preApi33Steps = SetupWizard.steps(requiresNotificationPermission = false)
+        assertEquals(1 to 5, SetupWizard.progress(preApi33Steps, SetupWizardStep.CHOOSE_LANGUAGE))
+        assertEquals(5 to 5, SetupWizard.progress(preApi33Steps, SetupWizardStep.FINISH_UP))
+        assertEquals(
+            SetupWizardStep.CHOOSE_LAYOUTS,
+            SetupWizard.fromNameOrDefault(
+                name = SetupWizardStep.NOTIFICATIONS.name,
+                steps = preApi33Steps,
+                fallback = SetupWizardStep.CHOOSE_LAYOUTS,
+            ),
+        )
+        assertEquals(
+            SetupWizardStep.SELECT_IME,
+            SetupWizard.fromNameOrDefault(
+                name = SetupWizardStep.SELECT_IME.name,
+                steps = preApi33Steps,
+                fallback = SetupWizardStep.CHOOSE_LANGUAGE,
+            ),
+        )
+    }
+
+    @Test
+    fun `app language policy resolves explicit, regional, and auto tags and toggles cleanly`() {
+        assertEquals(AksharAppLanguage.ENGLISH, AksharAppLanguagePolicy.resolveActiveLanguage("en", "ne"))
+        assertEquals(AksharAppLanguage.NEPALI, AksharAppLanguagePolicy.resolveActiveLanguage("ne", "en"))
+        assertEquals(AksharAppLanguage.NEPALI, AksharAppLanguagePolicy.resolveActiveLanguage("ne-NP", "en"))
+        assertEquals(AksharAppLanguage.NEPALI, AksharAppLanguagePolicy.resolveActiveLanguage("ne_NP", "en"))
+        assertEquals(AksharAppLanguage.NEPALI, AksharAppLanguagePolicy.resolveActiveLanguage("auto", "ne"))
+        assertEquals(AksharAppLanguage.NEPALI, AksharAppLanguagePolicy.resolveActiveLanguage("auto", "ne-NP"))
+        assertEquals(AksharAppLanguage.ENGLISH, AksharAppLanguagePolicy.resolveActiveLanguage("auto", "en"))
+        assertEquals(AksharAppLanguage.ENGLISH, AksharAppLanguagePolicy.resolveActiveLanguage("auto", "fr"))
+        assertEquals(AksharAppLanguage.ENGLISH, AksharAppLanguagePolicy.resolveActiveLanguage("", "en"))
+
+        assertEquals("ne", AksharAppLanguagePolicy.toggledTag("en", "en"))
+        assertEquals("en", AksharAppLanguagePolicy.toggledTag("ne", "en"))
+        assertEquals("en", AksharAppLanguagePolicy.toggledTag("auto", "ne"))
+        assertEquals("ne", AksharAppLanguagePolicy.toggledTag("auto", "en"))
+    }
+
+    @Test
+    fun `welcome and onboarding wizard strings exist in default and Nepali resources without em dashes`() {
         val appDir = resolveAppDir()
         val enStrings = parseStringResources(File(appDir, "src/main/res/values/strings.xml"))
         val neStrings = parseStringResources(File(appDir, "src/main/res/values-ne/strings.xml"))
@@ -146,7 +256,37 @@ class WelcomeSetupLayoutTest {
 
         assertEquals("Type Nepali your way. Offline and private.", enTagline)
         assertEquals("आफ्नै तरिकाले नेपाली लेख्नुहोस्। अफलाइन र सुरक्षित।", neTagline)
-        assertFalse(enTagline.contains('\u2014'), "Default tagline must not contain an em dash")
-        assertFalse(neTagline.contains('\u2014'), "Nepali tagline must not contain an em dash")
+
+        val requiredNames = listOf(
+            "akshar__welcome__tagline",
+            "akshar__app_lang__switch_to_nepali",
+            "akshar__app_lang__switch_to_english",
+            "akshar__setup__step_of",
+            "akshar__setup__language__title",
+            "akshar__setup__language__description",
+            "akshar__setup__continue_btn",
+            "akshar__setup__skip_btn",
+            "akshar__setup__status_enabled",
+            "akshar__setup__status_selected",
+            "akshar__setup__status_allowed",
+            "akshar__setup__choose_layouts__title",
+            "akshar__setup__choose_layouts__description",
+            "akshar__setup__choose_layouts__continue_btn",
+            "akshar__setup__choose_layouts_btn",
+        )
+
+        for (name in requiredNames) {
+            val en = assertNotNull(enStrings[name], "Missing default string '$name'")
+            val ne = assertNotNull(neStrings[name], "Missing Nepali string '$name'")
+            assertTrue(en.isNotBlank(), "Blank default string '$name'")
+            assertTrue(ne.isNotBlank(), "Blank Nepali string '$name'")
+            assertFalse(en.contains('\u2014'), "Default string '$name' must not contain an em dash")
+            assertFalse(ne.contains('\u2014'), "Nepali string '$name' must not contain an em dash")
+        }
+
+        assertTrue(enStrings.getValue("akshar__setup__step_of").contains("{current}"))
+        assertTrue(enStrings.getValue("akshar__setup__step_of").contains("{total}"))
+        assertTrue(neStrings.getValue("akshar__setup__step_of").contains("{current}"))
+        assertTrue(neStrings.getValue("akshar__setup__step_of").contains("{total}"))
     }
 }
