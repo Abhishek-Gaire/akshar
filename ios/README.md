@@ -14,7 +14,7 @@
   limitations under the License.
 -->
 
-# Akshar for iOS - Native Architecture & KMP Bridge Scaffold
+# Akshar for iOS - Native Prototype & KMP Bridge
 
 > [!IMPORTANT]
 > **Implementation status:** This folder now includes an Xcode project with a SwiftUI companion app and a native UIKit keyboard extension. The extension supports Bakaman, Romanized Nepali, Direct Alphabet, and English through the shared Kotlin Multiplatform engine. The app guides keyboard setup and offers a typing sandbox. It is an early development build, not a TestFlight or App Store release; physical-device profiling and broader parity work remain.
@@ -28,19 +28,22 @@ For the full Apple platform feasibility analysis and Android-vs-iOS feature pari
 Requires macOS, Xcode 16 or newer, JDK 17+, and the repository's Gradle prerequisites. The shared engine framework is built locally and is not checked into git.
 
 ```bash
-# From the repository root: produce the static KMP framework for iOS.
-./gradlew :core:nepali-linguistics:assembleNepaliLinguisticsKitXCFramework
+# From the repository root: produce the static KMP framework the Xcode project links.
+# -Pakshar.kmpOnly=true skips the Android modules, so no Android SDK, NDK or Rust is needed.
+./gradlew -Pakshar.kmpOnly=true :core:nepali-linguistics:assembleNepaliLinguisticsKitReleaseXCFramework
 
-# Build the companion app and keyboard extension for an installed simulator runtime.
+# Build the companion app and keyboard extension for the iOS Simulator (CI runs the same build).
 xcodebuild \
   -project ios/Akshar.xcodeproj \
   -scheme Akshar \
-  -destination 'platform=iOS Simulator,name=iPhone 17' \
+  -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath ios/build \
   CODE_SIGNING_ALLOWED=NO \
   build
 
-# Install and launch the app on the currently booted simulator.
+# Boot any installed simulator (list them with `xcrun simctl list devices available`),
+# then install and launch the app on it.
+xcrun simctl boot "<simulator name>"
 xcrun simctl install booted ios/build/Build/Products/Debug-iphonesimulator/Akshar.app
 xcrun simctl launch booted org.projectakshar.keyboard.ios
 ```
@@ -48,6 +51,16 @@ xcrun simctl launch booted org.projectakshar.keyboard.ios
 In the simulator, enable the keyboard under **Settings → General → Keyboard → Keyboards → Add New Keyboard → Akshar**. Full Access is not needed for core offline typing. For a physical device, select a signing team for both Xcode targets.
 
 The SwiftUI app includes setup guidance and a typing test field. The extension provides Bakaman, Romanized, Direct Alphabet, and English modes, candidate selection, smart backspace, layout switching, and the required iOS input-mode switch key. Core language logic is delegated to the shared KMP bridge; Swift does not implement its own transliterator.
+
+### Known limitations of the prototype
+
+- Not yet tested on a physical iPhone or iPad; memory, latency and VoiceOver have not been profiled.
+- No numbers or symbols layer: only `,`, `.` and `।` are available besides letters.
+- No long-press popups, no key repeat on Backspace, and no visible revert chip (Backspace right after an automatic conversion still reverts it).
+- Light appearance only; Dark Mode colours are not implemented in the app or the keyboard.
+- Only the KMP built-in starter lexicons are loaded, so Romanized suggestions are far less complete than on Android.
+- The keyboard redraws all keys on every change; this is simple but not yet optimised.
+- Deleting by `UITextDocumentProxy.deleteBackward()` assumes one call removes one UTF-16 unit; this needs checking on device with Devanagari candidates and reverts.
 
 ## 2. System Architecture
 

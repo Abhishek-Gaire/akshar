@@ -26,6 +26,10 @@ public final class AksharKeyboardLayoutView: UIView {
     private var needsGlobeKey = false
     weak var globeButton: UIButton?
 
+    /// Wires the system input-mode switcher onto every globe button this view creates.
+    /// `render()` rebuilds all keys, so the controller must attach its target each time.
+    public var inputModeSwitchHandler: ((UIButton) -> Void)?
+
     private let parchment = UIColor(red: 250 / 255, green: 246 / 255, blue: 240 / 255, alpha: 1)
     private let ink = UIColor(red: 27 / 255, green: 42 / 255, blue: 74 / 255, alpha: 1)
     private let modifier = UIColor(red: 234 / 255, green: 226 / 255, blue: 214 / 255, alpha: 1)
@@ -141,31 +145,31 @@ public final class AksharKeyboardLayoutView: UIView {
                 return keys
             }
         case .directAlphabet:
-            let lower = [
-                "कखगघङचछजझञ",
-                "टठडढणतथदधन",
-                "पफबभमयरलव",
-                "शषसहक्षत्रज्ञ्",
+            // Mirrors Android's nepali_alphabet.json. Keycaps are listed one string per key:
+            // splitting a String into Characters merges or splits conjuncts such as क्ष and ज्ञ
+            // differently depending on the iOS Unicode version.
+            let lower: [[String]] = [
+                ["क", "ख", "ग", "घ", "ङ", "च", "छ", "ज", "झ", "ञ"],
+                ["ट", "ठ", "ड", "ढ", "ण", "त", "थ", "द", "ध", "न"],
+                ["प", "फ", "ब", "भ", "म", "य", "र", "ल", "व"],
+                ["श", "ष", "स", "ह", "क्ष", "त्र", "ज्ञ", "्"],
             ]
-            let upper = [
-                "ा ि ी ु ू ृ े ै ो ौ",
-                "अ आ इ ई उ ऊ ए ऐ ओ औ",
-                "ऋ ं ँ ः र् ्र श्र ॐ ऽ",
-                "द्य द्व द्ध त्त रु रू र्‍ ॥",
+            let upper: [[String]] = [
+                ["ा", "ि", "ी", "ु", "ू", "ृ", "े", "ै", "ो", "ौ"],
+                ["अ", "आ", "इ", "ई", "उ", "ऊ", "ए", "ऐ", "ओ", "औ"],
+                ["ऋ", "ं", "ँ", "ः", "र्", "्र", "श्र", "ॐ", "ऽ"],
+                ["द्य", "द्व", "द्ध", "त्त", "रु", "रू", "र्‍", "॥"],
             ]
-            return zip(lower, upper).map { pair in
-                let labels = Array(pair.0)
-                let shiftedLabels = pair.1.split(separator: " ").map(String.init)
-                return labels.enumerated().map { index, label in
-                    let output = isShifted && index < shiftedLabels.count
-                        ? shiftedLabels[index]
-                        : String(label)
-                    return KeySpec(
-                        title: output,
-                        kind: .direct(output),
-                        isModifier: false
-                    )
+            let rows = isShifted ? upper : lower
+            return rows.enumerated().map { index, row in
+                var keys = row.map { output in
+                    KeySpec(title: output, kind: .direct(output), isModifier: false)
                 }
+                if index == rows.count - 1 {
+                    keys.insert(KeySpec(title: "⇧", kind: .shift, isModifier: true), at: 0)
+                    keys.append(KeySpec(title: "⌫", kind: .backspace, isModifier: true))
+                }
+                return keys
             }
         }
     }
@@ -203,11 +207,13 @@ public final class AksharKeyboardLayoutView: UIView {
 
         if needsGlobeKey {
             let globe = makeButton(for: KeySpec(title: "🌐", kind: .globe, isModifier: true))
+            globe.accessibilityLabel = "Next keyboard"
             globeButton = globe
+            inputModeSwitchHandler?(globe)
             row.addArrangedSubview(globe)
         }
         row.addArrangedSubview(makeButton(for: KeySpec(title: "ने/ABC", kind: .mode, isModifier: true)))
-        row.addArrangedSubview(makeButton(for: KeySpec(title: ",", kind: .character(","), isModifier: true)))
+        row.addArrangedSubview(makeButton(for: KeySpec(title: ",", kind: .delimiter(","), isModifier: true)))
         row.addArrangedSubview(makeButton(for: KeySpec(title: "space", kind: .space, isModifier: false)))
         row.addArrangedSubview(makeButton(for: KeySpec(
             title: viewModel.mode == .english || viewModel.mode == .romanized ? "." : "।",
@@ -235,6 +241,10 @@ public final class AksharKeyboardLayoutView: UIView {
         button.layer.shadowRadius = 1
         button.layer.shadowOffset = CGSize(width: 0, height: 1)
         button.accessibilityLabel = key.title == "⌫" ? "Delete" : key.title
+        if case .globe = key.kind {
+            // Touches belong to handleInputModeList(from:with:), attached by the controller.
+            return button
+        }
         button.addAction(UIAction { [weak self, weak button] _ in
             guard let self, let button else { return }
             self.perform(key.kind, sender: button)
@@ -267,6 +277,8 @@ public final class AksharKeyboardLayoutView: UIView {
             viewModel.cycleInputMode()
         case .space:
             viewModel.handleDelimiter(" ")
+        case .delimiter(let value):
+            viewModel.handleDelimiter(value)
         case .punctuation:
             viewModel.handleDelimiter(viewModel.mode == .english || viewModel.mode == .romanized ? "." : "।")
         case .enter:
@@ -291,6 +303,7 @@ private enum KeyAction {
     case backspace
     case mode
     case space
+    case delimiter(String)
     case punctuation
     case enter
     case globe

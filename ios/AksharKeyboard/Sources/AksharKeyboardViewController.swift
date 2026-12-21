@@ -31,6 +31,16 @@ public final class AksharKeyboardViewController: UIInputViewController {
             let sink = KeyboardDocumentSink(proxy: textDocumentProxy)
             let model = AksharKeyboardViewModel(engine: engine, documentSink: sink)
             let keyboard = AksharKeyboardLayoutView(viewModel: model)
+            // The layout view recreates its keys on every render, so each new globe button
+            // gets the system switcher attached here rather than once after viewDidLoad.
+            keyboard.inputModeSwitchHandler = { [weak self] button in
+                guard let self else { return }
+                button.addTarget(
+                    self,
+                    action: #selector(UIInputViewController.handleInputModeList(from:with:)),
+                    for: .allTouchEvents
+                )
+            }
             keyboard.setNeedsGlobeKey(needsInputModeSwitchKey)
 
             documentSink = sink
@@ -38,14 +48,18 @@ public final class AksharKeyboardViewController: UIInputViewController {
             keyboardView = keyboard
             keyboard.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(keyboard)
+            // The key rows have fixed heights, so a required 300 pt height can never be met
+            // exactly. Below-required priority lets the rows define the height instead of
+            // UIKit breaking an arbitrary constraint at runtime.
+            let preferredHeight = view.heightAnchor.constraint(equalToConstant: 300)
+            preferredHeight.priority = UILayoutPriority(999)
             NSLayoutConstraint.activate([
                 keyboard.leadingAnchor.constraint(equalTo: view.leadingAnchor),
                 keyboard.trailingAnchor.constraint(equalTo: view.trailingAnchor),
                 keyboard.topAnchor.constraint(equalTo: view.topAnchor),
                 keyboard.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-                view.heightAnchor.constraint(equalToConstant: 300),
+                preferredHeight,
             ])
-            configureGlobeKey()
         } catch {
             showStartupError(error.localizedDescription)
         }
@@ -54,7 +68,6 @@ public final class AksharKeyboardViewController: UIInputViewController {
     public override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         keyboardView?.setNeedsGlobeKey(needsInputModeSwitchKey)
-        configureGlobeKey()
     }
 
     public override func textDidChange(_ textInput: (any UITextInput)?) {
@@ -66,7 +79,6 @@ public final class AksharKeyboardViewController: UIInputViewController {
         }
         lastDocumentIdentifier = currentDocumentIdentifier
         keyboardView?.setNeedsGlobeKey(needsInputModeSwitchKey)
-        configureGlobeKey()
     }
 
     public override func didReceiveMemoryWarning() {
@@ -77,12 +89,6 @@ public final class AksharKeyboardViewController: UIInputViewController {
     public override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         viewModel?.handleContextDidChange()
-    }
-
-    private func configureGlobeKey() {
-        guard needsInputModeSwitchKey, let button = keyboardView?.globeButton else { return }
-        button.removeTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
-        button.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
     }
 
     private func showStartupError(_ message: String) {
