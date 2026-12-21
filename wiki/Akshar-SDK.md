@@ -19,8 +19,8 @@
 ## Public SDK API Surface
 
 <!-- AKSHAR:GENERATED:START id="sdk-apis" -->
-- **Current SDK Version:** `0.7.0-alpha.1` (pre-`1.0` alpha - see [`sdk/API_STABILITY.md`](https://github.com/Rajsitaula/akshar/blob/main/sdk/API_STABILITY.md))
-- **Package:** `org.akshar.linguistics.*` (21 public declarations)
+- **Current SDK Version:** `0.7.1-alpha.1` (pre-`1.0` alpha - see [`sdk/API_STABILITY.md`](https://github.com/Rajsitaula/akshar/blob/main/sdk/API_STABILITY.md))
+- **Package:** `org.akshar.linguistics.*` (30 public declarations)
 - **Artifacts:** Gradle module `:core:nepali-linguistics` (`JVM_11`) & Apple `NepaliLinguisticsKit.xcframework` (`iosArm64`, `iosSimulatorArm64`, `iosX64`)
 - **SDK Documentation:** [`sdk/README.md`](https://github.com/Rajsitaula/akshar/blob/main/sdk/README.md) · [`sdk/API_STABILITY.md`](https://github.com/Rajsitaula/akshar/blob/main/sdk/API_STABILITY.md) · [`sdk/LICENSING.md`](https://github.com/Rajsitaula/akshar/blob/main/sdk/LICENSING.md)
 
@@ -38,11 +38,20 @@
 | `DevanagariScript` | `object` | [`DevanagariScript.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/DevanagariScript.kt) |
 | `DevanagariUnicodeComposer` | `object` | [`DevanagariUnicodeComposer.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/DevanagariUnicodeComposer.kt) |
 | `EnglishWordEngine` | `class` | [`EnglishWordEngine.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/EnglishWordEngine.kt) |
+| `NeuralFallbackEngine` | `interface` | [`HybridNeuralTransliterator.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/HybridNeuralTransliterator.kt) |
+| `GateSkipReason` | `enum class` | [`HybridNeuralTransliterator.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/HybridNeuralTransliterator.kt) |
+| `ConfidenceGatePolicy` | `data class` | [`HybridNeuralTransliterator.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/HybridNeuralTransliterator.kt) |
+| `Stage1Result` | `data class` | [`HybridNeuralTransliterator.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/HybridNeuralTransliterator.kt) |
+| `Stage2Result` | `data class` | [`HybridNeuralTransliterator.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/HybridNeuralTransliterator.kt) |
+| `HybridTransliterationCoordinator` | `class` | [`HybridNeuralTransliterator.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/HybridNeuralTransliterator.kt) |
 | `NepaliAutocorrectEngine` | `class` | [`NepaliAutocorrectEngine.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/NepaliAutocorrectEngine.kt) |
 | `NepaliCoreLexicon` | `class` | [`NepaliCoreLexicon.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/NepaliCoreLexicon.kt) |
+| `NepaliGrammarPostProcessor` | `object` | [`NepaliGrammarPostProcessor.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/NepaliGrammarPostProcessor.kt) |
 | `NepaliMorphologyEngine` | `object` | [`NepaliMorphologyEngine.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/NepaliMorphologyEngine.kt) |
 | `NepaliSnippets` | `object` | [`NepaliSnippets.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/NepaliSnippets.kt) |
 | `NepaliWordPredictor` | `class` | [`NepaliWordPredictor.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/NepaliWordPredictor.kt) |
+| `TransliterationMode` | `enum class` | [`NikitInspiredEnhancements.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/NikitInspiredEnhancements.kt) |
+| `TransliterationEnhancementConfig` | `data class` | [`NikitInspiredEnhancements.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/NikitInspiredEnhancements.kt) |
 | `PreetiUnicodeConverter` | `object` | [`PreetiUnicodeConverter.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/PreetiUnicodeConverter.kt) |
 | `RomanizedNepaliTransliterator` | `class` | [`RomanizedNepaliTransliterator.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/RomanizedNepaliTransliterator.kt) |
 | `TransliterationCandidate` | `data class` | [`TransliterationCandidate.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/TransliterationCandidate.kt) |
