@@ -25,6 +25,8 @@ import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import org.akshar.linguistics.EnglishWordEngine
 import org.akshar.linguistics.NepaliCoreLexicon
 import org.akshar.linguistics.RomanizedNepaliTransliterator
+import org.akshar.linguistics.TransliterationEnhancementConfig
+import org.akshar.linguistics.UserLexiconOverlay
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -36,7 +38,11 @@ class AksharSwipeTypingPolicyTest {
 
     private val lexicon = NepaliCoreLexicon.default()
     private val englishEngine = EnglishWordEngine.builtIn()
-    private val transliterator = RomanizedNepaliTransliterator(lexicon, englishEngine)
+    private val transliterator = RomanizedNepaliTransliterator(
+        lexicon = lexicon,
+        englishEngine = englishEngine,
+        enhancementConfig = TransliterationEnhancementConfig.ARCHITECTURE_A,
+    )
 
     @Test
     fun `routingMode enables English QWERTY and Romanized Nepali and suppresses Bakaman and Alphabet`() {
@@ -262,5 +268,73 @@ class AksharSwipeTypingPolicyTest {
         assertNull(emptyResult.primaryCommitText)
         assertNotNull(emptyResult.candidates)
         assertTrue(emptyResult.candidates.isEmpty())
+    }
+
+    @Test
+    fun `transliteration-aided multi-hypothesis fusion rescues grazed Nepali swipes and OOV paths`() {
+        // Slightly grazed geometric top hypothesis ("ramto", OOV) vs close runner-up ("ramro", attested)
+        val rescued = AksharSwipeTypingPolicy.resolveScoredGlideSuggestions(
+            hypotheses = listOf(
+                ScoredGlideHypothesis("ramto", 0.94),
+                ScoredGlideHypothesis("ramro", 0.90),
+            ),
+            routingMode = GlideRoutingMode.ROMANIZED_NEPALI,
+            transliterator = transliterator,
+            englishEngine = englishEngine,
+        )
+        assertEquals("राम्रो", rescued.primaryCommitText)
+        assertEquals("ramro", rescued.rawSourceText)
+
+        // Architecture A informal chat words swipe directly into accurate Devanagari
+        val chatSwipe = AksharSwipeTypingPolicy.resolveScoredGlideSuggestions(
+            hypotheses = listOf(ScoredGlideHypothesis("testo", 1.0)),
+            routingMode = GlideRoutingMode.ROMANIZED_NEPALI,
+            transliterator = transliterator,
+            englishEngine = englishEngine,
+        )
+        assertEquals("त्यस्तो", chatSwipe.primaryCommitText)
+
+        // OOV proper noun outside swipe vocabulary recovered via direct key-path fallback
+        val oovFallback = AksharSwipeTypingPolicy.resolveScoredGlideSuggestions(
+            hypotheses = emptyList(),
+            routingMode = GlideRoutingMode.ROMANIZED_NEPALI,
+            transliterator = transliterator,
+            englishEngine = englishEngine,
+            keyPathFallback = "sankhuwasabha",
+        )
+        assertNotNull(oovFallback.primaryCommitText)
+        assertTrue(oovFallback.primaryCommitText!!.any { it in '\u0900'..'\u097F' })
+    }
+
+    @Test
+    fun `English swipe typing reranks close geometric hypotheses with bigram context and enriches Romanized vocab`() {
+        // "good" + close geometric tie between "mowing" and "morning" -> "morning" wins via bigram
+        val contextualEnglish = AksharSwipeTypingPolicy.resolveScoredGlideSuggestions(
+            hypotheses = listOf(
+                ScoredGlideHypothesis("mowing", 0.93),
+                ScoredGlideHypothesis("morning", 0.90),
+            ),
+            routingMode = GlideRoutingMode.LATIN_DIRECT,
+            transliterator = transliterator,
+            previousWord = "good",
+            englishEngine = englishEngine,
+        )
+        assertEquals("morning", contextualEnglish.primaryCommitText)
+
+        // Romanized vocabulary includes Architecture A chat aliases, English words, and personal overlay
+        val overlay = UserLexiconOverlay().apply {
+            addWord("मेरोनाम", frequency = 900, localeTag = "ne")
+            addShortcut("gm", "शुभ प्रभात")
+        }
+        val vocab = AksharSwipeTypingPolicy.buildRomanizedGlideVocabulary(
+            lexicon = lexicon,
+            englishEngine = englishEngine,
+            overlay = overlay,
+        )
+        assertTrue("testo" in vocab, "Expected Architecture A alias 'testo'")
+        assertTrue("vayo" in vocab, "Expected Architecture A alias 'vayo'")
+        assertTrue("xaina" in vocab, "Expected Architecture A alias 'xaina'")
+        assertTrue("gm" in vocab, "Expected user shortcut 'gm'")
+        assertTrue("morning" in vocab, "Expected English code-switch word 'morning'")
     }
 }

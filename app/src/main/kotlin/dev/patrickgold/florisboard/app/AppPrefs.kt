@@ -347,6 +347,10 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
     inner class Glide {
         val enabled = boolean(
             key = "glide__enabled",
+            default = true,
+        )
+        val hasMigratedEnabledDefault = boolean(
+            key = "glide__has_migrated_enabled_default",
             default = false,
         )
         val showTrail = boolean(
