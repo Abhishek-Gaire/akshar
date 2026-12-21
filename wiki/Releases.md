@@ -12,6 +12,7 @@ Official Android pre-release APKs and SHA-256 checksums for **Akshar (अक्�
 <!-- AKSHAR:GENERATED:START id="releases-table" -->
 | Tag | Channel | Expected Artifacts (per release notes) | Release Notes |
 | :--- | :--- | :--- | :--- |
+| `v0.7.1-alpha.1` | Pre-Release | `akshar-v0.7.1-alpha.1-full-release.apk`, `akshar-v0.7.1-alpha.1-offline-release.apk` | [`v0.7.1-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.7.1-alpha.1.md) |
 | `v0.7.0-alpha.1` | Pre-Release | `akshar-v0.7.0-alpha.1-full-release.apk`, `akshar-v0.7.0-alpha.1-offline-release.apk` | [`v0.7.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.7.0-alpha.1.md) |
 | `v0.6.0-alpha.1` | Pre-Release | `akshar-v0.6.0-alpha.1-full-debug.apk`, `akshar-v0.6.0-alpha.1-offline-debug.apk` | [`v0.6.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.6.0-alpha.1.md) |
 | `v0.5.0-alpha.1` | Pre-Release | `akshar-v0.5.0-alpha.1-full-debug.apk`, `akshar-v0.5.0-alpha.1-offline-debug.apk` | [`v0.5.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.5.0-alpha.1.md) |

@@ -8,7 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-Signed Android Alpha pre-release (`org.projectakshar.keyboard`, `versionCode 8`) introducing the graphical 9-step Quick Guide tour, polished Welcome setup and grouped Settings Home screens, six original Nepali themes, offline Nepali cultural stickers, About screen branding cleanup, self-hosted F-Droid repository fixes, and the NikitHamal/transliteration feasibility study with opt-in Architecture A PoC.
+---
+
+## [0.7.1-alpha.1] - 2026-12-21
+
+Permanently signed Android Alpha pre-release (`org.projectakshar.keyboard`, `versionCode 8`) published on [GitHub Releases](https://github.com/Rajsitaula/akshar/releases/tag/v0.7.1-alpha.1) with Strict Offline (`akshar-v0.7.1-alpha.1-offline-release.apk`), Full (`akshar-v0.7.1-alpha.1-full-release.apk`), reproducible CycloneDX 1.5 SBOMs, `SIGNING_CERT_SHA256.txt`, and `SHA256SUMS.txt`. Introduces the graphical 9-step Quick Guide tour, polished Welcome setup and grouped Settings Home screens, six original Nepali themes, offline Nepali cultural stickers and Devanagari text-to-sticker generator, About screen branding cleanup, self-hosted F-Droid repository reliability fixes, native library release size optimization (`libfl_native.so`), and the NikitHamal/transliteration feasibility study with opt-in experimental Architecture A/D framework (production typing behavior unchanged).
 
 ### NikitHamal/transliteration Feasibility Study, Native Optimization & Experimental Hybrid Engine (no production behaviour change)
 - **Native library size optimization & zero-weight experimental Rust JNI runtime (`lib/native/src/main/rust/{Cargo.toml,CMakeLists.txt,exports.map,src/neural_fallback.rs,src/lib.rs}`, `AksharNeuralBridge`):** Added `[profile.release]` (`opt-level="z"`, LTO, `codegen-units=1`, `panic="abort"`, `strip="symbols"`), symbol export map, and `--gc-sections`/`--strip-all` shrinking ARM64 `libfl_native.so` from 1,454 KB down to 399 KB raw (180 KB compressed) while adding an experimental, zero-dependency INT8/INT4 NEON transformer runtime with cooperative atomic cancellation and zero bundled weights.

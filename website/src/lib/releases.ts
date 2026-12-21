@@ -44,7 +44,7 @@ export interface ReleaseChannelInfo {
 	summaryNe: string;
 }
 
-export const CURRENT_RELEASE_TAG = 'v0.7.0-alpha.1';
+export const CURRENT_RELEASE_TAG = 'v0.7.1-alpha.1';
 
 export const PLAY_CLOSED_TESTING: PlayClosedTestingConfig = {
 	active: true,
@@ -118,20 +118,20 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 		nameNe: 'पूर्ण अफलाइन संस्करण (हस्ताक्षरित अल्फा)',
 		badgeEn: 'Zero INTERNET permission',
 		badgeNe: 'शून्य इन्टरनेट अनुमति',
-		filename: 'akshar-v0.7.0-alpha.1-offline-release.apk',
-		sha256: '3b0444b711404f13be0af859d0b9a381a424ac168e4809c4bf4253b288d3c01f',
+		filename: 'akshar-v0.7.1-alpha.1-offline-release.apk',
+		sha256: null,
 		internetPermission: false,
 		highlightsEn: [
-			'Permanently signed org.projectakshar.keyboard APK matching Google Play with CI-verified zero INTERNET & zero RECORD_AUDIO',
-			'Redesigned Miti (BS Date) & Wakyansa (Snippets) panels, live visual Theme Preview cards & Emoji-first Smartbar',
-			'Post-Setup Interactive Quick Guide (EN + NE), whisper-subtle अक्षर / AKSHAR Spacebar watermark & distinct 🇳🇵प Preeti badge',
-			'Fixed long-press Enter (Shift+Enter) double-firing + single-pass offline Nepali context ranking on 136,940-word AKD1 lexicon'
+			'Permanently signed org.projectakshar.keyboard APK (versionCode 8) matching Google Play & Akshar F-Droid repo with CI-verified zero INTERNET & zero RECORD_AUDIO',
+			'New graphical 9-step Quick Guide tour on a themed keyboard with spotlight callouts, polished Welcome setup & grouped Settings Home',
+			'Six new original Nepali themes (Everest, Chandra-Surya, Jhanda, Rastriya, Dhaka Topi, Daura) with deterministic artwork & WCAG AA contrast',
+			'18 offline Nepali cultural stickers & 512px Devanagari text-to-sticker generator + ~4 MB native library size optimization'
 		],
 		highlightsNe: [
-			'Google Play सँग मिल्ने स्थायी हस्ताक्षरित org.projectakshar.keyboard APK - शून्य INTERNET र शून्य RECORD_AUDIO (CI प्रमाणित)',
-			'नयाँ डिजाइनको मिति (वि.सं.) र वाक्यांश प्यानल, प्रत्यक्ष थिम पूर्वावलोकन कार्ड र इमोजी-प्रथम स्मार्टबार',
-			'सेटअपपछिको अन्तरक्रियात्मक द्रुत गाइड, सूक्ष्म अक्षर / AKSHAR स्पेसबार र छुट्टै 🇳🇵प प्रीति ब्याज',
-			'Enter लामो थिच्दा Shift+Enter दोहोरिने समस्या समाधान र १,३६,९४० शब्दको AKD1 अफलाइन सन्दर्भ सुधार'
+			'Google Play र अक्षर F-Droid रिपोजिटरीसँग मिल्ने स्थायी हस्ताक्षरित org.projectakshar.keyboard APK (versionCode 8) - शून्य INTERNET र शून्य RECORD_AUDIO',
+			'थिमयुक्त किबोर्डमा स्पटलाइटसहित ९-चरणको चित्रात्मक द्रुत गाइड, सुधारिएको स्वागत सेटअप र समूहबद्ध सेटिङ गृहपृष्ठ',
+			'छवटा नयाँ नेपाली थिम (सगरमाथा, चन्द्र-सूर्य, झन्डा, राष्ट्रिय, ढाका टोपी र दौरा) र WCAG AA कन्ट्रास्ट',
+			'१८ अफलाइन नेपाली सांस्कृतिक स्टिकर, देवनागरी टेक्स्ट-टु-स्टिकर जेनेरेटर र ~4 MB नेटिभ लाइब्रेरी आकार कटौती'
 		]
 	},
 	{
@@ -140,19 +140,19 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 		nameNe: 'पूर्ण संस्करण (हस्ताक्षरित अल्फा)',
 		badgeEn: 'Optional Voice Typing (RECORD_AUDIO)',
 		badgeNe: 'ऐच्छिक भ्वाइस टाइपिङ (RECORD_AUDIO)',
-		filename: 'akshar-v0.7.0-alpha.1-full-release.apk',
-		sha256: '63da9252b0d0480e2129603d38a593b2fc9069759b92d877ea969fafa0741d00',
+		filename: 'akshar-v0.7.1-alpha.1-full-release.apk',
+		sha256: null,
 		internetPermission: true,
 		highlightsEn: [
-			'Includes everything in Strict Offline Edition (org.projectakshar.keyboard) plus optional in-IME Voice Typing (RECORD_AUDIO, blocked in password fields)',
-			'Redesigned Miti/Wakyansa utilities, live visual Theme Previews, Post-Setup Quick Guide & subtle अक्षर / AKSHAR Spacebar',
-			'Fixed long-press Enter (Shift+Enter) double-firing, ZWJ/ZWNJ joiner key & reproducible CycloneDX 1.5 SBOMs',
+			'Includes everything in Strict Offline Edition (org.projectakshar.keyboard, versionCode 8) plus optional in-IME Voice Typing (RECORD_AUDIO, blocked in password fields)',
+			'Graphical 9-step Quick Guide tour, 6 new original Nepali themes, polished Welcome setup & grouped Settings Home',
+			'18 offline Nepali cultural stickers & Devanagari text-to-sticker generator, ~4 MB native library size optimization & CycloneDX 1.5 SBOMs',
 			'Zero ads, zero trackers, zero background telemetry, zero keystroke uploads'
 		],
 		highlightsNe: [
 			'पूर्ण अफलाइन संस्करणका सबै सुविधाका साथ ऐच्छिक भ्वाइस टाइपिङ (RECORD_AUDIO, पासवर्ड फिल्डमा बन्द)',
-			'नयाँ मिति/वाक्यांश उपकरण, प्रत्यक्ष थिम पूर्वावलोकन, द्रुत गाइड र सूक्ष्म अक्षर / AKSHAR स्पेसबार',
-			'Shift+Enter दोहोरिने समस्या समाधान, ZWJ/ZWNJ कुञ्जी र CycloneDX 1.5 SBOM',
+			'९-चरणको चित्रात्मक द्रुत गाइड, ६ नयाँ नेपाली थिम, सुधारिएको स्वागत सेटअप र समूहबद्ध सेटिङ गृहपृष्ठ',
+			'१८ अफलाइन नेपाली स्टिकर, देवनागरी टेक्स्ट-टु-स्टिकर जेनेरेटर, नेटिभ लाइब्रेरी सुधार र CycloneDX 1.5 SBOM',
 			'शून्य विज्ञापन, शून्य ट्र्याकर, शून्य पृष्ठभूमि टेलिमेट्री'
 		]
 	}

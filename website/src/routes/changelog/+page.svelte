@@ -27,7 +27,7 @@
 <section class="container stack-lg">
 	<article class="card stack-sm">
 		<div class="row-wrap" style="justify-content: space-between;">
-			<h2 style="margin: 0;">{CURRENT_RELEASE_TAG} - Signed <code>org.projectakshar.keyboard</code>, Miti/Wakyansa, Theme Previews, Quick Guide &amp; Shift+Enter Fix</h2>
+			<h2 style="margin: 0;">{CURRENT_RELEASE_TAG} - Graphical Quick Guide Tour, 6 Nepali Themes, Offline Stickers, Redesigned Settings Home &amp; Native Size Optimization</h2>
 			<div class="row-wrap">
 				<span class="badge badge-forest">Latest Pre-Release</span>
 				<a
@@ -39,6 +39,20 @@
 					GitHub Release ↗
 				</a>
 			</div>
+		</div>
+		<ul class="clean-list">
+			<li>Replaced the static guide list with a <strong>9-step graphical Quick Guide tour</strong> (<code>versionCode 8</code>) drawn on an interactive keyboard rendered in the user's active theme with spotlight callouts, reduced-motion support, and bilingual English/Nepali copy.</li>
+			<li>Added <strong>six new original Nepali themes</strong> (<strong>Everest</strong>, <strong>Chandra-Surya</strong>, <strong>Jhanda</strong>, <strong>Rastriya</strong>, <strong>Dhaka Topi</strong>, and <strong>Daura</strong>) with deterministic artwork, WCAG AA contrast, and live artwork rendering in the Theme Picker, Quick Guide, and Settings Home.</li>
+			<li>Redesigned <strong>Welcome Setup</strong> and grouped <strong>Settings Home</strong> (activation status chip, live preview with "Take the tour", Material 3 section cards) and cleaned up About screen branding while keeping full FlorisBoard credits in Open-source licenses and <code>NOTICE</code>.</li>
+			<li>Shipped <strong>18 offline Nepali cultural stickers</strong> and a 100% offline 512px <strong>Devanagari text-to-sticker generator</strong> with ephemeral caching and password/Incognito send guards.</li>
+			<li>Optimized Rust/NDK release builds of <code>libfl_native.so</code> (~4 MB uncompressed reclaimed across 4 ABIs), hardened the self-hosted F-Droid repository pipeline, updated the official F-Droid.org pure-FOSS recipe for <code>0.7.1-alpha.1</code>, and published the NikitHamal/transliteration feasibility study with opt-in experimental Architecture A/D interfaces (production typing unchanged).</li>
+		</ul>
+	</article>
+
+	<article class="card stack-sm">
+		<div class="row-wrap" style="justify-content: space-between;">
+			<h2 style="margin: 0;">v0.7.0-alpha.1 - Signed <code>org.projectakshar.keyboard</code>, Miti/Wakyansa, Theme Previews, Quick Guide &amp; Shift+Enter Fix</h2>
+			<span class="badge">Published Pre-Release</span>
 		</div>
 		<ul class="clean-list">
 			<li>Adopted Akshar's permanent package ID <strong><code>org.projectakshar.keyboard</code></strong> (<code>versionCode 7</code>) with permanently signed release APKs, aligning GitHub Releases and Google Play Console (which strictly ships the Offline Edition with automated zero-<code>INTERNET</code> / zero-<code>RECORD_AUDIO</code> guards).</li>
