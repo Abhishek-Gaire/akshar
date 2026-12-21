@@ -54,7 +54,7 @@ import kotlin.math.sin
  *    - Static 512x512 transparent die-cut PNGs for static-only apps.
  *    - Animated 320x320 transparent looping GIF89a stickers with character-matched motion
  *      choreography for animated-capable apps (WhatsApp, Viber, Telegram, Messenger, etc.).
- * 2. **Artistic Devanagari text-only stickers** (117 curated phrases rendered with bundled
+ * 2. **Artistic Devanagari text-only stickers** (116 curated phrases rendered with bundled
  *    SIL OFL 1.1 display fonts: Yatra One, Kalam Bold, Rozha One):
  *    - Pure sculpted typography on a transparent canvas (3D extrusion, glyph gradients,
  *      calligraphic swash, neon glow, comic slam, brush slash, royal filigree) with Viber-style

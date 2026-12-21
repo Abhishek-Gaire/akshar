@@ -376,13 +376,13 @@ STICKERS: List[Sticker] = [
     Sticker("fun_ke_bhanya", "के भन्या?!", "WHAT?!", "FUNNY", "dai", s_ke_bhanya),
     Sticker("fun_hahaha", "हाहाहा!", "LOL", "FUNNY", "momo", s_hahaha),
     Sticker("fun_paisa_chaina", "पैसा छैन!", "NO MONEY", "FUNNY", "dai", s_paisa_chaina),
-    Sticker("fun_thakyo", "थाकें यार!", "SO TIRED", "FUNNY", "red_panda", s_thakyo),
+    Sticker("fun_thakyo", "थाकेँ यार!", "SO TIRED", "FUNNY", "red_panda", s_thakyo),
     Sticker("fun_maaf", "माफ गर!", "SORRY", "FUNNY", "red_panda", s_maaf),
     Sticker("fun_kaha_chau", "कहाँ छौ?", "WHERE ARE YOU", "FUNNY", "red_panda", s_kaha_chau),
     # Greetings / अभिवादन
     Sticker("greet_namaste", "नमस्ते!", "NAMASTE", "GREETINGS", "dai", s_namaste),
     Sticker("greet_morning", "शुभ बिहानी!", "GOOD MORNING", "GREETINGS", "chiya", s_morning),
-    Sticker("greet_night", "शुभ रात्री!", "GOOD NIGHT", "GREETINGS", "dai", s_night),
+    Sticker("greet_night", "शुभ रात्रि!", "GOOD NIGHT", "GREETINGS", "dai", s_night),
     Sticker("greet_how_are_you", "सञ्चै हुनुहुन्छ?", "HOW ARE YOU", "GREETINGS", "didi", s_how_are_you),
     Sticker("greet_thanks", "धन्यवाद!", "THANK YOU", "GREETINGS", "didi", s_thanks),
     # Everyday / दैनिक
@@ -393,10 +393,10 @@ STICKERS: List[Sticker] = [
     Sticker("day_on_way", "बाटोमा छु!", "ON MY WAY", "EVERYDAY", "dai", s_on_way),
     Sticker("day_congrats", "बधाई छ!", "CONGRATS", "EVERYDAY", "red_panda", s_congrats),
     # Tea & Food / चिया खाजा
-    Sticker("food_chiya", "चिया खाऔं!", "TEA TIME", "TEA_FOOD", "chiya", s_chiya),
-    Sticker("food_momo", "म:म: खाने?", "MOMO TIME", "TEA_FOOD", "momo", s_momo),
+    Sticker("food_chiya", "चिया खाऔँ!", "TEA TIME", "TEA_FOOD", "chiya", s_chiya),
+    Sticker("food_momo", "मःमः खाने?", "MOMO TIME", "TEA_FOOD", "momo", s_momo),
     # Festivals / चाडपर्व
-    Sticker("fest_dashain", "दशैंको शुभकामना!", "HAPPY DASHAIN", "FESTIVALS", "dai", s_dashain),
+    Sticker("fest_dashain", "दशैँको शुभकामना!", "HAPPY DASHAIN", "FESTIVALS", "dai", s_dashain),
     Sticker("fest_tihar", "तिहारको शुभकामना!", "HAPPY TIHAR", "FESTIVALS", "diyo", s_tihar),
     Sticker("fest_new_year", "नयाँ वर्षको शुभकामना!", "HAPPY NEW YEAR", "FESTIVALS", "himal", s_new_year),
     Sticker("fest_holi", "होलीको शुभकामना!", "HAPPY HOLI", "FESTIVALS", "didi", s_holi),

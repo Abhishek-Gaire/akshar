@@ -61,7 +61,7 @@
 		{
 			badge: 'Shipped · Expressive Stickers',
 			title: 'Animated Nepali Character & Artistic Text Stickers + Selection Actions',
-			desc: '24 original Apache-2.0 Viber-style illustrated Nepali character stickers, 117 artistic Devanagari text stickers, custom text-to-sticker generator, automatic animated GIF / static PNG delivery per app, larger 7–8/row emoji grid, and 1-tap Smartbar selection actions (Sticker, Style, Translate, Convert).'
+			desc: '24 original Apache-2.0 Viber-style illustrated Nepali character stickers, 116 artistic Devanagari text stickers, custom text-to-sticker generator, automatic animated GIF / static PNG delivery per app, larger 7–8/row emoji grid, and 1-tap Smartbar selection actions (Sticker, Style, Translate, Convert).'
 		},
 		{
 			badge: 'Shipped · Optional Input',
@@ -117,7 +117,7 @@
 			feature: 'Offline Nepali character stickers, animated GIFs & artistic Devanagari text stickers',
 			status: 'Shipped',
 			badge: 'badge-forest',
-			details: '24 original Apache-2.0 character SVGs + 117 artistic Devanagari text stickers (SIL OFL-1.1 fonts) + custom text-to-sticker + auto GIF/PNG delivery'
+			details: '24 original Apache-2.0 character SVGs + 116 artistic Devanagari text stickers (SIL OFL-1.1 fonts) + custom text-to-sticker + auto GIF/PNG delivery'
 		},
 		{
 			feature: '10 built-in Nepali themes, 9-step Quick Guide tour, 1-step onboarding & EN | ने toggle',

@@ -140,7 +140,7 @@ class NepaliStickerPacksTest {
     @Test
     fun captionTextSizeShrinksForLongerCaptions() {
         val shortSize = NepaliStickerPacks.captionTextSizePx("हस्!")
-        val mediumSize = NepaliStickerPacks.captionTextSizePx("चिया खाऔं!")
+        val mediumSize = NepaliStickerPacks.captionTextSizePx("चिया खाऔँ!")
         val longSize = NepaliStickerPacks.captionTextSizePx("नयाँ वर्षको शुभकामना!")
         assertTrue(shortSize > mediumSize)
         assertTrue(mediumSize > longSize)
@@ -150,7 +150,7 @@ class NepaliStickerPacksTest {
     @Test
     fun recommendedTextSizeShrinksForLongerPhrases() {
         val shortSize = NepaliStickerPacks.recommendedTextSizePx("नमस्ते")
-        val mediumSize = NepaliStickerPacks.recommendedTextSizePx("दशैंको शुभकामना")
+        val mediumSize = NepaliStickerPacks.recommendedTextSizePx("दशैँको शुभकामना")
         val longSize = NepaliStickerPacks.recommendedTextSizePx("तपाईंलाई र तपाईंको परिवारलाई हार्दिक शुभकामना")
         assertTrue(shortSize > mediumSize)
         assertTrue(mediumSize > longSize)

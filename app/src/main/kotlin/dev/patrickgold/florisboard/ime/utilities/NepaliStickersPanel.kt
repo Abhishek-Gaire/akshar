@@ -153,7 +153,7 @@ object NepaliStickerSender {
     }
 
     /**
-     * Sends one of the 117 artistic Devanagari text-only stickers, animated in supported apps
+     * Sends one of the 116 artistic Devanagari text-only stickers, animated in supported apps
      * and static transparent PNG in static-only apps.
      */
     suspend fun sendArtText(
@@ -268,7 +268,7 @@ object NepaliStickerSender {
  * Stickers tab of the Emoji / Media panel:
  * - **Characters:** 24 Viber-style illustrated Nepali character stickers (animated GIF in supported
  *   apps, transparent static die-cut PNG in static-only apps).
- * - **Artistic Text:** 117 sculpted Devanagari calligraphy / brush / poster text-only stickers
+ * - **Artistic Text:** 116 sculpted Devanagari calligraphy / brush / poster text-only stickers
  *   (animated GIF or static PNG).
  * - **Custom Text-to-Sticker:** quick offline comic speech-bubble sticker from selected/composing/clipboard text.
  */
