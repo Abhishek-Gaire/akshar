@@ -1,7 +1,7 @@
 name: Traditional Bakaman Layout Issue
 description: Report an incorrect key position, shift output, conjunct, matra, or ergonomics issue in Traditional Nepali Bakaman (बकमान)
 title: "[Bakaman]: "
-labels: ["bakaman", "nepali-language"]
+labels: ["bakaman", "nepali-language", "area:android", "needs-triage"]
 body:
   - type: markdown
     attributes:

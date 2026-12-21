@@ -80,8 +80,10 @@ fun ThemeManagerScreen(action: ThemeManagerScreenAction?) = FlorisScreen {
     val scope = rememberCoroutineScope()
 
     val indexedThemeExtensions by extensionManager.themes.collectAsState()
+    val activeThemeInfo by themeManager.activeThemeInfo.collectAsState()
     val accentColor by prefs.theme.accentColor.collectAsState()
     val stylesheets = rememberThemePreviewStylesheets(indexedThemeExtensions)
+    val assetResolvers = rememberThemePreviewAssetResolvers(indexedThemeExtensions, activeThemeInfo)
     val preferNight = action == ThemeManagerScreenAction.SELECT_NIGHT
     var activeFilter by remember(action) { mutableStateOf(ThemePreviewFilter.ALL) }
 
@@ -182,6 +184,7 @@ fun ThemeManagerScreen(action: ThemeManagerScreenAction?) = FlorisScreen {
                                     dynamicAccentColor = accentColor,
                                     selected = activeThemeId == componentName,
                                     onClick = { setTheme(extensionId, config.id) },
+                                    assetResolver = assetResolvers[extensionId],
                                     modifier = Modifier.weight(1f),
                                 )
                             }

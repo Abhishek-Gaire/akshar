@@ -154,4 +154,28 @@ class AksharLicensingComplianceTest {
         val hanPack = File(appDir, "src/main/assets/ime/languagepack/org.florisboard.hanshapebasedbasicpack")
         assertFalse(hanPack.exists(), "Forbidden GPL-conflicting han.sqlite3 pack must stay removed")
     }
+
+    @Test
+    fun `about screen has no upstream headline entry`() {
+        val appDir = resolveAppDir()
+        val aboutScreen = File(
+            appDir,
+            "src/main/kotlin/dev/patrickgold/florisboard/app/settings/about/AboutScreen.kt",
+        ).readText(Charsets.UTF_8)
+        val defaultStrings = File(appDir, "src/main/res/values/strings.xml").readText(Charsets.UTF_8)
+        val nepaliStrings = File(appDir, "src/main/res/values-ne/strings.xml").readText(Charsets.UTF_8)
+
+        assertFalse(
+            aboutScreen.contains("about__upstream__"),
+            "AboutScreen must not display an upstream headline entry",
+        )
+        assertFalse(
+            defaultStrings.contains("name=\"about__upstream__"),
+            "Default strings.xml must not define about__upstream__* strings",
+        )
+        assertFalse(
+            nepaliStrings.contains("name=\"about__upstream__"),
+            "Nepali strings.xml must not define about__upstream__* strings",
+        )
+    }
 }
