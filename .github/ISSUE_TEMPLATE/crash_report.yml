@@ -1,7 +1,7 @@
 name: Crash Report
 description: Report an Akshar application crash with sanitized logs
 title: "[Crash]: "
-labels: ["android"]
+labels: ["bug", "area:android", "needs-triage"]
 body:
   - type: markdown
     attributes:

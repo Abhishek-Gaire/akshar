@@ -1,7 +1,7 @@
 name: Bug Report
 description: Report a bug, Unicode composition issue, compatibility issue, or performance problem in Akshar
 title: "[Bug]: "
-labels: ["android"]
+labels: ["bug", "area:android", "needs-triage"]
 body:
   - type: markdown
     attributes:
