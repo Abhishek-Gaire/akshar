@@ -204,6 +204,35 @@ class NepaliCoreLexicon private constructor(
         romanIndex.romanization[word] ?: if (binaryIndex?.contains(word) == true) NepaliPhonetics.romanize(word) else null
 
     /**
+     * Returns up to [limit] highest-frequency non-offensive entries across both the core [entries]
+     * list and the compact [binaryIndex] (when loaded), deduplicated by word.
+     */
+    fun topEntries(limit: Int): List<Entry> {
+        if (limit <= 0) return emptyList()
+        val merged = LinkedHashMap<String, Entry>(minOf(limit, size.coerceAtLeast(16)) * 2)
+        for (entry in entries) {
+            if (!entry.isPossiblyOffensive) {
+                merged[entry.word] = entry
+            }
+        }
+        val bin = binaryIndex
+        if (bin != null) {
+            for (entry in bin.topEntries(limit)) {
+                if (entry.isPossiblyOffensive) continue
+                val existing = merged[entry.word]
+                merged[entry.word] = if (existing == null) entry else mergeEntry(existing, entry) ?: entry
+            }
+        }
+        return merged.values
+            .sortedWith(
+                compareByDescending<Entry> { !it.isExtendedVocabulary }
+                    .thenByDescending { it.frequency }
+                    .thenBy { it.word },
+            )
+            .take(limit)
+    }
+
+    /**
      * Entries starting with [prefix] (canonical Devanagari), ranked by [ENTRY_ORDER].
      *
      * Runs a binary search over the sorted core word array (and compact [binaryIndex] when present)

@@ -1331,6 +1331,16 @@
     <string name="akshar__localization__layout_enabled_toast">{layout} enabled - tap or long-press the top-bar flag button to switch</string>
     <string name="akshar__subtype_panel__manage_layouts">Manage / Add layouts (Unicode Phonetic, Preeti...)</string>
     <string name="akshar__welcome__tagline">Type Nepali your way. Offline and private.</string>
+    <string name="akshar__app_lang__switch_to_nepali">Switch app language to Nepali</string>
+    <string name="akshar__app_lang__switch_to_english">Switch app language to English</string>
+    <string name="akshar__setup__step_of">Step {current} of {total}</string>
+    <string name="akshar__setup__language__title">Choose app language / एपको भाषा छान्नुहोस्</string>
+    <string name="akshar__setup__language__description">Select your preferred language for Akshar settings and setup. You can switch anytime from the top bar.</string>
+    <string name="akshar__setup__continue_btn">Continue</string>
+    <string name="akshar__setup__skip_btn">Skip for now</string>
+    <string name="akshar__setup__status_enabled">Enabled</string>
+    <string name="akshar__setup__status_selected">Selected</string>
+    <string name="akshar__setup__status_allowed">Allowed</string>
     <string name="akshar__setup__choose_layouts__title">Choose your layouts</string>
     <string name="akshar__setup__choose_layouts__description">Select the Nepali and English keyboard layouts you want ready from the start. You can change them anytime in Settings.</string>
     <string name="akshar__setup__choose_layouts__continue_btn">Continue</string>

@@ -347,6 +347,10 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
     inner class Glide {
         val enabled = boolean(
             key = "glide__enabled",
+            default = true,
+        )
+        val hasMigratedEnabledDefault = boolean(
+            key = "glide__has_migrated_enabled_default",
             default = false,
         )
         val showTrail = boolean(
@@ -456,6 +460,10 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         )
         val isImeSetUp = boolean(
             key = "internal__is_ime_set_up",
+            default = false,
+        )
+        val hasChosenAppLanguage = boolean(
+            key = "internal__has_chosen_app_language",
             default = false,
         )
         val versionOnInstall = string(

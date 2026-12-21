@@ -142,10 +142,7 @@ fun TextKeyboardLayout(
 
     val controller = remember { TextKeyboardLayoutController(context) }.also {
         it.keyboard = keyboard
-        if (glideEnabled) {
-            val keys = keyboard.keys().asSequence().toList()
-            glideTypingManager.setLayout(keys)
-        } else {
+        if (!glideEnabled) {
             it.clearGlideVisuals()
             glideTypingManager.onGlideCancelled()
         }
@@ -270,6 +267,13 @@ fun TextKeyboardLayout(
                 }
                 desiredKey.visibleBounds.applyFrom(desiredKey.touchBounds).deflateBy(keyMarginH, effectiveKeyMarginV)
                 keyboard.layout(keyboardWidth, keyboardHeight, desiredKey, true)
+            }
+        }
+
+        LaunchedEffect(glideEnabled, keyboard, desiredKey, evaluator.subtype) {
+            if (glideEnabled && keyboardWidth > 0f && keyboardHeight > 0f) {
+                val keys = keyboard.keys().asSequence().toList()
+                glideTypingManager.setLayout(keys)
             }
         }
 

@@ -27,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.LayoutDirection
 import java.time.ZoneId
@@ -76,12 +75,15 @@ fun ProvideLocalizedResources(
             .withLocale(if (localeList.isEmpty) Locale.getDefault() else localeList.get(0))
             .withZone(ZoneId.systemDefault())
     }
+    val appNameString = remember(resourcesContext, appName) {
+        resourcesContext.resources.getString(appName)
+    }
     CompositionLocalProvider(
         LocalResourcesContext provides resourcesContext,
         LocalLocalizedDateTimeFormatter provides dateTimeFormatter,
         LocalActualLayoutDirection provides actualLayoutDirection,
         LocalLayoutDirection provides layoutDirection,
-        LocalAppNameString provides stringResource(appName),
+        LocalAppNameString provides appNameString,
     ) {
         content()
     }
