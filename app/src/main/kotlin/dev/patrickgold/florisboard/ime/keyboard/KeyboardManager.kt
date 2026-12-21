@@ -156,11 +156,12 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             }
             subtypeManager.activeSubtypeFlow.collectLatestIn(scope) {
                 editorInstance.clearLastCommittedCandidate()
+                editorInstance.romanizedShadowTracker.onReset()
                 nlpManager.clearSuggestions()
                 reevaluateInputShiftState()
                 updateActiveEvaluators()
                 editorInstance.refreshComposing()
-                resetSuggestions(editorInstance.activeContent)
+                resetSuggestions(editorInstance.effectiveContentForNlp())
             }
             clipboardManager.primaryClipFlow.collectLatestIn(scope) {
                 updateActiveEvaluators()
@@ -227,19 +228,26 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     }
 
     fun resetSuggestions(content: EditorContent) {
-        if (AksharInputPolicy.isPasswordField(
+        val inputAttributes = editorInstance.activeInfo.inputAttributes
+        if (AksharInputPolicy.isNonTextField(inputAttributes.type) ||
+            AksharInputPolicy.isPasswordField(
                 keyVariation = activeState.keyVariation,
-                inputVariation = editorInstance.activeInfo.inputAttributes.variation,
+                inputVariation = inputAttributes.variation,
             )
         ) {
             nlpManager.clearSuggestions()
             return
         }
+        val effectiveContent = if (content.composing.isValid) {
+            content
+        } else {
+            editorInstance.effectiveContentForNlp()
+        }
         if (!(activeState.isComposingEnabled || nlpManager.isSuggestionOn())) {
             nlpManager.clearSuggestions()
             return
         }
-        nlpManager.suggest(subtypeManager.activeSubtype, content)
+        nlpManager.suggest(subtypeManager.activeSubtype, effectiveContent)
     }
 
     /**
@@ -329,6 +337,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
      * Handles [KeyCode] arrow and move events, behaves differently depending on text selection.
      */
     fun handleArrow(code: Int, count: Int = 1) = editorInstance.apply {
+        romanizedShadowTracker.onReset()
         val isShiftPressed = activeState.isManualSelectionMode || inputEventDispatcher.isPressed(KeyCode.SHIFT)
         val content = activeContent
         val selection = content.selection
@@ -929,11 +938,14 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
 
     private fun commitCharacterWithAutoCommit(text: String) {
         var didAutoCommit = false
+        val inputAttributes = editorInstance.activeInfo.inputAttributes
+        val activeComposing = editorInstance.effectiveContentForNlp().composingText
         if (AksharInputPolicy.shouldAutoCommitBeforeChar(
                 insertedText = text,
-                composingText = editorInstance.activeContent.composingText,
+                composingText = activeComposing,
                 keyVariation = activeState.keyVariation,
-                inputVariation = editorInstance.activeInfo.inputAttributes.variation,
+                inputVariation = inputAttributes.variation,
+                inputType = inputAttributes.type,
             )
         ) {
             nlpManager.getAutoCommitCandidate()?.let {

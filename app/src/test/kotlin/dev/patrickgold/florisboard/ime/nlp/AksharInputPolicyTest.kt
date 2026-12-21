@@ -253,4 +253,85 @@ class AksharInputPolicyTest {
         assertNull(AksharInputPolicy.doubleSpacePeriodReplacement(" ", activeLocaleLanguage = "ne"))
         assertNull(AksharInputPolicy.doubleSpacePeriodReplacement("नेपाल", activeLocaleLanguage = "ne"))
     }
+
+    @Test
+    fun `transliteration input method policy decouples Romanized Nepali from flagTextNoSuggestions while preserving sensitive guards`() {
+        assertTrue(AksharInputPolicy.isTransliterationInputMethod(NepaliRomanizedProvider.ProviderId))
+        assertFalse(AksharInputPolicy.isTransliterationInputMethod(NepaliDevanagariProvider.ProviderId))
+        assertFalse(AksharInputPolicy.isTransliterationInputMethod(LatinLanguageProvider.ProviderId))
+
+        // Non-text specialized input classes are always protected
+        assertTrue(AksharInputPolicy.isNonTextField(InputAttributes.Type.NUMBER))
+        assertTrue(AksharInputPolicy.isNonTextField(InputAttributes.Type.PHONE))
+        assertTrue(AksharInputPolicy.isNonTextField(InputAttributes.Type.DATETIME))
+        assertFalse(AksharInputPolicy.isNonTextField(InputAttributes.Type.TEXT))
+        assertFalse(AksharInputPolicy.isNonTextField(InputAttributes.Type.NULL))
+
+        // Romanized Nepali tracks composing words in TYPE_TEXT_FLAG_NO_SUGGESTIONS search fields
+        assertTrue(
+            AksharInputPolicy.shouldTrackComposingWord(
+                isRichInputEditor = true,
+                flagTextNoSuggestions = true,
+                inputType = InputAttributes.Type.TEXT,
+                keyVariation = KeyVariation.NORMAL,
+                inputVariation = InputAttributes.Variation.FILTER,
+                suggestionProviderId = NepaliRomanizedProvider.ProviderId,
+            )
+        )
+        // But does NOT send host composing spans when flagTextNoSuggestions=true
+        assertFalse(
+            AksharInputPolicy.shouldSendEditorComposingSpan(
+                isRichInputEditor = true,
+                flagTextNoSuggestions = true,
+            )
+        )
+        assertTrue(
+            AksharInputPolicy.shouldSendEditorComposingSpan(
+                isRichInputEditor = true,
+                flagTextNoSuggestions = false,
+            )
+        )
+
+        // Password, Email, URI+NO_SUGGESTIONS, and Number/Phone/DateTime stay blocked
+        assertFalse(
+            AksharInputPolicy.shouldTrackComposingWord(
+                isRichInputEditor = true,
+                flagTextNoSuggestions = true,
+                inputType = InputAttributes.Type.TEXT,
+                keyVariation = KeyVariation.PASSWORD,
+                inputVariation = InputAttributes.Variation.PASSWORD,
+                suggestionProviderId = NepaliRomanizedProvider.ProviderId,
+            )
+        )
+        assertFalse(
+            AksharInputPolicy.shouldTrackComposingWord(
+                isRichInputEditor = true,
+                flagTextNoSuggestions = true,
+                inputType = InputAttributes.Type.TEXT,
+                keyVariation = KeyVariation.EMAIL_ADDRESS,
+                inputVariation = InputAttributes.Variation.EMAIL_ADDRESS,
+                suggestionProviderId = NepaliRomanizedProvider.ProviderId,
+            )
+        )
+        assertFalse(
+            AksharInputPolicy.shouldTrackComposingWord(
+                isRichInputEditor = true,
+                flagTextNoSuggestions = true,
+                inputType = InputAttributes.Type.TEXT,
+                keyVariation = KeyVariation.URI,
+                inputVariation = InputAttributes.Variation.URI,
+                suggestionProviderId = NepaliRomanizedProvider.ProviderId,
+            )
+        )
+        assertFalse(
+            AksharInputPolicy.shouldTrackComposingWord(
+                isRichInputEditor = true,
+                flagTextNoSuggestions = false,
+                inputType = InputAttributes.Type.NUMBER,
+                keyVariation = KeyVariation.NORMAL,
+                inputVariation = InputAttributes.Variation.NORMAL,
+                suggestionProviderId = NepaliRomanizedProvider.ProviderId,
+            )
+        )
+    }
 }

@@ -36,7 +36,9 @@ import dev.patrickgold.florisboard.ime.clipboard.provider.ItemType
 import dev.patrickgold.florisboard.ime.input.InputShiftState
 import dev.patrickgold.florisboard.ime.keyboard.IncognitoMode
 import dev.patrickgold.florisboard.ime.keyboard.KeyboardMode
+import dev.patrickgold.florisboard.ime.nlp.AksharInputPolicy
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
+import dev.patrickgold.florisboard.ime.nlp.nepali.RomanizedComposingTracker
 import dev.patrickgold.florisboard.ime.text.composing.Appender
 import dev.patrickgold.florisboard.ime.text.composing.Composer
 import dev.patrickgold.florisboard.ime.text.key.KeyVariation
@@ -67,6 +69,7 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
     val autoSpace = AutoSpaceState()
     val phantomSpace = PhantomSpaceState()
     val massSelection = MassSelectionState()
+    val romanizedShadowTracker = RomanizedComposingTracker()
 
     /**
      * Tracks the most recent suggestion/transliteration/autocorrection commit so an immediate
@@ -109,6 +112,7 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
     override fun handleStartInput(editorInfo: FlorisEditorInfo) {
         lastCommittedCandidate = null
         lastGestureCommit = null
+        romanizedShadowTracker.onReset()
         autoSpace.setInactive()
         phantomSpace.setInactive()
         activeState.batchEdit {
@@ -171,7 +175,8 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
             KeyboardMode.PHONE,
             KeyboardMode.PHONE2,
             -> false
-            else -> activeState.keyVariation != KeyVariation.PASSWORD
+            else -> !AksharInputPolicy.isNonTextField(editorInfo.inputAttributes.type) &&
+                activeState.keyVariation != KeyVariation.PASSWORD
         }
         activeState.isIncognitoMode = when (prefs.suggestion.incognitoMode.get()) {
             IncognitoMode.FORCE_OFF -> false
@@ -193,6 +198,16 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         if (gesture != null && (newSelection.isSelectionMode || (expectedContent() == null && newSelection.end != gesture.expectedCursorEnd))) {
             lastGestureCommit = null
         }
+        if (activeInfo.isRichInputEditor && newSelection.isValid) {
+            romanizedShadowTracker.onReset()
+        } else if (newSelection.isSelectionMode ||
+            (oldSelection.isValid && newSelection.isValid &&
+                newSelection.start != oldSelection.end + 1 &&
+                newSelection.start != oldSelection.end - 1 &&
+                newSelection.start != oldSelection.end)
+        ) {
+            romanizedShadowTracker.onReset()
+        }
         if (massSelection.isActive) {
             super.handleMassSelectionUpdate(newSelection, composing)
         } else {
@@ -209,8 +224,42 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
     }
 
     override fun shouldDetermineComposingRegion(editorInfo: FlorisEditorInfo): Boolean {
-        return super.shouldDetermineComposingRegion(editorInfo) &&
-            (phantomSpace.isInactive || phantomSpace.showComposingRegion)
+        if (!(phantomSpace.isInactive || phantomSpace.showComposingRegion)) return false
+        return AksharInputPolicy.shouldTrackComposingWord(
+            isRichInputEditor = editorInfo.isRichInputEditor,
+            flagTextNoSuggestions = editorInfo.inputAttributes.flagTextNoSuggestions,
+            inputType = editorInfo.inputAttributes.type,
+            keyVariation = activeState.keyVariation,
+            inputVariation = editorInfo.inputAttributes.variation,
+            suggestionProviderId = subtypeManager.activeSubtype.nlpProviders.suggestion,
+        )
+    }
+
+    private fun isShadowComposingFallbackActive(): Boolean {
+        return AksharInputPolicy.shouldUseShadowComposingFallback(
+            isRichInputEditor = activeInfo.isRichInputEditor,
+            hasValidSelection = activeContent.selection.isValid,
+            inputType = activeInfo.inputAttributes.type,
+            keyVariation = activeState.keyVariation,
+            inputVariation = activeInfo.inputAttributes.variation,
+            suggestionProviderId = subtypeManager.activeSubtype.nlpProviders.suggestion,
+        )
+    }
+
+    /**
+     * Returns the effective [EditorContent] for NLP transliteration and candidate resolution.
+     *
+     * On normal rich editors (including search fields with `TYPE_TEXT_FLAG_NO_SUGGESTIONS`),
+     * returns [activeContent]. On raw (`TYPE_NULL`) or selection-less editors where the host app
+     * provides no text window, falls back to [romanizedShadowTracker] so Romanized Nepali typing
+     * still transliterates reliably.
+     */
+    fun effectiveContentForNlp(): EditorContent {
+        val current = activeContent
+        if (current.composing.isValid || !isShadowComposingFallbackActive()) {
+            return current
+        }
+        return romanizedShadowTracker.syntheticEditorContent() ?: current
     }
 
     /**
@@ -227,6 +276,7 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         phantomSpace.setInactive()
         lastCommittedCandidate = null
         lastGestureCommit = null
+        romanizedShadowTracker.onReset()
         val selection = EditorRange.normalized(start, end)
         return super.setSelection(selection)
     }
@@ -274,12 +324,18 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         }
         val isPhantomSpaceActive = phantomSpace.determine(char)
         phantomSpace.setInactive()
-        return super.commitChar(
+        val useShadow = isShadowComposingFallbackActive()
+        val committed = super.commitChar(
             char = char,
             deletePreviousSpace = isDeletePreviousSpace,
             insertSpaceBeforeChar = isInsertAutoSpaceBeforeChar || isPhantomSpaceActive,
             insertSpaceAfterChar = isInsertAutoSpaceAfterChar,
         )
+        if (committed && useShadow) {
+            romanizedShadowTracker.onTextCommitted(char)
+            nlpManager.suggest(subtypeManager.activeSubtype, effectiveContentForNlp())
+        }
+        return committed
     }
 
     /**
@@ -321,11 +377,17 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         val isPhantomSpaceActive = phantomSpace.determine(text)
         autoSpace.setInactive()
         phantomSpace.setInactive()
-        return if (isPhantomSpaceActive) {
+        val useShadow = isShadowComposingFallbackActive()
+        val committed = if (isPhantomSpaceActive) {
             super.commitText("$SPACE$text")
         } else {
             super.commitText(text)
         }
+        if (committed && useShadow) {
+            romanizedShadowTracker.onTextCommitted(text)
+            nlpManager.suggest(subtypeManager.activeSubtype, effectiveContentForNlp())
+        }
+        return committed
     }
 
     /**
@@ -363,8 +425,22 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
      */
     fun commitCompletion(candidate: SuggestionCandidate, isAutoCommitted: Boolean = false): Boolean {
         val text = candidate.text.toString()
-        if (text.isEmpty() || activeInfo.isRawInputEditor) return false
+        if (text.isEmpty()) return false
         val content = activeContent
+        if (!content.composing.isValid && isShadowComposingFallbackActive()) {
+            val shadowToken = romanizedShadowTracker.currentToken
+            if (shadowToken.isNotEmpty()) {
+                lastGestureCommit = null
+                lastCommittedCandidate = null
+                phantomSpace.setInactive()
+                val replaced = super.replaceViaShadowBuffer(shadowToken.length, text)
+                if (replaced) {
+                    romanizedShadowTracker.onCandidateCommitted(text)
+                }
+                return replaced
+            }
+        }
+        if (activeInfo.isRawInputEditor) return false
         val rawTyped = if (content.composing.isValid) content.composingText else ""
         val activeGesture = lastGestureCommit
         val committed = if (content.composing.isValid) {
@@ -630,10 +706,16 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         phantomSpace.setInactive()
         lastCommittedCandidate = null
         lastGestureCommit = null
+        val useShadow = isShadowComposingFallbackActive()
         return if (content.selection.isSelectionMode) {
             commitText("")
         } else runBlocking {
             deleteAroundCursor(unit, OperationScope.BEFORE_CURSOR, n = 1)
+        }.also { deleted ->
+            if (deleted && useShadow) {
+                romanizedShadowTracker.onBackspace(unit)
+                nlpManager.suggest(subtypeManager.activeSubtype, effectiveContentForNlp())
+            }
         }
     }
 
@@ -773,7 +855,9 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
     fun performEnter(): Boolean {
         autoSpace.setInactive()
         phantomSpace.setInactive()
+        romanizedShadowTracker.onReset()
         return if (activeInfo.isRawInputEditor) {
+            currentInputConnection()?.finishComposingText()
             sendDownUpKeyEvent(KeyEvent.KEYCODE_ENTER)
         } else {
             commitText("\n")
@@ -816,7 +900,9 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
     fun performEnterAction(action: ImeOptions.Action): Boolean {
         autoSpace.setInactive()
         phantomSpace.setInactive()
+        romanizedShadowTracker.onReset()
         val ic = currentInputConnection() ?: return false
+        ic.finishComposingText()
         return ic.performEditorAction(action.toInt())
     }
 
@@ -847,6 +933,7 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         autoSpace.setInactive()
         phantomSpace.setInactive()
         lastCommittedCandidate = null
+        romanizedShadowTracker.onReset()
         massSelection.reset()
     }
 

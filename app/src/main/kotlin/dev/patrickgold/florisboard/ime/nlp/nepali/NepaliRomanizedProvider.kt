@@ -118,13 +118,20 @@ class NepaliRomanizedProvider(
         isPrivateSession: Boolean,
     ): List<SuggestionCandidate> {
         val keyVariation = keyboardManager.activeState.keyVariation
-        val inputVariation = editorInstance.activeInfo.inputAttributes.variation
-        if (AksharInputPolicy.isPasswordField(keyVariation, inputVariation) ||
+        val inputAttributes = editorInstance.activeInfo.inputAttributes
+        val inputType = inputAttributes.type
+        val inputVariation = inputAttributes.variation
+        if (AksharInputPolicy.isNonTextField(inputType) ||
+            AksharInputPolicy.isPasswordField(keyVariation, inputVariation) ||
             AksharInputPolicy.isEmailField(keyVariation, inputVariation)
         ) {
             return emptyList()
         }
-        val allowAutoCommit = AksharInputPolicy.isAutoCommitAllowedForField(keyVariation, inputVariation)
+        val allowAutoCommit = AksharInputPolicy.isAutoCommitAllowedForField(
+            keyVariation = keyVariation,
+            inputVariation = inputVariation,
+            inputType = inputType,
+        )
         AksharLinguisticsStore.ensureLoaded(context)
         val limit = maxCandidateCount.coerceIn(1, 8)
         val raw = content.composingText
@@ -193,8 +200,13 @@ class NepaliRomanizedProvider(
         isPrivateSession: Boolean,
     ): SuggestionCandidate? {
         val keyVariation = keyboardManager.activeState.keyVariation
-        val inputVariation = editorInstance.activeInfo.inputAttributes.variation
-        if (!AksharInputPolicy.isAutoCommitAllowedForField(keyVariation, inputVariation)) {
+        val inputAttributes = editorInstance.activeInfo.inputAttributes
+        if (!AksharInputPolicy.isAutoCommitAllowedForField(
+                keyVariation = keyVariation,
+                inputVariation = inputAttributes.variation,
+                inputType = inputAttributes.type,
+            )
+        ) {
             return null
         }
         val raw = content.composingText
@@ -240,7 +252,7 @@ class NepaliRomanizedProvider(
         var start = end
         while (start > floor) {
             val ch = textBeforeSelection[start - 1]
-            if (isRomanizedTokenChar(ch)) {
+            if (AksharInputPolicy.isRomanizedTokenChar(ch)) {
                 start--
             } else {
                 break
@@ -340,22 +352,6 @@ class NepaliRomanizedProvider(
                 built
             }
         }
-    }
-
-    private fun isRomanizedTokenChar(ch: Char): Boolean {
-        return (ch in 'a'..'z') ||
-            (ch in 'A'..'Z') ||
-            (ch in '0'..'9') ||
-            ch == '\'' ||
-            ch == '*' ||
-            ch == '^' ||
-            ch == '@' ||
-            ch == '#' ||
-            ch == '.' ||
-            ch == '_' ||
-            ch == '-' ||
-            ch == ':' ||
-            ch == '/'
     }
 
     private fun extractPreviousTwoWords(
