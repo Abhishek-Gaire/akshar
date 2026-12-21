@@ -26,6 +26,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
@@ -214,6 +215,7 @@ fun EmojiPaletteView(
     @Composable
     fun EmojiKeyWrapper(
         emojiSet: EmojiSet,
+        glyphSize: TextUnit,
         isPinned: Boolean = false,
         isRecent: Boolean = false,
     ) {
@@ -221,6 +223,7 @@ fun EmojiPaletteView(
             emojiSet = emojiSet,
             emojiCompatInstance = emojiCompatInstance,
             preferredSkinTone = preferredSkinTone,
+            glyphSize = glyphSize,
             isPinned = isPinned,
             isRecent = isRecent,
             onEmojiInput = { emoji ->
@@ -373,95 +376,103 @@ fun EmojiPaletteView(
                     )
                 }
             }
-            HorizontalPager(pagerState, beyondViewportPageCount = 1) { page ->
-                // Every page needs its own lazyGridState in order to scroll correctly
-                val lazyGridState = rememberLazyGridState()
-
-                // Update the lazyGridState and active category on scroll
-                LaunchedEffect(pagerState) {
-                    snapshotFlow { pagerState.currentPage }.collect { page ->
-                        lazyGridState.scrollToItem(0)
-                        activeCategory = pageNumberToCategory(page)
-                        recentlyUsedVersion++
-                    }
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                // Akshar: larger emoji grid (~7 per row on 360-392dp phones, ~8 on 400-412dp phones)
+                val gridSpec = remember(maxWidth) { EmojiGridSizing.compute(maxWidth.value) }
+                val density = LocalDensity.current
+                val glyphSize = remember(gridSpec, density) {
+                    with(density) { gridSpec.glyphSizeDp.dp.toSp() }
                 }
+                HorizontalPager(pagerState, beyondViewportPageCount = 1) { page ->
+                    // Every page needs its own lazyGridState in order to scroll correctly
+                    val lazyGridState = rememberLazyGridState()
 
-                val category = pageNumberToCategory(page)
-                val emojiMapping = if (category == EmojiCategory.RECENTLY_USED) {
-                    // Purposely using remember here to prevent recomposition, as this would cause rapid
-                    // emoji changes for the user when in recently used category.
-                    remember(recentlyUsedVersion) {
-                        val data = prefs.emoji.historyData.get()
+                    // Update the lazyGridState and active category on scroll
+                    LaunchedEffect(pagerState) {
+                        snapshotFlow { pagerState.currentPage }.collect { page ->
+                            lazyGridState.scrollToItem(0)
+                            activeCategory = pageNumberToCategory(page)
+                            recentlyUsedVersion++
+                        }
+                    }
+
+                    val category = pageNumberToCategory(page)
+                    val emojiMapping = if (category == EmojiCategory.RECENTLY_USED) {
+                        // Purposely using remember here to prevent recomposition, as this would cause rapid
+                        // emoji changes for the user when in recently used category.
+                        remember(recentlyUsedVersion) {
+                            val data = prefs.emoji.historyData.get()
+                            EmojiMappingForView(
+                                pinned = data.pinned.map { EmojiSet(listOf(it)) },
+                                recent = data.recent.map { EmojiSet(listOf(it)) },
+                                simple = emptyList(),
+                            )
+                        }
+                    } else {
                         EmojiMappingForView(
-                            pinned = data.pinned.map { EmojiSet(listOf(it)) },
-                            recent = data.recent.map { EmojiSet(listOf(it)) },
-                            simple = emptyList(),
+                            pinned = emptyList(),
+                            recent = emptyList(),
+                            simple = emojiMappings[category]!!,
                         )
                     }
-                } else {
-                    EmojiMappingForView(
-                        pinned = emptyList(),
-                        recent = emptyList(),
-                        simple = emojiMappings[category]!!,
-                    )
-                }
 
-                val isEmojiHistoryEmpty = emojiMapping.pinned.isEmpty() && emojiMapping.recent.isEmpty()
-                when (category) {
-                    EmojiCategory.RECENTLY_USED if deviceLocked -> {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(all = 8.dp),
-                        ) {
-                            Text(
-                                text = stringRes(R.string.emoji__history__phone_locked_message),
-                            )
-                        }
-                    }
-                    EmojiCategory.RECENTLY_USED if isEmojiHistoryEmpty -> {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(all = 8.dp),
-                        ) {
-                            Text(
-                                text = stringRes(R.string.emoji__history__empty_message),
-                            )
-                            Text(
-                                modifier = Modifier.padding(top = 8.dp),
-                                text = stringRes(R.string.emoji__history__usage_tip),
-                                fontStyle = FontStyle.Italic,
-                            )
-                        }
-                    }
-                    else -> key(emojiMapping) {
-                        LazyVerticalGrid(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .florisScrollbar(lazyGridState),
-                            columns = GridCells.Adaptive(minSize = EmojiBaseWidth),
-                            state = lazyGridState,
-                        ) {
-                            if (emojiMapping.pinned.isNotEmpty()) {
-                                header("header_pinned") {
-                                    GridHeader(text = stringRes(R.string.emoji__history__pinned))
-                                }
-                                items(emojiMapping.pinned) { emojiSet ->
-                                    EmojiKeyWrapper(emojiSet, isPinned = true)
-                                }
+                    val isEmojiHistoryEmpty = emojiMapping.pinned.isEmpty() && emojiMapping.recent.isEmpty()
+                    when (category) {
+                        EmojiCategory.RECENTLY_USED if deviceLocked -> {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(all = 8.dp),
+                            ) {
+                                Text(
+                                    text = stringRes(R.string.emoji__history__phone_locked_message),
+                                )
                             }
-                            if (emojiMapping.recent.isNotEmpty()) {
-                                header("header_recent") {
-                                    GridHeader(text = stringRes(R.string.emoji__history__recent))
-                                }
-                                items(emojiMapping.recent) { emojiSet ->
-                                    EmojiKeyWrapper(emojiSet, isRecent = true)
-                                }
+                        }
+                        EmojiCategory.RECENTLY_USED if isEmojiHistoryEmpty -> {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(all = 8.dp),
+                            ) {
+                                Text(
+                                    text = stringRes(R.string.emoji__history__empty_message),
+                                )
+                                Text(
+                                    modifier = Modifier.padding(top = 8.dp),
+                                    text = stringRes(R.string.emoji__history__usage_tip),
+                                    fontStyle = FontStyle.Italic,
+                                )
                             }
-                            if (emojiMapping.simple.isNotEmpty()) {
-                                items(emojiMapping.simple) { emojiSet ->
-                                    EmojiKeyWrapper(emojiSet)
+                        }
+                        else -> key(emojiMapping) {
+                            LazyVerticalGrid(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .florisScrollbar(lazyGridState),
+                                columns = GridCells.Fixed(gridSpec.columns),
+                                state = lazyGridState,
+                            ) {
+                                if (emojiMapping.pinned.isNotEmpty()) {
+                                    header("header_pinned") {
+                                        GridHeader(text = stringRes(R.string.emoji__history__pinned))
+                                    }
+                                    items(emojiMapping.pinned) { emojiSet ->
+                                        EmojiKeyWrapper(emojiSet, glyphSize = glyphSize, isPinned = true)
+                                    }
+                                }
+                                if (emojiMapping.recent.isNotEmpty()) {
+                                    header("header_recent") {
+                                        GridHeader(text = stringRes(R.string.emoji__history__recent))
+                                    }
+                                    items(emojiMapping.recent) { emojiSet ->
+                                        EmojiKeyWrapper(emojiSet, glyphSize = glyphSize, isRecent = true)
+                                    }
+                                }
+                                if (emojiMapping.simple.isNotEmpty()) {
+                                    items(emojiMapping.simple) { emojiSet ->
+                                        EmojiKeyWrapper(emojiSet, glyphSize = glyphSize)
+                                    }
                                 }
                             }
                         }
@@ -781,6 +792,7 @@ private fun EmojiKey(
     emojiSet: EmojiSet,
     emojiCompatInstance: EmojiCompat?,
     preferredSkinTone: EmojiSkinTone,
+    glyphSize: TextUnit,
     isPinned: Boolean,
     isRecent: Boolean,
     onEmojiInput: (Emoji) -> Unit,
@@ -815,6 +827,7 @@ private fun EmojiKey(
             modifier = Modifier.align(Alignment.Center),
             text = base.value,
             emojiCompatInstance = emojiCompatInstance,
+            fontSize = glyphSize,
         )
         if (variations.isNotEmpty() || isPinned || isRecent) {
             val style = rememberSnyggThemeQuery(FlorisImeUi.MediaEmojiKeyPopupExtendedIndicator.elementName)
@@ -1028,6 +1041,7 @@ fun EmojiText(
                 }
             },
             update = { view ->
+                view.setTextSize(TypedValue.COMPLEX_UNIT_SP, fontSize.value)
                 view.text = text
             },
         )
@@ -1041,6 +1055,7 @@ fun EmojiText(
                 }
             },
             update = { view ->
+                view.setTextSize(TypedValue.COMPLEX_UNIT_SP, fontSize.value)
                 view.text = text
             },
         )
