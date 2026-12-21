@@ -65,10 +65,11 @@ class NlpManager(context: Context) {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private val clipboardSuggestionProvider = ClipboardSuggestionProvider(context)
     private val emojiSuggestionProvider = EmojiSuggestionProvider(context)
+    private val nepaliRomanizedProvider = NepaliRomanizedProvider(context)
     private val providers = guardedByLock {
         mapOf(
             LatinLanguageProvider.ProviderId to ProviderInstanceWrapper(LatinLanguageProvider(context)),
-            NepaliRomanizedProvider.ProviderId to ProviderInstanceWrapper(NepaliRomanizedProvider(context)),
+            NepaliRomanizedProvider.ProviderId to ProviderInstanceWrapper(nepaliRomanizedProvider),
             NepaliDevanagariProvider.ProviderId to ProviderInstanceWrapper(NepaliDevanagariProvider(context)),
         )
     }
@@ -80,6 +81,10 @@ class NlpManager(context: Context) {
     private var internalSuggestionsSeq: Long = 0L
     private var internalSuggestionsSubtypeId: Long = Subtype.DEFAULT.id
     private var internalSuggestions: List<SuggestionCandidate> = emptyList()
+    @Volatile
+    private var lastSuggestedSubtypeId: Long = Subtype.DEFAULT.id
+    @Volatile
+    private var lastSuggestedComposing: String? = null
 
     private val _activeCandidatesFlow = MutableStateFlow(listOf<SuggestionCandidate>())
     val activeCandidatesFlow = _activeCandidatesFlow.asStateFlow()
@@ -268,6 +273,8 @@ class NlpManager(context: Context) {
             }
             if (shouldAssemble) {
                 assembleCandidates()
+                lastSuggestedSubtypeId = targetSubtypeId
+                lastSuggestedComposing = content.composingText
             }
         }
     }
@@ -275,6 +282,7 @@ class NlpManager(context: Context) {
     fun suggestDirectly(suggestions: List<SuggestionCandidate>) {
         val reqSeq = suggestionRequestSeq.incrementAndGet()
         val targetSubtypeId = subtypeManager.activeSubtype.id
+        val composingAtCall = editorInstance.activeContent.composingText
         runBlocking {
             internalSuggestionsGuard.withLock {
                 if (reqSeq >= internalSuggestionsSeq) {
@@ -284,7 +292,11 @@ class NlpManager(context: Context) {
                 }
             }
         }
-        scope.launch { assembleCandidates() }
+        scope.launch {
+            assembleCandidates()
+            lastSuggestedSubtypeId = targetSubtypeId
+            lastSuggestedComposing = composingAtCall
+        }
     }
 
     fun clearSuggestions() {
@@ -297,6 +309,8 @@ class NlpManager(context: Context) {
                 internalSuggestions = emptyList()
             }
         }
+        lastSuggestedSubtypeId = targetSubtypeId
+        lastSuggestedComposing = null
         activeCandidates = emptyList()
         scope.launch { assembleCandidates() }
     }
@@ -309,11 +323,22 @@ class NlpManager(context: Context) {
         ) {
             return null
         }
-        val composing = editorInstance.activeContent.composingText
+        val content = editorInstance.activeContent
+        val composing = content.composingText
         if (composing.isEmpty() || composing == lastRevertedRawWord) {
             return null
         }
-        val activeProviderId = subtypeManager.activeSubtype.nlpProviders.suggestion
+        val activeSubtype = subtypeManager.activeSubtype
+        val activeProviderId = activeSubtype.nlpProviders.suggestion
+        if (activeProviderId == NepaliRomanizedProvider.ProviderId &&
+            (lastSuggestedSubtypeId != activeSubtype.id || lastSuggestedComposing != composing)
+        ) {
+            return nepaliRomanizedProvider.resolveAutoCommitCandidateSync(
+                content = content,
+                allowPossiblyOffensive = !prefs.suggestion.blockPossiblyOffensive.get(),
+                isPrivateSession = keyboardManager.activeState.isIncognitoMode,
+            )
+        }
         val candidate = activeCandidates.firstOrNull { candidate ->
             candidate.isEligibleForAutoCommit &&
                 AksharInputPolicy.isCandidateMatchingActiveSubtype(

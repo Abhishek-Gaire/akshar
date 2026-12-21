@@ -108,21 +108,26 @@ abstract class AbstractEditorInstance(context: Context) {
     private fun currentInputConnection() = FlorisImeService.currentInputConnection()
 
     open fun handleStartInput(editorInfo: FlorisEditorInfo) {
+        runBlocking { expectedContentQueue.clear() }
+        _lastCommitPosition.reset()
         activeInfo = editorInfo
-        activeCursorCapsMode = editorInfo.initialCapsMode
-        activeContent = EditorContent.Unspecified
         currentInputConnection()?.requestCursorUpdates(CursorUpdateAll)
+        hydrateContentFromInputConnection(editorInfo, sync = true)
     }
 
     open fun handleStartInputView(editorInfo: FlorisEditorInfo, isRestart: Boolean) {
         if (isRestart) {
             reset() // Just to make sure our state is correct after a restart
         }
-        val ic = currentInputConnection()
         activeInfo = editorInfo
+        hydrateContentFromInputConnection(editorInfo, sync = false)
+    }
+
+    private fun hydrateContentFromInputConnection(editorInfo: FlorisEditorInfo, sync: Boolean) {
+        val ic = currentInputConnection()
         var selection = editorInfo.initialSelection
         if (ic == null || selection.isNotValid || editorInfo.isRawInputEditor) {
-            activeCursorCapsMode = InputAttributes.CapsMode.NONE
+            activeCursorCapsMode = if (sync) editorInfo.initialCapsMode else InputAttributes.CapsMode.NONE
             activeContent = EditorContent.Unspecified
             keyboardManager.reevaluateInputShiftState()
             return
@@ -142,18 +147,34 @@ abstract class AbstractEditorInstance(context: Context) {
             }
         }
 
-        scope.launch {
-            val content = generateContent(
-                editorInfo,
-                selection,
-                textBeforeSelection,
-                textAfterSelection,
-                selectedText,
-            )
+        if (sync) {
+            val content = runBlocking {
+                generateContent(
+                    editorInfo,
+                    selection,
+                    textBeforeSelection,
+                    textAfterSelection,
+                    selectedText,
+                )
+            }
             activeCursorCapsMode = content.cursorCapsMode()
             activeContent = content
             keyboardManager.reevaluateInputShiftState()
             ic.setComposingRegion(content.composing)
+        } else {
+            scope.launch {
+                val content = generateContent(
+                    editorInfo,
+                    selection,
+                    textBeforeSelection,
+                    textAfterSelection,
+                    selectedText,
+                )
+                activeCursorCapsMode = content.cursorCapsMode()
+                activeContent = content
+                keyboardManager.reevaluateInputShiftState()
+                ic.setComposingRegion(content.composing)
+            }
         }
     }
 
@@ -407,7 +428,7 @@ abstract class AbstractEditorInstance(context: Context) {
         val selection = content.selection
         ic.beginBatchEdit()
         ic.finishComposingText()
-        if (activeInfo.isRawInputEditor) {
+        if (activeInfo.isRawInputEditor || selection.isNotValid) {
             ic.commitText(text, 1)
         } else runBlocking {
             val newSelection = EditorRange.cursor(selection.start + text.length)

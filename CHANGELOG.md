@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Physical (Hardware) Keyboard Support for Nepali Layouts
+- **Full Physical Keyboard Mapping (`NepaliHardwareKeyMapper`, `AksharHardwareKeyboardMapper`, `KeyboardManager`, `EditorInstance`, `NlpManager`, `NepaliRomanizedProvider`):**
+  - Fixed physical (Bluetooth / USB / Chromebook) keyboards continuing to type raw English when a Nepali layout is active (`KeyboardManager.onHardwareKeyDown` previously ignored all character and Backspace keys).
+  - Wired **Traditional Bakaman** (`nepali_bakaman`, 47 normal + 47 shifted keys via `BakamanKeyMapper`), **Preeti Half-Shift** (`nepali_bakaman_preeti`, with all 11 half-consonant Shift overrides and opt-in Preeti `ि` reordering), **Nepali Unicode Phonetic** (`nepali_unicode_phonetic`), and **Direct Nepali Alphabet** (`nepali_alphabet`) through `DevanagariUnicodeComposer`.
+  - Wired **Romanized Nepali** (`nepali_romanized`) printable keys and Backspace through Akshar's composing and transliteration pipeline, hydrated `EditorInstance` state in `handleStartInput` so physical typing works even when the on-screen keyboard is hidden, and added a zero-I/O synchronous Romanized auto-commit guard for rapid Space/Enter/punctuation commits.
+  - Preserved native OS passthrough for English QWERTY (`qwerty`), `Ctrl`/`Alt`/`Meta` shortcuts, and Password/Email/Numeric/Phone fields, plus added physical Globe (`KEYCODE_LANGUAGE_SWITCH`) layout switching (`NepaliHardwareKeyMapperTest`, `AksharHardwareKeyboardMapperTest`).
+
 ---
 
 ## [0.7.1-alpha.1] - 2026-12-21
