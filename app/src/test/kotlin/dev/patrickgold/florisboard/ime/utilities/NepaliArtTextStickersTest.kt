@@ -47,11 +47,14 @@ class NepaliArtTextStickersTest {
     }
 
     @Test
-    fun artTextCatalogCoversAll117UniqueNepaliPhrasesAcrossCategoriesFontsAndDesigns() {
+    fun artTextCatalogCoversAll116UniqueNepaliPhrasesAcrossCategoriesFontsAndDesigns() {
         val stickers = NepaliArtTextStickers.all
-        assertEquals(117, stickers.size)
+        assertEquals(116, stickers.size)
         assertEquals(stickers.size, stickers.map { it.id }.toSet().size, "Duplicate artistic sticker IDs")
         assertEquals(stickers.size, stickers.map { it.text }.toSet().size, "Duplicate artistic sticker texts")
+        // Verify removed near-duplicate stays out
+        assertTrue(NepaliArtTextStickers.byId("art_chup_laga") == null)
+        assertNotNull(NepaliArtTextStickers.byId("art_chup_lag"))
 
         for (cat in ArtisticTextCategory.entries) {
             assertTrue(NepaliArtTextStickers.forCategory(cat).isNotEmpty(), "Empty category $cat")
@@ -64,11 +67,12 @@ class NepaliArtTextStickersTest {
         }
 
         val spotChecks = listOf(
-            "नमस्ते", "धन्यवाद", "शुभप्रभात", "शुभरात्रि", "बधाई छ",
+            "नमस्ते!", "धन्यवाद!", "शुभप्रभात", "शुभरात्रि", "बधाइ छ", "जय नेपाल!",
             "बबाल", "दामी", "खतरा", "गज्जब", "झकास", "चिल हान", "बालै भएन",
-            "के हो पारा?", "के छ ब्रो?", "जिग्री", "र्‍याग नगर", "कस्तो तोरी", "तोरी लाहुरे",
-            "मन पर्‍यो", "लौ मार्‍यो", "चिया खाऔँ", "मःम खाऔँ", "चिया हानौँ", "मःम हानौँ",
-            "मू#", "साला#", "पैसा छैन", "लभ पर्‍यो", "धोका भयो", "सिङ्गल जिन्दावाद",
+            "के मतलब?", "के हो पारा?", "के छ ब्रो?", "जिग्री", "र्‍याग नगर", "कस्तो तोरी", "तोरी लाहुरे",
+            "लट्ठक", "तनाव छ", "के बक्दै छस्?", "चुप लाग्", "ह्या यार!", "हरे शिव!", "राम! राम!",
+            "मन पर्‍यो", "लौ मार्‍यो", "चिया खाऔँ", "मःमः खाऔँ", "चिया हानौँ", "मःमः हानौँ",
+            "मु*#", "साला*#", "पैसा छैन", "लभ पर्‍यो", "धोका भयो", "सिङ्गल जिन्दावाद!",
         )
         val allTexts = stickers.map { it.text }.toSet()
         for (phrase in spotChecks) {
