@@ -55,8 +55,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -76,6 +78,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
+import dev.patrickgold.florisboard.editorInstance
 import dev.patrickgold.florisboard.ime.core.AksharSubtypeDisplay
 import dev.patrickgold.florisboard.ime.input.LocalInputFeedbackController
 import dev.patrickgold.florisboard.ime.keyboard.FlorisImeSizing
@@ -86,6 +89,7 @@ import dev.patrickgold.florisboard.ime.smartbar.quickaction.QuickActionsRow
 import dev.patrickgold.florisboard.ime.smartbar.quickaction.ToggleOverflowPanelAction
 import dev.patrickgold.florisboard.ime.smartbar.quickaction.keyData
 import dev.patrickgold.florisboard.ime.text.key.KeyCode
+import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
 import dev.patrickgold.florisboard.keyboardManager
@@ -216,6 +220,29 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
     val extendedActionsExpanded by prefs.smartbar.extendedActionsExpanded.collectAsState()
 
     val shouldAnimate by prefs.smartbar.sharedActionsExpandWithAnimation.collectAsState()
+
+    // Akshar: one-tap contextual Selection Actions (Sticker / Style / Translate / Convert).
+    // Privacy-gated OFF for raw, password/PIN, number/phone/date and Incognito editors.
+    val editorInstance by context.editorInstance()
+    val activeContent by editorInstance.activeContentFlow.collectAsState()
+    val activeInfo by editorInstance.activeInfoFlow.collectAsState()
+    val activeState by keyboardManager.activeState.collectAsState()
+    val selectionActionsContext = SelectionActionsContext(
+        selectedText = if (activeContent.selection.isSelectionMode) activeContent.selectedText else "",
+        isRawInputEditor = activeInfo.isRawInputEditor,
+        isPasswordField = activeState.keyVariation == KeyVariation.PASSWORD ||
+            SelectionActionsPolicy.isPasswordVariation(activeInfo.inputAttributes.variation),
+        isNonTextField = SelectionActionsPolicy.isNonTextType(activeInfo.inputAttributes.type),
+        isIncognito = activeState.isIncognitoMode,
+        noPersonalizedLearning = activeInfo.imeOptions.flagNoPersonalizedLearning,
+    )
+    val selectionActionsAllowed = SelectionActionsPolicy.isAllowed(selectionActionsContext)
+    val selectionKey = "${activeContent.selection.start}:${activeContent.selection.end}"
+    var dismissedSelectionKey by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(selectionActionsAllowed) {
+        if (!selectionActionsAllowed) dismissedSelectionKey = null
+    }
+    val showSelectionActions = selectionActionsAllowed && dismissedSelectionKey != selectionKey
 
     @Composable
     fun SharedActionsToggle() {
@@ -461,7 +488,16 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .height(FlorisImeSizing.smartbarHeight),
     ) {
-        when (smartbarLayout) {
+        if (showSelectionActions) {
+            SelectionActionsBar(
+                selectedText = selectionActionsContext.selectedText,
+                isPrivacyBlocked = !selectionActionsAllowed,
+                onDismiss = { dismissedSelectionKey = selectionKey },
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 2.dp),
+            )
+        } else when (smartbarLayout) {
             SmartbarLayout.SUGGESTIONS_ONLY -> {
                 Box(
                     modifier = Modifier

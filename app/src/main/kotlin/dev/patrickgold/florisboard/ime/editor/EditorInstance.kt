@@ -519,6 +519,38 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
     }
 
     /**
+     * Replaces the currently selected text with [replacement], used by the Smartbar Selection
+     * Actions bar (Style / Translate / Convert) after an explicit user tap.
+     *
+     * Safety: nothing is written unless the editor is a rich (non-raw) editor, a non-empty
+     * selection is active, and the selected text still equals [expectedSelectedText]. This guards
+     * against rewriting different text if the selection changed between preview and tap.
+     * Auto-space and phantom-space are suppressed so the replacement is inserted verbatim.
+     *
+     * @return True if the replacement was committed, false otherwise.
+     */
+    fun replaceSelectedText(expectedSelectedText: String, replacement: String): Boolean {
+        if (replacement.isEmpty() || activeInfo.isRawInputEditor) return false
+        val content = activeContent
+        if (!content.selection.isSelectionMode) return false
+        if (expectedSelectedText.isEmpty() || content.selectedText != expectedSelectedText) return false
+        autoSpace.setInactive()
+        phantomSpace.setInactive()
+        lastCommittedCandidate = null
+        lastGestureCommit = null
+        return super.commitText(replacement)
+    }
+
+    /**
+     * Returns true when the active editor declares support for PNG image content
+     * (`commitContent`), so offline stickers can be sent to it.
+     */
+    fun acceptsImageStickers(): Boolean {
+        val supportedMimeTypes = EditorInfoCompat.getContentMimeTypes(activeInfo.base)
+        return dev.patrickgold.florisboard.ime.utilities.NepaliStickerPacks.supportsImageMimeType(supportedMimeTypes)
+    }
+
+    /**
      * Commits an offline generated sticker image via [InputConnectionCompat.commitContent].
      *
      * Returns false gracefully when the active editor does not declare support for the
