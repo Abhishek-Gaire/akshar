@@ -177,6 +177,53 @@ class NepaliRomanizedProvider(
         }
     }
 
+    /**
+     * Synchronously resolves the top auto-commit transliteration candidate for [content] when
+     * Space/Enter/punctuation arrives before an asynchronous [suggest] pass completes (such as
+     * rapid physical-keyboard typing). Uses only already-loaded in-memory [AksharLinguisticsStore]
+     * state and performs zero disk or database I/O.
+     */
+    fun resolveAutoCommitCandidateSync(
+        content: EditorContent,
+        allowPossiblyOffensive: Boolean,
+        isPrivateSession: Boolean,
+    ): SuggestionCandidate? {
+        val keyVariation = keyboardManager.activeState.keyVariation
+        val inputVariation = editorInstance.activeInfo.inputAttributes.variation
+        if (!AksharInputPolicy.isAutoCommitAllowedForField(keyVariation, inputVariation)) {
+            return null
+        }
+        val raw = content.composingText
+        if (raw.isBlank()) return null
+        val (prevWord, prevPrevWord) = extractPreviousTwoWords(content.textBeforeSelection, raw)
+        if (!isPrivateSession) {
+            lastContextWordForLearn = prevWord
+        }
+        val top = AksharLinguisticsStore.romanizedTransliterator.transliterate(
+            romanizedWord = raw,
+            previousNepaliWord = prevWord,
+            maxCandidates = 4,
+            overlay = AksharLinguisticsStore.userOverlay,
+            allowPossiblyOffensive = allowPossiblyOffensive,
+            englishEngine = AksharLinguisticsStore.englishEngine,
+            previousPreviousNepaliWord = prevPrevWord,
+        ).firstOrNull() ?: return null
+        if (!top.isAutoCommit) return null
+        return WordSuggestionCandidate(
+            text = top.text,
+            secondaryText = AksharCandidatePresentation.romanizedSecondaryText(
+                candidateText = top.text,
+                rawTyped = raw,
+                isVerbatim = top.isVerbatim,
+            ),
+            confidence = top.confidence.coerceIn(0.0, 1.0),
+            isEligibleForAutoCommit = true,
+            isEligibleForUserRemoval = !top.isVerbatim,
+            sourceProvider = this,
+            rawTypedText = raw.takeIf { it.isNotBlank() && !top.isVerbatim },
+        )
+    }
+
     override suspend fun determineLocalComposing(
         subtype: Subtype,
         textBeforeSelection: CharSequence,

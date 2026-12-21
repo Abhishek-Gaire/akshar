@@ -97,13 +97,28 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
 
     private fun currentInputConnection() = FlorisImeService.currentInputConnection()
 
+    override fun handleStartInput(editorInfo: FlorisEditorInfo) {
+        lastCommittedCandidate = null
+        autoSpace.setInactive()
+        phantomSpace.setInactive()
+        activeState.batchEdit {
+            activeState.isSelectionMode = editorInfo.initialSelection.isSelectionMode
+            applyEditorInfoState(editorInfo)
+        }
+        super.handleStartInput(editorInfo)
+    }
+
     override fun handleStartInputView(editorInfo: FlorisEditorInfo, isRestart: Boolean) {
         if (!prefs.correction.rememberCapsLockState.get()) {
             activeState.inputShiftState = InputShiftState.UNSHIFTED
         }
         activeState.isActionsOverflowVisible = false
         activeState.isActionsEditorVisible = false
+        applyEditorInfoState(editorInfo)
         super.handleStartInputView(editorInfo, isRestart)
+    }
+
+    private fun applyEditorInfoState(editorInfo: FlorisEditorInfo) {
         val keyboardMode = when (editorInfo.inputAttributes.type) {
             InputAttributes.Type.NUMBER -> {
                 activeState.keyVariation = KeyVariation.NORMAL

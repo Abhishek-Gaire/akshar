@@ -18,6 +18,7 @@
 package dev.patrickgold.florisboard.ime.keyboard
 
 import android.content.Context
+import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.widget.Toast
 import androidx.compose.runtime.getValue
@@ -99,6 +100,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     val activeState = ObservableKeyboardState.new()
     var smartbarVisibleDynamicActionsCount by mutableIntStateOf(0)
     private var lastToastReference = WeakReference<Toast>(null)
+    private val handledHardwareKeyCodes = HashSet<Int>()
 
     private val activeEvaluatorGuard = Mutex(locked = false)
     private var activeEvaluatorVersion = AtomicInteger(0)
@@ -872,26 +874,8 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                         }
                     }
                     else -> when (data.type) {
-                        KeyType.CHARACTER, KeyType.NUMERIC ->{
-                            val text = data.asString(isForDisplay = false)
-                            var didAutoCommit = false
-                            if (AksharInputPolicy.shouldAutoCommitBeforeChar(
-                                    insertedText = text,
-                                    composingText = editorInstance.activeContent.composingText,
-                                    keyVariation = activeState.keyVariation,
-                                    inputVariation = editorInstance.activeInfo.inputAttributes.variation,
-                                )
-                            ) {
-                                nlpManager.getAutoCommitCandidate()?.let {
-                                    commitCandidate(it, isAutoCommitted = true)
-                                    didAutoCommit = true
-                                }
-                            }
-                            if (didAutoCommit) {
-                                editorInstance.commitCharPreservingRevert(text)
-                            } else {
-                                editorInstance.commitChar(text)
-                            }
+                        KeyType.CHARACTER, KeyType.NUMERIC -> {
+                            commitCharacterWithAutoCommit(data.asString(isForDisplay = false))
                         }
                         else -> {
                             flogError(LogTopic.KEY_EVENTS) { "Received unknown key: $data" }
@@ -943,25 +927,108 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         }
     }
 
+    private fun commitCharacterWithAutoCommit(text: String) {
+        var didAutoCommit = false
+        if (AksharInputPolicy.shouldAutoCommitBeforeChar(
+                insertedText = text,
+                composingText = editorInstance.activeContent.composingText,
+                keyVariation = activeState.keyVariation,
+                inputVariation = editorInstance.activeInfo.inputAttributes.variation,
+            )
+        ) {
+            nlpManager.getAutoCommitCandidate()?.let {
+                commitCandidate(it, isAutoCommitted = true)
+                didAutoCommit = true
+            }
+        }
+        if (didAutoCommit) {
+            editorInstance.commitCharPreservingRevert(text)
+        } else {
+            editorInstance.commitChar(text)
+        }
+    }
+
     fun onHardwareKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (FlorisImeService.currentInputConnection() == null) {
+            return false
+        }
+        if (editorInstance.activeInfo == FlorisEditorInfo.Unspecified) {
+            FlorisImeService.currentInputEditorInfo()?.let { editorInfo ->
+                editorInstance.handleStartInput(FlorisEditorInfo.wrap(editorInfo))
+            }
+        }
+        val hasShortcutModifier = event != null && (
+            event.isCtrlPressed ||
+                event.isAltPressed ||
+                event.isMetaPressed ||
+                event.isSymPressed ||
+                event.isFunctionPressed
+            )
         when (keyCode) {
             KeyEvent.KEYCODE_SPACE -> {
+                if (hasShortcutModifier) return false
                 handleHardwareKeyboardSpace()
+                handledHardwareKeyCodes.add(keyCode)
                 return true
             }
             KeyEvent.KEYCODE_ENTER -> {
+                if (hasShortcutModifier) return false
                 if (event?.isShiftPressed == true || inputEventDispatcher.isPressed(KeyCode.SHIFT)) {
                     handleShiftEnter()
                 } else {
                     handleEnter()
                 }
+                handledHardwareKeyCodes.add(keyCode)
                 return true
             }
             KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.KEYCODE_SHIFT_RIGHT -> {
                 inputEventDispatcher.sendDown(TextKeyData.SHIFT)
                 return true
             }
-            else -> return false
+        }
+
+        if (event == null) return false
+
+        val rawUnicode = event.getUnicodeChar(event.metaState)
+        val unicodeChar = if ((rawUnicode and KeyCharacterMap.COMBINING_ACCENT) != 0) {
+            0
+        } else {
+            rawUnicode
+        }
+        val action = AksharHardwareKeyboardMapper.resolveKeyAction(
+            keyCode = keyCode,
+            unicodeChar = unicodeChar,
+            isShiftPressed = event.isShiftPressed || inputEventDispatcher.isPressed(KeyCode.SHIFT),
+            hasShortcutModifier = hasShortcutModifier,
+            repeatCount = event.repeatCount,
+            charactersLayoutId = subtypeManager.activeSubtype.layoutMap.characters.componentId,
+            keyboardMode = activeState.keyboardMode,
+            keyVariation = activeState.keyVariation,
+            inputVariation = editorInstance.activeInfo.inputAttributes.variation,
+        )
+        return when (action) {
+            AksharHardwareKeyboardMapper.HardwareKeyAction.Passthrough -> false
+            AksharHardwareKeyboardMapper.HardwareKeyAction.ConsumeNoOp -> {
+                handledHardwareKeyCodes.add(keyCode)
+                true
+            }
+            AksharHardwareKeyboardMapper.HardwareKeyAction.LanguageSwitch -> {
+                handleLanguageSwitch()
+                handledHardwareKeyCodes.add(keyCode)
+                true
+            }
+            AksharHardwareKeyboardMapper.HardwareKeyAction.Backspace -> {
+                handleBackwardDelete(OperationUnit.CHARACTERS)
+                resetSuggestions(editorInstance.activeContent)
+                handledHardwareKeyCodes.add(keyCode)
+                true
+            }
+            is AksharHardwareKeyboardMapper.HardwareKeyAction.CommitText -> {
+                commitCharacterWithAutoCommit(action.text)
+                resetSuggestions(editorInstance.activeContent)
+                handledHardwareKeyCodes.add(keyCode)
+                true
+            }
         }
     }
 
@@ -971,8 +1038,8 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                 inputEventDispatcher.sendUp(TextKeyData.SHIFT)
                 return true
             }
-            else -> return false
         }
+        return handledHardwareKeyCodes.remove(keyCode)
     }
 
     inner class KeyboardManagerResources {
