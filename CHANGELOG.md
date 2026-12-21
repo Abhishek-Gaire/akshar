@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Romanized Nepali Transliteration Upgrade (Architecture A Activated)
+- **Activated Architecture A in Android Production (`AksharLinguisticsStore`, `AksharLinguisticsStoreConfigTest`):** Wired `TransliterationEnhancementConfig.ARCHITECTURE_A` into `AksharLinguisticsStore.romanizedTransliterator` (both initial starter engine and post-asset `ensureLoaded`), enabling chat-spelling normalization (`testo` -> `त्यस्तो`, `yesto` -> `यस्तो`, `vayo` -> `भयो`), elongation collapsing (`ramroooo` -> `राम्रो`, `hunxaaaa` -> `हुन्छ`), mid-word `jn` fix (`rajnitile`), negative `na-` verb prefixes, and Nepal Academy `हरू` morphology while preserving 100% English code-switching, zero bundled neural weights, and Strict Offline / F-Droid compliance.
+
 ---
 
 ## [0.7.1-alpha.1] - 2026-12-21

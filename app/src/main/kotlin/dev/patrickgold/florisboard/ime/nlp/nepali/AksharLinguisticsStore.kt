@@ -31,6 +31,7 @@ import org.akshar.linguistics.NepaliAutocorrectEngine
 import org.akshar.linguistics.NepaliCoreLexicon
 import org.akshar.linguistics.NepaliWordPredictor
 import org.akshar.linguistics.RomanizedNepaliTransliterator
+import org.akshar.linguistics.TransliterationEnhancementConfig
 import org.akshar.linguistics.UserLexiconOverlay
 import org.florisboard.lib.android.readText
 import kotlin.math.roundToInt
@@ -67,7 +68,11 @@ object AksharLinguisticsStore {
 
     @Volatile
     var romanizedTransliterator: RomanizedNepaliTransliterator =
-        RomanizedNepaliTransliterator(nepaliLexicon, englishEngine)
+        RomanizedNepaliTransliterator(
+            lexicon = nepaliLexicon,
+            englishEngine = englishEngine,
+            enhancementConfig = TransliterationEnhancementConfig.ARCHITECTURE_A,
+        )
         private set
 
     @Volatile
@@ -105,7 +110,11 @@ object AksharLinguisticsStore {
 
                 nepaliLexicon = loadedNepali
                 englishEngine = loadedEnglish
-                romanizedTransliterator = RomanizedNepaliTransliterator(loadedNepali, loadedEnglish)
+                romanizedTransliterator = RomanizedNepaliTransliterator(
+                    lexicon = loadedNepali,
+                    englishEngine = loadedEnglish,
+                    enhancementConfig = TransliterationEnhancementConfig.ARCHITECTURE_A,
+                )
                 nepaliPredictor = NepaliWordPredictor(loadedNepali)
                 nepaliAutocorrect = NepaliAutocorrectEngine(loadedNepali)
                 assetsLoaded = true
