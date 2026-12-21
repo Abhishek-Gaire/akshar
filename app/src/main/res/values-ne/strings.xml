@@ -1298,6 +1298,16 @@
     <string name="akshar__localization__layout_enabled_toast">{layout} सक्रिय गरियो - बदल्न माथिल्लो पट्टीको झन्डा बटन थिच्नुहोस् वा लामो थिच्नुहोस्</string>
     <string name="akshar__subtype_panel__manage_layouts">लेआउट व्यवस्थापन / थप्नुहोस् (युनिकोड ध्वन्यात्मक, प्रीति...)</string>
     <string name="akshar__welcome__tagline">आफ्नै तरिकाले नेपाली लेख्नुहोस्। अफलाइन र सुरक्षित।</string>
+    <string name="akshar__app_lang__switch_to_nepali">एपको भाषा नेपालीमा बदल्नुहोस्</string>
+    <string name="akshar__app_lang__switch_to_english">एपको भाषा अङ्ग्रेजीमा बदल्नुहोस्</string>
+    <string name="akshar__setup__step_of">चरण {current} / {total}</string>
+    <string name="akshar__setup__language__title">एपको भाषा छान्नुहोस् / Choose app language</string>
+    <string name="akshar__setup__language__description">अक्षरको सेटिङ र सेटअपका लागि मनपर्ने भाषा छान्नुहोस्। तपाईंले माथिल्लो पट्टीबाट जुनसुकै बेला बदल्न सक्नुहुन्छ।</string>
+    <string name="akshar__setup__continue_btn">अगाडि बढ्नुहोस्</string>
+    <string name="akshar__setup__skip_btn">अहिले छोड्नुहोस्</string>
+    <string name="akshar__setup__status_enabled">सक्षम छ</string>
+    <string name="akshar__setup__status_selected">छानिएको छ</string>
+    <string name="akshar__setup__status_allowed">अनुमति दिइएको छ</string>
     <string name="akshar__setup__choose_layouts__title">तपाईंको लेआउट छान्नुहोस्</string>
     <string name="akshar__setup__choose_layouts__description">सुरुमै तयार राख्न चाहनुहुने नेपाली र अङ्ग्रेजी किबोर्ड लेआउटहरू छान्नुहोस्। तपाईंले यी सेटिङबाट जुनसुकै बेला बदल्न सक्नुहुन्छ।</string>
     <string name="akshar__setup__choose_layouts__continue_btn">अगाडि बढ्नुहोस्</string>

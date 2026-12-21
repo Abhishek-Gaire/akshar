@@ -64,12 +64,16 @@ class SwipeLexiconApiTest {
 
     @Test
     fun directRomanizedAliasesExposeCuratedNepaliChatWords() {
-        val aliases = NikitInspiredEnhancements.directRomanizedAliases()
+        val aliases = RomanizedNepaliTransliterator.curatedRomanizedAliases()
         assertTrue(aliases.size >= 300, "Expected curated Nepali alias set, got ${aliases.size}")
         assertTrue("testo" in aliases)
         assertTrue("yesto" in aliases)
         assertTrue("vayo" in aliases)
         assertTrue("xaina" in aliases)
         assertTrue("hunxa" in aliases)
+
+        val testoCandidates = RomanizedNepaliTransliterator.directAliasCandidates("testo")
+        assertTrue(testoCandidates != null && "त्यस्तो" in testoCandidates)
+        assertEquals("namaste", RomanizedNepaliTransliterator.romanizeDevanagari("नमस्ते"))
     }
 }
