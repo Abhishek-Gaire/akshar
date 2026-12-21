@@ -30,6 +30,15 @@
 		name="description"
 		content="Akshar (अक्षर) - Your language. Your keyboard. Your privacy. Independent Apache-2.0 open-source Nepali keyboard, KMP linguistics engine, CC0 corpus, and Akshar Language Lab."
 	/>
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="Akshar (अक्षर)" />
+	<meta property="og:title" content="Akshar (अक्षर) - Open-Source Offline Nepali Keyboard" />
+	<meta
+		property="og:description"
+		content="Your language. Your keyboard. Your privacy. Free, ad-free, offline-first Nepali and English keyboard for Android with Bakaman, Romanized, Unicode Phonetic, Alphabet, and stickers."
+	/>
+	<meta property="og:image" content="/screenshots/akshar-collage.png" />
+	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <div class="app-shell" data-theme={prefs.theme}>

@@ -67,7 +67,11 @@ describe('Release Metadata, Copy Sync & Screenshot Assets', () => {
 
 		expect(snippet).not.toContain('v0.1.0-alpha.1');
 		const offline = getReleaseArtifact('offline');
+		const full = getReleaseArtifact('full');
 		expect(offline.internetPermission).toBe(false);
+		expect(offline.recordAudioPermission).toBe(false);
+		expect(full.internetPermission).toBe(false);
+		expect(full.recordAudioPermission).toBe(true);
 		expect(releaseDownloadUrl('https://github.com/Rajsitaula/akshar', offline.filename)).toBe(
 			`https://github.com/Rajsitaula/akshar/releases/download/${CURRENT_RELEASE_TAG}/${offline.filename}`
 		);
@@ -90,7 +94,12 @@ describe('Release Metadata, Copy Sync & Screenshot Assets', () => {
 		expect(FDROID_DISTRIBUTION.repoUrl).toBe('https://rajsitaula.github.io/akshar/fdroid/repo');
 		expect(FDROID_DISTRIBUTION.packageId).toBe('org.projectakshar.keyboard');
 		expect(FDROID_DISTRIBUTION.edition).toBe('offline');
-		expect(getFdroidQrPayload()).toBe('fdroidrepos://rajsitaula.github.io/akshar/fdroid/repo');
+		expect(FDROID_DISTRIBUTION.repoFingerprint).toBe(
+			'51:83:6A:65:86:38:59:8F:7F:35:74:86:8C:45:41:37:5D:EC:D3:4B:2F:D8:C7:BF:D5:91:2E:94:8A:E3:1A:3E'
+		);
+		expect(getFdroidQrPayload()).toBe(
+			'fdroidrepos://rajsitaula.github.io/akshar/fdroid/repo?fingerprint=51836A658638598F7F3574868C4541375DECD34B2FD8C7BFD5912E948AE31A3E'
+		);
 		expect(RELEASE_CHANNELS.map((c) => c.id)).toEqual(['alpha', 'beta', 'stable']);
 		expect(RELEASE_CHANNELS[0].active).toBe(true);
 		expect(RELEASE_CHANNELS[1].active).toBe(false);

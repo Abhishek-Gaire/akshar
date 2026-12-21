@@ -221,11 +221,51 @@
       "evidence": "app/src/main/kotlin/dev/patrickgold/florisboard/ime/clipboard/ClipboardManager.kt"
     },
     {
-      "id": "nepali_stickers_and_gifs",
-      "name": "Original Nepali Stickers & Optional Ad-Free GIFs",
-      "android_status": "planned",
+      "id": "nepali_stickers_animated_and_art_text",
+      "name": "Animated Nepali Character Stickers, Artistic Devanagari Text Stickers & Custom Sticker Creator",
+      "android_status": "available_alpha",
       "ios_status": "deferred",
       "editions": ["offline", "full"],
+      "offline": true,
+      "drift_keywords": ["Nepali Character Stickers", "Nepali Stickers"],
+      "evidence": "app/src/main/kotlin/dev/patrickgold/florisboard/ime/utilities/NepaliStickerRenderer.kt"
+    },
+    {
+      "id": "smartbar_selection_actions",
+      "name": "Smartbar 1-Tap Selection Actions (Sticker, Style, Translate, Convert)",
+      "android_status": "available_alpha",
+      "ios_status": "deferred",
+      "editions": ["offline", "full"],
+      "offline": true,
+      "drift_keywords": ["Selection Actions"],
+      "evidence": "app/src/main/kotlin/dev/patrickgold/florisboard/ime/smartbar/SelectionActionsBar.kt"
+    },
+    {
+      "id": "physical_keyboard_nepali_mapping",
+      "name": "Bluetooth/USB Physical Keyboard Nepali Layout Mapping",
+      "android_status": "available_alpha",
+      "ios_status": "deferred",
+      "editions": ["offline", "full"],
+      "offline": true,
+      "drift_keywords": ["Hardware Keyboard Nepali Mapping"],
+      "evidence": "app/src/main/kotlin/dev/patrickgold/florisboard/ime/keyboard/AksharHardwareKeyboardMapper.kt"
+    },
+    {
+      "id": "nepali_art_themes_and_quick_guide",
+      "name": "10 Built-In Nepali Themes, 1-Step Onboarding Wizard, EN/ने Toggle & 9-Step Quick Guide Tour",
+      "android_status": "available_alpha",
+      "ios_status": "deferred",
+      "editions": ["offline", "full"],
+      "offline": true,
+      "drift_keywords": ["Quick Guide Tour"],
+      "evidence": "app/src/main/kotlin/dev/patrickgold/florisboard/app/setup/AksharGuideScreen.kt"
+    },
+    {
+      "id": "optional_adfree_gifs",
+      "name": "Optional Ad-Free Replaceable GIF Provider",
+      "android_status": "planned",
+      "ios_status": "deferred",
+      "editions": ["full"],
       "offline": false,
       "drift_keywords": [],
       "evidence": "ROADMAP.md"

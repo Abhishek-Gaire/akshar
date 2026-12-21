@@ -54,9 +54,19 @@
 			desc: 'Respects Android EXTRA_IS_SENSITIVE, password/PIN fields, IME_FLAG_NO_PERSONALIZED_LEARNING, and Incognito mode - plus one-tap reset via Settings -> Typing -> Dictionary -> Clear learned typing data.'
 		},
 		{
+			badge: 'Shipped · Themes & Guide',
+			title: '10 Built-In Nepali Themes, 1-Step Onboarding & Graphical Quick Guide',
+			desc: 'Includes 6 original Nepali art themes (Everest, Chandra-Surya, Jhanda, Rastriya, Dhaka Topi, Daura) + 4 classic Akshar themes, a 1-step-per-screen bilingual setup wizard with top-right EN | ने app language toggle, and a 9-step spotlight Quick Guide tour.'
+		},
+		{
+			badge: 'Shipped · Expressive Stickers',
+			title: 'Animated Nepali Character & Artistic Text Stickers + Selection Actions',
+			desc: '24 original Apache-2.0 Viber-style illustrated Nepali character stickers, 117 artistic Devanagari text stickers, custom text-to-sticker generator, automatic animated GIF / static PNG delivery per app, larger 7–8/row emoji grid, and 1-tap Smartbar selection actions (Sticker, Style, Translate, Convert).'
+		},
+		{
 			badge: 'Shipped · Optional Input',
-			title: 'Offline Handwriting & Opt-In Voice Typing',
-			desc: '100% offline pure-Kotlin handwriting canvas across editions; voice typing (ne-NP & en via system SpeechRecognizer) is isolated to Full Edition, disabled by default, and activates strictly on explicit mic tap.'
+			title: 'Offline Handwriting, Hardware Keyboard Mapping & Opt-In Voice Typing',
+			desc: '100% offline pure-Kotlin handwriting canvas and physical keyboard mapping for Bakaman, Romanized, Unicode Phonetic & Alphabet; voice typing (ne-NP & en via system SpeechRecognizer) is isolated to Full Edition (RECORD_AUDIO only, zero INTERNET), disabled by default, and activates strictly on explicit mic tap.'
 		}
 	];
 
@@ -104,10 +114,16 @@
 			details: 'Built into the Nepali Utilities keyboard panel - 100% offline'
 		},
 		{
-			feature: 'Offline Nepali cultural stickers & Devanagari text-to-sticker creator',
-			status: 'Planned',
-			badge: 'badge-amber',
-			details: 'Openly licensed artwork + SIL OFL-1.1 Devanagari fonts (Phase 4)'
+			feature: 'Offline Nepali character stickers, animated GIFs & artistic Devanagari text stickers',
+			status: 'Shipped',
+			badge: 'badge-forest',
+			details: '24 original Apache-2.0 character SVGs + 117 artistic Devanagari text stickers (SIL OFL-1.1 fonts) + custom text-to-sticker + auto GIF/PNG delivery'
+		},
+		{
+			feature: '10 built-in Nepali themes, 9-step Quick Guide tour, 1-step onboarding & EN | ने toggle',
+			status: 'Shipped',
+			badge: 'badge-forest',
+			details: 'Everest, Chandra-Surya, Jhanda, Rastriya, Dhaka Topi, Daura + 4 classic themes; Smartbar selection actions & hardware keyboard Nepali mapping'
 		},
 		{
 			feature: 'Ad-free GIF search provider (opt-in Full Edition only)',
@@ -125,9 +141,14 @@
 
 	const editionRows = [
 		{
-			capability: 'android.permission.INTERNET & RECORD_AUDIO',
+			capability: 'android.permission.INTERNET',
 			offline: 'Absent (CI-verified in merged manifest)',
-			full: 'Declared for optional user-tap connected tools'
+			full: 'Absent today (reserved only for future opt-in connected tools)'
+		},
+		{
+			capability: 'android.permission.RECORD_AUDIO',
+			offline: 'Absent (CI-verified in merged manifest)',
+			full: 'Declared strictly for optional user-tap Voice Typing'
 		},
 		{
 			capability: 'All 6 Layouts (Bakaman, Preeti, Romanized, Unicode Phonetic, Alphabet, English US)',
@@ -152,7 +173,7 @@
 		{
 			capability: 'Offline Handwriting Canvas',
 			offline: 'Pure on-device Kotlin canvas (zero proprietary SDK)',
-			full: 'Included + optional on-device digital ink module'
+			full: 'Pure on-device Kotlin canvas (zero proprietary SDK)'
 		},
 		{
 			capability: 'Voice Typing (ne-NP / en via Android SpeechRecognizer)',

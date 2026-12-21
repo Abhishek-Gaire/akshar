@@ -75,17 +75,19 @@ This living roadmap tracks the complete **Akshar (अक्षर) Nepali Langua
 - [x] Wire JVM CLI benchmark runner (`:core:nepali-linguistics:runBenchmark`) executing directly against `benchmarks/datasets/` in CI with Wave 1 baseline comparison ([`benchmarks/reports/wave1-vs-v0.2.0-baseline.md`](benchmarks/reports/wave1-vs-v0.2.0-baseline.md)) and 9 automated non-regression gates (`v0.3.0-alpha.1`).
 - [ ] Deploy Akshar Website & Lab once owner selects a domain and approves hosting infrastructure.
 
-### Phase 4 - Modern Expressive Features (In Development - Initial Features in `v0.3.0-alpha.1`)
-- [x] 100% offline Nepali Emoji Search via Unicode CLDR v48 `annotations/ne.xml` (`akshar_emoji_ne.tsv`, 267 emojis, Devanagari + Romanized + English search) (`v0.3.0-alpha.1`).
-- [ ] Original openly licensed Nepali cultural sticker packs + custom sticker creator + offline Devanagari text-to-sticker generator (SIL OFL-1.1 fonts).
+### Phase 4 - Modern Expressive Features (Core Shipped in `v0.3.0` - `v0.7.1+`)
+- [x] 100% offline Nepali Emoji Search via Unicode CLDR v48 `annotations/ne.xml` (`akshar_emoji_ne.tsv`, 267 emojis, Devanagari + Romanized + English search) (`v0.3.0-alpha.1`) + larger 7-8/row emoji grid and top-level Emoji/Stickers tabs.
+- [x] Original openly licensed Nepali stickers (24 Apache-2.0 illustrated Nepali character VectorDrawables + 117 artistic Devanagari text stickers using 3 unmodified SIL OFL 1.1 fonts + custom text-to-sticker creator + pure-Kotlin transparent animated GIF89a / static PNG auto-delivery).
+- [x] 1-tap Smartbar Selection Actions bar (`Sticker`, `Style`, `Translate`, `Convert`) with sensitive-field/Incognito privacy gating.
 - [x] Stylish English Unicode text converter (8 styles, TalkBack accessibility warnings, strict Devanagari pass-through guard) (`v0.3.0-alpha.1`).
 - [x] Strict-Offline-safe pluggable Translation panel with 146-phrase offline Nepali-English lookup & password/Incognito privacy gate (`v0.3.0-alpha.1`); optional on-device neural translation & ad-free GIF provider planned next.
 
 ### Phase 5 - Polish, Permanent Signing, Accessibility & Android Stable v1.0
-- [ ] Configure permanent release APK signing keystore (`docs/RELEASE_SIGNING.md`) for seamless in-place upgrades across releases.
-- [ ] Animated reaction stickers, advanced theme polish, foldable/tablet/split polish, full Nepali + English TalkBack accessibility audit, and low-end device profiling.
+- [x] Configure permanent release APK signing keystore (`docs/RELEASE_SIGNING.md`), official package ID `org.projectakshar.keyboard`, Google Play Closed Testing (Strict Offline), self-hosted GitHub Pages F-Droid repository, and CycloneDX 1.5 SBOM validation (`v0.7.0-alpha.1` - `v0.7.1-alpha.1`).
+- [x] Graphical 9-step Quick Guide spotlight tour, 1-step-per-screen bilingual onboarding wizard with top-right `EN | ने` app language toggle, 6 new original Nepali art themes (10 built-in themes total), physical/hardware keyboard Nepali mapping, and native library size optimization (~4 MB reclaimed across 4 ABIs).
+- [ ] Foldable/tablet/split polish, full Nepali + English TalkBack accessibility audit, and low-end physical-device profiling.
 - [ ] Physical-device comparative benchmark runs against Gboard (offline & online separately) with published reproducible reports.
-- [ ] Public Android Beta, security/privacy/license audits, SBOM, Google Play, GitHub Release, and F-Droid Strict Offline submission → **Android v1.0**.
+- [ ] Public Android Beta, security/privacy/license audits, Official F-Droid.org main repository submission (`fdroiddata` MR), and Google Play open rollout -> **Android v1.0**.
 
 ### Phases 6–8 - Native iOS App & Stable v1.0 (`Deferred` - Android-First Priority)
 - *Active native iOS implementation is **Deferred** until Android reaches stable v1.0, offline Romanized Nepali and predictions are mature, Akshar Corpus/Lab/Website are operational, and the project owner explicitly authorizes starting iOS. Existing `ios/` scaffolds and KMP compatibility in `:core:nepali-linguistics` are preserved, and Milestones 7–8 remain open as future objectives without committed dates.*

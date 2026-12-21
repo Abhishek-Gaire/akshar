@@ -29,6 +29,8 @@ This page documents every feature in **Akshar (अक्षर)** with an honest
 | **Nepali Numerals & Symbols (`०-९`, `।`, `॥`, `रु.`)** | Available (Alpha) | Offline & Full | Dedicated Nepali symbols, numpad with ASCII popups, and Nepalese Rupee currency set. |
 | **Smartbar Flag Switch, Emoji-First Top Bar & Wider Spacebar** | Available (Alpha) | Offline & Full | Interactive layout selection during onboarding + Smartbar quick actions ordered as **Patro (`मिति`), Emoji, Text Editing, Clipboard, Options (`⋮`, with Handwriting inside), Voice Input, and Flag switch** (`🇳🇵`, `🇺🇸→🇳🇵`, `🇳🇵य`, `🇳🇵अ`, `🇺🇸`), giving the bottom-row Spacebar ~39% more width (long-press Spacebar opens Android System Keyboard Picker). |
 | **Consistent Multi-Layout Height & Sizing Settings** | Available (Alpha) | Offline & Full | Normalized keyboard height across 3-row and 4-row layouts plus **Settings -> Keyboard -> Layout & Sizing** (portrait/landscape sliders, live preview, Reset to Default, synced with interactive Resize mode). |
+| **Physical / Hardware Keyboard Nepali Mapping (`AksharHardwareKeyboardMapper`)** | Available (Alpha) | Offline & Full | Translates connected Bluetooth/USB physical keyboard input according to the active Akshar layout (Bakaman, Preeti Half-Shift, Unicode Phonetic, Romanized Nepali, Alphabet, and English QWERTY). |
+| **1-Step Onboarding Wizard, Live `EN \| ने` Toggle & 9-Step Quick Guide Tour** | Available (Alpha) | Offline & Full | Dedicated one-option-per-screen setup flow starting with bilingual English/नेपाली language selection, top-right `EN \| ने` app language toggle in Settings Home, grouped Settings cards, and a 9-step graphical Quick Guide spotlight tour rendered on the user's active theme. |
 
 ---
 
@@ -56,7 +58,7 @@ This page documents every feature in **Akshar (अक्षर)** with an honest
 | :--- | :--- | :--- | :--- |
 | **Nepali Utilities Panel (`NepaliUtilitiesPanel`)** | Available (Alpha) | Offline & Full | Theme-adaptive offline utilities with pill tab navigation: **मिति / Date** (full-width hero Bikram Sambat `1970-2100 BS` card, day stepper, and sectioned Nepali/English/ISO insert cards), **वाक्यांश** (category card with phrase counts and ordered greetings, honorifics, formal letter, administrative & symbol tiles), **`१२३ ↔ 123`**, **`Preeti ↔ यूनिकोड`**, **Style / शैली**, and **Translate / अनुवाद**. |
 | **Offline Nepali Emoji Search (`NepaliEmojiSearchEngine`)** | Available (Alpha) | Offline & Full | 100% offline emoji search using Unicode CLDR v48 `annotations/ne.xml` (`akshar_emoji_ne.tsv`, 267 emojis searchable in Devanagari, Romanized Nepali, and English). |
-| **Larger Emoji Grid & Emoji Panel Stickers Tab (`EmojiGridSizing`, `MediaInputLayout`)** | Available (Alpha) | Offline & Full | About 7-8 larger emojis per row on standard phones, plus top-level **Emoji** and **Stickers** tabs in the Emoji panel for one-tap Nepali sticker packs and offline text-to-sticker sending. |
+| **Larger Emoji Grid & Animated Nepali Stickers (`EmojiGridSizing`, `NepaliStickersPanel`, `NepaliStickerRenderer`, `AnimatedGifEncoder`)** | Available (Alpha) | Offline & Full | About 7-8 larger emojis per row on standard phones, plus top-level **Emoji** and **Stickers** tabs in the Emoji panel featuring **24 original Apache-2.0 illustrated Nepali character stickers**, **117 artistic Devanagari text stickers** (SIL OFL 1.1 fonts), custom text-to-sticker creator, and automatic animated GIF / static PNG delivery per target app. |
 | **Smartbar Selection Actions (`SelectionActionsBar`)** | Available (Alpha) | Offline & Full | Select text to get one-tap **Sticker**, **Style**, **Translate** and **Preeti ↔ Unicode Convert** actions with in-place replace; disabled in password, PIN, number, Incognito and raw editors. |
 | **Devanagari-Safe Text Editing Panel (`TextEditingPanel`)** | Available (Alpha) | Offline & Full | 4x4 cursor navigation, selection toggle, select all, copy, cut, paste, undo, redo, and **Devanagari akshara-aware** left/right cursor stepping. |
 | **Stylish English Unicode Text (`StylishTextConverter`)** | Available (Alpha) | Offline & Full | 8 Unicode text styles with TalkBack accessibility warnings and strict Devanagari pass-through protection (never corrupts Nepali text). |
@@ -64,7 +66,7 @@ This page documents every feature in **Akshar (अक्षर)** with an honest
 | **Offline Handwriting Recognition (`HandwritingInputPanel`)** | Experimental | Offline & Full | Pure-Kotlin `$P`-style multi-stroke Nepali & English canvas recognizer with adjustable recognition delay (`Fast 450ms` / `Normal 750ms` / `Relaxed 1100ms`). Zero proprietary ML Kit SDKs and zero network calls. |
 | **Voice Typing (`VoiceInputPanel`)** | Available (Alpha, Full only) | **Full Edition only** | Supports Nepali (`ne-NP`) and English (`en-US`) via the device's installed `SpeechRecognizer`. Displays explicit privacy disclosure, captures audio only after tapping **Speak**, and stops immediately on password fields. Strict Offline Edition has zero `RECORD_AUDIO` permission and offers a system voice IME handoff instead. |
 | **Clipboard History & Privacy Hardening** | Available (Alpha) | Offline & Full | Optional local Room clipboard manager that suppresses capture, media URI cloning, and smartbar suggestions in Incognito mode, `IME_FLAG_NO_PERSONALIZED_LEARNING`, password/PIN fields, and `EXTRA_IS_SENSITIVE` (API 26-36). |
-| **Themes, Visual Theme Previews, Nepali UI & Window Modes** | Available (Alpha) | Offline & Full | 4 original Akshar `Snygg v2` themes (Parchment Day, Himalayan Night, Rhododendron Day, AMOLED Night) + FlorisBoard & Material You themes with live miniature keyboard theme preview cards in **Settings -> Theme** and the 2-column Theme Manager gallery; full Nepali companion app UI (`values-ne`); fixed, one-handed compact, and resizable floating keyboard modes. |
+| **Themes, Visual Theme Previews, Nepali UI & Window Modes** | Available (Alpha) | Offline & Full | **10 built-in Akshar `Snygg v2` themes** (6 original Nepali art themes: Everest, Chandra-Surya, Jhanda, Rastriya, Dhaka Topi, Daura + 4 classic themes: Parchment Day, Himalayan Night, Rhododendron Day, AMOLED Night) alongside FlorisBoard & Material You themes with live miniature keyboard theme preview cards in **Settings -> Theme** and the 2-column Theme Manager gallery; full Nepali companion app UI (`values-ne`); fixed, one-handed compact, and resizable floating keyboard modes. |
 
 ---
 
@@ -85,9 +87,7 @@ Tracked transparently in **[Roadmap](Roadmap)**:
 
 | Feature | Status | Target Phase |
 | :--- | :--- | :--- |
-| **Permanent Release Keystore Signing** *(for seamless in-place upgrades across releases)* | In development | Phase 5 |
-| **Original Open-Licensed Nepali Stickers & Offline Devanagari Text-to-Sticker** | Planned | Phase 4 |
 | **Optional Ad-Free Replaceable GIF Provider & On-Device Neural Translation** | Planned | Phase 4-5 |
-| **Broad Physical-Device QA, TalkBack Accessibility Audit & Comparative Benchmarks** | In development | Phase 5 (Android v1.0) |
+| **Broad Physical-Device QA, TalkBack Accessibility Audit, Official F-Droid.org Submission & Comparative Benchmarks** | In development | Phase 5 (Android v1.0) |
 | **Public SDK API Stability Guarantees** *(internal KMP APIs already active)* | Deferred | Post-Android v1.0 |
 | **Native iOS Keyboard Extension & SwiftUI Companion App** *(shared KMP core CI-verified)* | Deferred | Phases 6-8 |

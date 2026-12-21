@@ -40,6 +40,30 @@
 			notes: 'Powers emoji metadata and Nepali emoji annotations.'
 		},
 		{
+			component: 'University of Leipzig Nepali Corpus (nep_news_2020_100K)',
+			license: 'CC-BY-4.0',
+			attribution: 'University of Leipzig Corpora Collection',
+			notes: 'Aggregate word frequencies (20,493) and adjacent word-pair bigrams (12,000) only; zero raw sentences bundled.'
+		},
+		{
+			component: 'Extended Nepali Headword Vocabulary (AKD1 Offline Supplement)',
+			license: 'Unknown Data License (Owner-Authorized)',
+			attribution: 'bikashpadhikari/nepali-brihat-sabdakosh-json (headword list only)',
+			notes: 'Word forms only (zero definitions/editorial text); explicitly excluded from the pure-FOSS Official F-Droid.org build recipe.'
+		},
+		{
+			component: 'Devanagari Display Fonts for Artistic Stickers (Yatra One, Kalam Bold, Rozha One)',
+			license: 'SIL OFL 1.1',
+			attribution: 'Indian Type Foundry & Catherine Leigh Schmidt (via Google Fonts)',
+			notes: 'Three unmodified .ttf font files under app/src/main/res/font/ powering offline artistic Devanagari stickers; audited in ASSET_PROVENANCE.json.'
+		},
+		{
+			component: 'NikitHamal/transliteration Reference & Benchmarking Scripts',
+			license: 'MIT License',
+			attribution: 'Copyright Nikit Hamal',
+			notes: 'Preserved MIT attribution in NOTICE, in-app notice.txt, and THIRD_PARTY_NOTICES.md; zero third-party model weights bundled.'
+		},
+		{
 			component: 'Akshar Language Lab Community Corpus',
 			license: 'CC0-1.0 Public Domain',
 			attribution: 'Akshar Lab Community Contributors',

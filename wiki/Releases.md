@@ -50,7 +50,7 @@ sha256sum -c SHA256SUMS.txt
 ```
 
 > [!NOTE]
-> **Upgrading Between Debug-Signed Alpha Builds:** Because Alpha builds are currently signed with ephemeral CI Android debug keys, Android may refuse an in-place upgrade from `v0.1.0-alpha.1` to `v0.2.0-alpha.1`. If installation reports a package signature conflict, uninstall the previous `Akshar Debug` build first (exporting any personal dictionary entries beforehand if desired), then install the new APK. Dedicated release signing keys will be established by the project owner prior to Beta / Stable v1.0.
+> **Upgrading Across Signed Releases (`v0.7.0-alpha.1`+):** Starting with `v0.7.0-alpha.1`, GitHub Releases, Obtainium, and Akshar's self-hosted F-Droid repository all ship permanently signed `org.projectakshar.keyboard` APKs using the same developer signing key (`SIGNING_CERT_SHA256.txt`) for seamless in-place upgrades. Google Play Closed Testing uses Google Play App Signing (back up, uninstall, and reinstall when switching between Google Play and GitHub/F-Droid). Upgrading from legacy `v0.1`-`v0.6` debug-signed `org.akshar.keyboard.debug` builds is a one-time clean install.
 
 ---
 
@@ -59,12 +59,12 @@ sha256sum -c SHA256SUMS.txt
 How `.github/workflows/release.yml` publishes releases on `v*` tag pushes:
 1. Sets up the exact pinned Android/JDK/NDK/CMake/Rust toolchain.
 2. Runs `:core:nepali-linguistics:jvmTest`, `:lib:kotlin:test`, `:app:testOfflineDebugUnitTest`, and `:app:testFullDebugUnitTest`.
-3. Builds `assembleOfflineDebug` and `assembleFullDebug`.
-4. **Hard privacy gate:** Inspects `app/build/intermediates/merged_manifests/offlineDebug/.../AndroidManifest.xml` and fails the release if `INTERNET` or `RECORD_AUDIO` appears anywhere.
+3. Builds permanently release-signed `assembleOfflineRelease` and `assembleFullRelease` APKs when `AKSHAR_KEYSTORE_BASE64` is configured (falling back cleanly to debug builds only on unsigned forks).
+4. **Hard privacy gate:** Inspects `app/build/intermediates/merged_manifests/offlineRelease/.../AndroidManifest.xml` (or `offlineDebug`) and fails the release if `INTERNET` or `RECORD_AUDIO` appears anywhere.
 5. Generates and verifies **4 byte-for-byte reproducible CycloneDX 1.5 SBOMs** (`offline`, `full`, `rust`, `website`) from each variant's actual resolved Gradle classpath, merged manifests, and built APKs, running `tools/sbom/validate_compliance.py` against both APKs before publishing.
-6. Generates `SHA256SUMS.txt` covering both APKs and all 4 `.cdx.json` SBOMs, and attaches all APKs, SBOMs, `SHA256SUMS.txt`, optional `SIGNING_CERT_SHA256.txt`, and `.github/release-notes/<tag>.md` to the GitHub Release.
+6. Generates `SHA256SUMS.txt` covering both APKs and all 4 `.cdx.json` SBOMs, and attaches all APKs, SBOMs, `SHA256SUMS.txt`, `SIGNING_CERT_SHA256.txt`, and `.github/release-notes/<tag>.md` to the GitHub Release, then refreshes the self-hosted GitHub Pages F-Droid repository (`fdroid-repo.yml`).
 
-Future distribution channels planned for Stable v1.0 (Phase 5): **GitHub Releases** (release-signed APKs), **F-Droid** (Strict Offline Edition), and **Google Play** (subject to owner signing & store approval); followed by **TestFlight / Apple App Store** for iOS (Phases 6–8).
+Active distribution channels today: **GitHub Releases** (permanently release-signed APKs), **Akshar Self-Hosted F-Droid Repo** (`https://rajsitaula.github.io/akshar/fdroid/repo`), **Obtainium**, and **Google Play Closed Testing** (Strict Offline Edition); **Official F-Droid.org** pure-FOSS recipe is ready for `fdroiddata` submission, and **TestFlight / Apple App Store** for iOS remain deferred (Phases 6-8).
 
 ---
 

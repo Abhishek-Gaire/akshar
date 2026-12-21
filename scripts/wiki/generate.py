@@ -189,10 +189,19 @@ def extract_subtypes(subtypes_kt: Path) -> list[dict[str, str]]:
         locales[m.group(1)] = f"{m.group(2)}-{m.group(3)}"
 
     results: list[dict[str, str]] = []
-    block_re = re.compile(r"val\s+([A-Z0-9_]+)\s*=\s*Subtype\((.*?)\n\s*\)", re.DOTALL)
-    for m in block_re.finditer(text):
+    start_re = re.compile(r"val\s+([A-Z0-9_]+)\s*=\s*Subtype\(")
+    for m in start_re.finditer(text):
         name = m.group(1)
-        body = m.group(2)
+        pos = m.end()
+        depth = 1
+        while pos < len(text) and depth > 0:
+            ch = text[pos]
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+            pos += 1
+        body = text[m.end() : pos - 1]
 
         def _find(pattern: str, default: str = " - ") -> str:
             hit = re.search(pattern, body)

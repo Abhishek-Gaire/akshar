@@ -80,20 +80,21 @@
 			status: `Shipped (${CURRENT_RELEASE_TAG})`,
 			badge: 'badge-forest',
 			items: [
-				'Shipped compact AKD1 v1 binary lexicon (cutting CI JVM engine heap to 10.12 MB and cold start to 604 ms with 0% FAR on the seed suite) alongside ~50k MPP Nepali (LGPL-2.1) & ~58k SCOWL English dictionaries.',
-				'Shipped community-requested Direct Nepali Unicode Phonetic layout (nepali_unicode_phonetic), Settings visual layout preview cards, consistent multi-layout height, and Settings -> Keyboard -> Layout & Sizing controls.',
-				'Shipped swipe typing (English & Romanized), 100% offline Unicode CLDR v48 Nepali emoji search (267 emojis), Smartbar 1-tap Undo chip, Stylish text converter, 146-phrase offline Nepali-English lookup, Bikram Sambat & Preeti tools, and Settings -> Clear learned typing data.',
+				'Shipped compact AKD1 v1 binary lexicon (136,940 Nepali words + 8,324 MWE/bigram heads calibrated with Leipzig CC-BY-4.0 frequencies) alongside ~50k MPP Nepali (LGPL-2.1) & ~58k SCOWL English dictionaries.',
+				'Shipped permanently signed org.projectakshar.keyboard APKs, self-hosted GitHub Pages F-Droid repository, Google Play Closed Testing (Strict Offline), and CycloneDX 1.5 SBOMs.',
+				'Shipped graphical 9-step Quick Guide tour, 6 new Nepali art themes (10 built-in total), 1-step-per-screen onboarding wizard with top-right EN | ने app language toggle, physical keyboard Nepali mapping, larger 7-8/row emoji grid, and 1-tap Smartbar selection actions.',
+				'Shipped 24 original Apache-2.0 illustrated Nepali character stickers, 117 artistic Devanagari text stickers (SIL OFL-1.1 fonts), custom text-to-sticker generator, and pure-Kotlin transparent animated GIF / static PNG auto-delivery.',
 				'Launched Akshar Website, interactive browser Playground, Akshar Language Lab (CC0-1.0), Corpus pipeline, and CI benchmark runner.'
 			]
 		},
 		{
-			phase: 'Phase 4 & 5 - Daily-Driver Polish, Corpus Scale, Stickers & Android v1.0',
+			phase: 'Phase 4 & 5 - Corpus Scale, Physical-Device QA, Accessibility & Android v1.0',
 			status: 'Active Focus',
 			badge: 'badge-amber',
 			items: [
-				'Expand Akshar Corpus & Benchmark beyond the 215-item seed suite using community-verified Akshar Lab submissions and licensed Nepali datasets.',
-				'Ship openly licensed offline Nepali cultural stickers & text-to-sticker creator (SIL OFL-1.1 fonts) plus optional ad-free GIF search in Full Edition.',
-				'Complete 15+ Android app compatibility QA, low-end physical-device profiling, full Nepali/English TalkBack accessibility audit, reproducible release signing, and F-Droid Strict Offline submission.'
+				'Expand Akshar Corpus & Benchmark beyond the 215-item seed suite using community-verified Akshar Lab submissions and openly licensed Nepali datasets (and evaluate experimental neural fallback on physical phones).',
+				'Evaluate optional ad-free GIF search provider isolated strictly to Full Edition.',
+				'Complete 15+ Android app compatibility QA, low-end physical-device profiling, full Nepali/English TalkBack accessibility audit, and official F-Droid.org main repository submission.'
 			]
 		},
 		{

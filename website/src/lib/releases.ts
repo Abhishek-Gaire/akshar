@@ -7,6 +7,7 @@ export interface ReleaseArtifact {
 	filename: string;
 	sha256: string | null;
 	internetPermission: boolean;
+	recordAudioPermission: boolean;
 	highlightsEn: string[];
 	highlightsNe: string[];
 }
@@ -59,7 +60,7 @@ export const FDROID_DISTRIBUTION: FdroidDistributionConfig = {
 	repoUrl: 'https://rajsitaula.github.io/akshar/fdroid/repo',
 	repoWebUrl: 'https://rajsitaula.github.io/akshar/fdroid/',
 	fdroidAppUri: 'fdroidrepos://rajsitaula.github.io/akshar/fdroid/repo',
-	repoFingerprint: null,
+	repoFingerprint: '51:83:6A:65:86:38:59:8F:7F:35:74:86:8C:45:41:37:5D:EC:D3:4B:2F:D8:C7:BF:D5:91:2E:94:8A:E3:1A:3E',
 	packageId: 'org.projectakshar.keyboard',
 	edition: 'offline',
 	officialFdroidStatus: 'compliance-ready-pending-submission',
@@ -121,6 +122,7 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 		filename: 'akshar-v0.7.1-alpha.1-offline-release.apk',
 		sha256: null,
 		internetPermission: false,
+		recordAudioPermission: false,
 		highlightsEn: [
 			'Permanently signed org.projectakshar.keyboard APK (versionCode 8) matching Google Play & Akshar F-Droid repo with CI-verified zero INTERNET & zero RECORD_AUDIO',
 			'New graphical 9-step Quick Guide tour on a themed keyboard with spotlight callouts, polished Welcome setup & grouped Settings Home',
@@ -142,7 +144,8 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 		badgeNe: 'ऐच्छिक भ्वाइस टाइपिङ (RECORD_AUDIO)',
 		filename: 'akshar-v0.7.1-alpha.1-full-release.apk',
 		sha256: null,
-		internetPermission: true,
+		internetPermission: false,
+		recordAudioPermission: true,
 		highlightsEn: [
 			'Includes everything in Strict Offline Edition (org.projectakshar.keyboard, versionCode 8) plus optional in-IME Voice Typing (RECORD_AUDIO, blocked in password fields)',
 			'Graphical 9-step Quick Guide tour, 6 new original Nepali themes, polished Welcome setup & grouped Settings Home',
