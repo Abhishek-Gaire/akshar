@@ -393,25 +393,44 @@ class RomanizedNepaliTransliterator(
         return if (expansion != null) listOf(TransliterationCandidate(expansion, 1.0, isAutoCommit = false)) + body else body
     }
 
-    private companion object {
-        const val VERBATIM_SCORE = 0.5
-        const val PERSONAL_BOOST = 1.0
-        const val EXTENDED_VOCAB_PENALTY = 0.75
-        const val EXTENDED_VOCAB_LATTICE_PENALTY = 0.45
-        const val EXTENDED_VOCAB_PREFIX_PENALTY = 0.40
-        const val SECONDARY_VARIANT_PENALTY = 0.25
-        const val BOUND_STEM_PENALTY = 1.4
-        const val UNATTESTED_SHORT_EXTENDED_PENALTY = 1.0
-        const val PHONETIC_FIDELITY_WEIGHT = 2.0
-        const val UNREQUESTED_ASPIRATION_PENALTY = 2.5
-        const val PHONETIC_FIDELITY_PIVOT = 0.85
-        const val POSTPOSITION_MA_BOOST = 1.2
-        const val MWE_CONTEXT_LIMIT = 16
-        const val MIN_ENGINE_ENGLISH_LENGTH = 3
-        const val MAX_ORTHOGRAPHIC_SNAP_CANDIDATES = 8
-        val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
-        val DOMAIN = Regex("^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+(/\\S*)?$")
-        val CAMEL_CASE = Regex("[a-z][A-Z]")
+    companion object {
+        /**
+         * Returns the plain ITRANS-like lowercase romanization of a Devanagari [word]
+         * (`नमस्ते` -> `namaste`), useful for indexing personal Devanagari words in swipe typing.
+         */
+        fun romanizeDevanagari(word: String): String = NepaliPhonetics.romanize(word)
+
+        /**
+         * Returns curated conversational Romanized Nepali alias tokens (for example `testo`,
+         * `yesto`, `vayo`, `xaina`, `hunxa`) used by Architecture A enhancements.
+         */
+        fun curatedRomanizedAliases(): Set<String> = NikitInspiredEnhancements.directRomanizedAliases()
+
+        /**
+         * Returns curated direct Devanagari candidates for a lowercase Romanized token, or `null`
+         * when no direct conversational alias exists.
+         */
+        fun directAliasCandidates(romanizedWord: String): List<String>? =
+            NikitInspiredEnhancements.directCandidates(romanizedWord)
+
+        private const val VERBATIM_SCORE = 0.5
+        private const val PERSONAL_BOOST = 1.0
+        private const val EXTENDED_VOCAB_PENALTY = 0.75
+        private const val EXTENDED_VOCAB_LATTICE_PENALTY = 0.45
+        private const val EXTENDED_VOCAB_PREFIX_PENALTY = 0.40
+        private const val SECONDARY_VARIANT_PENALTY = 0.25
+        private const val BOUND_STEM_PENALTY = 1.4
+        private const val UNATTESTED_SHORT_EXTENDED_PENALTY = 1.0
+        private const val PHONETIC_FIDELITY_WEIGHT = 2.0
+        private const val UNREQUESTED_ASPIRATION_PENALTY = 2.5
+        private const val PHONETIC_FIDELITY_PIVOT = 0.85
+        private const val POSTPOSITION_MA_BOOST = 1.2
+        private const val MWE_CONTEXT_LIMIT = 16
+        private const val MIN_ENGINE_ENGLISH_LENGTH = 3
+        private const val MAX_ORTHOGRAPHIC_SNAP_CANDIDATES = 8
+        private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+        private val DOMAIN = Regex("^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+(/\\S*)?$")
+        private val CAMEL_CASE = Regex("[a-z][A-Z]")
 
         /**
          * Identifies bare bound verb roots ending in a trailing virama (`मर्`, `पर्`, `जम्`, `पट्`)
