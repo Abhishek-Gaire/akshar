@@ -19,6 +19,8 @@ package dev.patrickgold.florisboard.ime.utilities
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class NepaliStickerPacksTest {
@@ -97,11 +99,119 @@ class NepaliStickerPacksTest {
     }
 
     @Test
+    fun curatedStickersAreIllustratedCharactersWithinPackBudget() {
+        val stickers = NepaliStickerPacks.curatedStickers
+        assertTrue(stickers.size in 20..24, "Expected 20-24 illustrated stickers, got ${stickers.size}")
+        val knownCharacters = setOf("dai", "didi", "momo", "chiya", "red_panda", "diyo", "himal")
+        for (sticker in stickers) {
+            assertNotNull(sticker.drawableRes, "Curated sticker must have character artwork: ${sticker.id}")
+            assertTrue(sticker.characterTag in knownCharacters, "Unknown character tag for ${sticker.id}")
+        }
+        assertEquals(stickers.size, stickers.mapNotNull { it.drawableRes }.toSet().size)
+        // Every recurring mascot appears at least once.
+        for (tag in listOf("dai", "didi", "momo", "chiya", "red_panda")) {
+            assertTrue(stickers.any { it.characterTag == tag }, "Missing mascot $tag")
+        }
+        assertTrue(NepaliStickerPacks.stickersForCategory(NepaliStickerCategory.FUNNY).size >= 5)
+    }
+
+    @Test
+    fun stickerByIdResolvesCuratedArtworkOnly() {
+        val namaste = assertNotNull(NepaliStickerPacks.stickerById("greet_namaste"))
+        assertEquals("नमस्ते!", namaste.text)
+        assertNotNull(namaste.drawableRes)
+        assertNull(NepaliStickerPacks.stickerById(NepaliStickerPacks.CUSTOM_STICKER_ID))
+        assertNull(NepaliStickerPacks.stickerById("does_not_exist"))
+    }
+
+    @Test
+    fun cacheFileNamesAreVersionedSoUpgradesNeverReuseOldPlainStickers() {
+        val name = NepaliStickerPacks.safeFileName("greet_namaste", NepaliStickerStyle.CRIMSON_FESTIVE, "नमस्ते!")
+        assertTrue(name.startsWith(NepaliStickerPacks.CACHE_FILE_PREFIX))
+        assertEquals("akshar_nepal_characters_v2", NepaliStickerPacks.PACK_ID)
+
+        // Files written by the v1 plain-box renderer are stale; current and custom files are kept.
+        assertTrue(NepaliStickerPacks.isStaleCacheFile("sticker_greet_namaste_crimson_0123456789abcdef.png"))
+        assertFalse(NepaliStickerPacks.isStaleCacheFile(name))
+        assertFalse(NepaliStickerPacks.isStaleCacheFile(NepaliStickerPacks.CUSTOM_EPHEMERAL_FILE_NAME))
+        assertFalse(NepaliStickerPacks.isStaleCacheFile("notes.txt"))
+    }
+
+    @Test
+    fun captionTextSizeShrinksForLongerCaptions() {
+        val shortSize = NepaliStickerPacks.captionTextSizePx("हस्!")
+        val mediumSize = NepaliStickerPacks.captionTextSizePx("चिया खाऔं!")
+        val longSize = NepaliStickerPacks.captionTextSizePx("नयाँ वर्षको शुभकामना!")
+        assertTrue(shortSize > mediumSize)
+        assertTrue(mediumSize > longSize)
+        assertTrue(longSize >= 34f)
+    }
+
+    @Test
     fun recommendedTextSizeShrinksForLongerPhrases() {
         val shortSize = NepaliStickerPacks.recommendedTextSizePx("नमस्ते")
         val mediumSize = NepaliStickerPacks.recommendedTextSizePx("दशैंको शुभकामना")
         val longSize = NepaliStickerPacks.recommendedTextSizePx("तपाईंलाई र तपाईंको परिवारलाई हार्दिक शुभकामना")
         assertTrue(shortSize > mediumSize)
         assertTrue(mediumSize > longSize)
+    }
+
+    @Test
+    fun resolveDeliveryFormatNegotiatesAnimatedGifOrStaticPngPerHostApp() {
+        // Apps advertising image/gif (or wildcards) receive animated GIF when preferred
+        assertEquals(
+            StickerDeliveryFormat.ANIMATED_GIF,
+            NepaliStickerPacks.resolveDeliveryFormat(arrayOf("image/png", "image/gif"), preferAnimated = true),
+        )
+        assertEquals(
+            StickerDeliveryFormat.ANIMATED_GIF,
+            NepaliStickerPacks.resolveDeliveryFormat(arrayOf("image/*"), preferAnimated = true),
+        )
+        assertEquals(
+            StickerDeliveryFormat.ANIMATED_GIF,
+            NepaliStickerPacks.resolveDeliveryFormat(arrayOf("*/*"), preferAnimated = true),
+        )
+
+        // Apps advertising only static image/png fall back automatically to static PNG
+        assertEquals(
+            StickerDeliveryFormat.STATIC_PNG,
+            NepaliStickerPacks.resolveDeliveryFormat(arrayOf("image/png"), preferAnimated = true),
+        )
+
+        // Explicit static preference selects PNG when supported, or GIF if editor is GIF-only
+        assertEquals(
+            StickerDeliveryFormat.STATIC_PNG,
+            NepaliStickerPacks.resolveDeliveryFormat(arrayOf("image/png", "image/gif"), preferAnimated = false),
+        )
+        assertEquals(
+            StickerDeliveryFormat.ANIMATED_GIF,
+            NepaliStickerPacks.resolveDeliveryFormat(arrayOf("image/gif"), preferAnimated = false),
+        )
+
+        // Plain-text editors accept neither
+        assertNull(NepaliStickerPacks.resolveDeliveryFormat(arrayOf("text/plain"), preferAnimated = true))
+        assertNull(NepaliStickerPacks.resolveDeliveryFormat(null, preferAnimated = true))
+        assertNull(NepaliStickerPacks.resolveDeliveryFormat(emptyArray(), preferAnimated = true))
+    }
+
+    @Test
+    fun animatedAndArtTextCacheFilenamesAreSafeDeterministicAndNotStale() {
+        val animName = NepaliStickerPacks.safeAnimatedFileName("fun_babal", NepaliStickerStyle.CHARCOAL_MODERN, "बबाल!")
+        assertTrue(animName.startsWith(NepaliStickerPacks.ANIMATED_CACHE_FILE_PREFIX))
+        assertTrue(animName.endsWith(".gif"))
+        assertFalse(NepaliStickerPacks.isStaleCacheFile(animName))
+
+        val customAnim = NepaliStickerPacks.safeAnimatedFileName(NepaliStickerPacks.CUSTOM_STICKER_ID, NepaliStickerStyle.CRIMSON_FESTIVE, "नमस्ते")
+        assertEquals(NepaliStickerPacks.CUSTOM_EPHEMERAL_ANIMATED_FILE_NAME, customAnim)
+        assertFalse(NepaliStickerPacks.isStaleCacheFile(customAnim))
+
+        val art = NepaliArtTextStickers.all.first()
+        val artGif = NepaliStickerPacks.safeArtTextFileName(art, animated = true)
+        val artPng = NepaliStickerPacks.safeArtTextFileName(art, animated = false)
+        assertTrue(artGif.startsWith(NepaliStickerPacks.ART_TEXT_CACHE_FILE_PREFIX) && artGif.endsWith(".gif"))
+        assertTrue(artPng.startsWith(NepaliStickerPacks.ART_TEXT_CACHE_FILE_PREFIX) && artPng.endsWith(".png"))
+        assertFalse(NepaliStickerPacks.isStaleCacheFile(artGif))
+        assertFalse(NepaliStickerPacks.isStaleCacheFile(artPng))
+        assertTrue(NepaliStickerPacks.isStaleCacheFile("sticker_old_legacy.gif"))
     }
 }

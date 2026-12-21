@@ -1,0 +1,16 @@
+{
+  "uniqueId": "google-fonts-devanagari",
+  "name": "Devanagari Display Fonts (Yatra One, Kalam Bold, Rozha One)",
+  "artifactVersion": "1.0",
+  "description": "Unmodified open-source Devanagari display font binaries bundled under app/src/main/res/font/ for offline artistic Nepali text stickers: Yatra One (Copyright 2014 The Yatra Project Authors), Kalam Bold (Copyright (c) 2014, Indian Type Foundry), and Rozha One (Copyright (c) 2014, Indian Type Foundry). Distributed under the SIL Open Font License 1.1 (OFL-1.1).",
+  "developers": [
+    {
+      "name": "The Yatra Project Authors & Indian Type Foundry",
+      "organisationUrl": "https://github.com/google/fonts"
+    }
+  ],
+  "website": "https://github.com/google/fonts",
+  "licenses": [
+    "ofl-1.1"
+  ]
+}

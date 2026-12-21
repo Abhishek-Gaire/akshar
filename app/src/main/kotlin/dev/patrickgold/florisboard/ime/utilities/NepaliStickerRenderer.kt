@@ -18,30 +18,74 @@ package dev.patrickgold.florisboard.ime.utilities
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import androidx.annotation.DrawableRes
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.content.res.ResourcesCompat
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sin
 
 /**
- * 100% offline Android Canvas renderer for Akshar Nepali stickers.
+ * 100% offline Android Canvas + GIF89a renderer for Akshar Nepali stickers.
+ *
+ * Supports:
+ * 1. **Curated illustrated character stickers** (24 original Apache-2.0 VectorDrawables):
+ *    - Static 512x512 transparent die-cut PNGs for static-only apps.
+ *    - Animated 320x320 transparent looping GIF89a stickers with character-matched motion
+ *      choreography for animated-capable apps (WhatsApp, Viber, Telegram, Messenger, etc.).
+ * 2. **Artistic Devanagari text-only stickers** (117 curated phrases rendered with bundled
+ *    SIL OFL 1.1 display fonts: Yatra One, Kalam Bold, Rozha One):
+ *    - Pure sculpted typography on a transparent canvas (3D extrusion, glyph gradients,
+ *      calligraphic swash, neon glow, comic slam, brush slash, royal filigree) with Viber-style
+ *      white die-cut outlines — both animated GIF and static PNG.
+ * 3. **Custom user text stickers**: comic speech bubble with sparkles (animated GIF or static PNG).
  *
  * Uses [StaticLayout] so Android's HarfBuzz shaping handles Devanagari conjuncts, matras,
- * reph, rakar, and ZWJ/ZWNJ eyelash-ra properly using the device's system Devanagari font.
- * Output PNGs live strictly in the app cache directory under `stickers/` and are served
- * via the existing [FileProvider].
+ * reph, rakar, and ZWJ/ZWNJ eyelash-ra accurately. Output files live strictly in the app cache
+ * directory under `stickers/` and are served via [FileProvider].
  */
 object NepaliStickerRenderer {
+
+    private const val OUTLINE_ARGB = 0xFF3A2216.toInt()
+    private const val SHADOW_ARGB = 0x4A000000
+    private const val DIE_CUT_RADIUS_PX = 11f
+    private const val DIE_CUT_STEPS = 28
+    private const val ANIM_DIE_CUT_RADIUS_PX = 7f
+    private const val ANIM_DIE_CUT_STEPS = 16
+    private const val SHADOW_BLUR_PX = 12f
+    private const val SHADOW_OFFSET_Y_PX = 6f
+    private const val ANIM_FRAME_COUNT = 10
+    private const val ANIM_FRAME_DELAY_CS = 9 // 90 ms/frame (~0.9 s smooth loop)
+
+    /** Keeps everything (art + die-cut + shadow) inside the 512px canvas. */
+    private const val SAFE_MARGIN_PX = 26f
+
+    private val typefaceCache = ConcurrentHashMap<Int, Typeface>()
+
+    // ---------------------------------------------------------------------------------------
+    // Public entry points: static PNG & animated GIF
+    // ---------------------------------------------------------------------------------------
 
     fun renderToContentUri(
         context: Context,
@@ -49,145 +93,1101 @@ object NepaliStickerRenderer {
         rawText: String,
         subtitle: String,
         style: NepaliStickerStyle,
+        @DrawableRes artworkResId: Int? = NepaliStickerPacks.stickerById(stickerId)?.drawableRes,
     ): Uri? {
         val text = NepaliStickerPacks.normalizeStickerText(rawText)
         if (text.isEmpty()) return null
 
-        val dir = File(context.cacheDir, NepaliStickerPacks.STICKER_CACHE_SUBDIR)
-        if (!dir.exists() && !dir.mkdirs()) return null
-
+        val dir = ensureCacheDir(context) ?: return null
         val fileName = NepaliStickerPacks.safeFileName(stickerId, style, text)
         val isCustom = stickerId.equals(NepaliStickerPacks.CUSTOM_STICKER_ID, ignoreCase = true)
         val outFile = File(dir, fileName)
         if (isCustom || !outFile.exists() || outFile.length() == 0L) {
-            val bitmap = renderBitmap(text, subtitle, style)
-            val tempFile = File(dir, "$fileName.tmp")
-            try {
-                FileOutputStream(tempFile).use { stream ->
-                    if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)) {
-                        return null
-                    }
-                    stream.flush()
-                }
-                if (outFile.exists()) outFile.delete()
-                if (!tempFile.renameTo(outFile)) {
-                    tempFile.copyTo(outFile, overwrite = true)
-                    tempFile.delete()
-                }
-            } finally {
-                bitmap.recycle()
-                if (tempFile.exists()) tempFile.delete()
+            val artwork = artworkResId?.let { resId ->
+                runCatching { ContextCompat.getDrawable(context, resId) }.getOrNull()
             }
+            val bitmap = renderStaticBitmap(text, subtitle, style, artwork)
+            val written = writePngAtomically(dir, outFile, bitmap)
+            bitmap.recycle()
+            if (!written) return null
             pruneCache(dir)
         } else {
             outFile.setLastModified(System.currentTimeMillis())
         }
-
-        val authority = "${context.packageName}.provider.file"
-        return FileProvider.getUriForFile(context, authority, outFile)
+        return toFileProviderUri(context, outFile)
     }
 
-    private fun renderBitmap(
+    /**
+     * Renders an animated looping transparent GIF89a for a curated character sticker (or custom
+     * comic speech bubble when [artworkResId] is `null`).
+     */
+    fun renderAnimatedToContentUri(
+        context: Context,
+        stickerId: String,
+        rawText: String,
+        subtitle: String,
+        style: NepaliStickerStyle,
+        @DrawableRes artworkResId: Int? = NepaliStickerPacks.stickerById(stickerId)?.drawableRes,
+        animationPreset: StickerAnimationPreset = NepaliStickerPacks.stickerById(stickerId)?.animationPreset
+            ?: StickerAnimationPreset.BOUNCE_CHEER,
+    ): Uri? {
+        val text = NepaliStickerPacks.normalizeStickerText(rawText)
+        if (text.isEmpty()) return null
+
+        val dir = ensureCacheDir(context) ?: return null
+        val fileName = NepaliStickerPacks.safeAnimatedFileName(stickerId, style, text)
+        val isCustom = stickerId.equals(NepaliStickerPacks.CUSTOM_STICKER_ID, ignoreCase = true)
+        val outFile = File(dir, fileName)
+        if (isCustom || !outFile.exists() || outFile.length() == 0L) {
+            val artwork = artworkResId?.let { resId ->
+                runCatching { ContextCompat.getDrawable(context, resId) }.getOrNull()
+            }
+            val frames = renderAnimatedCharacterFrames(
+                text = text,
+                subtitle = subtitle,
+                style = style,
+                artwork = artwork,
+                preset = animationPreset,
+            )
+            if (!writeGifAtomically(dir, outFile, frames)) return null
+            pruneCache(dir)
+        } else {
+            outFile.setLastModified(System.currentTimeMillis())
+        }
+        return toFileProviderUri(context, outFile)
+    }
+
+    /**
+     * Renders a standalone artistic Devanagari text-only sticker using its bundled SIL OFL 1.1
+     * display font — as an animated transparent GIF when [animated] is `true`, or as a high-res
+     * 512x512 transparent static PNG when [animated] is `false`.
+     */
+    fun renderArtTextToContentUri(
+        context: Context,
+        sticker: NepaliArtTextSticker,
+        animated: Boolean,
+    ): Uri? {
+        val text = NepaliStickerPacks.normalizeStickerText(sticker.text)
+        if (text.isEmpty()) return null
+
+        val dir = ensureCacheDir(context) ?: return null
+        val fileName = NepaliStickerPacks.safeArtTextFileName(sticker, animated = animated)
+        val outFile = File(dir, fileName)
+        if (!outFile.exists() || outFile.length() == 0L) {
+            val typeface = resolveArtTypeface(context, sticker.fontStyle)
+            val ok = if (animated) {
+                val frames = renderAnimatedArtTextFrames(sticker, text, typeface)
+                writeGifAtomically(dir, outFile, frames)
+            } else {
+                val bitmap = renderStaticArtTextBitmap(sticker, text, typeface)
+                val written = writePngAtomically(dir, outFile, bitmap)
+                bitmap.recycle()
+                written
+            }
+            if (!ok) return null
+            pruneCache(dir)
+        } else {
+            outFile.setLastModified(System.currentTimeMillis())
+        }
+        return toFileProviderUri(context, outFile)
+    }
+
+    private fun resolveArtTypeface(context: Context, fontStyle: ArtisticFontStyle): Typeface {
+        typefaceCache[fontStyle.fontRes]?.let { return it }
+        val loaded = runCatching { ResourcesCompat.getFont(context, fontStyle.fontRes) }.getOrNull()
+            ?: Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        typefaceCache[fontStyle.fontRes] = loaded
+        return loaded
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Static 512px rendering
+    // ---------------------------------------------------------------------------------------
+
+    private fun renderStaticBitmap(
         text: String,
         subtitle: String,
         style: NepaliStickerStyle,
+        artwork: Drawable?,
     ): Bitmap {
         val size = NepaliStickerPacks.STICKER_SIZE_PX
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
+        val content = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(content)
+        if (artwork != null) {
+            drawCharacterSticker(canvas, size, artwork, text, style, phase = 0f, preset = null)
+        } else {
+            drawSpeechBubbleSticker(canvas, size, text, subtitle, style, phase = 0f, animate = false)
+        }
+        val result = applyDieCut(content, dieCutRadius = DIE_CUT_RADIUS_PX, dieCutSteps = DIE_CUT_STEPS, withShadow = true)
+        content.recycle()
+        return result
+    }
 
-        // Outer rounded sticker badge with vertical gradient background
-        val outerRect = RectF(18f, 18f, size - 18f, size - 18f)
-        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private fun renderStaticArtTextBitmap(
+        sticker: NepaliArtTextSticker,
+        text: String,
+        typeface: Typeface,
+    ): Bitmap {
+        val size = NepaliStickerPacks.STICKER_SIZE_PX
+        val content = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(content)
+        drawArtTextSticker(canvas, size, sticker, text, typeface, phase = 0f, animate = false)
+        val result = applyDieCut(content, dieCutRadius = DIE_CUT_RADIUS_PX, dieCutSteps = DIE_CUT_STEPS, withShadow = true)
+        content.recycle()
+        return result
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Animated 320px GIF frame generators
+    // ---------------------------------------------------------------------------------------
+
+    private fun renderAnimatedCharacterFrames(
+        text: String,
+        subtitle: String,
+        style: NepaliStickerStyle,
+        artwork: Drawable?,
+        preset: StickerAnimationPreset,
+    ): List<AnimatedGifEncoder.GifFrame> {
+        val size = NepaliStickerPacks.ANIMATED_STICKER_SIZE_PX
+        val virtualSize = NepaliStickerPacks.STICKER_SIZE_PX
+        val scale = size.toFloat() / virtualSize.toFloat()
+        val frames = ArrayList<AnimatedGifEncoder.GifFrame>(ANIM_FRAME_COUNT)
+        for (i in 0 until ANIM_FRAME_COUNT) {
+            val phase = i.toFloat() / ANIM_FRAME_COUNT.toFloat()
+            val content = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(content)
+            canvas.save()
+            canvas.scale(scale, scale)
+            if (artwork != null) {
+                drawCharacterSticker(canvas, virtualSize, artwork, text, style, phase = phase, preset = preset)
+            } else {
+                drawSpeechBubbleSticker(canvas, virtualSize, text, subtitle, style, phase = phase, animate = true)
+            }
+            canvas.restore()
+            // For GIF89a, sharp crisp white die-cut without fuzzy semi-transparent black shadow
+            // produces razor-clean edges on both dark and light chat wallpapers.
+            val dieCut = applyDieCut(content, dieCutRadius = ANIM_DIE_CUT_RADIUS_PX, dieCutSteps = ANIM_DIE_CUT_STEPS, withShadow = false)
+            content.recycle()
+            val pixels = IntArray(size * size)
+            dieCut.getPixels(pixels, 0, size, 0, 0, size, size)
+            dieCut.recycle()
+            frames.add(AnimatedGifEncoder.GifFrame(size, size, pixels, delayCs = ANIM_FRAME_DELAY_CS))
+        }
+        return frames
+    }
+
+    private fun renderAnimatedArtTextFrames(
+        sticker: NepaliArtTextSticker,
+        text: String,
+        typeface: Typeface,
+    ): List<AnimatedGifEncoder.GifFrame> {
+        val size = NepaliStickerPacks.ANIMATED_STICKER_SIZE_PX
+        val virtualSize = NepaliStickerPacks.STICKER_SIZE_PX
+        val scale = size.toFloat() / virtualSize.toFloat()
+        val frames = ArrayList<AnimatedGifEncoder.GifFrame>(ANIM_FRAME_COUNT)
+        for (i in 0 until ANIM_FRAME_COUNT) {
+            val phase = i.toFloat() / ANIM_FRAME_COUNT.toFloat()
+            val content = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(content)
+            canvas.save()
+            canvas.scale(scale, scale)
+            drawArtTextSticker(canvas, virtualSize, sticker, text, typeface, phase = phase, animate = true)
+            canvas.restore()
+            val dieCut = applyDieCut(content, dieCutRadius = ANIM_DIE_CUT_RADIUS_PX, dieCutSteps = ANIM_DIE_CUT_STEPS, withShadow = false)
+            content.recycle()
+            val pixels = IntArray(size * size)
+            dieCut.getPixels(pixels, 0, size, 0, 0, size, size)
+            dieCut.recycle()
+            frames.add(AnimatedGifEncoder.GifFrame(size, size, pixels, delayCs = ANIM_FRAME_DELAY_CS))
+        }
+        return frames
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Illustrated character sticker: artwork on top, caption ribbon at the bottom + motion
+    // ---------------------------------------------------------------------------------------
+
+    private fun drawCharacterSticker(
+        canvas: Canvas,
+        size: Int,
+        artwork: Drawable,
+        text: String,
+        style: NepaliStickerStyle,
+        phase: Float,
+        preset: StickerAnimationPreset?,
+    ) {
+        val textPaint = captionPaint(style, NepaliStickerPacks.captionTextSizePx(text))
+        val maxTextWidth = (size - 2 * SAFE_MARGIN_PX - 64f).toInt()
+        var layout = buildStaticLayout(text, textPaint, maxTextWidth)
+        while ((layout.lineCount > 2 || layout.height > 150) && textPaint.textSize > 28f) {
+            textPaint.textSize -= 3f
+            textPaint.strokeWidth = textPaint.textSize * 0.2f
+            layout = buildStaticLayout(text, textPaint, maxTextWidth)
+        }
+
+        val padH = 30f
+        val padV = 12f
+        val ribbonHeight = layout.height + 2 * padV
+        val ribbonWidth = min(size - 2 * SAFE_MARGIN_PX, max(220f, maxLineWidth(layout) + 2 * padH))
+        val ribbonBottom = size - SAFE_MARGIN_PX
+        val ribbonTop = ribbonBottom - ribbonHeight
+        val ribbon = RectF((size - ribbonWidth) / 2f, ribbonTop, (size + ribbonWidth) / 2f, ribbonBottom)
+
+        val overlap = 26f
+        val artTop = SAFE_MARGIN_PX - 4f
+        val artSide = min(min(358f, ribbonTop + overlap - artTop), size - 2 * SAFE_MARGIN_PX).toInt()
+        val artLeft = ((size - artSide) / 2f).toInt()
+        val artCx = artLeft + artSide / 2f
+        val artCy = artTop + artSide / 2f
+        val artBottom = artTop + artSide
+
+        val angle = 2.0 * PI * phase
+        val s1 = sin(angle).toFloat()
+        val c1 = cos(angle).toFloat()
+        val s2 = sin(2.0 * angle).toFloat()
+
+        // Compute character-matched animated transform
+        var artDx = 0f
+        var artDy = 0f
+        var artScaleX = 1f
+        var artScaleY = 1f
+        var artRot = 0f
+        var ribbonScale = 1f
+        var ribbonRot = -2.5f
+
+        when (preset) {
+            StickerAnimationPreset.BOUNCE_CHEER -> {
+                val hop = abs(s1)
+                artDy = -hop * 22f
+                artScaleX = 1f + (1f - hop) * 0.06f - hop * 0.04f
+                artScaleY = 1f - (1f - hop) * 0.06f + hop * 0.07f
+                artRot = s1 * 5f
+                ribbonScale = 1f + hop * 0.045f
+                ribbonRot = -2.5f - s1 * 2.5f
+            }
+            StickerAnimationPreset.NAMASTE_BOW -> {
+                val bow = (1f - c1) * 0.5f
+                artDy = bow * 10f
+                artScaleX = 1f + bow * 0.03f
+                artScaleY = 1f - bow * 0.04f
+                artRot = s1 * 4f
+                ribbonScale = 1f + bow * 0.03f
+            }
+            StickerAnimationPreset.SHOCK_SHAKE, StickerAnimationPreset.SLAM_SHAKE -> {
+                artDx = s2 * 14f
+                artDy = -abs(s1) * 10f
+                artRot = s2 * 7.5f
+                artScaleX = 1f + abs(s1) * 0.05f
+                artScaleY = 1f + abs(s1) * 0.05f
+                ribbonRot = -2.5f + s2 * 3f
+            }
+            StickerAnimationPreset.LAUGH_WIGGLE -> {
+                artRot = s2 * 9f
+                artDy = -abs(s2) * 16f
+                artScaleX = 1f + abs(s1) * 0.06f
+                artScaleY = 1f - abs(s1) * 0.04f
+                ribbonRot = -2.5f - s2 * 3.5f
+            }
+            StickerAnimationPreset.SLEEPY_FLOAT -> {
+                artScaleX = 1f + s1 * 0.04f
+                artScaleY = 1f - s1 * 0.04f
+                artDy = s1 * 8f
+                artRot = c1 * 2.5f
+            }
+            StickerAnimationPreset.RUSH_DASH -> {
+                val gallop = abs(s2)
+                artDx = s1 * 18f
+                artDy = -gallop * 14f
+                artRot = 4f + s1 * 5f
+                ribbonRot = -3.5f + s1 * 2f
+            }
+            StickerAnimationPreset.PEEK_SWAY -> {
+                artDx = s1 * 16f
+                artRot = s1 * 7f
+                artDy = -abs(c1) * 6f
+            }
+            StickerAnimationPreset.STEAM_WARM, StickerAnimationPreset.WAVE_FLOAT -> {
+                artDy = -s1 * 11f
+                artRot = c1 * 3.5f
+                artScaleX = 1f + s1 * 0.025f
+                artScaleY = 1f + s1 * 0.025f
+                ribbonScale = 1f + abs(s1) * 0.03f
+            }
+            StickerAnimationPreset.POP_ZOOM, StickerAnimationPreset.NEON_PULSE -> {
+                val pulse = abs(s1)
+                artScaleX = 0.96f + pulse * 0.10f
+                artScaleY = 0.96f + pulse * 0.10f
+                artRot = s1 * 4f
+                ribbonScale = 1f + pulse * 0.05f
+            }
+            null -> Unit
+        }
+
+        // Draw animated VectorDrawable character
+        canvas.save()
+        canvas.translate(artDx, artDy)
+        canvas.rotate(artRot, artCx, artCy)
+        canvas.scale(artScaleX, artScaleY, artCx, artBottom)
+        artwork.setBounds(artLeft, artTop.toInt(), artLeft + artSide, artTop.toInt() + artSide)
+        artwork.draw(canvas)
+        canvas.restore()
+
+        // Draw animated floating mood particles around character when animating
+        if (preset != null) {
+            drawAnimatedCharacterParticles(canvas, size, preset, style, phase)
+        }
+
+        // Slightly tilted comic ribbon with the brand gradient and cartoon outline.
+        canvas.save()
+        canvas.rotate(ribbonRot, ribbon.centerX(), ribbon.centerY())
+        canvas.scale(ribbonScale, ribbonScale, ribbon.centerX(), ribbon.centerY())
+        val radius = min(ribbonHeight / 2f, 40f)
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(
-                0f, outerRect.top, 0f, outerRect.bottom,
+                0f, ribbon.top, 0f, ribbon.bottom,
                 style.bgTopArgb, style.bgBottomArgb,
                 Shader.TileMode.CLAMP,
             )
         }
-        canvas.drawRoundRect(outerRect, 76f, 76f, bgPaint)
-
-        // Decorative inner border frame
-        val innerRect = RectF(38f, 38f, size - 38f, size - 38f)
-        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = style.borderArgb
+        canvas.drawRoundRect(ribbon, radius, radius, fill)
+        val shine = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x33FFFFFF }
+        val shineRect = RectF(
+            ribbon.left + 14f, ribbon.top + 6f, ribbon.right - 14f, ribbon.top + ribbonHeight * 0.42f,
+        )
+        canvas.drawRoundRect(shineRect, radius * 0.7f, radius * 0.7f, shine)
+        val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = OUTLINE_ARGB
             this.style = Paint.Style.STROKE
-            strokeWidth = 6f
-            alpha = 210
+            strokeWidth = 7f
         }
-        canvas.drawRoundRect(innerRect, 58f, 58f, borderPaint)
+        canvas.drawRoundRect(ribbon, radius, radius, outline)
+        val textLeft = ribbon.centerX() - maxTextWidth / 2f
+        drawOutlinedText(canvas, layout, textPaint, style.textArgb, textLeft, ribbon.top + padV)
+        canvas.restore()
+    }
 
-        // Subtle original geometric diamond ornaments at top and bottom center
-        val ornamentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = style.borderArgb
-            this.style = Paint.Style.FILL
-            alpha = 235
+    private fun drawAnimatedCharacterParticles(
+        canvas: Canvas,
+        size: Int,
+        preset: StickerAnimationPreset,
+        style: NepaliStickerStyle,
+        phase: Float,
+    ) {
+        val angle = 2.0 * PI * phase
+        val pulseA = 0.55f + 0.45f * sin(angle).toFloat()
+        val pulseB = 0.55f + 0.45f * cos(angle).toFloat()
+        val sparkleFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = style.borderArgb }
+        val sparkleOutline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = OUTLINE_ARGB
+            this.style = Paint.Style.STROKE
+            strokeWidth = 4f
+            strokeJoin = Paint.Join.ROUND
         }
-        drawDiamond(canvas, size / 2f, 68f, 9f, ornamentPaint)
-        drawDiamond(canvas, size / 2f, size - 68f, 9f, ornamentPaint)
 
-        // Main Devanagari text shaped via StaticLayout (HarfBuzz)
-        val maxTextWidth = size - 112
+        when (preset) {
+            StickerAnimationPreset.BOUNCE_CHEER, StickerAnimationPreset.POP_ZOOM, StickerAnimationPreset.NEON_PULSE -> {
+                drawSparkle(canvas, 78f, 96f - pulseA * 14f, 12f + pulseA * 10f, sparkleFill, sparkleOutline)
+                drawSparkle(canvas, size - 78f, 108f - pulseB * 14f, 10f + pulseB * 11f, sparkleFill, sparkleOutline)
+                drawSparkle(canvas, size - 96f, 240f + pulseA * 10f, 8f + pulseB * 8f, sparkleFill, sparkleOutline)
+            }
+            StickerAnimationPreset.NAMASTE_BOW, StickerAnimationPreset.STEAM_WARM, StickerAnimationPreset.WAVE_FLOAT -> {
+                val rise = phase * 38f
+                drawSparkle(canvas, 84f, 140f - rise, 11f + pulseA * 7f, sparkleFill, sparkleOutline)
+                drawSparkle(canvas, size - 84f, 165f - ((phase + 0.5f) % 1f) * 38f, 10f + pulseB * 8f, sparkleFill, sparkleOutline)
+            }
+            StickerAnimationPreset.SLEEPY_FLOAT -> {
+                val zPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = 0xFF90E0EF.toInt()
+                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                    textSize = 36f + pulseA * 8f
+                    strokeWidth = 7f
+                    strokeJoin = Paint.Join.ROUND
+                }
+                val rise = phase * 44f
+                drawStrokedGlyph(canvas, "Z", size - 108f + sin(angle).toFloat() * 8f, 126f - rise, zPaint, OUTLINE_ARGB)
+                zPaint.textSize = 26f + pulseB * 6f
+                drawStrokedGlyph(canvas, "z", size - 74f - sin(angle).toFloat() * 6f, 92f - ((phase + 0.5f) % 1f) * 34f, zPaint, OUTLINE_ARGB)
+            }
+            StickerAnimationPreset.RUSH_DASH -> {
+                val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = style.borderArgb
+                    strokeWidth = 7f
+                    strokeCap = Paint.Cap.ROUND
+                }
+                val shift = (phase * 36f) % 36f
+                canvas.drawLine(46f - shift * 0.4f, 148f, 92f - shift * 0.4f, 148f, linePaint)
+                canvas.drawLine(38f - shift * 0.5f, 194f, 88f - shift * 0.5f, 194f, linePaint)
+                canvas.drawLine(50f - shift * 0.3f, 240f, 94f - shift * 0.3f, 240f, linePaint)
+            }
+            StickerAnimationPreset.SHOCK_SHAKE, StickerAnimationPreset.SLAM_SHAKE -> {
+                val burstPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = 0xFFFFD166.toInt()
+                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                    textSize = 44f + pulseA * 10f
+                    strokeWidth = 8f
+                    strokeJoin = Paint.Join.ROUND
+                }
+                drawStrokedGlyph(canvas, "!", size - 90f, 114f - pulseA * 10f, burstPaint, OUTLINE_ARGB)
+                drawSparkle(canvas, 82f, 112f + pulseB * 8f, 11f + pulseB * 8f, sparkleFill, sparkleOutline)
+            }
+            StickerAnimationPreset.LAUGH_WIGGLE -> {
+                val tearFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF38BDF8.toInt() }
+                val spread = phase * 26f
+                canvas.drawCircle(76f - spread * 0.5f, 138f - spread * 0.6f, 9f, tearFill)
+                canvas.drawCircle(76f - spread * 0.5f, 138f - spread * 0.6f, 9f, sparkleOutline)
+                canvas.drawCircle(size - 76f + spread * 0.5f, 138f - spread * 0.6f, 9f, tearFill)
+                canvas.drawCircle(size - 76f + spread * 0.5f, 138f - spread * 0.6f, 9f, sparkleOutline)
+            }
+            StickerAnimationPreset.PEEK_SWAY -> {
+                val qPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = style.borderArgb
+                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                    textSize = 44f + pulseA * 8f
+                    strokeWidth = 8f
+                    strokeJoin = Paint.Join.ROUND
+                }
+                drawStrokedGlyph(canvas, "?", size - 96f, 112f - pulseA * 12f, qPaint, OUTLINE_ARGB)
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Artistic Devanagari text-only sticker (100% transparent, sculpted calligraphy/brush/poster)
+    // ---------------------------------------------------------------------------------------
+
+    private fun drawArtTextSticker(
+        canvas: Canvas,
+        size: Int,
+        sticker: NepaliArtTextSticker,
+        text: String,
+        typeface: Typeface,
+        phase: Float,
+        animate: Boolean,
+    ) {
+        val pal = sticker.palette
+        val maxTextWidth = (size - 2 * SAFE_MARGIN_PX - 44f).toInt()
         val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = style.textArgb
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textSize = NepaliStickerPacks.recommendedTextSizePx(text)
+            this.typeface = typeface
+            textSize = NepaliArtTextStickers.displayTextSizePx(text)
+            strokeJoin = Paint.Join.ROUND
+            strokeCap = Paint.Cap.ROUND
         }
-        var layout = buildStaticLayout(text, textPaint, maxTextWidth)
-        val maxHeight = size - 210
-        while (layout.height > maxHeight && textPaint.textSize > 28f) {
-            textPaint.textSize -= 4f
-            layout = buildStaticLayout(text, textPaint, maxTextWidth)
+        var layout = buildArtStaticLayout(text, textPaint, maxTextWidth)
+        val maxTextHeight = size - 2 * SAFE_MARGIN_PX - 110f
+        while ((layout.height > maxTextHeight || layout.lineCount > 2) && textPaint.textSize > 48f) {
+            textPaint.textSize -= 6f
+            layout = buildArtStaticLayout(text, textPaint, maxTextWidth)
         }
 
-        val cleanSubtitle = subtitle.trim()
-        val totalBlockHeight = if (cleanSubtitle.isNotEmpty()) layout.height + 38f else layout.height.toFloat()
-        val textTop = (size - totalBlockHeight) / 2f
+        val textWidth = maxLineWidth(layout)
+        val textHeight = layout.height.toFloat()
+        val cx = size / 2f
+        val cy = size / 2f
+        val textLeft = cx - maxTextWidth / 2f
+        val textTop = cy - textHeight / 2f
+
+        val angle = 2.0 * PI * phase
+        val s1 = if (animate) sin(angle).toFloat() else 0f
+        val c1 = if (animate) cos(angle).toFloat() else 1f
+        val s2 = if (animate) sin(2.0 * angle).toFloat() else 0f
+
+        var dx = 0f
+        var dy = 0f
+        var scaleX = 1f
+        var scaleY = 1f
+        var rot = sticker.tiltDeg
+
+        if (animate) {
+            when (sticker.animation) {
+                StickerAnimationPreset.BOUNCE_CHEER, StickerAnimationPreset.POP_ZOOM -> {
+                    val hop = abs(s1)
+                    dy = -hop * 18f
+                    scaleX = 0.94f + hop * 0.13f
+                    scaleY = 0.94f + hop * 0.13f
+                    rot = sticker.tiltDeg + s1 * 4f
+                }
+                StickerAnimationPreset.SLAM_SHAKE, StickerAnimationPreset.SHOCK_SHAKE -> {
+                    dx = s2 * 13f
+                    dy = -abs(s1) * 10f
+                    rot = sticker.tiltDeg + s2 * 6.5f
+                    scaleX = 1f + abs(s1) * 0.06f
+                    scaleY = 1f + abs(s1) * 0.06f
+                }
+                StickerAnimationPreset.LAUGH_WIGGLE -> {
+                    rot = sticker.tiltDeg + s2 * 8f
+                    dy = -abs(s2) * 14f
+                    scaleX = 1f + abs(s1) * 0.05f
+                    scaleY = 1f - abs(s1) * 0.04f
+                }
+                StickerAnimationPreset.NEON_PULSE -> {
+                    val pulse = 0.5f + 0.5f * s1
+                    scaleX = 0.96f + pulse * 0.09f
+                    scaleY = 0.96f + pulse * 0.09f
+                    rot = sticker.tiltDeg + c1 * 2.5f
+                }
+                StickerAnimationPreset.RUSH_DASH -> {
+                    dx = s1 * 18f
+                    dy = -abs(s2) * 10f
+                    rot = sticker.tiltDeg - 2f + s1 * 4f
+                }
+                StickerAnimationPreset.SLEEPY_FLOAT -> {
+                    dy = s1 * 12f
+                    scaleX = 1f + s1 * 0.03f
+                    scaleY = 1f - s1 * 0.03f
+                    rot = sticker.tiltDeg + c1 * 2f
+                }
+                StickerAnimationPreset.PEEK_SWAY -> {
+                    dx = s1 * 14f
+                    rot = sticker.tiltDeg + s1 * 6f
+                }
+                StickerAnimationPreset.NAMASTE_BOW, StickerAnimationPreset.STEAM_WARM, StickerAnimationPreset.WAVE_FLOAT -> {
+                    dy = -s1 * 12f
+                    rot = sticker.tiltDeg + c1 * 3.5f
+                    scaleX = 1f + abs(s1) * 0.04f
+                    scaleY = 1f + abs(s1) * 0.04f
+                }
+            }
+        }
 
         canvas.save()
-        canvas.translate((size - maxTextWidth) / 2f, textTop)
-        layout.draw(canvas)
-        canvas.restore()
+        canvas.translate(dx, dy)
+        canvas.rotate(rot, cx, cy)
+        canvas.scale(scaleX, scaleY, cx, cy)
 
-        // Optional uppercase caption underneath
-        if (cleanSubtitle.isNotEmpty()) {
-            val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = style.subtitleArgb
-                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                textSize = 22f
-                letterSpacing = 0.14f
-                textAlign = Paint.Align.CENTER
-            }
-            canvas.drawText(cleanSubtitle, size / 2f, textTop + layout.height + 32f, subPaint)
+        // 1. Design-specific background decorative art accent (NO plain card box!)
+        val accentHalfW = min(size * 0.42f, max(120f, textWidth * 0.54f))
+        val accentHalfH = textHeight * 0.54f
+        drawArtTextDesignBackdrop(
+            canvas = canvas,
+            design = sticker.design,
+            pal = pal,
+            cx = cx,
+            cy = cy,
+            halfW = accentHalfW,
+            halfH = accentHalfH,
+            phase = phase,
+            animate = animate,
+        )
+
+        // 2. Sculpted 3D extrusion layers (gives true sticker depth with zero flat-box feel)
+        val extrudeDepth = when (sticker.design) {
+            ArtisticTextDesign.POP_3D, ArtisticTextDesign.COMIC_SLAM -> 10
+            ArtisticTextDesign.NEON_VIBE -> 5
+            else -> 7
+        }
+        val strokeW = max(12f, textPaint.textSize * 0.16f)
+        textPaint.shader = null
+        textPaint.maskFilter = null
+        textPaint.strokeWidth = strokeW
+        textPaint.style = Paint.Style.FILL_AND_STROKE
+        textPaint.color = pal.extrusionArgb
+        for (step in extrudeDepth downTo 1) {
+            canvas.save()
+            canvas.translate(textLeft + step * 1.15f, textTop + step * 1.55f)
+            layout.draw(canvas)
+            canvas.restore()
         }
 
-        return bitmap
+        // 3. Optional luminous neon aura behind letters
+        if (sticker.design == ArtisticTextDesign.NEON_VIBE) {
+            textPaint.style = Paint.Style.STROKE
+            textPaint.strokeWidth = strokeW * 1.75f
+            textPaint.color = pal.accentArgb
+            textPaint.alpha = if (animate) (170 + (75 * abs(s1)).toInt()).coerceAtMost(245) else 210
+            canvas.save()
+            canvas.translate(textLeft, textTop)
+            layout.draw(canvas)
+            canvas.restore()
+            textPaint.alpha = 255
+        }
+
+        // 4. Crisp bold dark ink outline around every Devanagari glyph
+        textPaint.style = Paint.Style.STROKE
+        textPaint.strokeWidth = strokeW
+        textPaint.color = pal.outlineArgb
+        textPaint.shader = null
+        canvas.save()
+        canvas.translate(textLeft, textTop)
+        layout.draw(canvas)
+
+        // 5. Vibrant vertical gradient fill INSIDE the Devanagari glyphs
+        textPaint.style = Paint.Style.FILL
+        textPaint.shader = LinearGradient(
+            0f, 0f, 0f, textHeight.coerceAtLeast(1f),
+            pal.fillTopArgb, pal.fillBottomArgb,
+            Shader.TileMode.CLAMP,
+        )
+        layout.draw(canvas)
+        textPaint.shader = null
+        canvas.restore()
+
+        // 6. Foreground animated decorative accents (sparkles, swashes, comic rays, hearts)
+        drawArtTextDesignForeground(
+            canvas = canvas,
+            design = sticker.design,
+            pal = pal,
+            cx = cx,
+            cy = cy,
+            halfW = accentHalfW,
+            halfH = accentHalfH,
+            phase = phase,
+            animate = animate,
+        )
+
+        canvas.restore()
+    }
+
+    private fun drawArtTextDesignBackdrop(
+        canvas: Canvas,
+        design: ArtisticTextDesign,
+        pal: ArtisticTextPalette,
+        cx: Float,
+        cy: Float,
+        halfW: Float,
+        halfH: Float,
+        phase: Float,
+        animate: Boolean,
+    ) {
+        val pulse = if (animate) sin(2.0 * PI * phase).toFloat() else 0f
+        when (design) {
+            ArtisticTextDesign.BRUSH_SLASH -> {
+                // Organic curved marker brush stroke behind the hand-lettered text
+                val brushPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = pal.accentArgb
+                    alpha = 185
+                    style = Paint.Style.FILL
+                }
+                val slash = Path().apply {
+                    val left = cx - halfW - 18f
+                    val right = cx + halfW + 18f
+                    val top = cy - halfH * 0.48f
+                    val bot = cy + halfH * 0.56f
+                    moveTo(left, top + 16f)
+                    quadTo(cx, top - 16f + pulse * 6f, right, top + 4f)
+                    lineTo(right - 12f, bot - 8f)
+                    quadTo(cx, bot + 18f - pulse * 6f, left + 10f, bot + 4f)
+                    close()
+                }
+                canvas.drawPath(slash, brushPaint)
+                val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = pal.outlineArgb
+                    style = Paint.Style.STROKE
+                    strokeWidth = 6f
+                    strokeJoin = Paint.Join.ROUND
+                }
+                canvas.drawPath(slash, outline)
+            }
+            ArtisticTextDesign.COMIC_SLAM -> {
+                // Dynamic radial comic impact lines radiating behind the word
+                val rayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = pal.accentArgb
+                    style = Paint.Style.STROKE
+                    strokeWidth = 8f
+                    strokeCap = Paint.Cap.ROUND
+                }
+                val rayOutline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = pal.outlineArgb
+                    style = Paint.Style.STROKE
+                    strokeWidth = 14f
+                    strokeCap = Paint.Cap.ROUND
+                }
+                val rays = 8
+                for (i in 0 until rays) {
+                    val a = (i * 360.0 / rays + 22.0) * PI / 180.0
+                    val rIn = max(halfW, halfH) * 0.78f
+                    val rOut = rIn + 26f + abs(pulse) * 14f
+                    val x1 = cx + cos(a).toFloat() * rIn
+                    val y1 = cy + sin(a).toFloat() * rIn * 0.72f
+                    val x2 = cx + cos(a).toFloat() * rOut
+                    val y2 = cy + sin(a).toFloat() * rOut * 0.72f
+                    canvas.drawLine(x1, y1, x2, y2, rayOutline)
+                    canvas.drawLine(x1, y1, x2, y2, rayPaint)
+                }
+            }
+            else -> Unit
+        }
+    }
+
+    private fun drawArtTextDesignForeground(
+        canvas: Canvas,
+        design: ArtisticTextDesign,
+        pal: ArtisticTextPalette,
+        cx: Float,
+        cy: Float,
+        halfW: Float,
+        halfH: Float,
+        phase: Float,
+        animate: Boolean,
+    ) {
+        val angle = 2.0 * PI * phase
+        val p1 = if (animate) 0.55f + 0.45f * sin(angle).toFloat() else 0.9f
+        val p2 = if (animate) 0.55f + 0.45f * cos(angle).toFloat() else 0.85f
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = pal.accentArgb }
+        val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = pal.outlineArgb
+            style = Paint.Style.STROKE
+            strokeWidth = 5f
+            strokeJoin = Paint.Join.ROUND
+        }
+
+        when (design) {
+            ArtisticTextDesign.FESTIVAL_SWASH -> {
+                // Calligraphic tapered ribbon swash underline + golden sparkles
+                val y = cy + halfH + 14f
+                val swash = Path().apply {
+                    moveTo(cx - halfW * 0.82f, y + 6f)
+                    quadTo(cx, y - 12f, cx + halfW * 0.86f, y + 2f)
+                    quadTo(cx, y + 10f, cx - halfW * 0.82f, y + 6f)
+                    close()
+                }
+                canvas.drawPath(swash, fill)
+                canvas.drawPath(swash, outline)
+                drawSparkle(canvas, cx + halfW * 0.78f, cy - halfH - 8f, 12f + p1 * 10f, fill, outline)
+                drawSparkle(canvas, cx - halfW * 0.76f, cy - halfH + 4f, 9f + p2 * 8f, fill, outline)
+            }
+            ArtisticTextDesign.ROYAL_SEAL -> {
+                // Ornamental twin lines + center diamond above and below
+                val topY = cy - halfH - 18f
+                val botY = cy + halfH + 18f
+                val lineFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = pal.accentArgb
+                    strokeWidth = 7f
+                    strokeCap = Paint.Cap.ROUND
+                }
+                val lineOut = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = pal.outlineArgb
+                    strokeWidth = 13f
+                    strokeCap = Paint.Cap.ROUND
+                }
+                val span = halfW * 0.65f
+                canvas.drawLine(cx - span, topY, cx + span, topY, lineOut)
+                canvas.drawLine(cx - span, topY, cx + span, topY, lineFill)
+                canvas.drawLine(cx - span, botY, cx + span, botY, lineOut)
+                canvas.drawLine(cx - span, botY, cx + span, botY, lineFill)
+                drawSparkle(canvas, cx, topY, 13f + p1 * 7f, fill, outline)
+                drawSparkle(canvas, cx, botY, 13f + p2 * 7f, fill, outline)
+            }
+            ArtisticTextDesign.POP_3D, ArtisticTextDesign.NEON_VIBE -> {
+                drawSparkle(canvas, cx + halfW * 0.84f, cy - halfH - 4f, 14f + p1 * 11f, fill, outline)
+                drawSparkle(canvas, cx - halfW * 0.82f, cy + halfH + 4f, 11f + p2 * 10f, fill, outline)
+                drawSparkle(canvas, cx - halfW * 0.72f, cy - halfH - 12f, 8f + p2 * 7f, fill, outline)
+            }
+            ArtisticTextDesign.BRUSH_SLASH -> {
+                drawSparkle(canvas, cx + halfW * 0.80f, cy - halfH - 6f, 11f + p1 * 9f, fill, outline)
+                canvas.drawCircle(cx - halfW * 0.82f, cy + halfH * 0.65f, 8f + p2 * 4f, fill)
+                canvas.drawCircle(cx - halfW * 0.82f, cy + halfH * 0.65f, 8f + p2 * 4f, outline)
+            }
+            ArtisticTextDesign.COMIC_SLAM -> {
+                drawSparkle(canvas, cx + halfW * 0.85f, cy - halfH - 6f, 13f + p1 * 9f, fill, outline)
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Custom text sticker: comic speech bubble with sparkles (static PNG or animated GIF)
+    // ---------------------------------------------------------------------------------------
+
+    private fun drawSpeechBubbleSticker(
+        canvas: Canvas,
+        size: Int,
+        text: String,
+        subtitle: String,
+        style: NepaliStickerStyle,
+        phase: Float,
+        animate: Boolean,
+    ) {
+        val textPaint = captionPaint(style, NepaliStickerPacks.recommendedTextSizePx(text))
+        val maxTextWidth = (size - 2 * SAFE_MARGIN_PX - 92f).toInt()
+        var layout = buildStaticLayout(text, textPaint, maxTextWidth)
+        while (layout.height > 250 && textPaint.textSize > 28f) {
+            textPaint.textSize -= 4f
+            textPaint.strokeWidth = textPaint.textSize * 0.2f
+            layout = buildStaticLayout(text, textPaint, maxTextWidth)
+        }
+        val cleanSubtitle = subtitle.trim()
+        val subPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = style.subtitleArgb
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textSize = 22f
+            letterSpacing = 0.14f
+            textAlign = Paint.Align.CENTER
+        }
+        val subHeight = if (cleanSubtitle.isNotEmpty()) 36f else 0f
+
+        val padH = 44f
+        val padV = 34f
+        val tailHeight = 56f
+        val bubbleWidth = min(size - 2 * SAFE_MARGIN_PX - 12f, max(280f, maxLineWidth(layout) + 2 * padH))
+        val bubbleHeight = min(size - 2 * SAFE_MARGIN_PX - tailHeight - 16f, max(168f, layout.height + subHeight + 2 * padV))
+        val totalHeight = bubbleHeight + tailHeight
+        val bubbleTop = (size - totalHeight) / 2f
+        val bubble = RectF(
+            (size - bubbleWidth) / 2f,
+            bubbleTop,
+            (size + bubbleWidth) / 2f,
+            bubbleTop + bubbleHeight,
+        )
+
+        val angle = 2.0 * PI * phase
+        val hop = if (animate) abs(sin(angle).toFloat()) else 0f
+        val pulse = if (animate) 0.55f + 0.45f * sin(angle).toFloat() else 1f
+
+        canvas.save()
+        if (animate) {
+            canvas.translate(0f, -hop * 14f)
+            val s = 0.96f + hop * 0.08f
+            canvas.scale(s, s, size / 2f, size / 2f)
+            canvas.rotate(sin(angle).toFloat() * 3f, size / 2f, size / 2f)
+        }
+
+        val radius = min(bubbleHeight * 0.34f, 64f)
+        val body = Path().apply { addRoundRect(bubble, radius, radius, Path.Direction.CW) }
+        val tailBaseX = bubble.left + bubbleWidth * 0.34f
+        val tail = Path().apply {
+            moveTo(tailBaseX - 26f, bubble.bottom - 12f)
+            lineTo(tailBaseX + 30f, bubble.bottom - 12f)
+            quadTo(tailBaseX - 4f, bubble.bottom + tailHeight * 0.45f, tailBaseX - 44f, bubble.bottom + tailHeight)
+            quadTo(tailBaseX - 22f, bubble.bottom + tailHeight * 0.4f, tailBaseX - 26f, bubble.bottom - 12f)
+            close()
+        }
+        body.op(tail, Path.Op.UNION)
+
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                0f, bubble.top, 0f, bubble.bottom + tailHeight,
+                style.bgTopArgb, style.bgBottomArgb,
+                Shader.TileMode.CLAMP,
+            )
+        }
+        canvas.drawPath(body, fill)
+        val shine = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x2EFFFFFF }
+        val shineRect = RectF(
+            bubble.left + 22f, bubble.top + 10f, bubble.right - 22f, bubble.top + bubbleHeight * 0.4f,
+        )
+        canvas.drawRoundRect(shineRect, radius * 0.8f, radius * 0.8f, shine)
+        val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = OUTLINE_ARGB
+            this.style = Paint.Style.STROKE
+            strokeWidth = 8f
+            strokeJoin = Paint.Join.ROUND
+        }
+        canvas.drawPath(body, outline)
+
+        val sparkleFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = style.borderArgb }
+        val sparkleOutline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = OUTLINE_ARGB
+            this.style = Paint.Style.STROKE
+            strokeWidth = 4f
+            strokeJoin = Paint.Join.ROUND
+        }
+        drawSparkle(canvas, bubble.right - 6f, bubble.top + 4f, 16f + pulse * 8f, sparkleFill, sparkleOutline)
+        drawSparkle(canvas, bubble.right + 4f, bubble.top + 52f, 9f + (1.4f - pulse) * 6f, sparkleFill, sparkleOutline)
+        drawSparkle(canvas, bubble.left + 10f, bubble.top + 2f, 10f + pulse * 6f, sparkleFill, sparkleOutline)
+
+        drawOutlinedText(canvas, layout, textPaint, style.textArgb, (size - maxTextWidth) / 2f, bubble.top + padV)
+        if (cleanSubtitle.isNotEmpty()) {
+            canvas.drawText(cleanSubtitle, size / 2f, bubble.top + padV + layout.height + 28f, subPaint)
+        }
+        canvas.restore()
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Shared drawing & file-IO helpers
+    // ---------------------------------------------------------------------------------------
+
+    private fun captionPaint(style: NepaliStickerStyle, textSizePx: Float): TextPaint {
+        return TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = style.textArgb
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textSize = textSizePx
+            strokeWidth = textSizePx * 0.2f
+            strokeJoin = Paint.Join.ROUND
+            strokeCap = Paint.Cap.ROUND
+        }
+    }
+
+    private fun drawOutlinedText(
+        canvas: Canvas,
+        layout: StaticLayout,
+        paint: TextPaint,
+        fillColor: Int,
+        left: Float,
+        top: Float,
+    ) {
+        val strokeColor = if (isLight(fillColor)) OUTLINE_ARGB else Color.WHITE
+        canvas.save()
+        canvas.translate(left, top)
+        paint.style = Paint.Style.STROKE
+        paint.color = strokeColor
+        layout.draw(canvas)
+        paint.style = Paint.Style.FILL
+        paint.color = fillColor
+        layout.draw(canvas)
+        canvas.restore()
+    }
+
+    private fun drawStrokedGlyph(
+        canvas: Canvas,
+        glyph: String,
+        x: Float,
+        y: Float,
+        paint: TextPaint,
+        strokeColor: Int,
+    ) {
+        val fillColor = paint.color
+        paint.style = Paint.Style.STROKE
+        paint.color = strokeColor
+        canvas.drawText(glyph, x, y, paint)
+        paint.style = Paint.Style.FILL
+        paint.color = fillColor
+        canvas.drawText(glyph, x, y, paint)
+    }
+
+    private fun isLight(argb: Int): Boolean {
+        val r = (argb shr 16) and 0xFF
+        val g = (argb shr 8) and 0xFF
+        val b = argb and 0xFF
+        return (0.299 * r + 0.587 * g + 0.114 * b) > 150.0
+    }
+
+    private fun maxLineWidth(layout: StaticLayout): Float {
+        var widest = 0f
+        for (line in 0 until layout.lineCount) {
+            widest = max(widest, layout.getLineWidth(line))
+        }
+        return widest
+    }
+
+    private fun drawSparkle(canvas: Canvas, cx: Float, cy: Float, r: Float, fill: Paint, outline: Paint) {
+        val k = r * 0.22f
+        val path = Path().apply {
+            moveTo(cx, cy - r)
+            quadTo(cx + k, cy - k, cx + r, cy)
+            quadTo(cx + k, cy + k, cx, cy + r)
+            quadTo(cx - k, cy + k, cx - r, cy)
+            quadTo(cx - k, cy - k, cx, cy - r)
+            close()
+        }
+        canvas.drawPath(path, fill)
+        canvas.drawPath(path, outline)
+    }
+
+    /**
+     * Viber-style die-cut: dilates the content silhouette into a crisp white border, optionally
+     * adds a soft blurred drop shadow underneath (for PNGs), and draws the original content on top.
+     */
+    private fun applyDieCut(
+        content: Bitmap,
+        dieCutRadius: Float,
+        dieCutSteps: Int,
+        withShadow: Boolean,
+    ): Bitmap {
+        val size = content.width
+        val mask = content.extractAlpha()
+        val silhouette = Bitmap.createBitmap(size, content.height, Bitmap.Config.ARGB_8888)
+        val silhouetteCanvas = Canvas(silhouette)
+        val white = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { color = Color.WHITE }
+        silhouetteCanvas.drawBitmap(mask, 0f, 0f, white)
+        for (ring in 1..2) {
+            val r = dieCutRadius * ring / 2f
+            val steps = if (ring == 1) dieCutSteps / 2 else dieCutSteps
+            for (i in 0 until steps) {
+                val angle = 2.0 * PI * i / steps
+                silhouetteCanvas.drawBitmap(mask, (cos(angle) * r).toFloat(), (sin(angle) * r).toFloat(), white)
+            }
+        }
+        mask.recycle()
+
+        val out = Bitmap.createBitmap(size, content.height, Bitmap.Config.ARGB_8888)
+        val outCanvas = Canvas(out)
+        if (withShadow) {
+            val blur = Paint().apply { maskFilter = BlurMaskFilter(SHADOW_BLUR_PX, BlurMaskFilter.Blur.NORMAL) }
+            val offset = IntArray(2)
+            val shadow = silhouette.extractAlpha(blur, offset)
+            val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { color = SHADOW_ARGB }
+            outCanvas.drawBitmap(shadow, offset[0].toFloat(), offset[1] + SHADOW_OFFSET_Y_PX, shadowPaint)
+            shadow.recycle()
+        }
+        outCanvas.drawBitmap(silhouette, 0f, 0f, null)
+        silhouette.recycle()
+        outCanvas.drawBitmap(content, 0f, 0f, null)
+        return out
     }
 
     private fun buildStaticLayout(text: String, paint: TextPaint, width: Int): StaticLayout {
         return StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
             .setAlignment(Layout.Alignment.ALIGN_CENTER)
-            .setLineSpacing(4f, 1.08f)
+            .setLineSpacing(0f, 1.0f)
             .setIncludePad(true)
             .build()
     }
 
-    private fun drawDiamond(canvas: Canvas, cx: Float, cy: Float, radius: Float, paint: Paint) {
-        val path = Path().apply {
-            moveTo(cx, cy - radius)
-            lineTo(cx + radius, cy)
-            lineTo(cx, cy + radius)
-            lineTo(cx - radius, cy)
-            close()
+    private fun buildArtStaticLayout(text: String, paint: TextPaint, width: Int): StaticLayout {
+        return StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
+            .setAlignment(Layout.Alignment.ALIGN_CENTER)
+            .setLineSpacing(0f, 1.06f)
+            .setIncludePad(true)
+            .build()
+    }
+
+    private fun ensureCacheDir(context: Context): File? {
+        val dir = File(context.cacheDir, NepaliStickerPacks.STICKER_CACHE_SUBDIR)
+        if (!dir.exists() && !dir.mkdirs()) return null
+        return dir
+    }
+
+    private fun writePngAtomically(dir: File, outFile: File, bitmap: Bitmap): Boolean {
+        val tempFile = File(dir, "${outFile.name}.tmp")
+        return try {
+            FileOutputStream(tempFile).use { stream ->
+                if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)) return false
+                stream.flush()
+            }
+            if (outFile.exists()) outFile.delete()
+            if (!tempFile.renameTo(outFile)) {
+                tempFile.copyTo(outFile, overwrite = true)
+                tempFile.delete()
+            }
+            true
+        } finally {
+            if (tempFile.exists()) tempFile.delete()
         }
-        canvas.drawPath(path, paint)
+    }
+
+    private fun writeGifAtomically(
+        dir: File,
+        outFile: File,
+        frames: List<AnimatedGifEncoder.GifFrame>,
+    ): Boolean {
+        val tempFile = File(dir, "${outFile.name}.tmp")
+        return try {
+            FileOutputStream(tempFile).use { stream ->
+                if (!AnimatedGifEncoder.encode(frames, stream, loopCount = 0)) return false
+                stream.flush()
+            }
+            if (outFile.exists()) outFile.delete()
+            if (!tempFile.renameTo(outFile)) {
+                tempFile.copyTo(outFile, overwrite = true)
+                tempFile.delete()
+            }
+            true
+        } finally {
+            if (tempFile.exists()) tempFile.delete()
+        }
+    }
+
+    private fun toFileProviderUri(context: Context, outFile: File): Uri {
+        val authority = "${context.packageName}.provider.file"
+        return FileProvider.getUriForFile(context, authority, outFile)
     }
 
     private fun pruneCache(dir: File) {
-        val pngs = dir.listFiles { file -> file.isFile && file.name.endsWith(".png") }
-            ?.sortedBy { it.lastModified() }
-            ?: return
-        val toRemove = NepaliStickerPacks.selectFilesToPrune(pngs.map { it.name })
+        dir.listFiles { file -> file.isFile && NepaliStickerPacks.isStaleCacheFile(file.name) }
+            ?.forEach { stale -> runCatching { stale.delete() } }
+        val cached = dir.listFiles { file ->
+            file.isFile && (file.name.endsWith(".png") || file.name.endsWith(".gif"))
+        }?.sortedBy { it.lastModified() } ?: return
+        val toRemove = NepaliStickerPacks.selectFilesToPrune(cached.map { it.name })
         for (name in toRemove) {
             runCatching { File(dir, name).delete() }
         }
