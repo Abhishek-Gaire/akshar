@@ -95,7 +95,7 @@ https://play.google.com/store/apps/details?id=org.projectakshar.keyboard *(न�
 
 ### तरिका २: कम्प्युटरबाट `adb` प्रयोग गरेर
 ```bash
-adb install -r akshar-v0.7.0-alpha.1-offline-release.apk
+adb install -r akshar-v0.7.1-alpha.1-offline-release.apk
 ```
 
 ---
@@ -113,7 +113,7 @@ shasum -a 256 -c --ignore-missing SHA256SUMS.txt
 
 ### Windows (PowerShell) मा
 ```powershell
-Get-FileHash .\akshar-v0.7.0-alpha.1-offline-release.apk -Algorithm SHA256
+Get-FileHash .\akshar-v0.7.1-alpha.1-offline-release.apk -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 दुवै SHA-256 मान अक्षरशः मिल्नुपर्छ।

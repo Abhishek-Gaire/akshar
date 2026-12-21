@@ -1,7 +1,7 @@
 # Official F-Droid (fdroiddata) Build Metadata Recipe for Akshar Keyboard
 #
-# STATUS: READY FOR OFFICIAL F-DROID SUBMISSION ONCE TAG v0.7.1-alpha.1 IS PUBLISHED
-# ON GITHUB AND ALL CI + COMPLIANCE CHECKS PASS.
+# STATUS: READY FOR OFFICIAL F-DROID SUBMISSION (TAG v0.7.1-alpha.1 PUBLISHED
+# ON GITHUB WITH CI + COMPLIANCE CHECKS PASSING).
 #
 # Target file in fdroiddata MR: metadata/org.projectakshar.keyboard.yml
 #

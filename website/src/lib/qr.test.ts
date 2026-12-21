@@ -66,8 +66,8 @@ describe('ISO/IEC 18004 QR Code Generator for F-Droid Repo URL', () => {
 		expect(verifyRsSyndromesZero(sample, ecc)).toBe(true);
 	});
 
-	it('encodes Akshar F-Droid repo URL into a valid scannable QR matrix and SVG path', () => {
-		const payload = getFdroidQrPayload(FDROID_DISTRIBUTION);
+	it('encodes bare Akshar F-Droid repo URL into a valid scannable Version 4 QR matrix and SVG path', () => {
+		const payload = getFdroidQrPayload({ ...FDROID_DISTRIBUTION, repoFingerprint: null });
 		expect(payload).toBe('fdroidrepos://rajsitaula.github.io/akshar/fdroid/repo');
 
 		const qr = encodeQrCode(payload);
@@ -133,13 +133,17 @@ describe('ISO/IEC 18004 QR Code Generator for F-Droid Repo URL', () => {
 		expect(svg.pathData.length).toBeGreaterThan(200);
 	});
 
-	it('encodes fingerprinted F-Droid repo URI (Version 8, 130+ bytes) cleanly', () => {
-		const fp = 'A1'.repeat(32);
-		const uri = getFdroidQrPayload({ ...FDROID_DISTRIBUTION, repoFingerprint: fp });
-		expect(uri).toBe(`fdroidrepos://rajsitaula.github.io/akshar/fdroid/repo?fingerprint=${fp}`);
+	it('encodes live fingerprinted Akshar F-Droid repo URI (Version 8, 130+ bytes) cleanly', () => {
+		const uri = getFdroidQrPayload(FDROID_DISTRIBUTION);
+		expect(uri).toBe(
+			'fdroidrepos://rajsitaula.github.io/akshar/fdroid/repo?fingerprint=51836A658638598F7F3574868C4541375DECD34B2FD8C7BFD5912E948AE31A3E'
+		);
 		const qr = encodeQrCode(uri);
 		expect(qr.version).toBe(8);
 		expect(qr.size).toBe(49);
 		expect(qr.modules[qr.version * 4 + 9][8]).toBe(true);
+		const svg = renderQrSvgPath(qr, 4);
+		expect(svg.viewBox).toBe('0 0 57 57');
+		expect(svg.pathData.length).toBeGreaterThan(400);
 	});
 });

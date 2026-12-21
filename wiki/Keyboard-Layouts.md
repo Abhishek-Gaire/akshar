@@ -20,12 +20,12 @@ Akshar treats Nepali typography as a first-class engineering discipline. Unlike 
 
 | ID | Subtype | Locale(s) | Character Layout | Numeric Row | Composer | Popup Mapping | NLP Provider |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `1` | `TRADITIONAL_BAKAMAN` | `ne-NP` | ` - ` | `default` | ` - ` | ` - ` | `NepaliDevanagariProvider` |
-| `2` | `ROMANIZED_NEPALI` | `ne-NP + en-US` | ` - ` | `default` | ` - ` | ` - ` | `NepaliRomanizedProvider` |
-| `3` | `DIRECT_NEPALI_ALPHABET` | `ne-NP` | ` - ` | `default` | ` - ` | ` - ` | `NepaliDevanagariProvider` |
-| `4` | `ENGLISH_QWERTY` | `en-US` | ` - ` | `default` | ` - ` | ` - ` | `LatinLanguageProvider` |
-| `5` | `UNICODE_PHONETIC` | `ne-NP` | ` - ` | `default` | ` - ` | ` - ` | `NepaliDevanagariProvider` |
-| `6` | `PREETI_HALF_SHIFT` | `ne-NP` | ` - ` | `default` | ` - ` | ` - ` | `NepaliDevanagariProvider` |
+| `1` | `TRADITIONAL_BAKAMAN` | `ne-NP` | `nepali_bakaman` | `devanagari` | `devanagari-unicode` | `ne-bakaman` | `NepaliDevanagariProvider` |
+| `2` | `ROMANIZED_NEPALI` | `ne-NP + en-US` | `nepali_romanized` | `devanagari` | `appender` | `ne-romanized` | `NepaliRomanizedProvider` |
+| `3` | `DIRECT_NEPALI_ALPHABET` | `ne-NP` | `nepali_alphabet` | `devanagari` | `devanagari-unicode` | `ne-alphabet` | `NepaliDevanagariProvider` |
+| `4` | `ENGLISH_QWERTY` | `en-US` | `qwerty` | `default` | `appender` | `en` | `LatinLanguageProvider` |
+| `5` | `UNICODE_PHONETIC` | `ne-NP` | `nepali_unicode_phonetic` | `devanagari` | `devanagari-unicode` | `ne-unicode-phonetic` | `NepaliDevanagariProvider` |
+| `6` | `PREETI_HALF_SHIFT` | `ne-NP` | `nepali_bakaman_preeti` | `devanagari` | `devanagari-unicode` | `ne-bakaman` | `NepaliDevanagariProvider` |
 
 *Source: [`app/src/main/kotlin/dev/patrickgold/florisboard/ime/core/AksharDefaultSubtypes.kt`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/kotlin/dev/patrickgold/florisboard/ime/core/AksharDefaultSubtypes.kt)*
 
