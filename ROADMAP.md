@@ -77,7 +77,7 @@ This living roadmap tracks the complete **Akshar (अक्षर) Nepali Langua
 
 ### Phase 4 - Modern Expressive Features (Core Shipped in `v0.3.0` - `v0.7.1+`)
 - [x] 100% offline Nepali Emoji Search via Unicode CLDR v48 `annotations/ne.xml` (`akshar_emoji_ne.tsv`, 267 emojis, Devanagari + Romanized + English search) (`v0.3.0-alpha.1`) + larger 7-8/row emoji grid and top-level Emoji/Stickers tabs.
-- [x] Original openly licensed Nepali stickers (24 Apache-2.0 illustrated Nepali character VectorDrawables + 116 artistic Devanagari text stickers using 3 unmodified SIL OFL 1.1 fonts + custom text-to-sticker creator + pure-Kotlin transparent animated GIF89a / static PNG auto-delivery).
+- [x] Original openly licensed Nepali stickers (24 Apache-2.0 illustrated Nepali character VectorDrawables + 12 dual-keyframe animated Momo Couple VectorDrawable stickers + 116 artistic Devanagari text stickers using 3 unmodified SIL OFL 1.1 fonts + custom text-to-sticker creator + pure-Kotlin transparent animated GIF89a / static PNG auto-delivery).
 - [x] 1-tap Smartbar Selection Actions bar (`Sticker`, `Style`, `Translate`, `Convert`) with sensitive-field/Incognito privacy gating.
 - [x] Stylish English Unicode text converter (8 styles, TalkBack accessibility warnings, strict Devanagari pass-through guard) (`v0.3.0-alpha.1`).
 - [x] Strict-Offline-safe pluggable Translation panel with 146-phrase offline Nepali-English lookup & password/Incognito privacy gate (`v0.3.0-alpha.1`); optional on-device neural translation & ad-free GIF provider planned next.

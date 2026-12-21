@@ -3,5 +3,5 @@
 
 [GitHub Repository](https://github.com/Rajsitaula/akshar) · [Releases](https://github.com/Rajsitaula/akshar/releases) · [Projects](https://github.com/Rajsitaula/akshar/projects) · [Milestones](https://github.com/Rajsitaula/akshar/milestones) · [Issues](https://github.com/Rajsitaula/akshar/issues) · [Discussions](https://github.com/Rajsitaula/akshar/discussions) · [Apache-2.0 License](https://github.com/Rajsitaula/akshar/blob/main/LICENSE) · [Privacy Policy](https://github.com/Rajsitaula/akshar/blob/main/PRIVACY.md) · [FlorisBoard Attribution](https://github.com/Rajsitaula/akshar/blob/main/NOTICE)
 
-<sub>Synced from source commit [`f96353b6`](https://github.com/Rajsitaula/akshar/commit/f96353b60f7f43f0c7b13a374d7b7ad93b474525) (2026-12-21) · Independently derived from [FlorisBoard](https://github.com/florisboard/florisboard) under Apache License 2.0.</sub>
-<!-- akshar-wiki-hash: 51745b167f5f7f8619c9eb1bb394cdcdf637918198339672a5fe91b184a17a81 -->
+<sub>Synced from source commit [`4d54a2a8`](https://github.com/Rajsitaula/akshar/commit/4d54a2a8cf70aa95e033086a3b93a1fe2ce0d116) (2026-12-21) · Independently derived from [FlorisBoard](https://github.com/florisboard/florisboard) under Apache License 2.0.</sub>
+<!-- akshar-wiki-hash: f6295063cba92b5ecc53ba50a45118f2c7120f62002d899f4ace0a37cfb771bd -->

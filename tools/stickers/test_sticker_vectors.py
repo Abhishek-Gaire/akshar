@@ -19,12 +19,15 @@ PACKS_KT = (REPO_ROOT / "app" / "src" / "main" / "kotlin" / "dev" / "patrickgold
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import generate_sticker_vectors as gen  # noqa: E402
+import momo_couple as mc  # noqa: E402
 import sticker_engine as eng  # noqa: E402
 
 ANDROID_NS = "http://schemas.android.com/apk/res/android"
 A = "{" + ANDROID_NS + "}"
-MAX_TOTAL_BYTES = 100 * 1024
-MAX_FILE_BYTES = 8 * 1024
+MAX_CLASSIC_TOTAL_BYTES = 100 * 1024
+MAX_COUPLE_TOTAL_BYTES = 220 * 1024
+MAX_CLASSIC_FILE_BYTES = 8 * 1024
+MAX_COUPLE_FILE_BYTES = 10 * 1024
 COLOR_RE = re.compile(r"^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")
 ALLOWED_VECTOR_ATTRS = {A + "width", A + "height", A + "viewportWidth", A + "viewportHeight"}
 ALLOWED_PATH_ATTRS = {
@@ -40,33 +43,71 @@ def sticker_files():
 def kotlin_catalog():
     """(id, text, drawable suffix) tuples parsed from NepaliStickerPacks.curatedStickers."""
     src = PACKS_KT.read_text(encoding="utf-8")
-    block = src[src.index("val curatedStickers"):src.index("fun stickersForCategory")]
+    block = src[src.index("val curatedStickers"):src.index("val momoCoupleStickers")]
     items = re.findall(
         r'id = "([a-z0-9_]+)",.*?text = "([^"]+)",.*?drawableRes = R\.drawable\.akshar_sticker_([a-z0-9_]+),',
         block, flags=re.S)
     return items
 
 
+def kotlin_couple_catalog():
+    """(id, text, drawable suffix, alt drawable suffix) parsed from NepaliStickerPacks.momoCoupleStickers."""
+    src = PACKS_KT.read_text(encoding="utf-8")
+    block = src[src.index("val momoCoupleStickers"):src.index("val allIllustratedStickers")]
+    items = re.findall(
+        r'id = "([a-z0-9_]+)",.*?text = "([^"]+)",.*?drawableRes = R\.drawable\.akshar_sticker_([a-z0-9_]+),'
+        r'.*?altDrawableRes = R\.drawable\.akshar_sticker_([a-z0-9_]+),',
+        block, flags=re.S)
+    return [(i, t.replace("\\u200d", "\u200d"), d, ad) for i, t, d, ad in items]
+
+
 class VectorDrawableTest(unittest.TestCase):
 
     def test_every_curated_sticker_has_a_matching_compact_drawable(self):
         catalog = kotlin_catalog()
+        couple_catalog = kotlin_couple_catalog()
         self.assertTrue(20 <= len(catalog) <= 24, f"expected 20-24 curated stickers, got {len(catalog)}")
+        self.assertEqual(len(couple_catalog), 12, f"expected 12 Momo Couple stickers, got {len(couple_catalog)}")
         files = {p.stem for p in sticker_files()}
+        expected = set()
         for sticker_id, _text, drawable_suffix in catalog:
             self.assertEqual(sticker_id, drawable_suffix, f"{sticker_id} must use its own drawable")
-            self.assertIn(gen.drawable_name(sticker_id), files, f"missing drawable for {sticker_id}")
-        self.assertEqual(files, {gen.drawable_name(i) for i, _t, _d in catalog}, "orphan or missing drawables")
+            name = gen.drawable_name(sticker_id)
+            self.assertIn(name, files, f"missing drawable for {sticker_id}")
+            expected.add(name)
+        for sticker_id, _text, drawable_suffix, alt_suffix in couple_catalog:
+            self.assertEqual(sticker_id, drawable_suffix, f"{sticker_id} must use its own drawable")
+            self.assertEqual(f"{sticker_id}_alt", alt_suffix, f"{sticker_id} must use its own alt drawable")
+            name = gen.drawable_name(sticker_id)
+            alt_name = gen.alt_drawable_name(sticker_id)
+            self.assertIn(name, files, f"missing drawable for {sticker_id}")
+            self.assertIn(alt_name, files, f"missing alt drawable for {sticker_id}")
+            expected.add(name)
+            expected.add(alt_name)
+        self.assertEqual(files, expected, "orphan or missing drawables")
 
     def test_kotlin_catalog_matches_generator(self):
         catalog = [(i, t) for i, t, _d in kotlin_catalog()]
         self.assertEqual(catalog, [(s.id, s.text) for s in gen.STICKERS])
+        couple_catalog = [(i, t) for i, t, _d, _ad in kotlin_couple_catalog()]
+        self.assertEqual(couple_catalog, [(s.id, s.text) for s in mc.COUPLE_STICKERS])
 
     def test_total_and_per_file_size_budget(self):
-        sizes = {p.name: p.stat().st_size for p in sticker_files()}
-        self.assertLess(sum(sizes.values()), MAX_TOTAL_BYTES, f"total {sum(sizes.values())} bytes")
-        for name, size in sizes.items():
-            self.assertLess(size, MAX_FILE_BYTES, f"{name} is {size} bytes")
+        classic_sizes = {}
+        couple_sizes = {}
+        for p in sticker_files():
+            if p.stem.startswith(gen.DRAWABLE_PREFIX + "couple_"):
+                couple_sizes[p.name] = p.stat().st_size
+            else:
+                classic_sizes[p.name] = p.stat().st_size
+        self.assertLess(sum(classic_sizes.values()), MAX_CLASSIC_TOTAL_BYTES,
+                        f"classic total {sum(classic_sizes.values())} bytes")
+        self.assertLess(sum(couple_sizes.values()), MAX_COUPLE_TOTAL_BYTES,
+                        f"couple total {sum(couple_sizes.values())} bytes")
+        for name, size in classic_sizes.items():
+            self.assertLess(size, MAX_CLASSIC_FILE_BYTES, f"{name} is {size} bytes")
+        for name, size in couple_sizes.items():
+            self.assertLess(size, MAX_COUPLE_FILE_BYTES, f"{name} is {size} bytes")
 
     def test_valid_android_vector_drawable_xml(self):
         for path in sticker_files():
@@ -109,7 +150,7 @@ class VectorDrawableTest(unittest.TestCase):
     def test_generator_is_deterministic_and_committed_output_is_current(self):
         with tempfile.TemporaryDirectory() as tmp:
             written = gen.generate(Path(tmp))
-            self.assertEqual(len(written), len(gen.STICKERS))
+            self.assertEqual(len(written), len(gen.STICKERS) + 2 * len(mc.COUPLE_STICKERS))
             for out in written:
                 committed = DRAWABLE_DIR / out.name
                 self.assertTrue(committed.exists(), out.name)

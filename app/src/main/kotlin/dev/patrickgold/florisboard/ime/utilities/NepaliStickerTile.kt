@@ -73,6 +73,10 @@ fun NepaliStickerTile(
     showAnimatedBadge: Boolean = false,
 ) {
     val style = sticker.defaultStyle
+    val isCouple = sticker.packId == NepaliStickerPacks.MOMO_COUPLE_PACK_ID
+    val coupleFontFamily = remember(isCouple) {
+        if (isCouple) FontFamily(Font(ArtisticFontStyle.BRUSH.fontRes)) else null
+    }
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(18.dp),
@@ -102,26 +106,43 @@ fun NepaliStickerTile(
                             .aspectRatio(1f),
                     )
                 }
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            brush = Brush.verticalGradient(listOf(Color(style.bgTopArgb), Color(style.bgBottomArgb))),
-                            shape = RoundedCornerShape(10.dp),
-                        )
-                        .padding(horizontal = 4.dp, vertical = 3.dp),
-                ) {
+                if (isCouple) {
                     Text(
                         text = sticker.text,
-                        color = Color(style.textArgb),
-                        fontSize = if (artwork != null) 12.sp else 15.sp,
-                        lineHeight = 15.sp,
+                        color = Color(style.bgBottomArgb),
+                        fontFamily = coupleFontFamily,
+                        fontSize = if (sticker.text.length <= 10) 14.sp else 12.sp,
+                        lineHeight = 16.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 2.dp, vertical = 1.dp),
                     )
+                } else {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                brush = Brush.verticalGradient(listOf(Color(style.bgTopArgb), Color(style.bgBottomArgb))),
+                                shape = RoundedCornerShape(10.dp),
+                            )
+                            .padding(horizontal = 4.dp, vertical = 3.dp),
+                    ) {
+                        Text(
+                            text = sticker.text,
+                            color = Color(style.textArgb),
+                            fontSize = if (artwork != null) 12.sp else 15.sp,
+                            lineHeight = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
             if (showAnimatedBadge) {

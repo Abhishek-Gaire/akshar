@@ -165,7 +165,8 @@ enum class ArtisticTextPalette(
 }
 
 /**
- * Motion choreography shared by animated character stickers and animated artistic text stickers.
+ * Motion choreography shared by animated character stickers, animated Momo Couple stickers,
+ * and animated artistic text stickers.
  */
 enum class StickerAnimationPreset(val id: String) {
     BOUNCE_CHEER("bounce_cheer"),
@@ -180,6 +181,22 @@ enum class StickerAnimationPreset(val id: String) {
     NEON_PULSE("neon_pulse"),
     WAVE_FLOAT("wave_float"),
     SLAM_SHAKE("slam_shake"),
+    // Momo Couple 2.4-second seamless romantic & playful loops
+    COUPLE_HUG_HEARTS("couple_hug_hearts"),
+    COUPLE_KISS_BLUSH("couple_kiss_blush"),
+    COUPLE_POUT_PUFF("couple_pout_puff"),
+    COUPLE_ROSE_OFFER("couple_rose_offer"),
+    COUPLE_YEARNING("couple_yearning"),
+    COUPLE_HOLD_HANDS("couple_hold_hands"),
+    COUPLE_TEASE_BLUSH("couple_tease_blush"),
+    COUPLE_HEART_EYES("couple_heart_eyes"),
+    COUPLE_SHARE_ACHAR("couple_share_achar"),
+    COUPLE_SLEEP_COZY("couple_sleep_cozy"),
+    COUPLE_SQUISH_HUG("couple_squish_hug"),
+    COUPLE_HIGH_FIVE("couple_high_five");
+
+    val isMomoCouplePreset: Boolean
+        get() = id.startsWith("couple_")
 }
 
 /**
