@@ -23,22 +23,31 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,20 +56,21 @@ import androidx.compose.ui.unit.sp
 
 /** Light "sticker paper" backing so dark-outlined artwork reads on both light and dark keyboard themes. */
 private val StickerPaper = Color(0xFFFFFBF4)
+private val NeonStickerCardBg = Color(0xFF1A1429)
 
 /**
- * Reusable sticker grid tile: the sticker's original VectorDrawable character illustration
- * over a bold Devanagari caption pill on a subtle die-cut style card.
+ * Reusable character sticker grid tile: shows the original VectorDrawable Nepali character
+ * illustration over a bold Devanagari caption pill on a subtle die-cut style card.
  *
- * Sticker-panel agnostic on purpose so it can be dropped into any sticker grid (utilities
- * panel today, the emoji/media sticker tab later). Text-only items without [NepaliStickerItem.drawableRes]
- * fall back to a caption-only tile.
+ * When [showAnimatedBadge] is `true`, renders a subtle `✦` sparkle pill indicating that the
+ * sticker will send as a looping animated GIF in the current app.
  */
 @Composable
 fun NepaliStickerTile(
     sticker: NepaliStickerItem,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showAnimatedBadge: Boolean = false,
 ) {
     val style = sticker.defaultStyle
     Surface(
@@ -76,42 +86,154 @@ fun NepaliStickerTile(
                 role = Role.Button
             },
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-            modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 7.dp),
-        ) {
-            val artwork = sticker.drawableRes
-            if (artwork != null) {
-                Image(
-                    painter = painterResource(artwork),
-                    contentDescription = null,
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 7.dp),
+            ) {
+                val artwork = sticker.drawableRes
+                if (artwork != null) {
+                    Image(
+                        painter = painterResource(artwork),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f),
+                    )
+                }
+                Box(
+                    contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .aspectRatio(1f),
-                )
-            }
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        brush = Brush.verticalGradient(listOf(Color(style.bgTopArgb), Color(style.bgBottomArgb))),
-                        shape = RoundedCornerShape(10.dp),
+                        .background(
+                            brush = Brush.verticalGradient(listOf(Color(style.bgTopArgb), Color(style.bgBottomArgb))),
+                            shape = RoundedCornerShape(10.dp),
+                        )
+                        .padding(horizontal = 4.dp, vertical = 3.dp),
+                ) {
+                    Text(
+                        text = sticker.text,
+                        color = Color(style.textArgb),
+                        fontSize = if (artwork != null) 12.sp else 15.sp,
+                        lineHeight = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                    .padding(horizontal = 4.dp, vertical = 3.dp),
-            ) {
-                Text(
-                    text = sticker.text,
-                    color = Color(style.textArgb),
-                    fontSize = if (artwork != null) 12.sp else 15.sp,
-                    lineHeight = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                }
+            }
+            if (showAnimatedBadge) {
+                AnimatedSparkleBadge(
+                    accentColor = Color(style.bgTopArgb),
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(4.dp),
                 )
             }
         }
+    }
+}
+
+/**
+ * Reusable artistic Devanagari text-only sticker tile rendered with its actual bundled SIL OFL 1.1
+ * artistic display font (Yatra One, Kalam Bold, or Rozha One) and sculptural drop shadow.
+ */
+@Composable
+fun NepaliArtTextStickerTile(
+    sticker: NepaliArtTextSticker,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    showAnimatedBadge: Boolean = false,
+) {
+    val palette = sticker.palette
+    val fontFamily = remember(sticker.fontStyle) {
+        FontFamily(Font(sticker.fontStyle.fontRes))
+    }
+    val isNeon = sticker.design == ArtisticTextDesign.NEON_VIBE
+    val containerColor = if (isNeon) NeonStickerCardBg else StickerPaper
+    val textColor = if (isNeon) Color(palette.fillTopArgb) else Color(palette.fillBottomArgb)
+    val borderColor = if (isNeon) {
+        Color(palette.fillBottomArgb).copy(alpha = 0.7f)
+    } else {
+        Color(palette.fillBottomArgb).copy(alpha = 0.42f)
+    }
+    val fontSize = when {
+        sticker.text.length <= 5 -> 20.sp
+        sticker.text.length <= 10 -> 17.sp
+        else -> 15.sp
+    }
+
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = containerColor,
+        border = BorderStroke(1.5.dp, borderColor),
+        shadowElevation = 1.dp,
+        modifier = modifier
+            .defaultMinSize(minWidth = 88.dp, minHeight = 52.dp)
+            .semantics(mergeDescendants = true) {
+                contentDescription = sticker.text
+                role = Role.Button
+            },
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+        ) {
+            Text(
+                text = sticker.text,
+                style = TextStyle(
+                    fontFamily = fontFamily,
+                    fontSize = fontSize,
+                    lineHeight = (fontSize.value + 4f).sp,
+                    color = textColor,
+                    textAlign = TextAlign.Center,
+                    shadow = Shadow(
+                        color = if (isNeon) {
+                            Color(palette.fillBottomArgb).copy(alpha = 0.7f)
+                        } else {
+                            Color(palette.extrusionArgb).copy(alpha = 0.35f)
+                        },
+                        offset = Offset(1.5f, 2f),
+                        blurRadius = if (isNeon) 6f else 2f,
+                    ),
+                ),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.graphicsLayer {
+                    rotationZ = sticker.tiltDeg * 0.4f
+                },
+            )
+            if (showAnimatedBadge) {
+                Text(
+                    text = "✦",
+                    color = Color(palette.accentArgb),
+                    fontSize = 9.sp,
+                    modifier = Modifier.align(Alignment.TopEnd),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnimatedSparkleBadge(
+    accentColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = CircleShape,
+        color = accentColor.copy(alpha = 0.9f),
+        modifier = modifier,
+    ) {
+        Text(
+            text = "✦",
+            color = Color.White,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+        )
     }
 }

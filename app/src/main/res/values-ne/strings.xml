@@ -1182,6 +1182,12 @@
     <string name="akshar__stickers__send_custom">स्टिकर पठाउनुहोस्</string>
     <string name="akshar__stickers__tap_to_send">पठाउन ट्याप गर्नुहोस्</string>
     <string name="akshar__stickers__characters_title">दाइ, दिदी, म:म:, चिया र हाब्रे</string>
+    <string name="akshar__stickers__mode_characters">पात्रहरू</string>
+    <string name="akshar__stickers__mode_art_text">कलात्मक शब्द</string>
+    <string name="akshar__stickers__art_text_title">हस्तलेखन, ब्रस र पोस्टर नेपाली</string>
+    <string name="akshar__stickers__delivery_animated">✦ एनिमेटेड</string>
+    <string name="akshar__stickers__delivery_static">स्थिर</string>
+    <string name="akshar__stickers__delivery_static_auto">स्थिर (एप)</string>
     <string name="akshar__stickers__unsupported_app">यो टेक्स्ट फिल्डले छवि स्टिकर समर्थन गर्दैन।</string>
     <string name="akshar__stickers__send_failed">अहिले स्टिकर तयार गर्न सकिएन।</string>
     <string name="akshar__media__tab_emoji">इमोजी</string>

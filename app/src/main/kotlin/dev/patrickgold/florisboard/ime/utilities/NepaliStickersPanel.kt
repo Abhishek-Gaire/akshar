@@ -17,15 +17,19 @@
 package dev.patrickgold.florisboard.ime.utilities
 
 import android.content.Context
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
@@ -37,13 +41,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -84,14 +85,22 @@ enum class StickerSendOutcome {
         }
 }
 
+private enum class StickerPanelMode {
+    CHARACTERS,
+    ART_TEXT,
+}
+
 /**
  * Shared, 100% offline sticker send pipeline used by the Emoji / Media panel Stickers tab and the
  * Smartbar Selection Actions bar.
  *
  * 1. Refuses immediately in password / PIN / sensitive / Incognito editors.
- * 2. Checks that the host editor accepts PNG images **before** rendering anything.
- * 3. Renders the sticker PNG off the main thread ([Dispatchers.IO]) via [NepaliStickerRenderer].
- * 4. Commits it on the main thread through `commitContent`.
+ * 2. Negotiates the host editor's supported MIME types before rendering:
+ *    - Sends looping transparent **Animated GIF (`image/gif`)** when [preferAnimated] is `true`
+ *      and the host app supports animated GIFs (`image/gif`, `image/*`, `*/*`).
+ *    - Automatically sends crisp transparent **Static PNG (`image/png`)** in static-only apps,
+ *      and also falls back cleanly to Static PNG if an app rejects a GIF at commit time.
+ * 3. Renders strictly off the main thread (`Dispatchers.Default` / `Dispatchers.IO`).
  */
 object NepaliStickerSender {
     suspend fun send(
@@ -102,10 +111,33 @@ object NepaliStickerSender {
         subtitle: String,
         style: NepaliStickerStyle,
         isPrivacyBlocked: Boolean,
+        preferAnimated: Boolean = true,
     ): StickerSendOutcome {
         if (isPrivacyBlocked) return StickerSendOutcome.PRIVACY_BLOCKED
-        if (!editorInstance.acceptsImageStickers()) return StickerSendOutcome.UNSUPPORTED_APP
-        val uri = withContext(Dispatchers.IO) {
+        val preferredFormat = editorInstance.supportedStickerDeliveryFormat(preferAnimated = preferAnimated)
+            ?: return StickerSendOutcome.UNSUPPORTED_APP
+
+        if (preferredFormat == StickerDeliveryFormat.ANIMATED_GIF) {
+            val gifUri = withContext(Dispatchers.Default) {
+                runCatching {
+                    NepaliStickerRenderer.renderAnimatedToContentUri(
+                        context = context,
+                        stickerId = stickerId,
+                        rawText = text,
+                        subtitle = subtitle,
+                        style = style,
+                    )
+                }.getOrNull()
+            }
+            if (gifUri != null && commitOnMain(editorInstance, gifUri, StickerDeliveryFormat.ANIMATED_GIF.mimeType, text)) {
+                return StickerSendOutcome.SENT
+            }
+            if (editorInstance.supportedStickerDeliveryFormat(preferAnimated = false) != StickerDeliveryFormat.STATIC_PNG) {
+                return if (gifUri == null) StickerSendOutcome.RENDER_FAILED else StickerSendOutcome.UNSUPPORTED_APP
+            }
+        }
+
+        val pngUri = withContext(Dispatchers.IO) {
             runCatching {
                 NepaliStickerRenderer.renderToContentUri(
                     context = context,
@@ -116,16 +148,54 @@ object NepaliStickerSender {
                 )
             }.getOrNull()
         } ?: return StickerSendOutcome.RENDER_FAILED
-        val sent = withContext(Dispatchers.Main.immediate) {
-            runCatching {
-                editorInstance.commitStickerContent(
-                    uri = uri,
-                    mimeType = NepaliStickerPacks.STICKER_MIME_TYPE,
-                    description = text,
-                )
-            }.getOrDefault(false)
+        val sentPng = commitOnMain(editorInstance, pngUri, StickerDeliveryFormat.STATIC_PNG.mimeType, text)
+        return if (sentPng) StickerSendOutcome.SENT else StickerSendOutcome.UNSUPPORTED_APP
+    }
+
+    /**
+     * Sends one of the 117 artistic Devanagari text-only stickers, animated in supported apps
+     * and static transparent PNG in static-only apps.
+     */
+    suspend fun sendArtText(
+        context: Context,
+        editorInstance: EditorInstance,
+        sticker: NepaliArtTextSticker,
+        isPrivacyBlocked: Boolean,
+        preferAnimated: Boolean = true,
+    ): StickerSendOutcome {
+        if (isPrivacyBlocked) return StickerSendOutcome.PRIVACY_BLOCKED
+        val preferredFormat = editorInstance.supportedStickerDeliveryFormat(preferAnimated = preferAnimated)
+            ?: return StickerSendOutcome.UNSUPPORTED_APP
+
+        if (preferredFormat == StickerDeliveryFormat.ANIMATED_GIF) {
+            val gifUri = withContext(Dispatchers.Default) {
+                runCatching {
+                    NepaliStickerRenderer.renderArtTextToContentUri(
+                        context = context,
+                        sticker = sticker,
+                        animated = true,
+                    )
+                }.getOrNull()
+            }
+            if (gifUri != null && commitOnMain(editorInstance, gifUri, StickerDeliveryFormat.ANIMATED_GIF.mimeType, sticker.text)) {
+                return StickerSendOutcome.SENT
+            }
+            if (editorInstance.supportedStickerDeliveryFormat(preferAnimated = false) != StickerDeliveryFormat.STATIC_PNG) {
+                return if (gifUri == null) StickerSendOutcome.RENDER_FAILED else StickerSendOutcome.UNSUPPORTED_APP
+            }
         }
-        return if (sent) StickerSendOutcome.SENT else StickerSendOutcome.UNSUPPORTED_APP
+
+        val pngUri = withContext(Dispatchers.IO) {
+            runCatching {
+                NepaliStickerRenderer.renderArtTextToContentUri(
+                    context = context,
+                    sticker = sticker,
+                    animated = false,
+                )
+            }.getOrNull()
+        } ?: return StickerSendOutcome.RENDER_FAILED
+        val sentPng = commitOnMain(editorInstance, pngUri, StickerDeliveryFormat.STATIC_PNG.mimeType, sticker.text)
+        return if (sentPng) StickerSendOutcome.SENT else StickerSendOutcome.UNSUPPORTED_APP
     }
 
     /** Sends a sticker and shows a short toast for any outcome other than [StickerSendOutcome.SENT]. */
@@ -137,19 +207,70 @@ object NepaliStickerSender {
         subtitle: String,
         style: NepaliStickerStyle,
         isPrivacyBlocked: Boolean,
+        preferAnimated: Boolean = true,
     ): StickerSendOutcome {
-        val outcome = send(context, editorInstance, stickerId, text, subtitle, style, isPrivacyBlocked)
+        val outcome = send(
+            context = context,
+            editorInstance = editorInstance,
+            stickerId = stickerId,
+            text = text,
+            subtitle = subtitle,
+            style = style,
+            isPrivacyBlocked = isPrivacyBlocked,
+            preferAnimated = preferAnimated,
+        )
         val res = outcome.feedbackRes
         if (res != null) {
             runCatching { context.showShortToast(context.getString(res)) }
         }
         return outcome
     }
+
+    /** Sends an artistic text-only sticker with toast feedback on failure/unsupported app. */
+    suspend fun sendArtTextWithFeedback(
+        context: Context,
+        editorInstance: EditorInstance,
+        sticker: NepaliArtTextSticker,
+        isPrivacyBlocked: Boolean,
+        preferAnimated: Boolean = true,
+    ): StickerSendOutcome {
+        val outcome = sendArtText(
+            context = context,
+            editorInstance = editorInstance,
+            sticker = sticker,
+            isPrivacyBlocked = isPrivacyBlocked,
+            preferAnimated = preferAnimated,
+        )
+        val res = outcome.feedbackRes
+        if (res != null) {
+            runCatching { context.showShortToast(context.getString(res)) }
+        }
+        return outcome
+    }
+
+    private suspend fun commitOnMain(
+        editorInstance: EditorInstance,
+        uri: Uri,
+        mimeType: String,
+        description: String,
+    ): Boolean = withContext(Dispatchers.Main.immediate) {
+        runCatching {
+            editorInstance.commitStickerContent(
+                uri = uri,
+                mimeType = mimeType,
+                description = description,
+            )
+        }.getOrDefault(false)
+    }
 }
 
 /**
- * Stickers tab of the Emoji / Media panel: curated original Nepali sticker packs plus quick
- * offline text-to-sticker creation, one tap away from the Smartbar Emoji button.
+ * Stickers tab of the Emoji / Media panel:
+ * - **Characters:** 24 Viber-style illustrated Nepali character stickers (animated GIF in supported
+ *   apps, transparent static die-cut PNG in static-only apps).
+ * - **Artistic Text:** 117 sculpted Devanagari calligraphy / brush / poster text-only stickers
+ *   (animated GIF or static PNG).
+ * - **Custom Text-to-Sticker:** quick offline comic speech-bubble sticker from selected/composing/clipboard text.
  */
 @Composable
 fun NepaliStickersPanel(
@@ -172,6 +293,12 @@ fun NepaliStickersPanel(
     }
     val isPrivacyBlocked = isPasswordField || activeState.isIncognitoMode ||
         activeInfo.imeOptions.flagNoPersonalizedLearning
+
+    val hostSupportsAnimated = remember(activeInfo) {
+        editorInstance.supportedStickerDeliveryFormat(preferAnimated = true) == StickerDeliveryFormat.ANIMATED_GIF
+    }
+    var preferAnimated by remember { mutableStateOf(true) }
+    val effectiveAnimated = preferAnimated && hostSupportsAnimated
 
     // Safe custom sticker text: selected text, composing text, or a non-sensitive clipboard text.
     val safeSourceText = remember(
@@ -204,6 +331,10 @@ fun NepaliStickersPanel(
         NepaliStickersSection(
             sourceText = safeSourceText,
             isPrivacyBlocked = isPrivacyBlocked,
+            preferAnimated = preferAnimated,
+            effectiveAnimated = effectiveAnimated,
+            hostSupportsAnimated = hostSupportsAnimated,
+            onToggleAnimated = { preferAnimated = !preferAnimated },
             palette = palette,
             onSendSticker = { id, text, subtitle, style ->
                 scope.launch {
@@ -215,6 +346,18 @@ fun NepaliStickersPanel(
                         subtitle = subtitle,
                         style = style,
                         isPrivacyBlocked = isPrivacyBlocked,
+                        preferAnimated = preferAnimated,
+                    )
+                }
+            },
+            onSendArtTextSticker = { artSticker ->
+                scope.launch {
+                    NepaliStickerSender.sendArtTextWithFeedback(
+                        context = context,
+                        editorInstance = editorInstance,
+                        sticker = artSticker,
+                        isPrivacyBlocked = isPrivacyBlocked,
+                        preferAnimated = preferAnimated,
                     )
                 }
             },
@@ -228,12 +371,25 @@ fun NepaliStickersPanel(
 private fun NepaliStickersSection(
     sourceText: String,
     isPrivacyBlocked: Boolean,
+    preferAnimated: Boolean,
+    effectiveAnimated: Boolean,
+    hostSupportsAnimated: Boolean,
+    onToggleAnimated: () -> Unit,
     palette: UtilitiesPalette,
     onSendSticker: (id: String, text: String, subtitle: String, style: NepaliStickerStyle) -> Unit,
+    onSendArtTextSticker: (NepaliArtTextSticker) -> Unit,
 ) {
-    var selectedCategory by remember { mutableStateOf(NepaliStickerCategory.GREETINGS) }
+    var mode by remember { mutableStateOf(StickerPanelMode.CHARACTERS) }
+    var selectedCharCategory by remember { mutableStateOf(NepaliStickerCategory.FUNNY) }
+    var selectedArtCategory by remember { mutableStateOf(ArtisticTextCategory.HYPE) }
     var selectedStyle by remember { mutableStateOf(NepaliStickerStyle.CRIMSON_FESTIVE) }
-    val stickers = remember(selectedCategory) { NepaliStickerPacks.stickersForCategory(selectedCategory) }
+
+    val charStickers = remember(selectedCharCategory) {
+        NepaliStickerPacks.stickersForCategory(selectedCharCategory)
+    }
+    val artStickers = remember(selectedArtCategory) {
+        NepaliArtTextStickers.forCategory(selectedArtCategory)
+    }
     val normalizedCustom = remember(sourceText) { NepaliStickerPacks.normalizeStickerText(sourceText) }
     val previewText = if (!isPrivacyBlocked && normalizedCustom.isNotEmpty()) {
         normalizedCustom
@@ -241,23 +397,154 @@ private fun NepaliStickersSection(
         NepaliStickerPacks.DEFAULT_CUSTOM_SAMPLE
     }
 
-    // Offline provenance badge
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = palette.subtleAccentSurface,
-        border = BorderStroke(1.dp, palette.cardBorder),
+    // Top row: Characters | Artistic Text mode tabs + Animated/Static delivery pill
+    Row(
         modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = stringRes(R.string.akshar__stickers__badge),
-            color = palette.accent,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+        ModePill(
+            label = stringRes(R.string.akshar__stickers__mode_characters),
+            selected = mode == StickerPanelMode.CHARACTERS,
+            palette = palette,
+            onClick = { mode = StickerPanelMode.CHARACTERS },
         )
+        ModePill(
+            label = stringRes(R.string.akshar__stickers__mode_art_text),
+            selected = mode == StickerPanelMode.ART_TEXT,
+            palette = palette,
+            onClick = { mode = StickerPanelMode.ART_TEXT },
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        Surface(
+            onClick = onToggleAnimated,
+            shape = CircleShape,
+            color = if (effectiveAnimated) palette.accent else palette.surface,
+            contentColor = if (effectiveAnimated) palette.onAccent else palette.muted,
+            border = BorderStroke(
+                width = 1.dp,
+                color = if (effectiveAnimated) palette.accent else palette.cardBorder,
+            ),
+        ) {
+            Text(
+                text = when {
+                    !hostSupportsAnimated -> stringRes(R.string.akshar__stickers__delivery_static_auto)
+                    preferAnimated -> stringRes(R.string.akshar__stickers__delivery_animated)
+                    else -> stringRes(R.string.akshar__stickers__delivery_static)
+                },
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+            )
+        }
     }
 
-    // Custom offline text-to-sticker card
+    when (mode) {
+        StickerPanelMode.CHARACTERS -> {
+            // Character categories (Funny first!)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                for (cat in NepaliStickerCategory.entries) {
+                    val isSelected = selectedCharCategory == cat
+                    Surface(
+                        onClick = { selectedCharCategory = cat },
+                        shape = CircleShape,
+                        color = if (isSelected) palette.accent else palette.surface,
+                        contentColor = if (isSelected) palette.onAccent else palette.onSurface,
+                        border = if (isSelected) null else BorderStroke(1.dp, palette.cardBorder),
+                    ) {
+                        Text(
+                            text = "${cat.labelNe} / ${cat.labelEn}",
+                            fontSize = 11.sp,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        )
+                    }
+                }
+            }
+
+            Text(
+                text = "${stringRes(R.string.akshar__stickers__characters_title)} • " +
+                    stringRes(R.string.akshar__stickers__tap_to_send),
+                color = palette.muted,
+                fontSize = 11.sp,
+                modifier = Modifier.padding(horizontal = 2.dp),
+            )
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (item in charStickers) {
+                    NepaliStickerTile(
+                        sticker = item,
+                        showAnimatedBadge = effectiveAnimated,
+                        onClick = { onSendSticker(item.id, item.text, item.subtitle, item.defaultStyle) },
+                    )
+                }
+            }
+        }
+
+        StickerPanelMode.ART_TEXT -> {
+            // Artistic text-only categories
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                for (cat in ArtisticTextCategory.entries) {
+                    val isSelected = selectedArtCategory == cat
+                    Surface(
+                        onClick = { selectedArtCategory = cat },
+                        shape = CircleShape,
+                        color = if (isSelected) palette.accent else palette.surface,
+                        contentColor = if (isSelected) palette.onAccent else palette.onSurface,
+                        border = if (isSelected) null else BorderStroke(1.dp, palette.cardBorder),
+                    ) {
+                        Text(
+                            text = "${cat.labelNe} / ${cat.labelEn}",
+                            fontSize = 11.sp,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        )
+                    }
+                }
+            }
+
+            Text(
+                text = "${stringRes(R.string.akshar__stickers__art_text_title)} • " +
+                    stringRes(R.string.akshar__stickers__tap_to_send),
+                color = palette.muted,
+                fontSize = 11.sp,
+                modifier = Modifier.padding(horizontal = 2.dp),
+            )
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (artSticker in artStickers) {
+                    NepaliArtTextStickerTile(
+                        sticker = artSticker,
+                        showAnimatedBadge = effectiveAnimated,
+                        onClick = { onSendArtTextSticker(artSticker) },
+                    )
+                }
+            }
+        }
+    }
+
+    // Quick custom offline text-to-sticker creator below the sticker grid
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = palette.surface,
@@ -281,7 +568,6 @@ private fun NepaliStickersSection(
                     fontSize = 11.sp,
                 )
             } else {
-                // Live preview swatch matching selected sticker style
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = Color(selectedStyle.bgTopArgb),
@@ -291,11 +577,11 @@ private fun NepaliStickersSection(
                     Text(
                         text = previewText,
                         color = Color(selectedStyle.textArgb),
-                        fontSize = 18.sp,
+                        fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                     )
                 }
                 if (normalizedCustom.isEmpty()) {
@@ -342,78 +628,28 @@ private fun NepaliStickersSection(
             }
         }
     }
-
-    // Curated Nepali cultural sticker packs
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        for (cat in NepaliStickerCategory.entries) {
-            val isSelected = selectedCategory == cat
-            Surface(
-                onClick = { selectedCategory = cat },
-                shape = CircleShape,
-                color = if (isSelected) palette.accent else palette.surface,
-                contentColor = if (isSelected) palette.onAccent else palette.onSurface,
-                border = if (isSelected) null else BorderStroke(1.dp, palette.cardBorder),
-            ) {
-                Text(
-                    text = "${cat.labelNe} / ${cat.labelEn}",
-                    fontSize = 12.sp,
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                    maxLines = 1,
-                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
-                )
-            }
-        }
-    }
-
-    Text(
-        text = stringRes(R.string.akshar__stickers__tap_to_send),
-        color = palette.muted,
-        fontSize = 11.sp,
-        modifier = Modifier.padding(horizontal = 2.dp),
-    )
-
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        for (item in stickers) {
-            val itemStyle = item.defaultStyle
-            Surface(
-                onClick = { onSendSticker(item.id, item.text, item.subtitle, itemStyle) },
-                shape = RoundedCornerShape(16.dp),
-                color = Color(itemStyle.bgTopArgb),
-                border = BorderStroke(1.5.dp, Color(itemStyle.borderArgb)),
-                modifier = Modifier.semantics(mergeDescendants = true) {
-                    contentDescription = "${item.text} ${item.subtitle}"
-                    role = Role.Button
-                },
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(
-                        text = item.text,
-                        color = Color(itemStyle.textArgb),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 2,
-                    )
-                    Text(
-                        text = item.subtitle,
-                        color = Color(itemStyle.subtitleArgb),
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
-    }
 }
 
+@Composable
+private fun ModePill(
+    label: String,
+    selected: Boolean,
+    palette: UtilitiesPalette,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = if (selected) palette.accent else palette.subtleAccentSurface,
+        contentColor = if (selected) palette.onAccent else palette.onSurface,
+        border = if (selected) null else BorderStroke(1.dp, palette.cardBorder),
+    ) {
+        Text(
+            text = label,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+        )
+    }
+}

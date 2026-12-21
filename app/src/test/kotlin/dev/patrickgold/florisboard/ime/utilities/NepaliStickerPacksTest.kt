@@ -155,4 +155,63 @@ class NepaliStickerPacksTest {
         assertTrue(shortSize > mediumSize)
         assertTrue(mediumSize > longSize)
     }
+
+    @Test
+    fun resolveDeliveryFormatNegotiatesAnimatedGifOrStaticPngPerHostApp() {
+        // Apps advertising image/gif (or wildcards) receive animated GIF when preferred
+        assertEquals(
+            StickerDeliveryFormat.ANIMATED_GIF,
+            NepaliStickerPacks.resolveDeliveryFormat(arrayOf("image/png", "image/gif"), preferAnimated = true),
+        )
+        assertEquals(
+            StickerDeliveryFormat.ANIMATED_GIF,
+            NepaliStickerPacks.resolveDeliveryFormat(arrayOf("image/*"), preferAnimated = true),
+        )
+        assertEquals(
+            StickerDeliveryFormat.ANIMATED_GIF,
+            NepaliStickerPacks.resolveDeliveryFormat(arrayOf("*/*"), preferAnimated = true),
+        )
+
+        // Apps advertising only static image/png fall back automatically to static PNG
+        assertEquals(
+            StickerDeliveryFormat.STATIC_PNG,
+            NepaliStickerPacks.resolveDeliveryFormat(arrayOf("image/png"), preferAnimated = true),
+        )
+
+        // Explicit static preference selects PNG when supported, or GIF if editor is GIF-only
+        assertEquals(
+            StickerDeliveryFormat.STATIC_PNG,
+            NepaliStickerPacks.resolveDeliveryFormat(arrayOf("image/png", "image/gif"), preferAnimated = false),
+        )
+        assertEquals(
+            StickerDeliveryFormat.ANIMATED_GIF,
+            NepaliStickerPacks.resolveDeliveryFormat(arrayOf("image/gif"), preferAnimated = false),
+        )
+
+        // Plain-text editors accept neither
+        assertNull(NepaliStickerPacks.resolveDeliveryFormat(arrayOf("text/plain"), preferAnimated = true))
+        assertNull(NepaliStickerPacks.resolveDeliveryFormat(null, preferAnimated = true))
+        assertNull(NepaliStickerPacks.resolveDeliveryFormat(emptyArray(), preferAnimated = true))
+    }
+
+    @Test
+    fun animatedAndArtTextCacheFilenamesAreSafeDeterministicAndNotStale() {
+        val animName = NepaliStickerPacks.safeAnimatedFileName("fun_babal", NepaliStickerStyle.CHARCOAL_MODERN, "बबाल!")
+        assertTrue(animName.startsWith(NepaliStickerPacks.ANIMATED_CACHE_FILE_PREFIX))
+        assertTrue(animName.endsWith(".gif"))
+        assertFalse(NepaliStickerPacks.isStaleCacheFile(animName))
+
+        val customAnim = NepaliStickerPacks.safeAnimatedFileName(NepaliStickerPacks.CUSTOM_STICKER_ID, NepaliStickerStyle.CRIMSON_FESTIVE, "नमस्ते")
+        assertEquals(NepaliStickerPacks.CUSTOM_EPHEMERAL_ANIMATED_FILE_NAME, customAnim)
+        assertFalse(NepaliStickerPacks.isStaleCacheFile(customAnim))
+
+        val art = NepaliArtTextStickers.all.first()
+        val artGif = NepaliStickerPacks.safeArtTextFileName(art, animated = true)
+        val artPng = NepaliStickerPacks.safeArtTextFileName(art, animated = false)
+        assertTrue(artGif.startsWith(NepaliStickerPacks.ART_TEXT_CACHE_FILE_PREFIX) && artGif.endsWith(".gif"))
+        assertTrue(artPng.startsWith(NepaliStickerPacks.ART_TEXT_CACHE_FILE_PREFIX) && artPng.endsWith(".png"))
+        assertFalse(NepaliStickerPacks.isStaleCacheFile(artGif))
+        assertFalse(NepaliStickerPacks.isStaleCacheFile(artPng))
+        assertTrue(NepaliStickerPacks.isStaleCacheFile("sticker_old_legacy.gif"))
+    }
 }

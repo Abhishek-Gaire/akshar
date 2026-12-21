@@ -542,19 +542,33 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
     }
 
     /**
-     * Returns true when the active editor declares support for PNG image content
-     * (`commitContent`), so offline stickers can be sent to it.
+     * Negotiates the preferred sticker delivery format (`image/gif` animated or `image/png` static)
+     * supported by the active editor, or `null` when the editor accepts neither.
      */
-    fun acceptsImageStickers(): Boolean {
+    fun supportedStickerDeliveryFormat(
+        preferAnimated: Boolean = true,
+    ): dev.patrickgold.florisboard.ime.utilities.StickerDeliveryFormat? {
         val supportedMimeTypes = EditorInfoCompat.getContentMimeTypes(activeInfo.base)
-        return dev.patrickgold.florisboard.ime.utilities.NepaliStickerPacks.supportsImageMimeType(supportedMimeTypes)
+        return dev.patrickgold.florisboard.ime.utilities.NepaliStickerPacks.resolveDeliveryFormat(
+            supportedMimeTypes = supportedMimeTypes,
+            preferAnimated = preferAnimated,
+        )
     }
 
     /**
-     * Commits an offline generated sticker image via [InputConnectionCompat.commitContent].
+     * Returns true when the active editor declares support for sticker image content
+     * (`image/gif` or `image/png` via `commitContent`).
+     */
+    fun acceptsImageStickers(): Boolean {
+        return supportedStickerDeliveryFormat(preferAnimated = true) != null
+    }
+
+    /**
+     * Commits an offline generated sticker image (static PNG or animated GIF) via
+     * [InputConnectionCompat.commitContent].
      *
-     * Returns false gracefully when the active editor does not declare support for the
-     * image MIME type or no input connection is attached.
+     * Returns false gracefully when the active editor does not declare support for [mimeType]
+     * or no input connection is attached.
      */
     fun commitStickerContent(
         uri: Uri,
@@ -562,7 +576,7 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         description: String,
     ): Boolean {
         val supportedMimeTypes = EditorInfoCompat.getContentMimeTypes(activeInfo.base)
-        if (!dev.patrickgold.florisboard.ime.utilities.NepaliStickerPacks.supportsImageMimeType(supportedMimeTypes)) {
+        if (!dev.patrickgold.florisboard.ime.utilities.NepaliStickerPacks.supportsMimeType(supportedMimeTypes, mimeType)) {
             return false
         }
         val ic = currentInputConnection() ?: return false
