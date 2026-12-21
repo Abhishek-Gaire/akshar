@@ -669,21 +669,17 @@ object NepaliStickerRenderer {
             animate = animate,
         )
 
-        // 2. Sculpted 3D extrusion layers (gives true sticker depth with zero flat-box feel)
-        val extrudeDepth = when (sticker.design) {
-            ArtisticTextDesign.POP_3D, ArtisticTextDesign.COMIC_SLAM -> 10
-            ArtisticTextDesign.NEON_VIBE -> 5
-            else -> 7
-        }
-        val strokeW = max(12f, textPaint.textSize * 0.16f)
+        // 2. Tight, proportional 3D extrusion layers (keeps shadows hugging Devanagari glyphs)
+        val metrics = NepaliArtTextStickers.extrusionMetrics(sticker.design, textPaint.textSize)
+        val strokeW = metrics.strokeWidth
         textPaint.shader = null
         textPaint.maskFilter = null
         textPaint.strokeWidth = strokeW
         textPaint.style = Paint.Style.FILL_AND_STROKE
         textPaint.color = pal.extrusionArgb
-        for (step in extrudeDepth downTo 1) {
+        for (step in metrics.depth downTo 1) {
             canvas.save()
-            canvas.translate(textLeft + step * 1.15f, textTop + step * 1.55f)
+            canvas.translate(textLeft + step * metrics.stepX, textTop + step * metrics.stepY)
             layout.draw(canvas)
             canvas.restore()
         }
@@ -846,9 +842,9 @@ object NepaliStickerRenderer {
                 drawSparkle(canvas, cx - halfW * 0.76f, cy - halfH + 4f, 9f + p2 * 8f, fill, outline)
             }
             ArtisticTextDesign.ROYAL_SEAL -> {
-                // Ornamental twin lines + center diamond above and below
-                val topY = cy - halfH - 18f
-                val botY = cy + halfH + 18f
+                // Ornamental twin lines + center diamond with clean vertical clearance above and below
+                val topY = cy - halfH - 22f
+                val botY = cy + halfH + 24f
                 val lineFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = pal.accentArgb
                     strokeWidth = 7f
@@ -1125,7 +1121,7 @@ object NepaliStickerRenderer {
     private fun buildArtStaticLayout(text: String, paint: TextPaint, width: Int): StaticLayout {
         return StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
             .setAlignment(Layout.Alignment.ALIGN_CENTER)
-            .setLineSpacing(0f, 1.06f)
+            .setLineSpacing(0f, 1.14f)
             .setIncludePad(true)
             .build()
     }
