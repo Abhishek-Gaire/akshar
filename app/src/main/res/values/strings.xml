@@ -1199,6 +1199,7 @@
     <string name="akshar__stickers__privacy_blocked">Custom sticker preview is disabled in password, PIN, sensitive, and Incognito fields.</string>
     <string name="akshar__stickers__send_custom">Send Sticker</string>
     <string name="akshar__stickers__tap_to_send">Tap to send</string>
+    <string name="akshar__stickers__characters_title">Dai, Didi, Momo, Chiya &amp; Red Panda</string>
     <string name="akshar__stickers__unsupported_app">This text field does not support image stickers.</string>
     <string name="akshar__stickers__send_failed">Could not render sticker right now.</string>
     <string name="akshar__media__tab_emoji">Emoji</string>
