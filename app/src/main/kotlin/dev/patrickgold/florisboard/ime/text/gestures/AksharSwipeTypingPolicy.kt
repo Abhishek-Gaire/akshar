@@ -25,8 +25,6 @@ import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import org.akshar.linguistics.DevanagariScript
 import org.akshar.linguistics.EnglishWordEngine
 import org.akshar.linguistics.NepaliCoreLexicon
-import org.akshar.linguistics.NepaliPhonetics
-import org.akshar.linguistics.NikitInspiredEnhancements
 import org.akshar.linguistics.RomanizedNepaliTransliterator
 import org.akshar.linguistics.UserLexiconOverlay
 
@@ -247,7 +245,7 @@ object AksharSwipeTypingPolicy {
 
         // Include curated Architecture A conversational Nepali Romanized aliases
         // (e.g., testo, yesto, vayo, xaina, hunxa, garirako, garchu, sanchai, dhanyabad).
-        for (alias in NikitInspiredEnhancements.directRomanizedAliases()) {
+        for (alias in RomanizedNepaliTransliterator.curatedRomanizedAliases()) {
             putIfBetter(alias, 0.78)
         }
 
@@ -272,7 +270,7 @@ object AksharSwipeTypingPolicy {
                 if (word.isEmpty()) continue
                 val pwWeight = (pw.frequency.coerceIn(1, 1000) / 1000.0).coerceIn(0.65, 1.0)
                 if (DevanagariScript.isDevanagari(word[0])) {
-                    val roman = NepaliPhonetics.romanize(word)
+                    val roman = RomanizedNepaliTransliterator.romanizeDevanagari(word)
                     if (roman.isNotEmpty()) {
                         addInformalRomanVariants(roman, pwWeight)
                     }
@@ -518,7 +516,7 @@ object AksharSwipeTypingPolicy {
                 // beats an unattested OOV lattice guess from a slightly grazed path ("ramto").
                 val rankDecay = 1.0 - (rankInHyp * 0.08).coerceAtMost(0.32)
                 val lexEntry = lexicon.entry(cand.text)
-                val directAliases = NikitInspiredEnhancements.directCandidates(hyp.word.lowercase())
+                val directAliases = RomanizedNepaliTransliterator.directAliasCandidates(hyp.word.lowercase())
                 val isDirectAlias = directAliases != null && cand.text in directAliases
                 val isPersonal = overlay?.isPersonalWord(cand.text) == true
                 val attestationBonus = when {
