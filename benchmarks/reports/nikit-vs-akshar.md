@@ -176,13 +176,13 @@ Running-prose token gate rates (Nepalipi 2,634 tokens, with context): 16.82% (g 
 
 ### Architecture A Latency Optimization (Zero Accuracy Loss)
 
-Bounding `canonicalizeOrthography` to the top-8 non-exact candidates, short-circuiting dominant core entries, precomputing `NepaliPhonetics.precomputeFineKey` once per token, and skipping redundant enhanced morphology on exact explicit matches eliminated the previous `6.3 ms` seed-p95 regression:
+Bounding `canonicalizeOrthography` to the top-8 non-exact candidates, short-circuiting dominant core entries, precomputing `NepaliPhonetics.precomputeFineKey` once per token, and skipping redundant alternate-probe rescans and enhanced morphology on explicit/exact matches eliminated the previous `6.3 ms` seed-p95 regression:
 
-| Suite (`AksharBenchmarkCli`, 136,940 AKD words) | Baseline `suggest_p95` | Previous Arch A `suggest_p95` | **Optimized Arch A `suggest_p95`** | Top-1 Accuracy |
+| Suite (`AksharBenchmarkCli` / `AksharHybridRunner`, 136,940 AKD words) | Baseline p95 | Previous Arch A p95 | **Optimized Arch A p95** | Top-1 Accuracy |
 | :--- | ---: | ---: | ---: | ---: |
-| `0.1.0-seed` (120 words / 30 sents) | 1.505 ms | 6.30 ms | **1.336 ms** (`prefix_p95 = 1.093 ms`) | 99.17% (unchanged) |
-| `0.2.0-expanded` (270 words / 65 sents) | ~1.5 ms | 8.78 ms | **1.436 ms** (`prefix_p95 = 1.088 ms`) | 98.89% (unchanged) |
-| `Nepalipi` 4,092 public words (`AksharHybridRunner`) | 1.88 ms | 3.95 ms | **4.74 ms** (mean 1.94 ms, p50 1.40 ms) | **40.49% / 53.52% T5** (bit-identical) |
+| `0.1.0-seed` `romanized_words` (`check_regression.py` CI gate ≤ 5.0 ms) | 4.502 ms | 6.30–7.30 ms (FAIL) | **3.859 ms (PASS)** (`prefix_p95 = 1.06 ms`) | 99.17% (unchanged) |
+| `Nepalipi` 4,092 public words (`AksharHybridRunner`) | 1.88 ms | 3.95 ms | **3.690 ms** (mean 1.65 ms, p50 1.29 ms) | **40.49% / 53.52% T5** (bit-identical) |
+| `v3_heldout` 178 zero-overlap words (`AksharHybridRunner`) | 4.25 ms | 13.52 ms | **8.893 ms** (mean 2.75 ms, p50 1.65 ms) | **87.64% / 94.38% T5** |
 
 ### Independent Zero-Overlap Held-Out Benchmark (`benchmarks/datasets/v3_heldout`)
 
@@ -236,7 +236,7 @@ Payload for the KiB column is the compressed Nepali+English linguistic payload e
 
 - `RomanizedNepaliTransliterator()` and the 2-argument constructor (kept explicitly for JVM binary compatibility and Swift/Objective-C callers) default to `TransliterationEnhancementConfig.DISABLED`.
 - With `DISABLED`, predictions are **byte-identical** to `0.7.0-alpha.1`: 0 differences on `0.1.0-seed` (215 items) and `0.2.0-expanded` (490 items) against the saved v0.7.0 runs, and 0 differences on all 4,092 Nepalipi words. `check_regression.py` against `ci_baseline.json` passes with +0.00 pp on every gated metric.
-- After hot-path optimization (top-8 orthographic snapping, precomputed fine keys, dominant-match short-circuiting), Arch A warm JVM `suggest_p95` on the seed suite dropped from 6.3 ms to **1.34 ms** (well under the 5 ms CI ceiling). Arch A and Arch D remain opt-in (`DISABLED` / `enabled = false`) pending physical Android Studio device profiling.
+- After hot-path optimization (top-8 orthographic snapping, precomputed fine keys, skipping redundant alternate-probe/morphology work on explicit/exact matches), Arch A `romanized_words.latency.p95_ms` on the seed suite dropped to **3.859 ms** (**PASSING** the ≤ 5.0 ms CI regression gate; `Nepalipi` 4,092 p95 **3.69 ms**, mean 1.65 ms). Arch A and Arch D remain opt-in (`DISABLED` / `enabled = false`) pending physical Android Studio device profiling.
 
 ## 8. Reproduction
 

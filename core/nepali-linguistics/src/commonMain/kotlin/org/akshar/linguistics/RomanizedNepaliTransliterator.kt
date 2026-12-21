@@ -187,7 +187,7 @@ class RomanizedNepaliTransliterator(
                 }
             }
         }
-        val altProbe = if (enh.enabled && enh.enableChatNormalization) {
+        val altProbe = if (enh.enabled && enh.enableChatNormalization && !hasExplicitNepaliAlias) {
             NikitInspiredEnhancements.chatAltRoman(lower).takeIf { it != lower }
         } else {
             null
@@ -216,7 +216,7 @@ class RomanizedNepaliTransliterator(
         for ((inflected, q) in NepaliMorphologyEngine.decomposeRomanizedInflection(lower, lexicon, overlay)) {
             offer(inflected, 3.4 + 1.5 * q)
         }
-        if (enh.enabled && enh.enableEnhancedMorphology && !(hasExplicitNepaliAlias && hasExactNepaliReading)) {
+        if (enh.enabled && enh.enableEnhancedMorphology && !hasExplicitNepaliAlias && !hasExactNepaliReading) {
             val curatedStems: ((String) -> List<String>?)? = if (enh.enableDirectNepaliAliases) {
                 NikitInspiredEnhancements::directCandidates
             } else {
