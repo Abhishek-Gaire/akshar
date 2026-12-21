@@ -57,8 +57,9 @@ object NepaliStickerRenderer {
         if (!dir.exists() && !dir.mkdirs()) return null
 
         val fileName = NepaliStickerPacks.safeFileName(stickerId, style, text)
+        val isCustom = stickerId.equals(NepaliStickerPacks.CUSTOM_STICKER_ID, ignoreCase = true)
         val outFile = File(dir, fileName)
-        if (!outFile.exists() || outFile.length() == 0L) {
+        if (isCustom || !outFile.exists() || outFile.length() == 0L) {
             val bitmap = renderBitmap(text, subtitle, style)
             val tempFile = File(dir, "$fileName.tmp")
             try {

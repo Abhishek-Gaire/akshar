@@ -129,6 +129,8 @@ object NepaliStickerPacks {
     const val MAX_CUSTOM_TEXT_LENGTH = 64
     const val MAX_CACHED_STICKERS = 24
     const val DEFAULT_CUSTOM_SAMPLE = "नमस्ते!"
+    const val CUSTOM_STICKER_ID = "custom"
+    const val CUSTOM_EPHEMERAL_FILE_NAME = "sticker_custom_ephemeral.png"
 
     val curatedStickers: List<NepaliStickerItem> = listOf(
         // Greetings
@@ -327,8 +329,14 @@ object NepaliStickerPacks {
 
     /**
      * Deterministic safe cache filename containing only lowercase hex/alphanumeric and underscores.
+     *
+     * Custom user-text stickers always reuse a single ephemeral filename ([CUSTOM_EPHEMERAL_FILE_NAME])
+     * so custom user phrases are overwritten rather than accumulated across cache files on disk.
      */
     fun safeFileName(stickerId: String, style: NepaliStickerStyle, text: String): String {
+        if (stickerId.equals(CUSTOM_STICKER_ID, ignoreCase = true)) {
+            return CUSTOM_EPHEMERAL_FILE_NAME
+        }
         val digest = MessageDigest.getInstance("SHA-256")
             .digest("$stickerId|${style.id}|$text".toByteArray(Charsets.UTF_8))
         val hex = digest.joinToString("") { "%02x".format(it) }.take(16)

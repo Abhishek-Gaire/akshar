@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Offline Nepali Cultural Stickers & Devanagari Text-to-Sticker Generator (PR #58)
+- **Original Offline Nepali Sticker Packs (`NepaliStickerPacks`, `NepaliStickerRenderer`, `NepaliUtilitiesPanel`):** Added 18 original Apache-2.0 Nepali stickers across four categories (Greetings, Festivals, Everyday, Tea & Food) and a 100% offline 512px Devanagari text-to-sticker generator rendered locally with Android `Canvas` + HarfBuzz `StaticLayout`, delivered via `InputConnectionCompat.commitContent` and the existing `FileProvider` (`stickers/` cache path).
+- **Privacy & Strict Offline Guards:** Zero network calls, zero new permissions, and zero third-party image/font assets; custom sticker preview and sticker sending are blocked in password, PIN, sensitive, and Incognito fields, and custom user-text renders reuse a single overwritten ephemeral cache file (`sticker_custom_ephemeral.png`) so custom phrases are never accumulated on disk.
+
 ---
 
 ## [0.7.0-alpha.1] - 2026-12-20

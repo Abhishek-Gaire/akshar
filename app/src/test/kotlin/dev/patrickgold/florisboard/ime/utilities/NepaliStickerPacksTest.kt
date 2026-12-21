@@ -16,10 +16,10 @@
 
 package dev.patrickgold.florisboard.ime.utilities
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class NepaliStickerPacksTest {
 
@@ -31,10 +31,10 @@ class NepaliStickerPacksTest {
         for (sticker in stickers) {
             assertEquals("Apache-2.0", sticker.license)
             assertEquals(NepaliStickerPacks.PACK_ID, sticker.packId)
-            assertTrue("Sticker text should not be blank: ${sticker.id}", sticker.text.isNotBlank())
+            assertTrue(sticker.text.isNotBlank(), "Sticker text should not be blank: ${sticker.id}")
             assertTrue(
-                "Curated sticker should contain Devanagari: ${sticker.text}",
                 sticker.text.any { it in '\u0900'..'\u097F' },
+                "Curated sticker should contain Devanagari: ${sticker.text}",
             )
         }
     }
@@ -43,8 +43,8 @@ class NepaliStickerPacksTest {
     fun everyCategoryHasAtLeastOneSticker() {
         for (category in NepaliStickerCategory.entries) {
             assertTrue(
-                "Category $category must contain stickers",
                 NepaliStickerPacks.stickersForCategory(category).isNotEmpty(),
+                "Category $category must contain stickers",
             )
         }
     }
@@ -71,7 +71,7 @@ class NepaliStickerPacksTest {
     }
 
     @Test
-    fun safeFileNameIsDeterministicAndSanitized() {
+    fun safeFileNameIsDeterministicSanitizedAndEphemeralForCustomText() {
         val first = NepaliStickerPacks.safeFileName("../bad id!", NepaliStickerStyle.CRIMSON_FESTIVE, "नमस्ते")
         val second = NepaliStickerPacks.safeFileName("../bad id!", NepaliStickerStyle.CRIMSON_FESTIVE, "नमस्ते")
         val differentStyle = NepaliStickerPacks.safeFileName("../bad id!", NepaliStickerStyle.MARIGOLD_TIHAR, "नमस्ते")
@@ -81,6 +81,12 @@ class NepaliStickerPacksTest {
         assertTrue(first.matches(Regex("^sticker_[a-z0-9_]+\\.png$")))
         assertFalse(first.contains(".."))
         assertFalse(first.contains("/"))
+
+        // Custom user text stickers always reuse one ephemeral filename instead of retaining history on disk.
+        val customA = NepaliStickerPacks.safeFileName(NepaliStickerPacks.CUSTOM_STICKER_ID, NepaliStickerStyle.CRIMSON_FESTIVE, "नमस्ते")
+        val customB = NepaliStickerPacks.safeFileName(NepaliStickerPacks.CUSTOM_STICKER_ID, NepaliStickerStyle.HIMALAYAN_BLUE, "धन्यवाद")
+        assertEquals(NepaliStickerPacks.CUSTOM_EPHEMERAL_FILE_NAME, customA)
+        assertEquals(NepaliStickerPacks.CUSTOM_EPHEMERAL_FILE_NAME, customB)
     }
 
     @Test

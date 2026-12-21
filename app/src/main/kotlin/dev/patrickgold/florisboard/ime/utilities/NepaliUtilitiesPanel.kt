@@ -335,32 +335,37 @@ fun NepaliUtilitiesPanel(
                 NepaliUtilityTab.STICKERS -> {
                     val unsupportedToast = stringRes(R.string.akshar__stickers__unsupported_app)
                     val failedToast = stringRes(R.string.akshar__stickers__send_failed)
+                    val privacyBlockedToast = stringRes(R.string.akshar__stickers__privacy_blocked)
                     NepaliStickersSection(
                         sourceText = safeTranslateSourceText,
                         isPrivacyBlocked = isPrivacyBlocked,
                         palette = palette,
                         onSendSticker = { id, text, subtitle, style ->
-                            val uri = runCatching {
-                                NepaliStickerRenderer.renderToContentUri(
-                                    context = context,
-                                    stickerId = id,
-                                    rawText = text,
-                                    subtitle = subtitle,
-                                    style = style,
-                                )
-                            }.getOrNull()
-                            if (uri == null) {
-                                context.showShortToastSync(failedToast)
+                            if (isPrivacyBlocked) {
+                                context.showShortToastSync(privacyBlockedToast)
                             } else {
-                                val sent = runCatching {
-                                    editorInstance.commitStickerContent(
-                                        uri = uri,
-                                        mimeType = NepaliStickerPacks.STICKER_MIME_TYPE,
-                                        description = text,
+                                val uri = runCatching {
+                                    NepaliStickerRenderer.renderToContentUri(
+                                        context = context,
+                                        stickerId = id,
+                                        rawText = text,
+                                        subtitle = subtitle,
+                                        style = style,
                                     )
-                                }.getOrDefault(false)
-                                if (!sent) {
-                                    context.showShortToastSync(unsupportedToast)
+                                }.getOrNull()
+                                if (uri == null) {
+                                    context.showShortToastSync(failedToast)
+                                } else {
+                                    val sent = runCatching {
+                                        editorInstance.commitStickerContent(
+                                            uri = uri,
+                                            mimeType = NepaliStickerPacks.STICKER_MIME_TYPE,
+                                            description = text,
+                                        )
+                                    }.getOrDefault(false)
+                                    if (!sent) {
+                                        context.showShortToastSync(unsupportedToast)
+                                    }
                                 }
                             }
                         },
@@ -1670,7 +1675,7 @@ private fun NepaliStickersSection(
                 SnyggButton(
                     elementName = FlorisImeUi.ClipboardHistoryDisabledButton.elementName,
                     onClick = {
-                        onSendSticker("custom", previewText, "", selectedStyle)
+                        onSendSticker(NepaliStickerPacks.CUSTOM_STICKER_ID, previewText, "", selectedStyle)
                     },
                 ) {
                     SnyggText(text = stringRes(R.string.akshar__stickers__send_custom))
