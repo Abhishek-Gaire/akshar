@@ -20,7 +20,9 @@ package dev.patrickgold.florisboard.ime.editor
 import android.content.ClipDescription
 import android.content.ContentUris
 import android.content.Context
+import android.net.Uri
 import android.view.KeyEvent
+import androidx.core.view.inputmethod.EditorInfoCompat
 import androidx.core.view.inputmethod.InputConnectionCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import dev.patrickgold.florisboard.FlorisImeService
@@ -449,6 +451,32 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
                 keyboardManager.activeState.imeUiMode = ImeUiMode.TEXT
             }
         }
+    }
+
+    /**
+     * Commits an offline generated sticker image via [InputConnectionCompat.commitContent].
+     *
+     * Returns false gracefully when the active editor does not declare support for the
+     * image MIME type or no input connection is attached.
+     */
+    fun commitStickerContent(
+        uri: Uri,
+        mimeType: String,
+        description: String,
+    ): Boolean {
+        val supportedMimeTypes = EditorInfoCompat.getContentMimeTypes(activeInfo.base)
+        if (!dev.patrickgold.florisboard.ime.utilities.NepaliStickerPacks.supportsImageMimeType(supportedMimeTypes)) {
+            return false
+        }
+        val ic = currentInputConnection() ?: return false
+        val inputContentInfo = InputContentInfoCompat(
+            uri,
+            ClipDescription(description, arrayOf(mimeType)),
+            null,
+        )
+        ic.finishComposingText()
+        val flags = InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION
+        return InputConnectionCompat.commitContent(ic, activeInfo.base, inputContentInfo, flags, null)
     }
 
     /**
