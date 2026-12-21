@@ -3,4 +3,7 @@
     <cache-path
         name="backup"
         path="backup-and-restore/"/>
+    <cache-path
+        name="akshar_stickers"
+        path="stickers/"/>
 </paths>

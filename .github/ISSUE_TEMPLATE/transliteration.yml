@@ -1,7 +1,7 @@
 name: Romanized Nepali Transliteration Issue
 description: Report missing, incorrect, or poorly ranked Devanagari candidates when typing Romanized Nepali
 title: "[Transliteration]: "
-labels: ["transliteration", "nepali-language"]
+labels: ["transliteration", "nepali-language", "area:engine", "needs-triage"]
 body:
   - type: markdown
     attributes:

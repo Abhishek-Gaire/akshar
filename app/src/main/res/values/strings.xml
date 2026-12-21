@@ -1192,7 +1192,16 @@
     <string name="akshar__emoji_search__badge">100% Offline CLDR Nepali + English Search</string>
     <string name="akshar__emoji_search__use_typed">Use typed: {word}</string>
     <string name="akshar__utilities__tab_stylish">Style / शैली</string>
+    <string name="akshar__utilities__tab_stickers">Stickers / स्टिकर</string>
     <string name="akshar__utilities__tab_translate">Translate / अनुवाद</string>
+    <string name="akshar__stickers__badge">100% Offline • Apache-2.0 Original • HarfBuzz Devanagari</string>
+    <string name="akshar__stickers__custom_title">Text to Sticker</string>
+    <string name="akshar__stickers__custom_hint">Select or copy Devanagari/English text (never reads sensitive clips) to turn it into a 512px PNG sticker.</string>
+    <string name="akshar__stickers__privacy_blocked">Custom sticker preview is disabled in password, PIN, sensitive, and Incognito fields.</string>
+    <string name="akshar__stickers__send_custom">Send Sticker</string>
+    <string name="akshar__stickers__tap_to_send">Tap to send</string>
+    <string name="akshar__stickers__unsupported_app">This text field does not support image stickers.</string>
+    <string name="akshar__stickers__send_failed">Could not render sticker right now.</string>
     <string name="akshar__stylish__a11y_warning">Accessibility notice: Stylized mathematical Unicode letters may not read properly on screen readers (TalkBack/VoiceOver). Avoid for important or accessible text. - पहुँच सूचना: शैलीकृत युनिकोड अक्षरहरू स्क्रिन रिडर (TalkBack/VoiceOver) मा ठीकसँग नपढिन सक्छन्। महत्त्वपूर्ण पाठमा प्रयोग नगर्नुहोस्।</string>
     <string name="akshar__stylish__devanagari_guard">Devanagari script, punctuation, and emoji stay untouched; only English A-Z and 0-9 are stylized.</string>
     <string name="akshar__stylish__empty_hint">Select English text or copy it to preview live styles below (showing sample preview). Sensitive clipboard clips are never read.</string>

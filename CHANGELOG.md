@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-Signed Android Alpha pre-release (`org.projectakshar.keyboard`, `versionCode 8`) introducing the graphical 9-step Quick Guide tour, polished Welcome setup and grouped Settings Home screens, six original Nepali themes, About screen branding cleanup, and self-hosted F-Droid repository fixes.
+Signed Android Alpha pre-release (`org.projectakshar.keyboard`, `versionCode 8`) introducing the graphical 9-step Quick Guide tour, polished Welcome setup and grouped Settings Home screens, six original Nepali themes, offline Nepali cultural stickers, About screen branding cleanup, and self-hosted F-Droid repository fixes.
 
 ### Graphical Quick Guide Tour
 - **Theme-Aware 9-Step Interactive Tour (`AksharGuideScreen`, `AksharTour`, `GuideSpotlight`, `AksharKeyboardIllustration`, `ThemePreviewCard`):**
@@ -24,6 +24,10 @@ Signed Android Alpha pre-release (`org.projectakshar.keyboard`, `versionCode 8`)
 - **Built-in Nepali Theme Collection (`app/src/main/assets/ime/theme/org.projectakshar.themes/`, `tools/themes/generate_theme_art.py`, `ThemePreviewCard`):**
   - Added **Akshar Everest (Day)**, **Akshar Chandra-Surya (Night)**, **Akshar Jhanda (Night)** (two stacked pennants with blue border), **Akshar Rastriya (Day)**, **Akshar Dhaka Topi (Day)** (horizontal multicolour weave bands), and **Akshar Daura (Day)**.
   - Generated deterministic original PNG artwork (`tools/themes/test_theme_art.py` wired into `.github/workflows/android.yml`) with WCAG AA (>= 4.5:1) key-label contrast and complete stylesheet fallbacks.
+
+### Offline Nepali Cultural Stickers & Devanagari Text-to-Sticker Generator (PR #58)
+- **Original Offline Nepali Sticker Packs (`NepaliStickerPacks`, `NepaliStickerRenderer`, `NepaliUtilitiesPanel`):** Added 18 original Apache-2.0 Nepali stickers across four categories (Greetings, Festivals, Everyday, Tea & Food) and a 100% offline 512px Devanagari text-to-sticker generator rendered locally with Android `Canvas` + HarfBuzz `StaticLayout`, delivered via `InputConnectionCompat.commitContent` and the existing `FileProvider` (`stickers/` cache path).
+- **Privacy & Strict Offline Guards:** Zero network calls, zero new permissions, and zero third-party image/font assets; custom sticker preview and sticker sending are blocked in password, PIN, sensitive, and Incognito fields, and custom user-text renders reuse a single overwritten ephemeral cache file (`sticker_custom_ephemeral.png`) so custom phrases are never accumulated on disk.
 
 ### Branding Cleanup & Self-Hosted F-Droid Repository Fixes
 - **About Screen Branding Cleanup (`AboutScreen`, `AksharLicensingComplianceTest`):** Removed the FlorisBoard credit row from the About screen while preserving full upstream attribution in **Open-source licenses** (`florisboard-upstream`), `NOTICE`, `LICENSE`, and source file headers.
