@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### NikitHamal/transliteration Feasibility Study & Opt-In "Architecture A" PoC (no production behaviour change)
+- **Opt-in rule enhancements (`TransliterationEnhancementConfig`, `NikitInspiredEnhancements`, `DirectNepaliAliasesData`):** Model-free ideas adapted from [NikitHamal/transliteration](https://github.com/NikitHamal/transliteration) (MIT, commit `a555f6d3`): elongation normalization, direct Nepali alias table, strict-aspiration penalty, curated-stem inflection (`rajnitile` → `राजनीतिले`). Disabled by default: `RomanizedNepaliTransliterator()` and `RomanizedNepaliTransliterator(lexicon, englishEngine)` produce byte-identical output to `v0.7.0` on seed (120), v2 (270) and Nepalipi (4,092) words.
+- **Binary compatibility:** Added an explicit `RomanizedNepaliTransliterator(lexicon, englishEngine)` secondary constructor so existing JVM bytecode and Swift/ObjC callers keep their signature after the new `enhancementConfig` parameter.
+- **Opt-in sentence grammar post-processor (`NepaliGrammarPostProcessor`):** Lexicon-attested subject–verb agreement and danda handling; not wired into the keyboard.
+- **Benchmarks:** Added `benchmarks/tools/compare_nikit_akshar.py` (stdlib, 19 unit tests), `benchmarks/tools/jvm/AksharHybridRunner.java`, and [`benchmarks/reports/nikit-vs-akshar.md`](benchmarks/reports/nikit-vs-akshar.md). Host ARM64 measurements only; Android device metrics are `NOT_MEASURED`. Corrected an earlier sentence-driver danda bug (Akshar Nepalipi sentence WER 18.11%, not 20.39%).
+- **Docs:** [`docs/research/NIKIT_TRANSLITERATION_FEASIBILITY.md`](docs/research/NIKIT_TRANSLITERATION_FEASIBILITY.md) and [ADR-0005](docs/adr/0005-nikit-transliteration-integration.md) (Proposed). No neural weights are committed or shipped.
+- **Licensing:** Added the NikitHamal/transliteration MIT notice to `NOTICE`, `app/src/main/assets/license/notice.txt` and `THIRD_PARTY_NOTICES.md`.
+
 ---
 
 ## [0.7.0-alpha.1] - 2026-12-20

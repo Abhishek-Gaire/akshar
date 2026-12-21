@@ -54,7 +54,16 @@ Additional Attribution Notices
    UI icons used in the application are licensed under the Apache License,
    Version 2.0.
 
-7. Third-Party Dependencies, Native Crates & Dataset Provenance
+7. NikitHamal/transliteration (MIT)
+   Opt-in, default-disabled Romanized Nepali rules in :core:nepali-linguistics
+   (NikitInspiredEnhancements.kt, NepaliGrammarPostProcessor.kt and the curated
+   alias table in DirectNepaliAliasesData.kt) adapt code concepts and a filtered
+   subset of desktop data from https://github.com/NikitHamal/transliteration
+   (commit a555f6d3eb253aa35449f85121d07bf9aeda4722), Copyright (c) 2026 Nikit
+   Hamal, under the MIT License. The full MIT license text is reproduced in
+   THIRD_PARTY_NOTICES.md. No model weights (s2s.tlmw / ONNX) are bundled.
+
+8. Third-Party Dependencies, Native Crates & Dataset Provenance
    For the complete inventory of third-party software libraries, Rust Cargo
    crates, bundled datasets (including the project-owner-authorized
    headword-only Nepali vocabulary provenance disclosure), and CycloneDX SBOM

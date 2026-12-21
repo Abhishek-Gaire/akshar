@@ -298,6 +298,209 @@ object NepaliMorphologyEngine {
             .map { it.key to it.value }
     }
 
+    /**
+     * Architecture A opt-in extended morphological decomposition adding:
+     * - Additional chained nominal postpositions (`-harumadhye`, `-harumadhyeka`, `-harumathi`,
+     *   `-harudwara`, `-madhye`, `-dekhi`, `-bare`, `-barema`, `-pachhika`, `-pachhiko`)
+     * - Negative verb prefix `na-` (`nagarne` -> `नगर्ने`, `nabhaeko` -> `नभएको`,
+     *   `nakhanele` -> `नखानेले`, `nalagesamma` -> `नलागेसम्म`)
+     * - Missing honorific/negative/participle verb endings (`-dainau`, `-nubhaeko`/`-nubhayeko`,
+     *   `-nupareko`, `-nuparekoma`, `-ekoma`, `-ekole`, `-ekale`)
+     * - Common Nepali demonym suffix `-eli` (`pokhareli` -> `पोखरेली`)
+     */
+    internal fun decomposeEnhancedRomanizedInflection(
+        lowerLatin: String,
+        lexicon: NepaliCoreLexicon,
+        overlay: UserLexiconOverlay? = null,
+        curatedStems: ((String) -> List<String>?)? = null,
+    ): List<Pair<String, Double>> {
+        val lower = lowerLatin.trim().lowercase()
+        if (lower.length < 5) return emptyList()
+        val best = LinkedHashMap<String, Double>()
+        fun offer(word: String, score: Double) {
+            val normalized = DevanagariUnicodeComposer.normalizeDevanagari(word)
+            val old = best[normalized]
+            if (old == null || score > old) best[normalized] = score
+        }
+
+        // 1. Extended chained nominal postpositions
+        for ((romanSuf, devSuf) in ENHANCED_NOMINAL_SUFFIXES) {
+            if (!lower.endsWith(romanSuf)) continue
+            val stemLatin = lower.substring(0, lower.length - romanSuf.length)
+            if (stemLatin.length < 3) continue
+            for (m in lexicon.lookupRomanized(stemLatin)) {
+                if (m.quality < MIN_STEM_QUALITY) continue
+                val stemDeva = m.entry.word
+                if (stemDeva in NON_NOMINAL_STEMS || baseLetterCount(stemDeva) < 2) continue
+                val exact = m.explicitAlias || m.autoExact
+                val score = scoreCandidate(m.quality, m.entry.frequency, exact, romanSuf.length)
+                offer(stemDeva + devSuf, score)
+            }
+            if (overlay != null) {
+                for ((p, q) in overlay.personalWordsMatchingRoman(stemLatin)) {
+                    if (q < MIN_STEM_QUALITY || baseLetterCount(p.word) < 2) continue
+                    offer(p.word + devSuf, scoreCandidate(q, p.frequency, q >= 1.0, romanSuf.length))
+                }
+            }
+        }
+
+        // 2. Extended verb suffixes (-dainau, -nubhaeko, -nuparekoma, -ekoma, -ekole, ...)
+        for ((romanSuf, suf) in ENHANCED_ROMAN_VERB_SUFFIXES) {
+            if (!lower.endsWith(romanSuf)) continue
+            val stemLatin = lower.substring(0, lower.length - romanSuf.length)
+            if (stemLatin.length < suf.minStemLength) continue
+            for (probe in verbInfinitiveProbes(stemLatin, suf)) {
+                for (m in lexicon.lookupRomanized(probe)) {
+                    if (m.quality < MIN_STEM_QUALITY || !isVerbInfinitive(m.entry.word)) continue
+                    val fused = fuseVerbInflection(m.entry.word, suf) ?: continue
+                    val exact = m.explicitAlias || m.autoExact
+                    offer(fused, scoreCandidate(m.quality, m.entry.frequency, exact, romanSuf.length))
+                }
+            }
+        }
+
+        // 3. Negative verb prefix `na-` + verb inflection (optionally followed by a postposition)
+        // e.g. `nagarne` -> `नगर्ने`, `nabhaeko` -> `नभएको`, `nakhanele` -> `नखानेले`, `nalagesamma` -> `नलागेसम्म`
+        if (lower.startsWith("na") && lower.length >= 6) {
+            val rest = lower.substring(2)
+            // Direct lookup of positive verb form (e.g. `garne` -> `गर्ने`, `bhaeko` -> `भएको`)
+            for (m in lexicon.lookupRomanized(rest)) {
+                if (m.quality < 0.94) continue
+                val posWord = m.entry.word
+                if (looksLikeNepaliVerbForm(posWord)) {
+                    val exact = m.explicitAlias || m.autoExact
+                    val score = scoreCandidate(m.quality, m.entry.frequency, exact, 3)
+                    offer("न" + posWord, score)
+                }
+            }
+            // Morphological positive verb decomposition (e.g. `khane` -> `खाने`, `lage` -> `लागे`)
+            for ((posVerb, q) in decomposeRomanizedInflection(rest, lexicon, overlay)) {
+                if (looksLikeNepaliVerbForm(posVerb)) {
+                    offer("न" + posVerb, (q - 0.04).coerceAtLeast(0.05))
+                }
+            }
+            // Negative verb + nominal postposition (e.g. `na` + `khane` + `le` -> `नखानेले`, `na` + `lage` + `samma` -> `नलागेसम्म`)
+            for ((romanSuf, suf) in ROMAN_NOMINAL_SUFFIXES) {
+                if (!rest.endsWith(romanSuf)) continue
+                val innerVerb = rest.substring(0, rest.length - romanSuf.length)
+                if (innerVerb.length < 3) continue
+                for (m in lexicon.lookupRomanized(innerVerb)) {
+                    if (m.quality < 0.95) continue
+                    if (looksLikeNepaliVerbForm(m.entry.word)) {
+                        val exact = m.explicitAlias || m.autoExact
+                        offer("न" + m.entry.word + suf.devanagari, scoreCandidate(m.quality, m.entry.frequency, exact, romanSuf.length + 2))
+                    }
+                }
+                for ((posVerb, q) in decomposeRomanizedInflection(innerVerb, lexicon, overlay)) {
+                    if (looksLikeNepaliVerbForm(posVerb)) {
+                        offer("न" + posVerb + suf.devanagari, (q - 0.03).coerceAtLeast(0.05))
+                    }
+                }
+            }
+        }
+
+        // 4. Demonym / adjectival `-eli` on place stems ending in `a`/`ara` (e.g. `pokhareli` -> `पोखरेली`)
+        if (lower.endsWith("eli") && lower.length >= 6) {
+            val baseStem = lower.substring(0, lower.length - 3)
+            for (probe in listOf(baseStem + "a", baseStem)) {
+                for (m in lexicon.lookupRomanized(probe)) {
+                    if (m.quality < 0.94 || m.entry.word.length < 3) continue
+                    val w = m.entry.word
+                    val stripped = if (w.endsWith("ा")) w.dropLast(1) else w
+                    if (DevanagariScript.isConsonant(stripped.last())) {
+                        offer(stripped + "ेली", scoreCandidate(m.quality, m.entry.frequency, m.autoExact, 3))
+                    }
+                }
+            }
+        }
+
+        // 5. Curated direct-alias noun stems + nominal postposition (e.g. `rajniti` + `le` -> `राजनीतिले`)
+        //    so curated vocabulary missing from the core lexicon still inflects like lexicon nouns.
+        if (curatedStems != null) {
+            for ((romanSuf, suf) in ROMAN_NOMINAL_SUFFIXES) {
+                if (!lower.endsWith(romanSuf)) continue
+                val stemLatin = lower.substring(0, lower.length - romanSuf.length)
+                if (stemLatin.length < 3) continue
+                val stems = curatedStems(stemLatin) ?: continue
+                stems.forEachIndexed { idx, stemDeva ->
+                    if (stemDeva in NON_NOMINAL_STEMS || baseLetterCount(stemDeva) < 2) return@forEachIndexed
+                    if (stemDeva.endsWith(VIRAMA)) return@forEachIndexed
+                    val score = scoreCandidate(1.0, CURATED_STEM_FREQUENCY, idx == 0, romanSuf.length) - 0.05 * idx
+                    offer(stemDeva + suf.devanagari, score)
+                }
+            }
+        }
+
+        if (best.isEmpty()) return emptyList()
+        return best.entries
+            .sortedWith(compareByDescending<Map.Entry<String, Double>> { it.value }.thenBy { it.key })
+            .take(MAX_DECOMPOSITIONS)
+            .map { it.key to it.value }
+    }
+
+    /** Nominal frequency assumed for curated direct-alias stems (no corpus count available). */
+    private const val CURATED_STEM_FREQUENCY: Int = 200
+
+    private fun looksLikeNepaliVerbForm(word: String): Boolean {
+        if (word.length < 3) return false
+        return VERB_FORM_ENDINGS.any { word.endsWith(it) }
+    }
+
+    private val VERB_FORM_ENDINGS: List<String> = listOf(
+        "ने", "नु", "एको", "एकी", "एका", "ेर", "े", "ेको", "ेकी", "ेका", "ेपछि", "ेकाले",
+        "छ", "छु", "छौ", "छौं", "छौँ", "छन्", "छिन्", "यो", "दै", "दा", "दिए", "दियो",
+        "हुने", "भएको", "भएकी", "भएका", "लागे", "गरे", "खाने", "जाने", "आउने", "पाउने", "हुनु",
+    )
+
+    private val ENHANCED_NOMINAL_SUFFIXES: List<Pair<String, String>> = listOf(
+        "harumadhyeka" to "हरूमध्येका",
+        "harumadhyeko" to "हरूमध्येको",
+        "harumadhye" to "हरूमध्ये",
+        "harudwaara" to "हरूद्वारा",
+        "harudwara" to "हरूद्वारा",
+        "harumaathi" to "हरूमाथि",
+        "harumathi" to "हरूमाथि",
+        "harudekhi" to "हरूदेखि",
+        "harubhitra" to "हरूभित्र",
+        "harupachhi" to "हरूपछि",
+        "harupaxi" to "हरूपछि",
+        "madhyeka" to "मध्येका",
+        "madhyeko" to "मध्येको",
+        "madhye" to "मध्ये",
+        "pachhika" to "पछिका",
+        "pachhiko" to "पछिको",
+        "pachhiki" to "पछिकी",
+        "paxiko" to "पछिको",
+        "barema" to "बारेमा",
+        "baarema" to "बारेमा",
+        "baare" to "बारे",
+        "bare" to "बारे",
+        "dekhi" to "देखि",
+        "samma" to "सम्म",
+        "bhitrako" to "भित्रको",
+        "mathiko" to "माथिको",
+    ).sortedByDescending { it.first.length }
+
+    private val ENHANCED_VERB_SUFFIXES: List<VerbSuffix> = listOf(
+        VerbSuffix("नुपरेकोमा", VerbKind.NU_FAMILY, listOf("nuparekoma", "nuparekomaa")),
+        VerbSuffix("नुपरेको", VerbKind.NU_FAMILY, listOf("nupareko")),
+        VerbSuffix("नुपरेका", VerbKind.NU_FAMILY, listOf("nupareka")),
+        VerbSuffix("नुभएकोमा", VerbKind.NU_FAMILY, listOf("nubhayekoma", "nubhaekoma")),
+        VerbSuffix("नुभएको", VerbKind.NU_FAMILY, listOf("nubhayeko", "nubhaeko", "nuvayeko", "nuvaeko")),
+        VerbSuffix("नुभएकी", VerbKind.NU_FAMILY, listOf("nubhayeki", "nubhaeki")),
+        VerbSuffix("नुभएका", VerbKind.NU_FAMILY, listOf("nubhayeka", "nubhaeka")),
+        VerbSuffix("दैनौ", VerbKind.CONSONANT_ATTACH, listOf("dainau")),
+        VerbSuffix("दैनौं", VerbKind.CONSONANT_ATTACH, listOf("dainaun")),
+        VerbSuffix("एकोमा", VerbKind.E_VOWEL, listOf("yekoma", "ekoma", "yekomaa", "ekomaa")),
+        VerbSuffix("एकोले", VerbKind.E_VOWEL, listOf("yekole", "ekole")),
+        VerbSuffix("एकाले", VerbKind.E_VOWEL, listOf("yekale", "ekale")),
+        VerbSuffix("एकै", VerbKind.E_VOWEL, listOf("yekai", "ekai")),
+    )
+
+    private val ENHANCED_ROMAN_VERB_SUFFIXES: List<Pair<String, VerbSuffix>> = ENHANCED_VERB_SUFFIXES
+        .flatMap { suf -> suf.romanVariants.map { it to suf } }
+        .sortedByDescending { it.first.length }
+
     // ---------------------------------------------------------------------------------------------
     // Devanagari decomposition internals
 

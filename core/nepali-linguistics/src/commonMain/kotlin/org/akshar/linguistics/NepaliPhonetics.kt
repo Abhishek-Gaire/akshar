@@ -169,16 +169,21 @@ internal object NepaliPhonetics {
      * omitted candrabindu/anusvara `n`, intervocalic `y` glide, `ch`/`chh`, `s`/`sh`, `b`/`v`,
      * and colloquial `v` for `भ`).
      */
-    fun phoneticFidelity(lowerLatin: String, devanagariWord: String, romanizedWord: String = romanize(devanagariWord)): Double {
+    fun phoneticFidelity(
+        lowerLatin: String,
+        devanagariWord: String,
+        romanizedWord: String = romanize(devanagariWord),
+        strictAspiration: Boolean = false,
+    ): Double {
         val hasKsha = devanagariWord.contains("\u0915\u094D\u0937")
         val targetKey = fineKey(romanizedWord, vAsBh = false, xAsKsh = hasKsha)
         if (targetKey.isEmpty()) return 0.0
         val queryStandard = fineKey(lowerLatin, vAsBh = false, xAsKsh = hasKsha)
         if (queryStandard.isEmpty()) return 0.0
-        var best = fineSimilarity(queryStandard, targetKey)
+        var best = fineSimilarity(queryStandard, targetKey, strictAspiration)
         if (lowerLatin.any { it == 'v' || it == 'w' } && devanagariWord.contains('\u092D')) {
             val queryVBh = fineKey(lowerLatin, vAsBh = true, xAsKsh = hasKsha)
-            val vBhSim = (fineSimilarity(queryVBh, targetKey) - 0.03).coerceAtLeast(0.0)
+            val vBhSim = (fineSimilarity(queryVBh, targetKey, strictAspiration) - 0.03).coerceAtLeast(0.0)
             if (vBhSim > best) best = vBhSim
         }
         return best
@@ -232,17 +237,23 @@ internal object NepaliPhonetics {
         if (sb.isEmpty() || sb[sb.length - 1] != v) sb.append(v)
     }
 
-    private fun fineSimilarity(a: String, b: String): Double {
+    private fun fineSimilarity(a: String, b: String, strictAspiration: Boolean = false): Double {
         if (a == b) return 1.0
         val maxLen = maxOf(a.length, b.length)
         if (maxLen == 0) return 1.0
+        val subFn: (Char, Char) -> Double = if (strictAspiration) ::fineSubCostStrict else ::fineSubCost
+        val insDelFn: (Char, Char?) -> Double = if (strictAspiration) {
+            { c, _ -> fineInsDelCostStrict(c) }
+        } else {
+            { c, _ -> fineInsDelCost(c) }
+        }
         val d = WeightedEditDistance.distance(
             a = a,
             b = b,
             maxCost = maxLen.toDouble(),
-            substitution = ::fineSubCost,
-            insertion = { c, _ -> fineInsDelCost(c) },
-            deletion = { c, _ -> fineInsDelCost(c) },
+            substitution = subFn,
+            insertion = insDelFn,
+            deletion = insDelFn,
             transposition = 0.85,
         )
         if (d == WeightedEditDistance.EXCEEDED) return 0.0
@@ -254,6 +265,12 @@ internal object NepaliPhonetics {
         else -> 1.0
     }
 
+    private fun fineInsDelCostStrict(c: Char): Double = when (c) {
+        'n', 'y' -> 0.35
+        'a' -> 0.55
+        else -> 1.0
+    }
+
     private fun fineSubCost(x: Char, y: Char): Double = when {
         x == y -> 0.0
         (x == 'c' && y == 'C') || (x == 'C' && y == 'c') -> 0.25
@@ -261,6 +278,50 @@ internal object NepaliPhonetics {
         (x == 'b' && y == 'v') || (x == 'v' && y == 'b') -> 0.30
         else -> 1.0
     }
+
+    private fun fineSubCostStrict(x: Char, y: Char): Double = when {
+        x == y -> 0.0
+        (x == 'c' && y == 'C') || (x == 'C' && y == 'c') -> 0.25
+        (x == 's' && y == 'S') || (x == 'S' && y == 's') -> 0.30
+        (x == 'b' && y == 'v') || (x == 'v' && y == 'b') -> 0.30
+        // Stronger penalty for unrequested aspiration flips (`k/kh`, `g/gh`, `t/th`, `d/dh`, `p/ph`, `b/bh`)
+        // so `khitab` prefers `खिताब` over `किताब` and `garam` prefers `गरम` over `घरमा`.
+        isAspirationPair(x, y) -> 1.35
+        else -> 1.0
+    }
+
+    /**
+     * Number of aspirated consonants (`kh`, `gh`, `th`, `dh`, `ph`, `bh`, `jh`) present in the
+     * candidate's romanization [romanizedWord] but typed unaspirated in [lowerLatin] (e.g. `garam`
+     * vs `gharamaa` -> 1). Only counted when both fine keys align position-by-position after
+     * removing aspiration, so unrelated spellings never count as aspiration flips.
+     */
+    fun unrequestedAspirationCount(lowerLatin: String, romanizedWord: String): Int {
+        val q = fineKey(lowerLatin, vAsBh = false, xAsKsh = false)
+        val t = fineKey(romanizedWord, vAsBh = false, xAsKsh = false)
+        if (q.length != t.length || q.isEmpty()) return 0
+        var flips = 0
+        for (i in q.indices) {
+            val a = q[i]
+            val b = t[i]
+            if (a == b) continue
+            if (isAspirationPair(a, b) && b.isUpperCase()) {
+                flips++
+            } else if (!isAspirationPair(a, b)) {
+                return 0
+            }
+        }
+        return flips
+    }
+
+    private fun isAspirationPair(x: Char, y: Char): Boolean =
+        (x == 'k' && y == 'K') || (x == 'K' && y == 'k') ||
+            (x == 'g' && y == 'G') || (x == 'G' && y == 'g') ||
+            (x == 't' && y == 'T') || (x == 'T' && y == 't') ||
+            (x == 'd' && y == 'D') || (x == 'D' && y == 'd') ||
+            (x == 'p' && y == 'P') || (x == 'P' && y == 'p') ||
+            (x == 'b' && y == 'B') || (x == 'B' && y == 'b') ||
+            (x == 'j' && y == 'J') || (x == 'J' && y == 'j')
 
     fun levenshtein(a: String, b: String): Int {
         if (a.isEmpty()) return b.length

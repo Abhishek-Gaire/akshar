@@ -57,8 +57,8 @@ internal object PhoneticSyllableLattice {
     private val LOG_SCHWA_BETWEEN = ln(0.42)
     private val LOG_FINAL_HALANTA = ln(0.18)
 
-    fun generate(latinWord: String, maxResults: Int = 8): List<Generated> {
-        val units = tokenize(latinWord.lowercase())
+    fun generate(latinWord: String, maxResults: Int = 8, enhancedMode: Boolean = false): List<Generated> {
+        val units = tokenize(latinWord.lowercase(), enhancedMode)
         if (units.isEmpty()) return emptyList()
 
         var beam = listOf(State("", 0.0, pendingConsonant = false, skipNext = false))
@@ -163,11 +163,32 @@ internal object PhoneticSyllableLattice {
 
     private fun isVowelStart(s: String, i: Int): Boolean = i < s.length && s[i] in "aeiou"
 
-    private fun tokenize(input: String): List<LatticeUnit> {
+    private val SANSKRIT_JN_PREFIXES = listOf("", "a", "vi", "bi", "san", "sam", "pra", "su", "abhi", "anu", "upa", "pari")
+
+    private fun isSanskritJnContext(s: String, start: Int): Boolean {
+        val prefix = s.substring(0, start)
+        return SANSKRIT_JN_PREFIXES.any { prefix == it || prefix.endsWith(it) && it.length >= 2 }
+    }
+
+    private fun tokenize(input: String, enhancedMode: Boolean = false): List<LatticeUnit> {
         val s = input.filter { it in 'a'..'z' }
         val units = ArrayList<LatticeUnit>()
         var i = 0
         while (i < s.length) {
+            if (enhancedMode && i >= 2 && s.startsWith("haru", i)) {
+                val afterHaru = s.substring(i + 4)
+                val looksLikePlural = afterHaru.isEmpty() ||
+                    afterHaru == "ko" || afterHaru == "ka" || afterHaru == "ki" ||
+                    afterHaru == "le" || afterHaru == "lai" || afterHaru == "ma" ||
+                    afterHaru == "bata" || afterHaru == "sanga" || afterHaru == "sita" ||
+                    afterHaru == "samma" || afterHaru == "dekhi" || afterHaru == "prati" ||
+                    afterHaru == "mathi" || afterHaru == "dwara" || afterHaru.startsWith("madhye")
+                if (looksLikePlural) {
+                    units.add(Cons("haru", opts("\u0939\u0930\u0942" to 0.95, "\u0939\u0930\u0941" to 0.35), emptyList()))
+                    i += 4
+                    continue
+                }
+            }
             val nasalVowel = NASAL_VOWEL_PATTERNS.firstOrNull { pat ->
                 s.startsWith(pat, i) && !isVowelStart(s, i + pat.length)
             }
@@ -180,13 +201,15 @@ internal object PhoneticSyllableLattice {
             val vowel = VOWEL_PATTERNS.firstOrNull { s.startsWith(it, i) }
             if (vowel != null) {
                 val isFinal = i + vowel.length == s.length
-                units.add(vowelUnit(vowel, isFinal))
+                units.add(vowelUnit(vowel, isFinal, s, i, enhancedMode))
                 i += vowel.length
                 continue
             }
             var pattern = CONSONANT_PATTERNS.firstOrNull { s.startsWith(it, i) } ?: s.substring(i, i + 1)
-            // "gy"/"jn" only denote ज्ञ before a vowel; otherwise split.
+            // "gy"/"jn" only denote ज्ञ before a vowel; in enhancedMode also prevent cross-morpheme
+            // `rajniti` -> `रज्ञिति` by requiring a Sanskrit prefix for `jn`.
             if ((pattern == "gy" || pattern == "jn") && !isVowelStart(s, i + 2)) pattern = pattern.substring(0, 1)
+            if (enhancedMode && pattern == "jn" && !isSanskritJnContext(s, i)) pattern = "j"
             val end = i + pattern.length
             // Word-final "ng" is ङ (भन्ज्याङ, सुरुङ).
             if (pattern == "n" && end < s.length && s[end] == 'g' && end + 1 == s.length) {
@@ -195,7 +218,7 @@ internal object PhoneticSyllableLattice {
                 continue
             }
             val prevIsVowel = units.lastOrNull() is Vow
-            units.add(consonantUnit(pattern, s, i, end, prevIsVowel))
+            units.add(consonantUnit(pattern, s, i, end, prevIsVowel, enhancedMode))
             i = end
         }
         return units
@@ -226,7 +249,14 @@ internal object PhoneticSyllableLattice {
             prefix == "ri" || prefix == "bi" || prefix == "bhi"
     }
 
-    private fun consonantUnit(p: String, s: String, start: Int, end: Int, prevIsVowel: Boolean): Cons {
+    private fun consonantUnit(
+        p: String,
+        s: String,
+        start: Int,
+        end: Int,
+        prevIsVowel: Boolean,
+        enhancedMode: Boolean = false,
+    ): Cons {
         val nextIsConsonant = end < s.length && !isVowelStart(s, end)
         val atEnd = end >= s.length
         val nextTwo = if (end < s.length) s.substring(end, minOf(end + 3, s.length)) else ""
@@ -251,13 +281,26 @@ internal object PhoneticSyllableLattice {
             "gy", "jn" -> opts("\u091C\u094D\u091E" to 0.85, "\u0917\u094D\u092F" to 0.45)
             "k" -> opts("\u0915" to 1.0)
             "g" -> opts("\u0917" to 1.0)
-            "c" -> opts("\u091A" to 0.7, "\u091B" to 0.4, "\u0915" to 0.3)
+            "c" -> if (enhancedMode && (atEnd || nextTwo.startsWith("a") || nextTwo.startsWith("o") ||
+                    nextTwo.startsWith("u") || nextTwo.startsWith("l") || nextTwo.startsWith("r") ||
+                    nextTwo.startsWith("k") || nextTwo.startsWith("t"))
+            ) {
+                opts("\u0915" to 0.85, "\u091A" to 0.55, "\u091B" to 0.3)
+            } else if (enhancedMode && (nextTwo.startsWith("i") || nextTwo.startsWith("e") || nextTwo.startsWith("y"))) {
+                opts("\u0938" to 0.70, "\u091A" to 0.65, "\u0915" to 0.35)
+            } else {
+                opts("\u091A" to 0.7, "\u091B" to 0.4, "\u0915" to 0.3)
+            }
             "j" -> opts("\u091C" to 1.0)
             "t" -> opts("\u0924" to 0.8, "\u091F" to 0.6)
             "d" -> opts("\u0926" to 0.8, "\u0921" to 0.6)
             "n" -> when {
                 nextTwo.startsWith("k") || nextTwo.startsWith("g") -> opts("\u0919" to 0.75, "\u0928" to 0.45)
-                nextTwo.startsWith("c") || nextTwo.startsWith("j") -> opts("\u0928" to 0.7, "\u091E" to 0.5)
+                nextTwo.startsWith("c") || nextTwo.startsWith("j") -> if (enhancedMode) {
+                    opts("\u091E" to 0.72, "\u0928" to 0.68)
+                } else {
+                    opts("\u0928" to 0.7, "\u091E" to 0.5)
+                }
                 atEnd || nextIsConsonant -> opts("\u0928" to 1.0)
                 else -> opts("\u0928" to 1.0, "\u0923" to 0.15)
             }
@@ -320,16 +363,34 @@ internal object PhoneticSyllableLattice {
         else -> Vow(v, opts("" to 1.0), opts("" to 1.0))
     }
 
-    private fun vowelUnit(v: String, isFinal: Boolean): Vow = when (v) {
+    private fun vowelUnit(
+        v: String,
+        isFinal: Boolean,
+        fullWord: String = "",
+        startIndex: Int = 0,
+        enhancedMode: Boolean = false,
+    ): Vow = when (v) {
         "a" -> if (isFinal) {
-            Vow(v, opts("" to 0.65, "\u093E" to 0.6), opts("\u0905" to 0.8, "\u0906" to 0.5))
+            val favorFinalAa = enhancedMode && fullWord.length >= 5 && (
+                fullWord.endsWith("ma") || fullWord.endsWith("ka") || fullWord.endsWith("ta") ||
+                    fullWord.endsWith("dwara") || fullWord.endsWith("bata")
+                )
+            if (favorFinalAa) {
+                Vow(v, opts("\u093E" to 0.82, "" to 0.50), opts("\u0905" to 0.8, "\u0906" to 0.5))
+            } else {
+                Vow(v, opts("" to 0.65, "\u093E" to 0.6), opts("\u0905" to 0.8, "\u0906" to 0.5))
+            }
         } else {
             Vow(v, opts("" to 0.8, "\u093E" to 0.55), opts("\u0905" to 0.8, "\u0906" to 0.5))
         }
         "aa" -> Vow(v, opts("\u093E" to 1.0), opts("\u0906" to 1.0))
         "ai" -> Vow(v, opts("\u0948" to 0.75, "\u093E\u0908" to 0.55, "\u093E\u0907" to 0.35), opts("\u0910" to 0.75, "\u0906\u0908" to 0.5))
         "aai" -> Vow(v, opts("\u093E\u0908" to 0.8, "\u093E\u0907" to 0.5), opts("\u0906\u0908" to 0.8, "\u0906\u0907" to 0.5))
-        "au" -> Vow(v, opts("\u094C" to 0.75, "\u093E\u0909" to 0.55), opts("\u0914" to 0.75, "\u0906\u0909" to 0.5))
+        "au" -> if (enhancedMode && fullWord.startsWith("nu", startIndex + 2)) {
+            Vow(v, opts("\u093E\u0909" to 0.88, "\u094C" to 0.55), opts("\u0906\u0909" to 0.88, "\u0914" to 0.55))
+        } else {
+            Vow(v, opts("\u094C" to 0.75, "\u093E\u0909" to 0.55), opts("\u0914" to 0.75, "\u0906\u0909" to 0.5))
+        }
         "aau" -> Vow(
             v,
             opts("\u093E\u0909" to 0.85, "\u093E\u0909\u0901" to 0.7, "\u094C" to 0.3),

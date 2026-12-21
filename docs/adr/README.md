@@ -12,6 +12,7 @@ Each ADR explicitly separates **Verified Findings** (facts confirmed directly in
 | [ADR-0002](./0002-shared-cross-platform-linguistic-core.md) | Shared Cross-Platform Linguistic Core (`:core:nepali-linguistics` in Kotlin Multiplatform) | Accepted | 2026-12-19 | Cross-platform Nepali engine (Android + iOS), KMP vs Rust vs C++ |
 | [ADR-0003](./0003-branding-and-coexistence.md) | Akshar Branding, Working Package Identity, Coexistence, and Upstream Attribution | Accepted (Working Dev ID; Production Pending Owner Approval) | 2026-12-19 | Application ID, deep links, namespace retention, Apache-2.0 attribution |
 | [ADR-0004](./0004-distribution-variants-offline-vs-full.md) | Dual Distribution Variants (`offline` vs `full` Product Flavors) | Accepted | 2026-12-19 | Privacy-first FOSS/F-Droid variant vs opt-in online/ML feature variant |
+| [ADR-0005](./0005-nikit-transliteration-integration.md) | Integrating Ideas and Models from NikitHamal/transliteration (Phased Two-Track Strategy) | Proposed (Pending Owner Approval) | 2026-12-21 | Model-free rule transfer for all editions; feature-flagged neural fallback outside F-Droid pending provenance |
 
 ## Status Definitions
 
@@ -29,6 +30,7 @@ Each ADR explicitly separates **Verified Findings** (facts confirmed directly in
 - [iOS Feasibility & Planned Architecture](../IOS.md)
 - [Android Compatibility & Device Matrix](../COMPATIBILITY.md)
 - [UI/UX Design System](../UI_UX_DESIGN.md)
+- [NikitHamal/transliteration Feasibility Study](../research/NIKIT_TRANSLITERATION_FEASIBILITY.md)
 
 ## Creating a New ADR
 
