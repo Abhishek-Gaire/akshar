@@ -42,6 +42,7 @@ benchmarks/
     ├── evaluate.py                        # Deterministic JSON / Markdown evaluator (emits NOT_MEASURED honestly)
     ├── check_regression.py                # Compare the seed report with the pinned run
     ├── compare_nikit_akshar.py            # Word/sentence/hybrid comparison of prediction TSVs (Akshar vs Nikit)
+    ├── android_profile.sh                 # Host helper for APK/AAB size, sideloading test weights, dumpsys meminfo/battery/thermal
     ├── test_benchmark.py                  # Evaluator, integrity and metric tests
     ├── test_compare_nikit_akshar.py       # compare_nikit_akshar unit tests
     ├── test_regression.py                 # CI pass and failure cases
@@ -69,6 +70,14 @@ benchmarks/
 | [`datasets/v2_realworld/spelling_correction.jsonl`](datasets/v2_realworld/spelling_correction.jsonl) | 110 | `typo_correction` (60) + protected `must_not_autocorrect: true` / `is_valid_no_change: true` (50: inflections, proper nouns, colloquial, compounds) | `CC0-1.0` |
 | [`datasets/v2_realworld/contextual_prediction.jsonl`](datasets/v2_realworld/contextual_prediction.jsonl) | 45 | `bigram_everyday_collocations` (13), `bigram_greetings_and_chat` (12), `trigram_conversational` (10), `trigram_realworld_challenge` (10) | `CC0-1.0` |
 | **Total (`0.2.0-expanded`)** | **490** | Provisional curated real-world eval (`provisional_curated_realworld_eval`, strictly disjoint from `0.1.0-seed`) | `CC0-1.0` |
+
+## Independent Held-Out Dataset Inventory (`0.3.0-heldout` / `v3_heldout`)
+
+| File | Items | Breakdown | License |
+| :--- | ---: | :--- | :--- |
+| [`datasets/v3_heldout/romanized_words.jsonl`](datasets/v3_heldout/romanized_words.jsonl) | 178 | `colloquial_chat` (42), `inflected_morphology` (39), `geography_entities` (31), `formal_conjuncts` (40), `english_preservation` (22), `bypass_token` (4) | `CC0-1.0` |
+| [`datasets/v3_heldout/romanized_sentences.jsonl`](datasets/v3_heldout/romanized_sentences.jsonl) | 35 | Geography, workplace/tech code-switching, formal news, daily chat, festivals, concessive & agreement evaluation | `CC0-1.0` |
+| **Total (`0.3.0-heldout`)** | **213** | Independent zero-overlap held-out set (programmatically verified disjoint from `seed-v1`, `v2_realworld`, Section 9, and `DirectNepaliAliasesData`) | `CC0-1.0` |
 
 ---
 

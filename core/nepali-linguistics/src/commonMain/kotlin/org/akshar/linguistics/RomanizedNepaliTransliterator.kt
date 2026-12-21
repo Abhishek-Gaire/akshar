@@ -126,7 +126,11 @@ class RomanizedNepaliTransliterator(
         val strictAspiration = enh.enabled && enh.enableAspirationFidelity
 
         fun scoreLexiconMatches(query: String, penalty: Double) {
-            for (m in lexicon.lookupRomanized(query)) {
+            val matches = lexicon.lookupRomanized(query)
+            if (matches.isEmpty()) return
+            val precompFine = if (query.length >= 3) NepaliPhonetics.precomputeFineKey(query, xAsKsh = false) else null
+            val precompVBh = if (query.length >= 3) NepaliPhonetics.precomputeFineKeyVBh(query) else null
+            for (m in matches) {
                 val isDanglingBoundStem = isDanglingBoundVerbStem(m.entry.word, m.inCoreLexicon)
                 val isUnattestedShortExtended = isUnattestedShortExtendedFragment(m.entry, m.inCoreLexicon)
                 val suppressExactBonus = isDanglingBoundStem || isUnattestedShortExtended
@@ -149,11 +153,17 @@ class RomanizedNepaliTransliterator(
                         devanagariWord = m.entry.word,
                         romanizedWord = m.romanization,
                         strictAspiration = strictAspiration,
+                        precomputedQueryNoKsha = precompFine,
+                        precomputedQueryVBhNoKsha = precompVBh,
                     )
                     s += PHONETIC_FIDELITY_WEIGHT * (fidelity - PHONETIC_FIDELITY_PIVOT)
                     if (strictAspiration) {
                         // Architecture A: penalize aspiration the user did not type (`garam` -> `गरम`, not `घरमा`).
-                        val flips = NepaliPhonetics.unrequestedAspirationCount(query, m.romanization)
+                        val flips = NepaliPhonetics.unrequestedAspirationCount(
+                            lowerLatin = query,
+                            romanizedWord = m.romanization,
+                            precomputedQueryNoKsha = precompFine,
+                        )
                         if (flips > 0) s -= UNREQUESTED_ASPIRATION_PENALTY * flips
                     }
                 }
@@ -177,7 +187,7 @@ class RomanizedNepaliTransliterator(
                 }
             }
         }
-        val altProbe = if (enh.enabled && enh.enableChatNormalization) {
+        val altProbe = if (enh.enabled && enh.enableChatNormalization && !hasExplicitNepaliAlias) {
             NikitInspiredEnhancements.chatAltRoman(lower).takeIf { it != lower }
         } else {
             null
@@ -206,7 +216,7 @@ class RomanizedNepaliTransliterator(
         for ((inflected, q) in NepaliMorphologyEngine.decomposeRomanizedInflection(lower, lexicon, overlay)) {
             offer(inflected, 3.4 + 1.5 * q)
         }
-        if (enh.enabled && enh.enableEnhancedMorphology) {
+        if (enh.enabled && enh.enableEnhancedMorphology && !hasExplicitNepaliAlias && !hasExactNepaliReading) {
             val curatedStems: ((String) -> List<String>?)? = if (enh.enableDirectNepaliAliases) {
                 NikitInspiredEnhancements::directCandidates
             } else {
@@ -253,11 +263,17 @@ class RomanizedNepaliTransliterator(
             }
         }
 
-        // Architecture A: Nepal Academy orthographic canonicalization (`hdkey` snapping) for non-direct candidates.
+        // Architecture A: Nepal Academy orthographic canonicalization (`hdkey` snapping) bounded to
+        // the top non-exact candidates so warm latency stays well under the 5 ms budget.
         if (enh.enabled && enh.enableOrthographicSnap && scores.isNotEmpty()) {
-            val snapshotEntries = scores.entries.toList()
-            for ((cand, sc) in snapshotEntries) {
-                if (cand in typedExactly) continue
+            val topSnapTargets = scores.entries
+                .asSequence()
+                .filter { it.key !in typedExactly }
+                .sortedByDescending { it.value }
+                .take(MAX_ORTHOGRAPHIC_SNAP_CANDIDATES)
+                .map { it.key to it.value }
+                .toList()
+            for ((cand, sc) in topSnapTargets) {
                 val canonical = NikitInspiredEnhancements.canonicalizeOrthography(cand, lower, lexicon)
                 if (canonical != cand) {
                     offer(canonical, sc + 0.12)
@@ -332,14 +348,17 @@ class RomanizedNepaliTransliterator(
             .sortedWith(compareByDescending<Map.Entry<String, Double>> { it.value }.thenBy { it.key })
             .map { it.key to it.value }
 
-        val curatedEnglish = lower in EnglishCodeSwitchWords.words
-        val personalEnglish = overlay?.personalWord(token)?.let { !DevanagariUnicodeComposer.containsDevanagari(it.word) } == true
-        val engineEnglish = !curatedEnglish && !personalEnglish && englishEngine != null &&
+        val isNepaliOnlyMode = enh.enabled && enh.mode == TransliterationMode.NEPALI_ONLY
+        val curatedEnglish = !isNepaliOnlyMode && lower in EnglishCodeSwitchWords.words
+        val personalEnglish = !isNepaliOnlyMode &&
+            overlay?.personalWord(token)?.let { !DevanagariUnicodeComposer.containsDevanagari(it.word) } == true
+        val engineEnglish = !isNepaliOnlyMode && !curatedEnglish && !personalEnglish && englishEngine != null &&
             lower.length >= MIN_ENGINE_ENGLISH_LENGTH &&
             (englishEngine.isKnownEnglishWord(token) || englishEngine.isKnownEnglishWord(lower.replaceFirstChar { it.uppercaseChar() })) &&
             (allowPossiblyOffensive || !englishEngine.isPossiblyOffensive(token))
         val isEnglish = curatedEnglish || personalEnglish || engineEnglish
         val englishFirst = when {
+            isNepaliOnlyMode -> false
             curatedEnglish || personalEnglish -> !hasExplicitNepaliAlias
             engineEnglish -> !hasExplicitNepaliAlias && !hasExactNepaliReading &&
                 !(lower.length <= 3 && hasStrongNepaliLooseMatch)
@@ -389,6 +408,7 @@ class RomanizedNepaliTransliterator(
         const val POSTPOSITION_MA_BOOST = 1.2
         const val MWE_CONTEXT_LIMIT = 16
         const val MIN_ENGINE_ENGLISH_LENGTH = 3
+        const val MAX_ORTHOGRAPHIC_SNAP_CANDIDATES = 8
         val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
         val DOMAIN = Regex("^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+(/\\S*)?$")
         val CAMEL_CASE = Regex("[a-z][A-Z]")

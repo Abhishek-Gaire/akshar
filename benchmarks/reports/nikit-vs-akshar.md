@@ -161,14 +161,64 @@ Running-prose token gate rates (Nepalipi 2,634 tokens, with context): 16.82% (g 
 | :--- | ---: | ---: |
 | Current offline APK `v0.7.0-alpha.1` | 14,485,427 B | — |
 | Current full APK `v0.7.0-alpha.1` | 14,504,339 B | — |
-| `lib/*/libfl_native.so` (4 ABIs, stored uncompressed) — 3-line `dummy::addnumbers` stub | 5,525,192 B | stored (method 0) |
+| Old `lib/*/libfl_native.so` (4 ABIs, stored uncompressed) — 3-line `dummy::addnumbers` stub | 5,525,192 B (arm64: 1,454,320 B) | stored (method 0) |
+| **Optimized `libfl_native.so` (arm64-v8a, THIS BRANCH — includes full INT8/INT4 NEON transformer + JNI bridge, `opt-level="z"`, LTO, `panic="abort"`, `exports.map`, `--gc-sections`, `--strip-all`)** | **398,840 B (389.5 KiB)** | **180,462 B (176.2 KiB)** *(other ABIs measured in Android CI)* |
 | `akshar_ne_v1.akd` / `akshar_ne_v1.tsv` / `akshar_en_v1.tsv` / `data.json` | 4,357,258 / 1,331,586 / 843,718 / 843,145 B | 2,065,568 / 199,424 / 207,033 / 204,975 B |
 | Arch A JVM bytecode delta (`nepali-linguistics-jvm.jar`) | +121,338 B | +50,411 B (Android DEX/R8 `NOT_MEASURED`) |
-| `v5_tiny` `s2s.tlmw` (INT8) | 3,108,454 B | 2,585,723 B |
-| `v5_tiny` INT4 packed (simulated estimate) | 1,663,174 B | `NOT_MEASURED` |
-| `v6_pro` `s2s.tlmw` (INT8) | 6,089,174 B | 5,055,654 B |
-| Nikit `lex_ne.tsv` (147,014 words; 29,238 overlap with AKD) | 4,057,945 B | 742,797 B |
-| Stripped LTO `tlm-core` JNI probe, arm64 (`opt-level="z"`, `panic="abort"`) | 397,856 B | 216,438 B (other ABIs `NOT_MEASURED`) |
+| `v5_tiny` `s2s.tlmw` (INT8) — *not bundled* | 3,108,454 B | 2,585,723 B |
+| `v5_tiny` INT4 packed (`TLW4` estimate) — *not bundled* | 1,663,174 B | ~1,369,357 B |
+| `v6_pro` `s2s.tlmw` (INT8) — *not bundled* | 6,089,174 B | 5,055,654 B |
+| Nikit `lex_ne.tsv` (147,014 words; 29,238 overlap with AKD) — *not needed* | 4,057,945 B | 742,797 B |
+
+> **Net APK impact after native-library optimization:** Reclaiming ~1.05 MB raw on `arm64-v8a` (~3.9–4.0 MB across all 4 ABIs stored uncompressed in universal APKs) means even an optional future `v5_tiny` INT8 fallback (+2.59 MB compressed weights, zero duplicate lexicon) yields a **smaller universal APK than v0.7.0** and only **+1.5 to +2.6 MB** net download delta on a single-ABI Play Store AAB—within the owner's revised 1–2 MB target (up to ~3 MB acceptable).
+
+## 5b. Revised Phase Results — Optimized Arch A Latency & Independent Held-Out Suite (`v3_heldout`)
+
+### Architecture A Latency Optimization (Zero Accuracy Loss)
+
+Bounding `canonicalizeOrthography` to the top-8 non-exact candidates, short-circuiting dominant core entries, precomputing `NepaliPhonetics.precomputeFineKey` once per token, and skipping redundant alternate-probe rescans and enhanced morphology on explicit/exact matches eliminated the previous `6.3 ms` seed-p95 regression:
+
+| Suite (`AksharBenchmarkCli` / `AksharHybridRunner`, 136,940 AKD words) | Baseline p95 | Previous Arch A p95 | **Optimized Arch A p95** | Top-1 Accuracy |
+| :--- | ---: | ---: | ---: | ---: |
+| `0.1.0-seed` `romanized_words` (`check_regression.py` CI gate ≤ 5.0 ms) | 4.502 ms | 6.30–7.30 ms (FAIL) | **3.859 ms (PASS)** (`prefix_p95 = 1.06 ms`) | 99.17% (unchanged) |
+| `Nepalipi` 4,092 public words (`AksharHybridRunner`) | 1.88 ms | 3.95 ms | **3.690 ms** (mean 1.65 ms, p50 1.29 ms) | **40.49% / 53.52% T5** (bit-identical) |
+| `v3_heldout` 178 zero-overlap words (`AksharHybridRunner`) | 4.25 ms | 13.52 ms | **8.893 ms** (mean 2.75 ms, p50 1.65 ms) | **87.64% / 94.38% T5** |
+
+### Independent Zero-Overlap Held-Out Benchmark (`benchmarks/datasets/v3_heldout`)
+
+Constructed with programmatically enforced **zero input overlap** against `seed-v1`, `v2_realworld`, Section 9 (56 cases), and `DirectNepaliAliasesData.kt` (592 aliases): **178 words** (42 colloquial chat, 39 inflected morphology, 31 Nepali geography/entities, 40 formal conjuncts, 22 English code-switching, 4 bypass tokens) + **35 real-world sentences**.
+
+| Variant | Overall T1 | Overall T3 | Overall T5 | Nepali-only T1 (152w) | Chat T1 (42w) | Morph T1 (39w) | Entities T1 (31w) | Eng/Bypass (26w)* | Word CER | Gate % |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Current Akshar v0.7.0** | 82.58% | 89.33% | 91.01% | 82.89% | 61.90% | 84.62% | 90.32% | 80.77% | 7.33% | — |
+| **Arch A Opt (Bilingual)** | **87.64%** | 92.70% | 94.38% | **88.82%** | 66.67% | **94.87%** | **100.00%** | 80.77% | 5.21% | 0% |
+| Arch A Opt (`NEPALI_ONLY`) | 78.09% | 83.15% | 84.83% | 88.82% | 66.67% | 94.87% | 100.00% | 15.38% (bypass only) | 15.54% | 0% |
+| `v5_tiny` INT8 + Akshar AKD (raw) | 78.65% | 83.15% | 84.27% | 92.11% | 76.19% | 97.44% | 96.77% | 0.00% | 17.82% | 100% |
+| `v5_tiny` INT4 + Akshar AKD (raw) | 80.34% | 82.58% | 83.71% | 94.08% | 85.71% | 97.44% | 96.77% | 0.00% | 17.67% | 100% |
+| `v6_pro` INT8 + 147k Lex (raw) | 79.21% | 82.58% | 83.15% | 92.76% | 78.57% | 97.44% | 100.00% | 0.00% | 17.82% | 100% |
+| **Arch D (`v5_tiny` INT8 + AKD, OOV-only)** | **91.57%** | 95.51% | 96.07% | 93.42% | 80.95% | 97.44% | 100.00% | 80.77% | 4.18% | **20.2%** |
+| **Arch D (`v5_tiny` INT8 + AKD, f200/c0.5)** | **93.82%** | **96.63%** | **97.19%** | **96.05%** | **88.10%** | **97.44%** | **100.00%** | 80.77% | **3.52%** | **32.0%** |
+| Arch D (`v5_tiny` INT8 + 147k Lex, f200/c0.5) | **93.82%** | 97.19% | **97.19%** | 96.05% | 88.10% | 97.44% | 100.00% | 80.77% | 3.52% | 32.0% |
+| Arch D (`v5_tiny` INT4 + AKD, OOV-only) | 93.26% | 94.94% | 96.07% | 95.39% | 88.10% | 97.44% | 100.00% | 80.77% | 3.96% | 20.2% |
+| Arch D (`v5_tiny` INT4 + AKD, f200/c0.5) | 95.51% | 96.07% | 96.63% | 98.03% | 95.24% | 97.44% | 100.00% | 80.77% | 3.37% | 32.0% |
+
+*\*Note on the 80.77% (21/26) English/bypass column: Akshar preserved 100% (21/21) of SCOWL-attested English words and bypass tokens; the 5 misses (`kubernetes`, `docker`, `gradle`, `backend`, `frontend`) are modern developer terms absent from the older SCOWL `akshar_en_v1.tsv` dictionary.*
+
+**`v3_heldout` 35 Real-World Sentences:**
+
+| Variant | Exact Match | Word Error Rate (WER) | Char Error Rate (CER) | Neural Gate % (of 228 tokens) |
+| :--- | ---: | ---: | ---: | ---: |
+| Current Akshar v0.7.0 | 62.86% (22/35) | 8.33% | 4.36% | 0.0% |
+| Arch A Opt + Conservative Grammar | 68.57% (24/35) | 6.58% | 4.00% | 0.0% |
+| **Arch D (`v5_tiny` INT8 + AKD, OOV-only)** | **74.29% (26/35)** | **5.70%** | 3.85% | **4.82%** (11/228) |
+| **Arch D (`v5_tiny` INT8 + AKD, gate 0.5)** | **77.14% (27/35)** | 6.14% | **3.56%** | **12.72%** (29/228) |
+| Arch D (`v5_tiny` INT4 + AKD, OOV-only) | 71.43% (25/35) | 6.14% | 4.00% | 4.82% (11/228) |
+| Arch D (`v5_tiny` INT4 + AKD, gate 0.5) | 77.14% (27/35) | 6.14% | 3.71% | 12.72% (29/228) |
+
+**Key empirical takeaways:**
+1. **Reusing Akshar's AKD matches Nikit's 147k lexicon identically** (`93.82% T1 / 97.19% T5`) on `v3_heldout` — no duplicate lexicon is needed.
+2. **`v5_tiny` INT8 is retained as primary experimental fallback over INT4:** INT8 outperforms INT4 on Nepalipi 4,092 (+0.79 pp T1 / +0.97 pp T5), on `v3_heldout` Top-3/Top-5 recall and sentence WER/CER, and runs directly on hardware ARM64 NEON INT8 instructions without nibble unpacking. INT4 (`TLW4`) remains implemented in Rust as a compact alternative.
+3. **Minimal neural invocation rate:** In natural running sentences (`v3_heldout`), only **4.82%–12.72%** of tokens require Stage 2 neural inference; 87–95% finish instantaneously in Stage 1.
 
 ## 6. Accuracy-efficiency summary (Nepalipi 4,092 public words)
 
@@ -186,7 +236,7 @@ Payload for the KiB column is the compressed Nepali+English linguistic payload e
 
 - `RomanizedNepaliTransliterator()` and the 2-argument constructor (kept explicitly for JVM binary compatibility and Swift/Objective-C callers) default to `TransliterationEnhancementConfig.DISABLED`.
 - With `DISABLED`, predictions are **byte-identical** to `0.7.0-alpha.1`: 0 differences on `0.1.0-seed` (215 items) and `0.2.0-expanded` (490 items) against the saved v0.7.0 runs, and 0 differences on all 4,092 Nepalipi words. `check_regression.py` against `ci_baseline.json` passes with +0.00 pp on every gated metric.
-- Arch A raises the warm JVM word p95 on the seed suite from 3.6 ms to 6.3 ms, above the CI 5 ms ceiling that applies to the default engine. Arch A is opt-in and must be optimized before it can become a default.
+- After hot-path optimization (top-8 orthographic snapping, precomputed fine keys, skipping redundant alternate-probe/morphology work on explicit/exact matches), Arch A `romanized_words.latency.p95_ms` on the seed suite dropped to **3.859 ms** (**PASSING** the ≤ 5.0 ms CI regression gate; `Nepalipi` 4,092 p95 **3.69 ms**, mean 1.65 ms). Arch A and Arch D remain opt-in (`DISABLED` / `enabled = false`) pending physical Android Studio device profiling.
 
 ## 8. Reproduction
 

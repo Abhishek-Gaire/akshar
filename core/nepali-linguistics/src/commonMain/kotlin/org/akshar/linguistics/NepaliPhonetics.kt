@@ -169,24 +169,69 @@ internal object NepaliPhonetics {
      * omitted candrabindu/anusvara `n`, intervocalic `y` glide, `ch`/`chh`, `s`/`sh`, `b`/`v`,
      * and colloquial `v` for `भ`).
      */
+    fun precomputeFineKey(lowerLatin: String, xAsKsh: Boolean = false): String =
+        fineKey(lowerLatin, vAsBh = false, xAsKsh = xAsKsh)
+
     fun phoneticFidelity(
         lowerLatin: String,
         devanagariWord: String,
         romanizedWord: String = romanize(devanagariWord),
         strictAspiration: Boolean = false,
+        precomputedQueryNoKsha: String? = null,
+        precomputedQueryVBhNoKsha: String? = null,
     ): Double {
         val hasKsha = devanagariWord.contains("\u0915\u094D\u0937")
         val targetKey = fineKey(romanizedWord, vAsBh = false, xAsKsh = hasKsha)
         if (targetKey.isEmpty()) return 0.0
-        val queryStandard = fineKey(lowerLatin, vAsBh = false, xAsKsh = hasKsha)
+        val queryStandard = if (!hasKsha && precomputedQueryNoKsha != null) {
+            precomputedQueryNoKsha
+        } else {
+            fineKey(lowerLatin, vAsBh = false, xAsKsh = hasKsha)
+        }
         if (queryStandard.isEmpty()) return 0.0
         var best = fineSimilarity(queryStandard, targetKey, strictAspiration)
         if (lowerLatin.any { it == 'v' || it == 'w' } && devanagariWord.contains('\u092D')) {
-            val queryVBh = fineKey(lowerLatin, vAsBh = true, xAsKsh = hasKsha)
+            val queryVBh = if (!hasKsha && precomputedQueryVBhNoKsha != null) {
+                precomputedQueryVBhNoKsha
+            } else {
+                fineKey(lowerLatin, vAsBh = true, xAsKsh = hasKsha)
+            }
             val vBhSim = (fineSimilarity(queryVBh, targetKey, strictAspiration) - 0.03).coerceAtLeast(0.0)
             if (vBhSim > best) best = vBhSim
         }
         return best
+    }
+
+    fun precomputeFineKeyVBh(lowerLatin: String): String? =
+        if (lowerLatin.any { it == 'v' || it == 'w' }) fineKey(lowerLatin, vAsBh = true, xAsKsh = false) else null
+
+    /**
+     * Combined fidelity + unrequested aspiration flip count avoiding duplicate `fineKey` passes.
+     */
+    fun unrequestedAspirationCount(
+        lowerLatin: String,
+        romanizedWord: String,
+        precomputedQueryNoKsha: String? = null,
+    ): Int {
+        val q = precomputedQueryNoKsha ?: fineKey(lowerLatin, vAsBh = false, xAsKsh = false)
+        val t = fineKey(romanizedWord, vAsBh = false, xAsKsh = false)
+        return unrequestedAspirationCountFromKeys(q, t)
+    }
+
+    private fun unrequestedAspirationCountFromKeys(q: String, t: String): Int {
+        if (q.length != t.length || q.isEmpty()) return 0
+        var flips = 0
+        for (i in q.indices) {
+            val a = q[i]
+            val b = t[i]
+            if (a == b) continue
+            if (isAspirationPair(a, b) && b.isUpperCase()) {
+                flips++
+            } else if (!isAspirationPair(a, b)) {
+                return 0
+            }
+        }
+        return flips
     }
 
     private fun fineKey(latin: String, vAsBh: Boolean, xAsKsh: Boolean): String {
@@ -288,30 +333,6 @@ internal object NepaliPhonetics {
         // so `khitab` prefers `खिताब` over `किताब` and `garam` prefers `गरम` over `घरमा`.
         isAspirationPair(x, y) -> 1.35
         else -> 1.0
-    }
-
-    /**
-     * Number of aspirated consonants (`kh`, `gh`, `th`, `dh`, `ph`, `bh`, `jh`) present in the
-     * candidate's romanization [romanizedWord] but typed unaspirated in [lowerLatin] (e.g. `garam`
-     * vs `gharamaa` -> 1). Only counted when both fine keys align position-by-position after
-     * removing aspiration, so unrelated spellings never count as aspiration flips.
-     */
-    fun unrequestedAspirationCount(lowerLatin: String, romanizedWord: String): Int {
-        val q = fineKey(lowerLatin, vAsBh = false, xAsKsh = false)
-        val t = fineKey(romanizedWord, vAsBh = false, xAsKsh = false)
-        if (q.length != t.length || q.isEmpty()) return 0
-        var flips = 0
-        for (i in q.indices) {
-            val a = q[i]
-            val b = t[i]
-            if (a == b) continue
-            if (isAspirationPair(a, b) && b.isUpperCase()) {
-                flips++
-            } else if (!isAspirationPair(a, b)) {
-                return 0
-            }
-        }
-        return flips
     }
 
     private fun isAspirationPair(x: Char, y: Char): Boolean =

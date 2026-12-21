@@ -27,8 +27,13 @@ package org.akshar.linguistics
  * Pure Kotlin Multiplatform Nepali sentence-level grammar (Byakaran) and optional Padayog
  * postposition joining post-processor.
  *
- * Suitable for both sentence transliteration (Akshar Lab, clipboard/document conversion) and
- * single-word contextual agreement hints during live keyboard typing.
+ * **Safety policy for live IME typing:**
+ * - Keep grammatical adjustments strictly conservative.
+ * - **Never silently rewrite previously committed user text.** For interactive keyboard typing,
+ *   use [suggestConservativeCorrections] to surface optional tap-to-apply suggestions or only
+ *   apply contextual disambiguation to the currently composing word before commit.
+ * - Full sentence [postProcess] is intended only for explicit document/clipboard/Akshar Lab
+ *   conversion where the user actively requests sentence-level formatting.
  */
 object NepaliGrammarPostProcessor {
 
@@ -36,6 +41,22 @@ object NepaliGrammarPostProcessor {
         val sourceRoman: String,
         val output: String,
         val isWord: Boolean,
+    )
+
+    enum class GrammarSuggestionReason {
+        CONTEXTUAL_DISAMBIGUATION,
+        SUBJECT_VERB_AGREEMENT,
+    }
+
+    /**
+     * Non-destructive suggestion describing a conservative, high-precision grammatical improvement
+     * for token [tokenIndex]. Callers must never apply this silently to already-committed text.
+     */
+    data class GrammarSuggestion(
+        val tokenIndex: Int,
+        val original: String,
+        val suggested: String,
+        val reason: GrammarSuggestionReason,
     )
 
     private val CLAUSE_PUNCT: Set<String> = setOf("।", "?", "!", ",", ";")
@@ -93,6 +114,45 @@ object NepaliGrammarPostProcessor {
     )
     private val BHANDA_NOT: Set<String> = setOf("राम्ररी", "भनेर", "गरेर")
     private val MA_JOIN_NOT: List<String> = listOf("ले", "लाई", "बाट", "देखि", "सम्म", "होस्", "नुस्", "पछि")
+
+    /**
+     * Non-destructively computes conservative grammatical suggestions over [tokens] without
+     * mutating input tokens or rewriting previously committed text.
+     *
+     * Only surfaces high-precision contextual disambiguations (`ma`, `khana`, `pani`, `ki`) and
+     * lexicon-attested subject-verb agreement suggestions. Postposition joining (Padayog) is
+     * never suggested automatically for already-committed words.
+     */
+    fun suggestConservativeCorrections(
+        tokens: List<TokenSpan>,
+        lexicon: NepaliCoreLexicon,
+    ): List<GrammarSuggestion> {
+        if (tokens.isEmpty()) return emptyList()
+        val copy = tokens.map { it.copy() }.toMutableList()
+        applyAgreement(copy, lexicon)
+        val out = ArrayList<GrammarSuggestion>()
+        for (i in tokens.indices) {
+            val orig = tokens[i].output
+            val next = copy[i].output
+            if (orig != next) {
+                val srcLower = tokens[i].sourceRoman.lowercase()
+                val reason = if (srcLower == "ma" || srcLower == "khana" || srcLower == "pani" || srcLower == "ki") {
+                    GrammarSuggestionReason.CONTEXTUAL_DISAMBIGUATION
+                } else {
+                    GrammarSuggestionReason.SUBJECT_VERB_AGREEMENT
+                }
+                out.add(
+                    GrammarSuggestion(
+                        tokenIndex = i,
+                        original = orig,
+                        suggested = next,
+                        reason = reason,
+                    ),
+                )
+            }
+        }
+        return out
+    }
 
     /**
      * Applies Byakaran agreement + contextual lexical disambiguation over [tokens], and

@@ -220,9 +220,18 @@ The Lab runs a TypeScript port of the engine (`website/src/lib/engine/*.ts`) gua
 | 8 | Replace the `libfl_native` stub with `tlm-core` (INT8 `v5_tiny`, AKD lexicon), confidence-gated, behind a feature flag in the non-F-Droid builds | 2 | L | 1, 7, owner approval |
 | 9 | Measure Android PSS, latency, battery and APK/AAB deltas on low/mid/high-end devices | 2 | M | 8 |
 
-## 19. Owner decisions required
+## 19. Owner decisions & revised execution status (2026-12-21)
 
-1. Approve Track 1 (Arch A default-on after items 2 and 4).
-2. Decide whether to contact the upstream author about weight/dataset provenance, or fund an Akshar-trained model (this study did not contact anyone).
-3. Decide whether a non-F-Droid build may bundle third-party neural weights once provenance is documented (Track 2).
-4. Approve the native-library size fix (independent of this study).
+Following review of the initial feasibility report, the project owner established revised priorities (**Accuracy > Responsiveness > Privacy/Offline > CPU/RAM/Battery > Maintainability > APK size**; net +1–2 MB APK delta acceptable after native optimization, up to ~3 MB for substantial accuracy gains) and approved parallel **Architecture A optimization** and **Architecture D experimental development (`v5_tiny` INT8 primary)**. See revised [ADR-0005](../adr/0005-nikit-transliteration-integration.md) for the full decision record.
+
+Implemented on `feat/nikit-transliteration-feasibility` (all production paths still gated off pending Android Studio device validation):
+1. **Native optimization (`lib/native`):** Release profile (`opt-level="z"`, LTO, `panic="abort"`, `strip="symbols"`), `exports.map`, and `--gc-sections`/`--strip-all` shrunk ARM64 `libfl_native.so` from 1,454 KB down to **399 KB raw (180 KB compressed)** even with the zero-dependency INT8/INT4 NEON inference runtime compiled in (zero bundled weights).
+2. **Arch A latency & modes:** Cut seed `romanized_words.latency.p95_ms` to **3.86 ms** (now passing the ≤ 5.0 ms CI regression gate; Nepalipi 4,092 p95 **3.69 ms**, zero accuracy loss), added `TransliterationMode` (`BILINGUAL_MIXED` vs `NEPALI_ONLY`), and added conservative non-destructive `NepaliGrammarPostProcessor.suggestConservativeCorrections`.
+3. **Experimental Arch D async pipeline:** Added KMP `HybridTransliterationCoordinator` + Android `AsyncHybridSuggestionController` (Stage 1 immediate deterministic + Stage 2 debounced cancellable async fallback with bounded LRU cache, lazy load, idle unload, zero main-thread inference).
+4. **Independent held-out suite (`benchmarks/datasets/v3_heldout`):** Zero-overlap 178 words + 35 sentences confirming Arch A (+5.06 pp T1) and Arch D `v5_tiny` INT8 + Akshar AKD (+11.24 pp T1 to 93.82%, 77.14% sentence exact, identical to 147k lexicon).
+5. **Android Studio profiling suite:** Added `AksharTransliterationProfilingTest.kt`, `benchmarks/tools/android_profile.sh`, and [ANDROID_STUDIO_PROFILING_GUIDE.md](./ANDROID_STUDIO_PROFILING_GUIDE.md).
+6. **Akshar-owned model blueprint:** Added [AKSHAR_OWNED_MODEL_TRAINING_PLAN.md](./AKSHAR_OWNED_MODEL_TRAINING_PLAN.md).
+
+**Remaining gates before merging to `main` or enabling in production:**
+- Physical Android Studio device measurements (APK/AAB size across ABIs, Android PSS, warm/sustained latency, CPU, battery, thermal).
+- Weight/dataset provenance clarification with upstream or completion of an Akshar-owned open training run before bundling any weights (official F-Droid remains weight-free unless reproducible-from-source compliance is verified).
