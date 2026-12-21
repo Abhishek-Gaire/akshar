@@ -137,6 +137,12 @@ internal object NikitInspiredEnhancements {
     fun directCandidates(lowerRoman: String): List<String>? = DirectNepaliAliasesData.aliases[lowerRoman]
 
     /**
+     * All curated Romanized Nepali alias keys from [DirectNepaliAliasesData], suitable for
+     * enriching offline Romanized swipe/glide typing vocabularies.
+     */
+    fun directRomanizedAliases(): Set<String> = DirectNepaliAliasesData.aliases.keys
+
+    /**
      * Orthographic-variant equivalence key (`hdkey`): folds short/long `i`/`u`, sibilants
      * `श`/`ष` -> `स`, `ँ` -> `ं`, and homorganic nasal halants `[ङञणन]्` -> `ं` so spelling
      * variants (`रुपरेखा`/`रूपरेखा`, `व्यक्तिहरुमध्ये`/`व्यक्तिहरूमध्ये`) collapse to one key.

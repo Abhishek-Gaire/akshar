@@ -117,6 +117,38 @@ class EnglishWordEngine(
         return i >= 0 && (flagBits[i] and DictionaryRow.FLAG_POSSIBLY_OFFENSIVE) != 0
     }
 
+    /**
+     * Returns up to [limit] highest-frequency non-offensive lowercase ASCII words (`a..z`, length
+     * `2..20`) with normalized weights in `0.05..1.0` for offline English and bilingual swipe typing.
+     */
+    fun topWords(limit: Int = 20_000, allowPossiblyOffensive: Boolean = false): List<Pair<String, Double>> {
+        if (limit <= 0 || keys.isEmpty()) return emptyList()
+        val indices = ArrayList<Int>(minOf(keys.size, limit * 2))
+        for (i in keys.indices) {
+            if (!allowPossiblyOffensive && (flagBits[i] and DictionaryRow.FLAG_POSSIBLY_OFFENSIVE) != 0) continue
+            val key = keys[i]
+            if (key.length !in 2..20) continue
+            var allAsciiLower = true
+            for (j in key.indices) {
+                if (key[j] !in 'a'..'z') {
+                    allAsciiLower = false
+                    break
+                }
+            }
+            if (!allAsciiLower) continue
+            indices.add(i)
+        }
+        indices.sortWith(compareByDescending<Int> { freqs[it] }.thenBy { keys[it] })
+        val cap = minOf(limit, indices.size)
+        val out = ArrayList<Pair<String, Double>>(cap)
+        for (idx in 0 until cap) {
+            val i = indices[idx]
+            val weight = (freqs[i].coerceIn(1, 1000) / 1000.0).coerceIn(0.05, 1.0)
+            out.add(keys[i] to weight)
+        }
+        return out
+    }
+
     /** Dictionary words starting with [prefix] (case-insensitive), most frequent first, in display form. */
     fun wordsWithPrefix(prefix: String, limit: Int = 8, allowPossiblyOffensive: Boolean = false): List<String> =
         prefixIndices(prefix.trim().lowercase(), limit, allowPossiblyOffensive, null).map { display[it] }

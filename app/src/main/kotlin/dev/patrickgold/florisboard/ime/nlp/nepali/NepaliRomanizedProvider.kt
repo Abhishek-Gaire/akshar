@@ -58,6 +58,10 @@ class NepaliRomanizedProvider(
     @Volatile
     private var cachedGlideLexicon: NepaliCoreLexicon? = null
     @Volatile
+    private var cachedGlideEnglish: org.akshar.linguistics.EnglishWordEngine? = null
+    @Volatile
+    private var cachedGlideOverlayCount: Int = -1
+    @Volatile
     private var cachedGlideVocabulary: Map<String, Double> = emptyMap()
 
     override val providerId: String = ProviderId
@@ -303,16 +307,35 @@ class NepaliRomanizedProvider(
 
     private fun ensureGlideVocabulary(): Map<String, Double> {
         val currentLexicon = AksharLinguisticsStore.nepaliLexicon
-        if (cachedGlideLexicon === currentLexicon && cachedGlideVocabulary.isNotEmpty()) {
+        val currentEnglish = AksharLinguisticsStore.englishEngine
+        val overlay = AksharLinguisticsStore.userOverlay
+        val overlayCount = overlay.snapshot.personalWords.size + overlay.snapshot.shortcutList.size
+        if (cachedGlideLexicon === currentLexicon &&
+            cachedGlideEnglish === currentEnglish &&
+            cachedGlideOverlayCount == overlayCount &&
+            cachedGlideVocabulary.isNotEmpty()
+        ) {
             return cachedGlideVocabulary
         }
         return synchronized(glideVocabLock) {
             val latestLexicon = AksharLinguisticsStore.nepaliLexicon
-            if (cachedGlideLexicon === latestLexicon && cachedGlideVocabulary.isNotEmpty()) {
+            val latestEnglish = AksharLinguisticsStore.englishEngine
+            val latestCount = overlay.snapshot.personalWords.size + overlay.snapshot.shortcutList.size
+            if (cachedGlideLexicon === latestLexicon &&
+                cachedGlideEnglish === latestEnglish &&
+                cachedGlideOverlayCount == latestCount &&
+                cachedGlideVocabulary.isNotEmpty()
+            ) {
                 cachedGlideVocabulary
             } else {
-                val built = AksharSwipeTypingPolicy.buildRomanizedGlideVocabulary(latestLexicon)
+                val built = AksharSwipeTypingPolicy.buildRomanizedGlideVocabulary(
+                    lexicon = latestLexicon,
+                    englishEngine = latestEnglish,
+                    overlay = overlay,
+                )
                 cachedGlideLexicon = latestLexicon
+                cachedGlideEnglish = latestEnglish
+                cachedGlideOverlayCount = latestCount
                 cachedGlideVocabulary = built
                 built
             }
