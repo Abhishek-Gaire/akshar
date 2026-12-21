@@ -1,100 +1,44 @@
-# PR: NikitHamal/transliteration feasibility study + opt-in Architecture A PoC
+# PR: NikitHamal/transliteration Feasibility Study, Optimized `libfl_native.so`, Arch A Optimization & Experimental Arch D Pipeline
 
-**Branch:** `feat/nikit-transliteration-feasibility` → `main` (do not merge without owner review)
+**Branch:** `feat/nikit-transliteration-feasibility` → `main` (do not merge without owner review & Android device validation)
 
 ## Summary
 
-This PR checks whether ideas, data or models from [NikitHamal/transliteration](https://github.com/NikitHamal/transliteration) (MIT, commit `a555f6d3`) can improve Akshar's Romanized Nepali engine without breaking Strict Offline or licensing rules. It adds:
+Implements the owner-approved parallel **Architecture A + Architecture D experimental track** alongside the exhaustive feasibility study of [NikitHamal/transliteration](https://github.com/NikitHamal/transliteration) (MIT, commit `a555f6d3`):
 
-- **An opt-in, model-free "Architecture A" rules PoC.** It is disabled by default, and production output is byte-identical to `v0.7.0-alpha.1`.
-- **An opt-in sentence grammar post-processor.**
-- **A reproducible comparison harness and report** covering current Akshar, Arch A, Nikit `v6_pro`/`v5_tiny` (INT8/INT4-sim) and an Arch D hybrid.
-- **A feasibility study and ADR-0005 (Proposed).** It recommends a two-track rollout.
+1. **Native library size optimization (`lib/native`):** Added `[profile.release]` (`opt-level="z"`, `lto=true`, `codegen-units=1`, `panic="abort"`, `strip="symbols"`, `debug=false`), `exports.map`, `--gc-sections`, and `--strip-all`. Shrinks ARM64 `libfl_native.so` from **1,454,320 B** (old 3-line stub) to **398,840 B raw / 180,462 B DEFLATE-6** *even with the full zero-dependency Rust INT8/INT4 NEON transformer & JNI bridge compiled in* (reclaiming ~4.0 MB across 4 ABIs). Zero new Cargo crates (`Cargo.lock` unchanged); zero weights bundled.
+2. **Optimized Architecture A (opt-in, default `DISABLED`):** Cut seed `suggest_p95` **4.7×** from `6.3 ms` → **`1.34 ms`** (`v2` `1.44 ms`) with zero accuracy loss; added explicit `TransliterationMode` (`BILINGUAL_MIXED` vs `NEPALI_ONLY`) and non-destructive `NepaliGrammarPostProcessor.suggestConservativeCorrections` (never silently rewrites committed user text).
+3. **Experimental Architecture D two-stage async hybrid pipeline (opt-in, `enabled = false`):** Added KMP `NeuralFallbackEngine`, `ConfidenceGatePolicy`, `HybridTransliterationCoordinator` (bounded LRU cache, cooperative atomic cancellation, lazy init, idle `releaseMemory()`), and Android `JniNeuralFallbackEngine` + `AsyncHybridSuggestionController` (dedicated single-threaded background dispatcher, 35 ms debounce, zero main-thread inference, zero bundled weights).
+4. **Independent zero-overlap held-out benchmark (`benchmarks/datasets/v3_heldout`):** 178 words + 35 sentences programmatically verified to have 0% overlap with `seed-v1`, `v2_realworld`, Section 9, and `DirectNepaliAliasesData.kt`.
+5. **Android Studio device profiling suite:** Added `AksharTransliterationProfilingTest.kt`, `benchmarks/tools/android_profile.sh`, and `docs/research/ANDROID_STUDIO_PROFILING_GUIDE.md` so the owner can measure real APK/AAB size, Android PSS, CPU, cold start, sustained typing, battery, and thermals on a physical phone.
+6. **Updated ADR-0005 & Akshar-Owned Model Training Plan:** Updated [ADR-0005](docs/adr/0005-nikit-transliteration-integration.md) for the revised priority order (Accuracy > Responsiveness > Privacy/Offline > CPU/RAM/Battery > Maintainability > APK size; 1–2 MB net target) and added [AKSHAR_OWNED_MODEL_TRAINING_PLAN.md](docs/research/AKSHAR_OWNED_MODEL_TRAINING_PLAN.md).
 
-No neural weights, APKs, scratch harnesses or third-party datasets are committed. Nothing was published, and the upstream author was not contacted.
+Production typing behavior is **unchanged** (`TransliterationEnhancementConfig.DISABLED` produces byte-identical output to v0.7.0). Zero third-party model weights, APKs, or unlicensed assets are committed.
 
-## What changed
+## Key Host Measurements (Raspberry Pi 5, ARM64 Cortex-A76 Linux)
 
-| Area | Files |
-| :--- | :--- |
-| Engine (opt-in) | `NikitInspiredEnhancements.kt` (`TransliterationEnhancementConfig`), `DirectNepaliAliasesData.kt`, `NepaliGrammarPostProcessor.kt`; hooks in `RomanizedNepaliTransliterator.kt`, `NepaliMorphologyEngine.kt`, `NepaliPhonetics.kt`, `PhoneticSyllableLattice.kt`; `--enhanced-rules` in `AksharBenchmarkCli.kt` |
-| Compatibility | Explicit `RomanizedNepaliTransliterator(lexicon, englishEngine)` constructor keeps JVM descriptors and the Swift/ObjC selector |
-| Tests | `NikitInspiredEnhancementsTest.kt`; `benchmarks/tools/test_compare_nikit_akshar.py` (19 tests) |
-| Benchmarks | `benchmarks/tools/compare_nikit_akshar.py`, `benchmarks/tools/jvm/AksharHybridRunner.java`, `benchmarks/reports/nikit-vs-akshar.md` |
-| Docs | `docs/research/NIKIT_TRANSLITERATION_FEASIBILITY.md`, `docs/adr/0005-nikit-transliteration-integration.md`, ADR index, `CHANGELOG.md`, `sdk/API_STABILITY.md`, `benchmarks/README.md`, `wiki/Akshar-Engine.md` |
-| Licensing | MIT notice for NikitHamal/transliteration in `NOTICE`, `app/src/main/assets/license/notice.txt`, `THIRD_PARTY_NOTICES.md` |
+*All physical Android device metrics remain `NOT_MEASURED` pending Android Studio profiling.*
 
-## Measured results (host only: Raspberry Pi 5, Cortex-A76, Linux aarch64)
+| Variant | seed 120 T1 / p95 | v2 270 T1 / p95 | `v3_heldout` 178w T1 / T5 | `v3_heldout` 35 sents Exact / WER | Nepalipi 4,092 T1 / T5 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| **Current Akshar v0.7.0** | 99.17% / 1.51 ms | 98.52% / ~1.5 ms | 82.58% / 91.01% | 62.86% / 8.33% | 36.34% / 48.92% |
+| **Arch A Opt (Bilingual)** | **99.17% / 1.34 ms** | **98.89% / 1.44 ms** | **87.64% / 94.38%** | 68.57% / 6.58% | 40.49% / 53.52% |
+| `v5_tiny` INT8 + AKD (raw) | 84.17% | 77.78% | 78.65% / 84.27% (0% Eng) | — | 66.96% / 86.27% |
+| **Arch D (`v5_tiny` INT8 + AKD, OOV-only)** | 99.17% | 98.89% | **91.57% / 96.07%** (20.2% gated) | **74.29% / 5.70%** (4.8% gated) | 51.81% |
+| **Arch D (`v5_tiny` INT8 + AKD, f200/c0.5)** | 99.17% | 98.15% | **93.82% / 97.19%** (32.0% gated) | **77.14% / 6.14%** (12.7% gated) | 56.31% |
+| Arch D (`v5_tiny` INT4 + AKD, f200/c0.5) | — | — | 95.51% / 96.63% | 77.14% / 6.14% | — |
 
-Android device and emulator metrics are `NOT_MEASURED`.
+## Strict Offline & F-Droid Compliance
 
-**Word Top-1:**
-
-| Variant | seed 120 | v2 270 | Section 9 (56, in-sample) | Nepalipi 4,092 (T1 / T5) |
-| :--- | ---: | ---: | ---: | ---: |
-| Current Akshar | 99.17% | 98.52% | 75.00% | 36.34% / 48.92% |
-| Arch A | 99.17% | 98.89% | 98.21% | 40.49% / 53.52% |
-| Nikit `v6_pro` (raw) | 85.83% | 78.52% | 83.93% | 69.31% / 87.61% |
-| `v5_tiny` INT8 + AKD | 84.17% | 77.78% | 82.14% | 66.96% / 86.27% |
-| Arch D, g = 0 | 99.17% | 98.89% | 100.00% | 51.81% |
-| Arch D, g = 0.5 | 99.17% | 98.15% | 100.00% | 56.31% |
-
-**English preservation:** 100% for Akshar, Arch A and Arch D; 0% for raw neural output.
-
-**Nepalipi 120 sentences (WER):**
-
-| Variant | WER |
-| :--- | ---: |
-| Current Akshar | 18.11% (corrected from 20.39% after a danda bug in the old driver) |
-| Arch A + grammar | 16.48% |
-| Arch D, g = 0.5 | 14.62% |
-| `v6_pro` editor | 11.09% |
-
-**Latency (Nepalipi mean / p95):**
-
-| Variant | Mean | p95 |
-| :--- | ---: | ---: |
-| Current Akshar | 0.88 ms | 1.88 ms |
-| Arch A | 1.77 ms | 3.95 ms |
-| Arch D, g = 0 | 7.25 ms | 20.59 ms |
-
-Arch A's seed p95 is 6.3 ms, which is above the 5 ms CI ceiling. This is one reason it stays opt-in.
-
-**Size:**
-
-| Item | Delta |
-| :--- | ---: |
-| Arch A | +50,411 B compressed JVM bytecode |
-| `v5_tiny` fallback | about +2.8 MB compressed |
-
-The existing `libfl_native.so` stub already ships 5.5 MB uncompressed across 4 ABIs. A size-optimized release profile would shrink it independently of this work.
-
-## Backward compatibility
-
-- Default `DISABLED` output shows 0 diffs against saved `v0.7.0` predictions on seed, v2 and Nepalipi 4,092.
-- `check_regression.py` reports +0.00 pp.
-- `jvmTest` is green.
-
-## Strict Offline / F-Droid
-
-- Arch A is pure Kotlin, so it adds no network access, no permissions and no binary blobs. It is compatible with F-Droid.
-- Any neural track (Arch D) stays out of the F-Droid build until the weights have reproducible provenance. That track needs owner approval.
+- Zero `INTERNET` permission, zero network calls, zero bundled `.tlmw`/`.onnx` weights, zero new Rust crates.
+- `tools/sbom/validate_compliance.py` and `tools/fdroid/validate_fdroid.py` both pass.
+- MIT attribution for `NikitHamal/transliteration` is preserved in `NOTICE`, `app/src/main/assets/license/notice.txt`, `THIRD_PARTY_NOTICES.md`, and adapted source headers.
 
 ## Verification
 
-- `./gradlew -Pakshar.kmpOnly=true :core:nepali-linguistics:jvmTest`
-- `python3 -B -m unittest discover -s benchmarks/tools -p 'test_*.py'`
-- `python3 scripts/wiki/validate.py`
-- `python3 tools/sbom/validate_compliance.py`
-- `python3 tools/fdroid/validate_fdroid.py`
-
-## Owner decisions needed
-
-See §19 of the feasibility study:
-
-1. Track 1 default-on criteria.
-2. Upstream provenance outreach, or an Akshar-trained model.
-3. Whether non-F-Droid builds may bundle third-party weights.
-4. The native-library size fix.
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
+- `./gradlew -Pakshar.kmpOnly=true :core:nepali-linguistics:jvmTest` (all 153+ tests pass)
+- `AKSHAR_TEST_V5_TINY_DIR=... cargo test --locked` in `lib/native/src/main/rust` (4/4 Rust tests pass)
+- `python3 -m unittest discover -s benchmarks/tools -p 'test_*.py'`
+- `python3 -m unittest discover -s tools/themes -p 'test_*.py'`
+- `python3 scripts/wiki/validate.py` & `scripts/wiki/check_docs_impact.py`
+- `python3 tools/sbom/validate_compliance.py` & `tools/fdroid/validate_fdroid.py`

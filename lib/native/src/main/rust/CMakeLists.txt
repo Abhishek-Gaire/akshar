@@ -56,7 +56,16 @@ add_custom_target(
 
 add_dependencies(fl_native fl_native_rust_build)
 
-# TODO: check if there's a better way than allowing multiple symbol definitions
+# Export only JNI symbols and strip dead code/debug sections across all ABIs.
 target_link_libraries(fl_native
-    android log -Wl,--whole-archive -Wl,--allow-multiple-definition -Wl,--build-id=none ${FL_NATIVE_RUST_PATH}
+    -Wl,--gc-sections
+    -Wl,--strip-all
+    -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/exports.map
+    -Wl,--whole-archive
+    -Wl,--allow-multiple-definition
+    -Wl,--build-id=none
+    ${FL_NATIVE_RUST_PATH}
+    -Wl,--no-whole-archive
+    android
+    log
 )

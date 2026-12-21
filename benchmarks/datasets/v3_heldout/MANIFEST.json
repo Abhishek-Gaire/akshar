@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "benchmark_suite": "akshar-nepali-benchmark",
+  "dataset_version": "0.3.0-heldout",
+  "seed_label": "heldout-v3",
+  "license": "CC0-1.0",
+  "status": "independent_heldout_zero_overlap",
+  "total_items": 213,
+  "description": "Independent held-out Romanized Nepali evaluation dataset (v3_heldout) constructed with programmatically enforced zero input overlap against seed-v1, v2_realworld, Section 9 diagnostic cases, and DirectNepaliAliasesData. Designed to prevent overfitting when tuning Architecture A rules and Architecture D neural fallback confidence gates.",
+  "ground_truth_policy": {
+    "source": "Human-authored Nepali linguistic ground truth (Unicode NFC)",
+    "proprietary_ime_outputs_prohibited": true,
+    "disjoint_verified_against": [
+      "benchmarks/datasets/romanized_words.jsonl",
+      "benchmarks/datasets/v2_realworld/romanized_words.jsonl",
+      "DirectNepaliAliasesData.kt",
+      "Section 9 diagnostic suite (56 cases)"
+    ]
+  },
+  "files": [
+    {
+      "name": "romanized_words",
+      "path": "romanized_words.jsonl",
+      "item_count": 178,
+      "sha256": "cf537c24256832b9e40e695a8aa779ed2076dbc4ff7a8c7a6050602fd568ac89",
+      "category_counts": {
+        "colloquial_chat": 42,
+        "inflected_morphology": 39,
+        "geography_entities": 31,
+        "formal_conjuncts": 40,
+        "english_preservation": 22,
+        "bypass_token": 4
+      }
+    },
+    {
+      "name": "romanized_sentences",
+      "path": "romanized_sentences.jsonl",
+      "item_count": 35,
+      "sha256": "b9f3a3a469f3b6916b4baa6c86f5de2431ac0c45d9d787522b65649e22960e43",
+      "category_counts": {
+        "geography_news": 2,
+        "geography_travel": 3,
+        "geography_heritage": 1,
+        "mixed_tech": 3,
+        "mixed_workplace": 1,
+        "mixed_daily": 3,
+        "mixed_travel": 1,
+        "mixed_bypass": 2,
+        "formal_news": 5,
+        "formal_education": 2,
+        "formal_culture": 1,
+        "formal_science": 1,
+        "daily_chat": 6,
+        "festivals": 1,
+        "colloquial_regional": 1,
+        "agreement_eval": 1,
+        "concessive_guard": 1
+      }
+    }
+  ],
+  "total_seed_items": 213
+}
