@@ -66,6 +66,12 @@ Passing `-Pakshar.kmpOnly=true` to Gradle builds and tests `:core:nepali-linguis
 
 ---
 
+## Experimental Opt-In Enhancements (Architecture A)
+
+`RomanizedNepaliTransliterator` accepts an optional `TransliterationEnhancementConfig`. The default is `DISABLED`, and its output is byte-identical to `v0.7.0`. `ARCHITECTURE_A` turns on model-free rules adapted from the MIT-licensed [NikitHamal/transliteration](https://github.com/NikitHamal/transliteration): elongation normalization, direct aliases, a strict-aspiration penalty, and curated-stem inflection. The keyboard does not enable it yet. The decision is pending in [ADR-0005](https://github.com/Rajsitaula/akshar/blob/main/docs/adr/0005-nikit-transliteration-integration.md), and the host measurements are in [`benchmarks/reports/nikit-vs-akshar.md`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/reports/nikit-vs-akshar.md).
+
+---
+
 ## Lexicon & Provenance Transparency
 
 > [!IMPORTANT]

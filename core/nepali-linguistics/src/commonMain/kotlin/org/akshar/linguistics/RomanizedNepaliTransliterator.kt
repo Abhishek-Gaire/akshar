@@ -44,11 +44,27 @@ import kotlin.math.sqrt
  * - possibly offensive lexicon entries are never offered unsolicited (completions, phonetic
  *   neighbours) unless `allowPossiblyOffensive` is `true`; when the user typed the exact reading
  *   it is still offered, but never auto-committed.
+ *
+ * Opt-in Architecture A enhancements (model-free, see
+ * `docs/adr/0005-nikit-transliteration-integration.md`) are enabled only by passing
+ * [TransliterationEnhancementConfig.ARCHITECTURE_A]; the default
+ * [TransliterationEnhancementConfig.DISABLED] keeps production behaviour byte-identical.
  */
 class RomanizedNepaliTransliterator(
     private val lexicon: NepaliCoreLexicon = NepaliCoreLexicon.default(),
     private val englishEngine: EnglishWordEngine? = null,
+    private val enhancementConfig: TransliterationEnhancementConfig = TransliterationEnhancementConfig.DISABLED,
 ) {
+
+    /**
+     * Two-argument constructor kept explicitly for binary compatibility (JVM consumers compiled
+     * against `0.7.x`) and for Swift/Objective-C callers, where Kotlin/Native does not export
+     * default arguments (`RomanizedNepaliTransliterator(lexicon:englishEngine:)`).
+     */
+    constructor(
+        lexicon: NepaliCoreLexicon,
+        englishEngine: EnglishWordEngine?,
+    ) : this(lexicon, englishEngine, TransliterationEnhancementConfig.DISABLED)
 
     fun isBypassedToken(token: String): Boolean {
         val t = token.trim()
@@ -84,7 +100,13 @@ class RomanizedNepaliTransliterator(
                 listOf(verbatim)
             }
         }
-        val lower = token.lowercase()
+        val rawLower = token.lowercase()
+        val enh = enhancementConfig
+        val lower = if (enh.enabled && enh.enableChatNormalization) {
+            NikitInspiredEnhancements.normalizeElongation(rawLower)
+        } else {
+            rawLower
+        }
         val previous = previousNepaliWord?.trim()?.takeIf { it.isNotEmpty() }
             ?.let { DevanagariUnicodeComposer.normalizeDevanagari(it) }
         val prevPrev = previousPreviousNepaliWord?.trim()?.takeIf { it.isNotEmpty() }
@@ -101,32 +123,72 @@ class RomanizedNepaliTransliterator(
         var hasExactNepaliReading = false
         var hasStrongNepaliLooseMatch = false
         val typedExactly = HashSet<String>()
-        for (m in lexicon.lookupRomanized(lower)) {
-            val isDanglingBoundStem = isDanglingBoundVerbStem(m.entry.word, m.inCoreLexicon)
-            val isUnattestedShortExtended = isUnattestedShortExtendedFragment(m.entry, m.inCoreLexicon)
-            val suppressExactBonus = isDanglingBoundStem || isUnattestedShortExtended
-            var s = 4.0 * m.quality * m.quality + 1.2 * frequencyNorm(m.entry.frequency)
-            if (m.entry.isExtendedVocabulary) s -= EXTENDED_VOCAB_PENALTY
-            if (m.entry.isSecondaryVariant) s -= SECONDARY_VARIANT_PENALTY
-            if (isDanglingBoundStem) s -= BOUND_STEM_PENALTY
-            if (isUnattestedShortExtended) s -= UNATTESTED_SHORT_EXTENDED_PENALTY
-            if (m.explicitAlias) {
-                s += 1.5
-                hasExplicitNepaliAlias = true
+        val strictAspiration = enh.enabled && enh.enableAspirationFidelity
+
+        fun scoreLexiconMatches(query: String, penalty: Double) {
+            for (m in lexicon.lookupRomanized(query)) {
+                val isDanglingBoundStem = isDanglingBoundVerbStem(m.entry.word, m.inCoreLexicon)
+                val isUnattestedShortExtended = isUnattestedShortExtendedFragment(m.entry, m.inCoreLexicon)
+                val suppressExactBonus = isDanglingBoundStem || isUnattestedShortExtended
+                var s = 4.0 * m.quality * m.quality + 1.2 * frequencyNorm(m.entry.frequency) - penalty
+                if (m.entry.isExtendedVocabulary) s -= EXTENDED_VOCAB_PENALTY
+                if (m.entry.isSecondaryVariant) s -= SECONDARY_VARIANT_PENALTY
+                if (isDanglingBoundStem) s -= BOUND_STEM_PENALTY
+                if (isUnattestedShortExtended) s -= UNATTESTED_SHORT_EXTENDED_PENALTY
+                if (m.explicitAlias && penalty == 0.0) {
+                    s += 1.5
+                    hasExplicitNepaliAlias = true
+                }
+                if (m.autoExact && !suppressExactBonus && penalty == 0.0) {
+                    s += 0.8
+                    hasExactNepaliReading = true
+                }
+                if (!m.explicitAlias && query.length >= 3) {
+                    val fidelity = NepaliPhonetics.phoneticFidelity(
+                        lowerLatin = query,
+                        devanagariWord = m.entry.word,
+                        romanizedWord = m.romanization,
+                        strictAspiration = strictAspiration,
+                    )
+                    s += PHONETIC_FIDELITY_WEIGHT * (fidelity - PHONETIC_FIDELITY_PIVOT)
+                    if (strictAspiration) {
+                        // Architecture A: penalize aspiration the user did not type (`garam` -> `गरम`, not `घरमा`).
+                        val flips = NepaliPhonetics.unrequestedAspirationCount(query, m.romanization)
+                        if (flips > 0) s -= UNREQUESTED_ASPIRATION_PENALTY * flips
+                    }
+                }
+                if (penalty == 0.0 && !suppressExactBonus && !m.entry.isExtendedVocabulary && m.quality >= 0.99 && m.entry.frequency >= 120) {
+                    hasStrongNepaliLooseMatch = true
+                }
+                if (penalty == 0.0 && (m.explicitAlias || (m.autoExact && !suppressExactBonus))) typedExactly.add(m.entry.word)
+                offer(m.entry.word, s)
             }
-            if (m.autoExact && !suppressExactBonus) {
-                s += 0.8
-                hasExactNepaliReading = true
+        }
+        scoreLexiconMatches(lower, penalty = 0.0)
+
+        // Architecture A: curated non-English Nepali direct aliases & chat-style alternate probe.
+        if (enh.enabled && enh.enableDirectNepaliAliases) {
+            NikitInspiredEnhancements.directCandidates(lower)?.forEachIndexed { idx, cand ->
+                val baseScore = 6.2 - 0.65 * idx
+                offer(cand, baseScore)
+                if (idx == 0) {
+                    hasExplicitNepaliAlias = true
+                    typedExactly.add(cand)
+                }
             }
-            if (!m.explicitAlias && lower.length >= 3) {
-                val fidelity = NepaliPhonetics.phoneticFidelity(lower, m.entry.word, m.romanization)
-                s += PHONETIC_FIDELITY_WEIGHT * (fidelity - PHONETIC_FIDELITY_PIVOT)
+        }
+        val altProbe = if (enh.enabled && enh.enableChatNormalization) {
+            NikitInspiredEnhancements.chatAltRoman(lower).takeIf { it != lower }
+        } else {
+            null
+        }
+        if (altProbe != null) {
+            scoreLexiconMatches(altProbe, penalty = 0.55)
+            if (enh.enableDirectNepaliAliases) {
+                NikitInspiredEnhancements.directCandidates(altProbe)?.forEachIndexed { idx, cand ->
+                    offer(cand, 5.6 - 0.65 * idx)
+                }
             }
-            if (!suppressExactBonus && !m.entry.isExtendedVocabulary && m.quality >= 0.99 && m.entry.frequency >= 120) {
-                hasStrongNepaliLooseMatch = true
-            }
-            if (m.explicitAlias || (m.autoExact && !suppressExactBonus)) typedExactly.add(m.entry.word)
-            offer(m.entry.word, s)
         }
 
         // Personal Nepali words of the user (phonetic match on their romanization).
@@ -144,9 +206,36 @@ class RomanizedNepaliTransliterator(
         for ((inflected, q) in NepaliMorphologyEngine.decomposeRomanizedInflection(lower, lexicon, overlay)) {
             offer(inflected, 3.4 + 1.5 * q)
         }
+        if (enh.enabled && enh.enableEnhancedMorphology) {
+            val curatedStems: ((String) -> List<String>?)? = if (enh.enableDirectNepaliAliases) {
+                NikitInspiredEnhancements::directCandidates
+            } else {
+                null
+            }
+            for ((inflected, q) in NepaliMorphologyEngine.decomposeEnhancedRomanizedInflection(lower, lexicon, overlay, curatedStems)) {
+                offer(inflected, 3.5 + 1.5 * q)
+            }
+            if (altProbe != null) {
+                for ((inflected, q) in NepaliMorphologyEngine.decomposeRomanizedInflection(altProbe, lexicon, overlay)) {
+                    offer(inflected, 3.3 + 1.4 * q)
+                }
+                for ((inflected, q) in NepaliMorphologyEngine.decomposeEnhancedRomanizedInflection(altProbe, lexicon, overlay)) {
+                    offer(inflected, 3.3 + 1.4 * q)
+                }
+            }
+        }
+        if (enh.enabled && enh.enableCompoundSplit && !hasExplicitNepaliAlias && !hasExactNepaliReading) {
+            for ((compound, compScore) in NikitInspiredEnhancements.decomposeCompound(lower, lexicon)) {
+                offer(compound, compScore)
+            }
+        }
 
         // Phonetic syllable lattice for unseen words (with dictionary validation for known words).
-        val generated = PhoneticSyllableLattice.generate(lower, 8)
+        val generated = PhoneticSyllableLattice.generate(
+            latinWord = lower,
+            maxResults = 8,
+            enhancedMode = enh.enabled && enh.enableEnhancedLattice,
+        )
         if (generated.isNotEmpty()) {
             val best = generated[0].logScore
             for (g in generated) {
@@ -161,6 +250,18 @@ class RomanizedNepaliTransliterator(
                     2.4 * rel
                 }
                 offer(g.text, score)
+            }
+        }
+
+        // Architecture A: Nepal Academy orthographic canonicalization (`hdkey` snapping) for non-direct candidates.
+        if (enh.enabled && enh.enableOrthographicSnap && scores.isNotEmpty()) {
+            val snapshotEntries = scores.entries.toList()
+            for ((cand, sc) in snapshotEntries) {
+                if (cand in typedExactly) continue
+                val canonical = NikitInspiredEnhancements.canonicalizeOrthography(cand, lower, lexicon)
+                if (canonical != cand) {
+                    offer(canonical, sc + 0.12)
+                }
             }
         }
 
@@ -283,6 +384,7 @@ class RomanizedNepaliTransliterator(
         const val BOUND_STEM_PENALTY = 1.4
         const val UNATTESTED_SHORT_EXTENDED_PENALTY = 1.0
         const val PHONETIC_FIDELITY_WEIGHT = 2.0
+        const val UNREQUESTED_ASPIRATION_PENALTY = 2.5
         const val PHONETIC_FIDELITY_PIVOT = 0.85
         const val POSTPOSITION_MA_BOOST = 1.2
         const val MWE_CONTEXT_LIMIT = 16

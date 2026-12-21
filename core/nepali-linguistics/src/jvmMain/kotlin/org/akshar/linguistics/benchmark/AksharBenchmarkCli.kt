@@ -32,8 +32,10 @@ import org.akshar.linguistics.DevanagariUnicodeComposer
 import org.akshar.linguistics.EnglishWordEngine
 import org.akshar.linguistics.NepaliAutocorrectEngine
 import org.akshar.linguistics.NepaliCoreLexicon
+import org.akshar.linguistics.NepaliGrammarPostProcessor
 import org.akshar.linguistics.NepaliWordPredictor
 import org.akshar.linguistics.RomanizedNepaliTransliterator
+import org.akshar.linguistics.TransliterationEnhancementConfig
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.time.Instant
@@ -62,6 +64,13 @@ object AksharBenchmarkCli {
         val engineVersion = opts["engine-version"] ?: "0.2.0-alpha.1"
         val gitSha = opts["git-sha"] ?: "unknown"
         val deviceLabel = opts["device-model"] ?: "JVM (${System.getProperty("os.arch")})"
+        val enhancedRules = opts["enhanced-rules"]?.equals("true", ignoreCase = true) == true
+        val applyGrammar = opts["apply-grammar"]?.equals("true", ignoreCase = true) == true
+        val enhancementConfig = if (enhancedRules) {
+            TransliterationEnhancementConfig.ARCHITECTURE_A
+        } else {
+            TransliterationEnhancementConfig.DISABLED
+        }
 
         require(datasetsDir.isDirectory) {
             "Benchmark datasets directory not found: ${datasetsDir.absolutePath}"
@@ -104,7 +113,11 @@ object AksharBenchmarkCli {
             EnglishWordEngine.builtIn()
         }
 
-        val transliterator = RomanizedNepaliTransliterator(lexicon = lexicon, englishEngine = englishEngine)
+        val transliterator = RomanizedNepaliTransliterator(
+            lexicon = lexicon,
+            englishEngine = englishEngine,
+            enhancementConfig = enhancementConfig,
+        )
         val autocorrect = NepaliAutocorrectEngine(lexicon = lexicon)
         val predictor = NepaliWordPredictor(lexicon = lexicon)
 
@@ -160,7 +173,11 @@ object AksharBenchmarkCli {
                 val id = rec.str("id")
                 val input = rec.str("input")
                 val t0 = System.nanoTime()
-                val sentenceCandidates = transliterateSentence(transliterator, input)
+                val sentenceCandidates = transliterateSentence(
+                    transliterator = transliterator,
+                    sentence = input,
+                    lexicon = if (applyGrammar) lexicon else null,
+                )
                 val latencyMs = (System.nanoTime() - t0) / 1_000_000.0
                 predictionLines.add(
                     formatPredictionLine(
@@ -355,12 +372,14 @@ object AksharBenchmarkCli {
     private fun transliterateSentence(
         transliterator: RomanizedNepaliTransliterator,
         sentence: String,
+        lexicon: NepaliCoreLexicon? = null,
     ): List<String> {
         val rawTokens = sentence.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
         if (rawTokens.isEmpty()) return listOf("")
 
         val committedTokens = ArrayList<String>(rawTokens.size)
         val perTokenAlts = ArrayList<List<String>>(rawTokens.size)
+        val rawCores = ArrayList<String>(rawTokens.size)
         var prevPrevNepali: String? = null
         var prevNepali: String? = null
 
@@ -369,6 +388,7 @@ object AksharBenchmarkCli {
             val withoutLead = rawToken.removePrefix(lead)
             val trail = trailingPunct.find(withoutLead)?.value.orEmpty()
             val core = withoutLead.removeSuffix(trail)
+            rawCores.add(core)
 
             if (core.isEmpty()) {
                 committedTokens.add(rawToken)
@@ -405,6 +425,15 @@ object AksharBenchmarkCli {
         }
 
         val results = LinkedHashSet<String>()
+        if (lexicon != null) {
+            val spans = ArrayList<NepaliGrammarPostProcessor.TokenSpan>(rawTokens.size * 2)
+            for (i in committedTokens.indices) {
+                if (i > 0) spans.add(NepaliGrammarPostProcessor.TokenSpan(" ", " ", isWord = false))
+                val isWord = rawCores[i].isNotEmpty() && DevanagariUnicodeComposer.containsDevanagari(committedTokens[i])
+                spans.add(NepaliGrammarPostProcessor.TokenSpan(rawCores[i], committedTokens[i], isWord = isWord))
+            }
+            results.add(NepaliGrammarPostProcessor.postProcess(spans, lexicon, joinPostpositions = false))
+        }
         results.add(committedTokens.joinToString(" "))
         // Generate top-3/top-5 alternative sentences by substituting the highest-impact alternative tokens.
         for (idx in rawTokens.indices.reversed()) {

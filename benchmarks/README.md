@@ -33,15 +33,19 @@ benchmarks/
 ├── reports/
 │   ├── REPORT_TEMPLATE.md                 # Honest side-by-side publication template (Akshar vs Gboard)
 │   ├── wave1-vs-v0.2.0-baseline.md        # Wave 1 vs v0.2.0 seed comparison report
-│   └── v2-realworld-evaluation.md         # Before/after evaluation on 0.2.0-expanded & 0.1.0-seed
+│   ├── v2-realworld-evaluation.md         # Before/after evaluation on 0.2.0-expanded & 0.1.0-seed
+│   └── nikit-vs-akshar.md                 # NikitHamal/transliteration feasibility: Akshar vs Arch A vs neural vs Arch D
 └── tools/                                 # Pure Python 3 stdlib evaluation & verification tools (Apache-2.0)
     ├── __init__.py
     ├── metrics.py                         # Levenshtein, CER, WER, Top-k, FAR, English preservation, percentiles
     ├── check_leakage.py                   # Schema, NFC, duplicate, manifest SHA-256 & training-pair leakage checks
     ├── evaluate.py                        # Deterministic JSON / Markdown evaluator (emits NOT_MEASURED honestly)
     ├── check_regression.py                # Compare the seed report with the pinned run
+    ├── compare_nikit_akshar.py            # Word/sentence/hybrid comparison of prediction TSVs (Akshar vs Nikit)
     ├── test_benchmark.py                  # Evaluator, integrity and metric tests
-    └── test_regression.py                 # CI pass and failure cases
+    ├── test_compare_nikit_akshar.py       # compare_nikit_akshar unit tests
+    ├── test_regression.py                 # CI pass and failure cases
+    └── jvm/AksharHybridRunner.java        # Host JVM driver: Akshar / Arch A / Arch D predictions & latency
 ```
 
 ---
