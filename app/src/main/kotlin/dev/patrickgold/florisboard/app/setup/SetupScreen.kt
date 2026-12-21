@@ -19,6 +19,7 @@ package dev.patrickgold.florisboard.app.setup
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -28,10 +29,13 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -40,16 +44,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ColorLens
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +68,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -86,16 +96,31 @@ import dev.patrickgold.florisboard.app.Routes
 import dev.patrickgold.florisboard.app.settings.AksharAppLanguage
 import dev.patrickgold.florisboard.app.settings.AksharAppLanguagePolicy
 import dev.patrickgold.florisboard.app.settings.AksharAppLanguageToggle
+import dev.patrickgold.florisboard.app.settings.keyboard.KeyboardHeightPreviewCard
+import dev.patrickgold.florisboard.app.settings.keyboard.PercentSliderSection
 import dev.patrickgold.florisboard.app.settings.localization.AksharLayoutPresetChecklist
+import dev.patrickgold.florisboard.app.settings.theme.ThemePreviewCard
+import dev.patrickgold.florisboard.app.settings.theme.ThemePreviewEntry
+import dev.patrickgold.florisboard.app.settings.theme.rememberThemePreviewAssetResolvers
+import dev.patrickgold.florisboard.app.settings.theme.rememberThemePreviewStylesheets
+import dev.patrickgold.florisboard.app.settings.theme.themeDisplaySortTier
+import dev.patrickgold.florisboard.extensionManager
+import dev.patrickgold.florisboard.ime.theme.ThemeMode
+import dev.patrickgold.florisboard.ime.theme.migrateLegacyThemeId
+import dev.patrickgold.florisboard.ime.window.AksharWindowConfigHelper
+import dev.patrickgold.florisboard.ime.window.ImeWindowConfig
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
+import dev.patrickgold.florisboard.lib.ext.ExtensionComponentName
 import dev.patrickgold.florisboard.lib.util.InputMethodUtils
 import dev.patrickgold.florisboard.lib.util.launchActivity
 import dev.patrickgold.florisboard.lib.util.launchUrl
+import dev.patrickgold.florisboard.themeManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.florisboard.lib.android.AndroidVersion
 import org.florisboard.lib.compose.FlorisBulletSpacer
+import org.florisboard.lib.compose.florisHorizontalScroll
 import org.florisboard.lib.compose.florisVerticalScroll
 import org.florisboard.lib.compose.stringRes
 import java.util.Locale
@@ -175,16 +200,6 @@ fun SetupScreen() = FlorisScreen {
                 inclusive = true
             }
         }
-    }
-
-    fun finishToLocalization() {
-        scope.launch { prefs.internal.isImeSetUp.set(true) }
-        navController.navigate(Routes.Settings.Home) {
-            popUpTo(Routes.Setup.Screen) {
-                inclusive = true
-            }
-        }
-        navController.navigate(Routes.Settings.Localization)
     }
 
     val requestNotification =
@@ -340,7 +355,7 @@ fun SetupScreen() = FlorisScreen {
                 },
             )
 
-            SetupWizardStep.FINISH_UP -> WizardPrimaryAction(
+            SetupWizardStep.CUSTOMIZE_APPEARANCE -> WizardPrimaryAction(
                 label = stringRes(R.string.setup__finish_up__finish_btn),
                 onClick = { finishToGuide() },
             )
@@ -476,10 +491,8 @@ fun SetupScreen() = FlorisScreen {
 
                         SetupWizardStep.CHOOSE_LAYOUTS -> ChooseLayoutsStepContent()
 
-                        SetupWizardStep.FINISH_UP -> FinishUpStepContent(
-                            showIllustration = showIllustration,
+                        SetupWizardStep.CUSTOMIZE_APPEARANCE -> CustomizeAppearanceStepContent(
                             context = context,
-                            onOpenLocalizationSettings = { finishToLocalization() },
                         )
                     }
                 }
@@ -811,35 +824,122 @@ private fun ChooseLayoutsStepContent() {
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FinishUpStepContent(
-    showIllustration: Boolean,
+private fun CustomizeAppearanceStepContent(
     context: Context,
-    onOpenLocalizationSettings: () -> Unit,
 ) {
+    val prefs by FlorisPreferenceStore
+    val themeManager by context.themeManager()
+    val extensionManager by context.extensionManager()
+    val configuration = LocalConfiguration.current
+    val scope = rememberCoroutineScope()
     val colorScheme = MaterialTheme.colorScheme
 
-    AksharHero(
-        subtitle = stringRes(R.string.akshar__welcome__tagline),
-    )
+    val themeMode by prefs.theme.mode.collectAsState()
+    val rawDayThemeId by prefs.theme.dayThemeId.collectAsState()
+    val rawNightThemeId by prefs.theme.nightThemeId.collectAsState()
+    val dayThemeId = migrateLegacyThemeId(rawDayThemeId)
+    val nightThemeId = migrateLegacyThemeId(rawNightThemeId)
+    val accentColor by prefs.theme.accentColor.collectAsState()
+    val windowConfigByType by prefs.keyboard.windowConfig.collectAsState()
+    val numberRowEnabled by prefs.keyboard.numberRow.collectAsState()
 
-    if (showIllustration) {
-        ThemedIllustration {
-            AksharKeyboardIllustration(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(WELCOME_ILLUSTRATION_HEIGHT_DP.dp),
+    val indexedThemeExtensions by extensionManager.themes.collectAsState()
+    val activeThemeInfo by themeManager.activeThemeInfo.collectAsState()
+    val stylesheets = rememberThemePreviewStylesheets(indexedThemeExtensions)
+    val assetResolvers = rememberThemePreviewAssetResolvers(indexedThemeExtensions, activeThemeInfo)
+
+    val dayEnabled = themeMode != ThemeMode.ALWAYS_NIGHT
+    val nightEnabled = themeMode != ThemeMode.ALWAYS_DAY
+    val isSystemDark = isSystemInDarkTheme()
+    var selectNightSlot by remember(themeMode, isSystemDark) {
+        mutableStateOf(
+            when (themeMode) {
+                ThemeMode.ALWAYS_NIGHT -> true
+                ThemeMode.ALWAYS_DAY -> false
+                else -> isSystemDark
+            }
+        )
+    }
+    val activeThemeId = if (selectNightSlot) nightThemeId else dayThemeId
+
+    val themeEntries = remember(indexedThemeExtensions, selectNightSlot) {
+        indexedThemeExtensions.flatMap { ext ->
+            ext.themes.map { config ->
+                ThemePreviewEntry(
+                    id = ExtensionComponentName(ext.meta.id, config.id),
+                    extensionTitle = ext.meta.title,
+                    config = config,
+                )
+            }
+        }.sortedWith(
+            compareBy<ThemePreviewEntry>(
+                { themeDisplaySortTier(it.config.id) },
+                { if (it.config.isNightTheme == selectNightSlot) 0 else 1 },
+                { it.config.label.lowercase() },
             )
+        )
+    }
+
+    val (portraitType, landscapeType) = remember(configuration.smallestScreenWidthDp) {
+        AksharWindowConfigHelper.formFactorPairForDevice(configuration.smallestScreenWidthDp)
+    }
+    var previewLandscape by remember {
+        mutableStateOf(configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
+    }
+    val activeType = if (previewLandscape) landscapeType else portraitType
+    val activeConfig = windowConfigByType[activeType] ?: ImeWindowConfig.Default
+    val heightRange = remember(activeType, activeConfig) {
+        AksharWindowConfigHelper.heightPercentRange(activeType, activeConfig)
+    }
+    val currentHeightPct = AksharWindowConfigHelper.readHeightPercent(windowConfigByType, activeType)
+    val currentWidthPct = AksharWindowConfigHelper.readWidthPercent(windowConfigByType, activeType)
+    val currentLayoutMode = AksharWindowConfigHelper.readLayoutMode(windowConfigByType, activeType)
+
+    fun applyHeightPercent(nextPct: Int) {
+        scope.launch {
+            val latest = prefs.keyboard.windowConfig.get()
+            val updated = AksharWindowConfigHelper.withHeightPercent(latest, activeType, nextPct)
+            prefs.keyboard.windowConfig.set(updated)
         }
     }
 
+    // Step header
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Surface(
+            modifier = Modifier.size(44.dp),
+            shape = CircleShape,
+            color = colorScheme.primaryContainer,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Default.ColorLens,
+                    contentDescription = null,
+                    tint = colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
+        Text(
+            text = stringRes(R.string.akshar__setup__appearance__title),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = colorScheme.onSurface,
+        )
+    }
+
     Text(
-        text = stringRes(R.string.setup__finish_up__title),
-        style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.Bold,
-        color = colorScheme.onSurface,
+        text = stringRes(R.string.akshar__setup__appearance__description),
+        style = MaterialTheme.typography.bodyMedium,
+        color = colorScheme.onSurfaceVariant,
     )
 
+    // 1. Keyboard Theme Selector
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -847,27 +947,170 @@ private fun FinishUpStepContent(
         border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.6f)),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(
-                text = stringRes(R.string.setup__finish_up__description_p1),
-                style = MaterialTheme.typography.bodyLarge,
-                color = colorScheme.onSurface,
-            )
-            Text(
-                text = stringRes(R.string.setup__finish_up__description_p2),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colorScheme.onSurfaceVariant,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringRes(R.string.akshar__setup__appearance__theme_section),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colorScheme.onSurface,
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    FilterChip(
+                        selected = !selectNightSlot,
+                        enabled = dayEnabled,
+                        onClick = { selectNightSlot = false },
+                        label = { Text(text = stringRes(R.string.akshar__setup__appearance__day_tab)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.LightMode,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        },
+                    )
+                    FilterChip(
+                        selected = selectNightSlot,
+                        enabled = nightEnabled,
+                        onClick = { selectNightSlot = true },
+                        label = { Text(text = stringRes(R.string.akshar__setup__appearance__night_tab)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.DarkMode,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        },
+                    )
+                }
+            }
+
+            if (themeEntries.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .florisHorizontalScroll(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    for (entry in themeEntries) {
+                        ThemePreviewCard(
+                            config = entry.config,
+                            stylesheet = stylesheets[entry.id],
+                            dynamicAccentColor = accentColor,
+                            selected = activeThemeId == entry.id,
+                            onClick = {
+                                scope.launch {
+                                    if (selectNightSlot) {
+                                        prefs.theme.nightThemeId.set(entry.id)
+                                    } else {
+                                        prefs.theme.dayThemeId.set(entry.id)
+                                    }
+                                }
+                            },
+                            previewHeight = 82.dp,
+                            assetResolver = assetResolvers[entry.id.extensionId],
+                            modifier = Modifier.width(156.dp),
+                        )
+                    }
+                }
+            }
         }
     }
 
-    OutlinedButton(
+    // 2. Keyboard Height Selector
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        onClick = onOpenLocalizationSettings,
+        shape = RoundedCornerShape(16.dp),
+        color = colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.6f)),
     ) {
-        Text(text = stringRes(R.string.akshar__setup__choose_layouts_btn))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringRes(R.string.akshar__setup__appearance__height_section),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colorScheme.onSurface,
+                )
+                if (currentHeightPct != AksharWindowConfigHelper.DEFAULT_HEIGHT_PERCENT) {
+                    TextButton(
+                        onClick = {
+                            scope.launch {
+                                val latest = prefs.keyboard.windowConfig.get()
+                                val reset = AksharWindowConfigHelper.resetHeight(latest, portraitType, landscapeType)
+                                prefs.keyboard.windowConfig.set(reset)
+                            }
+                        },
+                    ) {
+                        Text(text = stringRes(R.string.akshar__setup__appearance__reset_height))
+                    }
+                }
+            }
+
+            KeyboardHeightPreviewCard(
+                heightPercent = currentHeightPct,
+                widthPercent = currentWidthPct,
+                layoutMode = currentLayoutMode,
+                isLandscape = previewLandscape,
+                rowCount = if (numberRowEnabled) 5 else 4,
+                onSelectLandscape = { previewLandscape = it },
+            )
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                for (rawPreset in SetupWizard.ONBOARDING_HEIGHT_PRESET_PERCENTS) {
+                    val clampedPreset = rawPreset.coerceIn(heightRange.first, heightRange.last)
+                    val presetLabel = when (rawPreset) {
+                        85 -> stringRes(R.string.akshar__setup__appearance__height_preset_compact)
+                        100 -> stringRes(R.string.akshar__setup__appearance__height_preset_default)
+                        115 -> stringRes(R.string.akshar__setup__appearance__height_preset_tall)
+                        else -> stringRes(R.string.akshar__setup__appearance__height_preset_extra_tall)
+                    }
+                    FilterChip(
+                        selected = currentHeightPct == clampedPreset,
+                        onClick = { applyHeightPercent(clampedPreset) },
+                        label = { Text(text = "$presetLabel ($clampedPreset%)") },
+                    )
+                }
+            }
+
+            PercentSliderSection(
+                label = stringRes(
+                    if (previewLandscape) {
+                        R.string.screen_orientation__landscape
+                    } else {
+                        R.string.screen_orientation__portrait
+                    }
+                ),
+                percent = currentHeightPct,
+                range = heightRange,
+                step = AksharWindowConfigHelper.HEIGHT_STEP_PERCENT,
+                onPercentChange = { nextPct -> applyHeightPercent(nextPct) },
+            )
+        }
     }
 
     SetupFooterLinks(context = context)

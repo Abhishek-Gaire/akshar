@@ -122,21 +122,24 @@ sealed class ImeWindowConstraints(rootInsets: ImeInsets.Root) {
             val factor = when (formFactor.typeGuess) {
                 ImeFormFactor.Type.DESKTOP,
                 ImeFormFactor.Type.LARGE_TABLET,
-                ImeFormFactor.Type.TABLET_LANDSCAPE -> 0.64f
-                ImeFormFactor.Type.TABLET_PORTRAIT -> 0.38f
-                ImeFormFactor.Type.PHONE_LANDSCAPE -> 0.66f
-                ImeFormFactor.Type.PHONE_PORTRAIT -> 0.46f
+                ImeFormFactor.Type.TABLET_LANDSCAPE -> 0.75f
+                ImeFormFactor.Type.TABLET_PORTRAIT -> 0.48f
+                ImeFormFactor.Type.PHONE_LANDSCAPE -> 0.78f
+                ImeFormFactor.Type.PHONE_PORTRAIT -> 0.56f
             }
             (baselineScreen.height * factor).coerceIn(minKeyboardHeight, rootBounds.height)
         }
+        // Akshar default keyboard height is +25% taller than upstream FlorisBoard defaults
+        // (0.26 -> 0.325 portrait phone, 0.47 -> 0.5875 landscape phone, 0.22 -> 0.275 tablet portrait,
+        // 0.35 -> 0.4375 tablet landscape/desktop) for comfortable Devanagari touch targets out of the box.
         override val defKeyboardHeight by calculation {
             val factor = when (formFactor.typeGuess) {
                 ImeFormFactor.Type.DESKTOP,
                 ImeFormFactor.Type.LARGE_TABLET,
-                ImeFormFactor.Type.TABLET_LANDSCAPE -> 0.35f
-                ImeFormFactor.Type.TABLET_PORTRAIT -> 0.22f
-                ImeFormFactor.Type.PHONE_LANDSCAPE -> 0.47f
-                ImeFormFactor.Type.PHONE_PORTRAIT -> 0.26f
+                ImeFormFactor.Type.TABLET_LANDSCAPE -> 0.4375f
+                ImeFormFactor.Type.TABLET_PORTRAIT -> 0.275f
+                ImeFormFactor.Type.PHONE_LANDSCAPE -> 0.5875f
+                ImeFormFactor.Type.PHONE_PORTRAIT -> 0.325f
             }
             (baselineScreen.height * factor).coerceIn(minKeyboardHeight, maxKeyboardHeight)
         }
@@ -284,21 +287,22 @@ sealed class ImeWindowConstraints(rootInsets: ImeInsets.Root) {
             val factor = when (formFactor.typeGuess) {
                 ImeFormFactor.Type.DESKTOP,
                 ImeFormFactor.Type.LARGE_TABLET,
-                ImeFormFactor.Type.TABLET_LANDSCAPE -> 0.55f
-                ImeFormFactor.Type.TABLET_PORTRAIT -> 0.35f
-                ImeFormFactor.Type.PHONE_LANDSCAPE -> 0.60f
-                ImeFormFactor.Type.PHONE_PORTRAIT -> 0.40f
+                ImeFormFactor.Type.TABLET_LANDSCAPE -> 0.68f
+                ImeFormFactor.Type.TABLET_PORTRAIT -> 0.45f
+                ImeFormFactor.Type.PHONE_LANDSCAPE -> 0.75f
+                ImeFormFactor.Type.PHONE_PORTRAIT -> 0.50f
             }
             (baselineScreen.height * factor).coerceIn(minKeyboardHeight, rootBounds.height)
         }
+        // Matches Fixed +25% taller default keyboard height across all form factors.
         override val defKeyboardHeight by calculation {
             val factor = when (formFactor.typeGuess) {
                 ImeFormFactor.Type.DESKTOP,
                 ImeFormFactor.Type.LARGE_TABLET,
-                ImeFormFactor.Type.TABLET_LANDSCAPE -> 0.35f
-                ImeFormFactor.Type.TABLET_PORTRAIT -> 0.22f
-                ImeFormFactor.Type.PHONE_LANDSCAPE -> 0.45f
-                ImeFormFactor.Type.PHONE_PORTRAIT -> 0.22f
+                ImeFormFactor.Type.TABLET_LANDSCAPE -> 0.4375f
+                ImeFormFactor.Type.TABLET_PORTRAIT -> 0.275f
+                ImeFormFactor.Type.PHONE_LANDSCAPE -> 0.5625f
+                ImeFormFactor.Type.PHONE_PORTRAIT -> 0.275f
             }
             (baselineScreen.height * factor).coerceIn(minKeyboardHeight, maxKeyboardHeight)
         }

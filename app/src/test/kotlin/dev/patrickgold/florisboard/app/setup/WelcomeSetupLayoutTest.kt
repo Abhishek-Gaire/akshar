@@ -74,7 +74,7 @@ class WelcomeSetupLayoutTest {
     }
 
     @Test
-    fun `setup wizard builds ordered single-step-per-screen flow with and without notifications`() {
+    fun `setup wizard builds ordered single-step-per-screen flow ending with theme and height`() {
         assertEquals(
             listOf(
                 SetupWizardStep.CHOOSE_LANGUAGE,
@@ -82,7 +82,7 @@ class WelcomeSetupLayoutTest {
                 SetupWizardStep.SELECT_IME,
                 SetupWizardStep.NOTIFICATIONS,
                 SetupWizardStep.CHOOSE_LAYOUTS,
-                SetupWizardStep.FINISH_UP,
+                SetupWizardStep.CUSTOMIZE_APPEARANCE,
             ),
             SetupWizard.steps(requiresNotificationPermission = true),
         )
@@ -93,10 +93,12 @@ class WelcomeSetupLayoutTest {
                 SetupWizardStep.ENABLE_IME,
                 SetupWizardStep.SELECT_IME,
                 SetupWizardStep.CHOOSE_LAYOUTS,
-                SetupWizardStep.FINISH_UP,
+                SetupWizardStep.CUSTOMIZE_APPEARANCE,
             ),
             SetupWizard.steps(requiresNotificationPermission = false),
         )
+
+        assertEquals(listOf(85, 100, 115, 130), SetupWizard.ONBOARDING_HEIGHT_PRESET_PERCENTS)
     }
 
     @Test
@@ -179,9 +181,9 @@ class WelcomeSetupLayoutTest {
             ),
         )
 
-        // All prerequisites done reaches Finish Up
+        // All prerequisites done reaches Theme & Keyboard Height (final screen)
         assertEquals(
-            SetupWizardStep.FINISH_UP,
+            SetupWizardStep.CUSTOMIZE_APPEARANCE,
             SetupWizard.resolveInitialStep(
                 hasChosenLanguage = true,
                 isImeEnabled = true,
@@ -200,15 +202,18 @@ class WelcomeSetupLayoutTest {
         assertNull(SetupWizard.previousStep(api33Steps, SetupWizardStep.CHOOSE_LANGUAGE))
         assertEquals(SetupWizardStep.ENABLE_IME, SetupWizard.nextStep(api33Steps, SetupWizardStep.CHOOSE_LANGUAGE))
         assertEquals(SetupWizardStep.CHOOSE_LANGUAGE, SetupWizard.previousStep(api33Steps, SetupWizardStep.ENABLE_IME))
-        assertEquals(SetupWizardStep.CHOOSE_LAYOUTS, SetupWizard.previousStep(api33Steps, SetupWizardStep.FINISH_UP))
-        assertNull(SetupWizard.nextStep(api33Steps, SetupWizardStep.FINISH_UP))
+        assertEquals(
+            SetupWizardStep.CHOOSE_LAYOUTS,
+            SetupWizard.previousStep(api33Steps, SetupWizardStep.CUSTOMIZE_APPEARANCE),
+        )
+        assertNull(SetupWizard.nextStep(api33Steps, SetupWizardStep.CUSTOMIZE_APPEARANCE))
 
         assertEquals(1 to 6, SetupWizard.progress(api33Steps, SetupWizardStep.CHOOSE_LANGUAGE))
-        assertEquals(6 to 6, SetupWizard.progress(api33Steps, SetupWizardStep.FINISH_UP))
+        assertEquals(6 to 6, SetupWizard.progress(api33Steps, SetupWizardStep.CUSTOMIZE_APPEARANCE))
 
         val preApi33Steps = SetupWizard.steps(requiresNotificationPermission = false)
         assertEquals(1 to 5, SetupWizard.progress(preApi33Steps, SetupWizardStep.CHOOSE_LANGUAGE))
-        assertEquals(5 to 5, SetupWizard.progress(preApi33Steps, SetupWizardStep.FINISH_UP))
+        assertEquals(5 to 5, SetupWizard.progress(preApi33Steps, SetupWizardStep.CUSTOMIZE_APPEARANCE))
         assertEquals(
             SetupWizardStep.CHOOSE_LAYOUTS,
             SetupWizard.fromNameOrDefault(
@@ -273,6 +278,17 @@ class WelcomeSetupLayoutTest {
             "akshar__setup__choose_layouts__description",
             "akshar__setup__choose_layouts__continue_btn",
             "akshar__setup__choose_layouts_btn",
+            "akshar__setup__appearance__title",
+            "akshar__setup__appearance__description",
+            "akshar__setup__appearance__theme_section",
+            "akshar__setup__appearance__height_section",
+            "akshar__setup__appearance__day_tab",
+            "akshar__setup__appearance__night_tab",
+            "akshar__setup__appearance__height_preset_compact",
+            "akshar__setup__appearance__height_preset_default",
+            "akshar__setup__appearance__height_preset_tall",
+            "akshar__setup__appearance__height_preset_extra_tall",
+            "akshar__setup__appearance__reset_height",
         )
 
         for (name in requiredNames) {

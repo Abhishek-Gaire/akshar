@@ -22,10 +22,13 @@ enum class SetupWizardStep {
     SELECT_IME,
     NOTIFICATIONS,
     CHOOSE_LAYOUTS,
-    FINISH_UP,
+    CUSTOMIZE_APPEARANCE,
 }
 
 object SetupWizard {
+    /** Quick one-tap height presets offered on the onboarding Theme & Keyboard Height screen. */
+    val ONBOARDING_HEIGHT_PRESET_PERCENTS: List<Int> = listOf(85, 100, 115, 130)
+
     fun steps(requiresNotificationPermission: Boolean): List<SetupWizardStep> = buildList {
         add(SetupWizardStep.CHOOSE_LANGUAGE)
         add(SetupWizardStep.ENABLE_IME)
@@ -34,7 +37,7 @@ object SetupWizard {
             add(SetupWizardStep.NOTIFICATIONS)
         }
         add(SetupWizardStep.CHOOSE_LAYOUTS)
-        add(SetupWizardStep.FINISH_UP)
+        add(SetupWizardStep.CUSTOMIZE_APPEARANCE)
     }
 
     fun resolveInitialStep(
@@ -52,7 +55,7 @@ object SetupWizard {
             SetupWizardStep.NOTIFICATIONS
         }
         !hasConfirmedLayouts -> SetupWizardStep.CHOOSE_LAYOUTS
-        else -> SetupWizardStep.FINISH_UP
+        else -> SetupWizardStep.CUSTOMIZE_APPEARANCE
     }
 
     fun nextStep(
@@ -93,7 +96,7 @@ object SetupWizard {
         SetupWizardStep.SELECT_IME -> isImeSelected
         SetupWizardStep.NOTIFICATIONS -> notificationPermissionState != NotificationPermissionState.NOT_SET
         SetupWizardStep.CHOOSE_LAYOUTS -> true
-        SetupWizardStep.FINISH_UP -> true
+        SetupWizardStep.CUSTOMIZE_APPEARANCE -> true
     }
 
     fun fromNameOrDefault(
