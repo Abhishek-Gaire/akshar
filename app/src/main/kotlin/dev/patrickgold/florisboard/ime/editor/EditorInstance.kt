@@ -82,6 +82,15 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         val isAutoCommitted: Boolean,
     )
 
+    private data class LastGestureCommit(
+        val committedText: String,
+        val leadingSpaceInserted: Boolean,
+        val expectedCursorEnd: Int,
+    )
+
+    @Volatile
+    private var lastGestureCommit: LastGestureCommit? = null
+
     private val _lastCommittedCandidateFlow = MutableStateFlow<LastCommittedCandidate?>(null)
     val lastCommittedCandidateFlow: StateFlow<LastCommittedCandidate?> = _lastCommittedCandidateFlow.asStateFlow()
 
@@ -99,6 +108,7 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
 
     override fun handleStartInput(editorInfo: FlorisEditorInfo) {
         lastCommittedCandidate = null
+        lastGestureCommit = null
         autoSpace.setInactive()
         phantomSpace.setInactive()
         activeState.batchEdit {
@@ -179,6 +189,10 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         if (last != null && (newSelection.isSelectionMode || (expectedContent() == null && newSelection.end != last.expectedCursorEnd))) {
             lastCommittedCandidate = null
         }
+        val gesture = lastGestureCommit
+        if (gesture != null && (newSelection.isSelectionMode || (expectedContent() == null && newSelection.end != gesture.expectedCursorEnd))) {
+            lastGestureCommit = null
+        }
         if (massSelection.isActive) {
             super.handleMassSelectionUpdate(newSelection, composing)
         } else {
@@ -212,6 +226,7 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         autoSpace.setInactive()
         phantomSpace.setInactive()
         lastCommittedCandidate = null
+        lastGestureCommit = null
         val selection = EditorRange.normalized(start, end)
         return super.setSelection(selection)
     }
@@ -248,6 +263,7 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
 
     override fun commitChar(char: String): Boolean {
         lastCommittedCandidate = null
+        lastGestureCommit = null
         val isInsertAutoSpaceBeforeChar = shouldInsertAutoSpaceBefore(char)
         val isInsertAutoSpaceAfterChar = shouldInsertAutoSpaceAfter(char)
         val isDeletePreviousSpace = isInsertAutoSpaceAfterChar && autoSpace.isActive
@@ -301,6 +317,7 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
      */
     override fun commitText(text: String): Boolean {
         lastCommittedCandidate = null
+        lastGestureCommit = null
         val isPhantomSpaceActive = phantomSpace.determine(text)
         autoSpace.setInactive()
         phantomSpace.setInactive()
@@ -349,10 +366,33 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         if (text.isEmpty() || activeInfo.isRawInputEditor) return false
         val content = activeContent
         val rawTyped = if (content.composing.isValid) content.composingText else ""
+        val activeGesture = lastGestureCommit
         val committed = if (content.composing.isValid) {
+            lastGestureCommit = null
             phantomSpace.setActive(showComposingRegion = false, candidate = candidate)
             super.finalizeComposingText(text)
+        } else if (activeGesture != null &&
+            content.selection.isCursorMode &&
+            content.selection.end == activeGesture.expectedCursorEnd &&
+            content.textBeforeSelection.endsWith(activeGesture.committedText)
+        ) {
+            phantomSpace.setActive(showComposingRegion = false, candidate = candidate)
+            replaceTextBeforeCursor(
+                charsToDelete = activeGesture.committedText.length,
+                replacement = text,
+            ).also { replaced ->
+                lastGestureCommit = if (replaced) {
+                    activeGesture.copy(
+                        committedText = text,
+                        expectedCursorEnd = activeContent.selection.end,
+                    )
+                } else {
+                    null
+                }
+                updateLastCommitPosition()
+            }
         } else {
+            lastGestureCommit = null
             val isPhantomSpaceActive = phantomSpace.determine(text)
             phantomSpace.setActive(showComposingRegion = false, candidate = candidate)
             if (isPhantomSpaceActive) {
@@ -417,13 +457,23 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
      */
     fun commitGesture(text: String): Boolean {
         if (text.isEmpty() || activeInfo.isRawInputEditor) return false
+        lastCommittedCandidate = null
         val isPhantomSpaceActive = phantomSpace.determine(text, forceActive = true)
         phantomSpace.setActive(showComposingRegion = true)
         return if (isPhantomSpaceActive) {
             super.commitText("$SPACE$text")
         } else {
             super.commitText(text)
-        }.also {
+        }.also { committed ->
+            lastGestureCommit = if (committed) {
+                LastGestureCommit(
+                    committedText = text,
+                    leadingSpaceInserted = isPhantomSpaceActive,
+                    expectedCursorEnd = activeContent.selection.end,
+                )
+            } else {
+                null
+            }
             updateLastCommitPosition()
         }
     }
@@ -503,14 +553,37 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
      */
     fun deleteBackwards(unit: OperationUnit): Boolean {
         val content = activeContent
+        val gesture = lastGestureCommit
         if (unit == OperationUnit.CHARACTERS) {
+            if (gesture != null &&
+                prefs.glide.immediateBackspaceDeletesWord.get() &&
+                content.selection.isCursorMode &&
+                content.selection.end == gesture.expectedCursorEnd &&
+                content.textBeforeSelection.endsWith(gesture.committedText)
+            ) {
+                val deleteLen = gesture.committedText.length + if (
+                    gesture.leadingSpaceInserted &&
+                    content.textBeforeSelection.endsWith("$SPACE${gesture.committedText}")
+                ) {
+                    1
+                } else {
+                    0
+                }
+                autoSpace.setInactive()
+                phantomSpace.setInactive()
+                lastCommittedCandidate = null
+                lastGestureCommit = null
+                return replaceTextBeforeCursor(charsToDelete = deleteLen, replacement = "")
+            }
             if (phantomSpace.isActive && content.currentWord.isValid && prefs.glide.immediateBackspaceDeletesWord.get()) {
+                lastGestureCommit = null
                 return deleteBackwards(OperationUnit.WORDS)
             }
         }
         autoSpace.setInactive()
         phantomSpace.setInactive()
         lastCommittedCandidate = null
+        lastGestureCommit = null
         return if (content.selection.isSelectionMode) {
             commitText("")
         } else runBlocking {
@@ -530,6 +603,7 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         autoSpace.setInactive()
         phantomSpace.setInactive()
         lastCommittedCandidate = null
+        lastGestureCommit = null
         return if (content.selection.isSelectionMode) {
             commitText("")
         } else runBlocking {

@@ -140,6 +140,12 @@ class FlorisApplication : Application() {
                 }
                 prefs.smartbar.hasMigratedEmojiSmartbarOrder.set(true)
             }
+            if (!prefs.glide.hasMigratedEnabledDefault.get()) {
+                if (!prefs.glide.enabled.get()) {
+                    prefs.glide.enabled.set(true)
+                }
+                prefs.glide.hasMigratedEnabledDefault.set(true)
+            }
             preferenceStoreLoaded.value = true
         }
         extensionManager.value.init()

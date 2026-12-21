@@ -114,6 +114,60 @@ class AksharBinaryLexicon private constructor(
         return findWordIdUtf8(queryUtf8)
     }
 
+    /**
+     * Returns up to [limit] highest-frequency non-offensive entries from the binary lexicon,
+     * prioritizing core/corpus-attested entries ahead of extended-only vocabulary.
+     * Uses O(wordCount) bucket counting over [wordMetaTable] so only selected words are decoded.
+     */
+    fun topEntries(limit: Int): List<NepaliCoreLexicon.Entry> {
+        if (limit <= 0 || wordCount == 0) return emptyList()
+        val meta = wordMetaTable
+        val cap = minOf(limit, wordCount)
+        val maxFreq = AksharDictionaryLoader.MAX_FREQUENCY
+        val maxScore = maxFreq * 2
+        val counts = IntArray(maxScore + 1)
+        for (id in 0 until wordCount) {
+            val packed = meta[id]
+            val flags = packed and 0xFF
+            if ((flags and DictionaryRow.FLAG_POSSIBLY_OFFENSIVE) != 0) continue
+            val freq = (packed ushr 8).coerceIn(1, maxFreq)
+            val isExtended = (flags and DictionaryRow.FLAG_EXTENDED_VOCABULARY) != 0
+            val score = if (isExtended) freq else freq + maxFreq
+            counts[score]++
+        }
+        var remaining = cap
+        var minScore = maxScore
+        while (minScore > 1 && remaining > counts[minScore]) {
+            remaining -= counts[minScore]
+            minScore--
+        }
+        val buckets = HashMap<Int, ArrayList<Int>>()
+        var tiesAllowed = remaining
+        for (id in 0 until wordCount) {
+            val packed = meta[id]
+            val flags = packed and 0xFF
+            if ((flags and DictionaryRow.FLAG_POSSIBLY_OFFENSIVE) != 0) continue
+            val freq = (packed ushr 8).coerceIn(1, maxFreq)
+            val isExtended = (flags and DictionaryRow.FLAG_EXTENDED_VOCABULARY) != 0
+            val score = if (isExtended) freq else freq + maxFreq
+            if (score > minScore) {
+                buckets.getOrPut(score) { ArrayList() }.add(id)
+            } else if (score == minScore && tiesAllowed > 0) {
+                buckets.getOrPut(score) { ArrayList() }.add(id)
+                tiesAllowed--
+            }
+        }
+        val selected = ArrayList<NepaliCoreLexicon.Entry>(cap)
+        for (score in maxScore downTo minScore) {
+            val ids = buckets[score] ?: continue
+            for (id in ids) {
+                selected.add(entryAt(id))
+                if (selected.size >= cap) return selected
+            }
+        }
+        return selected
+    }
+
     /** Returns the decoded [NepaliCoreLexicon.Entry] for [word], or `null` if absent. */
     fun entry(word: String): NepaliCoreLexicon.Entry? {
         if (word.isEmpty() || wordCount == 0) return null

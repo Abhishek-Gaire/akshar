@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Offline Gesture / Swipe Typing for English & Transliteration-Aided Romanized Nepali (Enabled by Default)
+- **Enabled Swipe Typing by Default (`AppPrefs`, `FlorisApplication`):** Set `prefs.glide.enabled` default to `true` with a one-time upgrade migration (`glide__has_migrated_enabled_default`) so both fresh installs and upgraders get offline gesture typing immediately on **English QWERTY** (`qwerty`) and **Romanized Nepali** (`nepali_romanized`), while continuing to suppress swipe detection on Traditional Bakaman, Preeti, Unicode Phonetic, and Direct Alphabet to prevent accidental misfires (toggleable anytime in **Settings -> Gestures**).
+- **Transliteration-Aided Nepali & Contextual English Swipe Engine (`AksharSwipeTypingPolicy`, `StatisticalGlideTypingClassifier`, `GlideTypingManager`, `AksharBinaryLexicon`, `NepaliCoreLexicon`, `EnglishWordEngine`):**
+  - Fixed `TextKeyboardLayout` passing unlaid-out `0x0` key bounds to the glide classifier on first render, moved classifier & pruner builds off the UI thread (`Dispatchers.Default`), fixed startup empty-vocabulary caching races, and replaced underflowing Float scoring with numerically stable Double log-space scoring + NaN-safe resampling.
+  - Populated offline swipe vocabularies from the full 58,000-word SCOWL English lexicon (`EnglishWordEngine.topWords`), the full 136,940-word `AKD1` Nepali binary lexicon (`AksharBinaryLexicon.topEntries`), Architecture A curated Nepali chat aliases (`testo`, `yesto`, `vayo`, `xaina`, `hunxa`, etc.), informal variants (`chh->x`, `bh->v`), bilingual code-switch words, and `UserLexiconOverlay` personal words/shortcuts.
+  - Added multi-hypothesis transliteration fusion with bigram/trigram Nepali context and key-path OOV fallback on `nepali_romanized`, plus contextual English bigram reranking on `qwerty`.
+  - Fixed post-gesture Smartbar alternative replacement and 1-tap Backspace full-word deletion for both Devanagari and English swipes (`EditorInstance.lastGestureCommit`).
+
 ### Physical (Hardware) Keyboard Support for Nepali Layouts
 - **Full Physical Keyboard Mapping (`NepaliHardwareKeyMapper`, `AksharHardwareKeyboardMapper`, `KeyboardManager`, `EditorInstance`, `NlpManager`, `NepaliRomanizedProvider`):**
   - Fixed physical (Bluetooth / USB / Chromebook) keyboards continuing to type raw English when a Nepali layout is active (`KeyboardManager.onHardwareKeyDown` previously ignored all character and Backspace keys).

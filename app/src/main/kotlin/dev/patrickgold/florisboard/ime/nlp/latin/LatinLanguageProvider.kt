@@ -59,6 +59,13 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
 
     private val wordData = guardedByLock { mutableMapOf<String, Int>() }
     private val wordDataSerializer = MapSerializer(String.serializer(), Int.serializer())
+    private val glideVocabLock = Any()
+    @Volatile
+    private var cachedGlideEngine: org.akshar.linguistics.EnglishWordEngine? = null
+    @Volatile
+    private var cachedGlideOverlayCount: Int = -1
+    @Volatile
+    private var cachedGlideVocabulary: Map<String, Double> = emptyMap()
 
     override val providerId = ProviderId
 
@@ -187,11 +194,77 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
     }
 
     override suspend fun getListOfWords(subtype: Subtype): List<String> {
-        return wordData.withLock { it.keys.toList() }
+        AksharLinguisticsStore.ensureLoaded(context)
+        ensureWordDataLoaded()
+        return ensureGlideVocabulary(subtype).keys.toList()
     }
 
     override suspend fun getFrequencyForWord(subtype: Subtype, word: String): Double {
-        return wordData.withLock { it.getOrDefault(word, 0) / 255.0 }
+        val key = word.trim().lowercase()
+        if (key.isEmpty()) return 0.05
+        return ensureGlideVocabulary(subtype)[key]
+            ?: wordData.withLock { it.getOrDefault(key, 0) / 255.0 }.coerceAtLeast(0.05)
+    }
+
+    private suspend fun ensureWordDataLoaded() {
+        wordData.withLock { data ->
+            if (data.isEmpty()) {
+                runCatching {
+                    val rawData = appContext.assets.readText("ime/dict/data.json")
+                    val jsonData = Json.decodeFromString(wordDataSerializer, rawData)
+                    data.putAll(jsonData)
+                }
+            }
+        }
+    }
+
+    private suspend fun ensureGlideVocabulary(subtype: Subtype): Map<String, Double> {
+        val engine = AksharLinguisticsStore.englishEngine
+        val overlay = AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
+        val personalWords = overlay.snapshot.personalWords
+        val overlayCount = personalWords.size
+        if (cachedGlideEngine === engine &&
+            cachedGlideOverlayCount == overlayCount &&
+            cachedGlideVocabulary.isNotEmpty()
+        ) {
+            return cachedGlideVocabulary
+        }
+        val extraWordData = wordData.withLock { HashMap(it) }
+        return synchronized(glideVocabLock) {
+            if (cachedGlideEngine === engine &&
+                cachedGlideOverlayCount == overlayCount &&
+                cachedGlideVocabulary.isNotEmpty()
+            ) {
+                cachedGlideVocabulary
+            } else {
+                val vocab = LinkedHashMap<String, Double>(24_000)
+                for ((w, weight) in engine.topWords(limit = 20_000)) {
+                    vocab[w] = weight
+                }
+                for ((rawWord, rawFreq) in extraWordData) {
+                    val w = rawWord.trim().lowercase()
+                    if (w.length !in 2..20 || !w.all { it in 'a'..'z' }) continue
+                    val weight = (rawFreq / 255.0).coerceIn(0.05, 1.0)
+                    val existing = vocab[w]
+                    if (existing == null || weight > existing) {
+                        vocab[w] = weight
+                    }
+                }
+                for (pw in personalWords) {
+                    val w = pw.word.trim().lowercase()
+                    if (w.length !in 2..20 || !w.all { it in 'a'..'z' }) continue
+                    val weight = (pw.frequency.coerceIn(1, 1000) / 1000.0).coerceIn(0.55, 1.0)
+                    val existing = vocab[w]
+                    if (existing == null || weight > existing) {
+                        vocab[w] = weight
+                    }
+                }
+                cachedGlideEngine = engine
+                cachedGlideOverlayCount = overlayCount
+                cachedGlideVocabulary = vocab
+                vocab
+            }
+        }
     }
 
     override suspend fun destroy() {
