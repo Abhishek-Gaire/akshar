@@ -24,6 +24,7 @@ from typing import Callable, Dict, List, NamedTuple, Optional, Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from momo_couple import COUPLE_STICKERS, CoupleSticker, build_couple  # noqa: E402
 from sticker_characters import (  # noqa: E402
     BLUE, CLAY, DAURA, GOLD, GREEN, HAIR, JAMARA, KURTA, LEAF, MARIGOLD, MOMO, ORANGE, PANDA, PANDA_DARK,
     PINK, PURPLE, RED, SKIN, SKIN_SH, SKY_SUN, TEAR, WHITE, YELLOW,
@@ -413,6 +414,10 @@ def drawable_name(sticker_id: str) -> str:
     return DRAWABLE_PREFIX + sticker_id
 
 
+def alt_drawable_name(sticker_id: str) -> str:
+    return DRAWABLE_PREFIX + sticker_id + "_alt"
+
+
 def generate(out_dir: Path) -> List[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     written = []
@@ -421,6 +426,12 @@ def generate(out_dir: Path) -> List[Path]:
         path = out_dir / f"{drawable_name(st.id)}.xml"
         path.write_text(xml, encoding="utf-8")
         written.append(path)
+    for cst in COUPLE_STICKERS:
+        for alt, name in ((False, drawable_name(cst.id)), (True, alt_drawable_name(cst.id))):
+            xml = build_couple(cst, alt=alt).to_vector_xml(HEADER)
+            path = out_dir / f"{name}.xml"
+            path.write_text(xml, encoding="utf-8")
+            written.append(path)
     return written
 
 

@@ -1201,7 +1201,9 @@
     <string name="akshar__stickers__tap_to_send">Tap to send</string>
     <string name="akshar__stickers__characters_title">Dai, Didi, Momo, Chiya &amp; Red Panda</string>
     <string name="akshar__stickers__mode_characters">Characters</string>
+    <string name="akshar__stickers__mode_momo_couple">Momo Couple</string>
     <string name="akshar__stickers__mode_art_text">Art Text</string>
+    <string name="akshar__stickers__momo_couple_title">Momo Couple Animated Pack</string>
     <string name="akshar__stickers__art_text_title">Calligraphy, Brush &amp; Poster Nepali</string>
     <string name="akshar__stickers__delivery_animated">✦ Animated</string>
     <string name="akshar__stickers__delivery_static">Static</string>

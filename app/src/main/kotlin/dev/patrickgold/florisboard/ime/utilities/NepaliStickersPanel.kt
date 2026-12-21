@@ -87,6 +87,7 @@ enum class StickerSendOutcome {
 
 private enum class StickerPanelMode {
     CHARACTERS,
+    MOMO_COUPLE,
     ART_TEXT,
 }
 
@@ -397,25 +398,38 @@ private fun NepaliStickersSection(
         NepaliStickerPacks.DEFAULT_CUSTOM_SAMPLE
     }
 
-    // Top row: Characters | Artistic Text mode tabs + Animated/Static delivery pill
+    // Top row: scrollable pack mode tabs (Characters | Momo Couple | Art Text) + Animated/Static delivery pill
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ModePill(
-            label = stringRes(R.string.akshar__stickers__mode_characters),
-            selected = mode == StickerPanelMode.CHARACTERS,
-            palette = palette,
-            onClick = { mode = StickerPanelMode.CHARACTERS },
-        )
-        ModePill(
-            label = stringRes(R.string.akshar__stickers__mode_art_text),
-            selected = mode == StickerPanelMode.ART_TEXT,
-            palette = palette,
-            onClick = { mode = StickerPanelMode.ART_TEXT },
-        )
-        Spacer(modifier = Modifier.weight(1f))
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ModePill(
+                label = stringRes(R.string.akshar__stickers__mode_characters),
+                selected = mode == StickerPanelMode.CHARACTERS,
+                palette = palette,
+                onClick = { mode = StickerPanelMode.CHARACTERS },
+            )
+            ModePill(
+                label = stringRes(R.string.akshar__stickers__mode_momo_couple),
+                selected = mode == StickerPanelMode.MOMO_COUPLE,
+                palette = palette,
+                onClick = { mode = StickerPanelMode.MOMO_COUPLE },
+            )
+            ModePill(
+                label = stringRes(R.string.akshar__stickers__mode_art_text),
+                selected = mode == StickerPanelMode.ART_TEXT,
+                palette = palette,
+                onClick = { mode = StickerPanelMode.ART_TEXT },
+            )
+        }
         Surface(
             onClick = onToggleAnimated,
             shape = CircleShape,
@@ -483,6 +497,30 @@ private fun NepaliStickersSection(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 for (item in charStickers) {
+                    NepaliStickerTile(
+                        sticker = item,
+                        showAnimatedBadge = effectiveAnimated,
+                        onClick = { onSendSticker(item.id, item.text, item.subtitle, item.defaultStyle) },
+                    )
+                }
+            }
+        }
+
+        StickerPanelMode.MOMO_COUPLE -> {
+            Text(
+                text = "${stringRes(R.string.akshar__stickers__momo_couple_title)} • " +
+                    stringRes(R.string.akshar__stickers__tap_to_send),
+                color = palette.muted,
+                fontSize = 11.sp,
+                modifier = Modifier.padding(horizontal = 2.dp),
+            )
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (item in NepaliStickerPacks.momoCoupleStickers) {
                     NepaliStickerTile(
                         sticker = item,
                         showAnimatedBadge = effectiveAnimated,
