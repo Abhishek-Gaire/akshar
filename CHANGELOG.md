@@ -15,6 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Wired **Romanized Nepali** (`nepali_romanized`) printable keys and Backspace through Akshar's composing and transliteration pipeline, hydrated `EditorInstance` state in `handleStartInput` so physical typing works even when the on-screen keyboard is hidden, and added a zero-I/O synchronous Romanized auto-commit guard for rapid Space/Enter/punctuation commits.
   - Preserved native OS passthrough for English QWERTY (`qwerty`), `Ctrl`/`Alt`/`Meta` shortcuts, and Password/Email/Numeric/Phone fields, plus added physical Globe (`KEYCODE_LANGUAGE_SWITCH`) layout switching (`NepaliHardwareKeyMapperTest`, `AksharHardwareKeyboardMapperTest`).
 
+### Romanized Nepali Transliteration Upgrade (Architecture A Activated)
+- **Activated Architecture A in Android Production (`AksharLinguisticsStore`, `AksharLinguisticsStoreConfigTest`):** Wired `TransliterationEnhancementConfig.ARCHITECTURE_A` into `AksharLinguisticsStore.romanizedTransliterator` (both initial starter engine and post-asset `ensureLoaded`), enabling chat-spelling normalization (`testo` -> `त्यस्तो`, `yesto` -> `यस्तो`, `vayo` -> `भयो`), elongation collapsing (`ramroooo` -> `राम्रो`, `hunxaaaa` -> `हुन्छ`), mid-word `jn` fix (`rajnitile`), negative `na-` verb prefixes, and Nepal Academy `हरू` morphology while preserving 100% English code-switching, zero bundled neural weights, and Strict Offline / F-Droid compliance.
+
 ---
 
 ## [0.7.1-alpha.1] - 2026-12-21
