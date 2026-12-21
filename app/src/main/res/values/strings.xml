@@ -1352,6 +1352,17 @@
     <string name="akshar__setup__choose_layouts__description">Select the Nepali and English keyboard layouts you want ready from the start. You can change them anytime in Settings.</string>
     <string name="akshar__setup__choose_layouts__continue_btn">Continue</string>
     <string name="akshar__setup__choose_layouts_btn">Open Languages &amp; Layouts settings</string>
+    <string name="akshar__setup__appearance__title">Theme &amp; keyboard height</string>
+    <string name="akshar__setup__appearance__description">Choose a keyboard theme and comfortable key height. You can adjust both anytime in Settings.</string>
+    <string name="akshar__setup__appearance__theme_section">Keyboard theme</string>
+    <string name="akshar__setup__appearance__height_section">Keyboard height</string>
+    <string name="akshar__setup__appearance__day_tab">Day</string>
+    <string name="akshar__setup__appearance__night_tab">Night</string>
+    <string name="akshar__setup__appearance__height_preset_compact">Compact</string>
+    <string name="akshar__setup__appearance__height_preset_default">Default</string>
+    <string name="akshar__setup__appearance__height_preset_tall">Tall</string>
+    <string name="akshar__setup__appearance__height_preset_extra_tall">Extra tall</string>
+    <string name="akshar__setup__appearance__reset_height">Reset</string>
     <string name="akshar__dictionary__clear_learned__label">Clear learned typing data</string>
     <string name="akshar__dictionary__clear_learned__summary">Reset locally learned word recency, contextual bigrams &amp; undo history (keeps personal words)</string>
     <string name="akshar__dictionary__clear_learned__confirm">Clear locally learned word usage, contextual bigrams, and autocorrect rejection history? Your saved personal dictionary words and shortcuts will not be removed.</string>

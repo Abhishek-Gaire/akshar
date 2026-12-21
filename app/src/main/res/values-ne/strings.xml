@@ -1334,6 +1334,17 @@
     <string name="akshar__setup__choose_layouts__description">सुरुमै तयार राख्न चाहनुहुने नेपाली र अङ्ग्रेजी किबोर्ड लेआउटहरू छान्नुहोस्। तपाईंले यी सेटिङबाट जुनसुकै बेला बदल्न सक्नुहुन्छ।</string>
     <string name="akshar__setup__choose_layouts__continue_btn">अगाडि बढ्नुहोस्</string>
     <string name="akshar__setup__choose_layouts_btn">भाषा र लेआउट सेटिङ खोल्नुहोस्</string>
+    <string name="akshar__setup__appearance__title">थिम र किबोर्ड उचाइ</string>
+    <string name="akshar__setup__appearance__description">आफ्नो मनपर्ने किबोर्ड थिम र सहज उचाइ छान्नुहोस्। सेटिङबाट जुनसुकै बेला बदल्न सकिन्छ।</string>
+    <string name="akshar__setup__appearance__theme_section">किबोर्ड थिम</string>
+    <string name="akshar__setup__appearance__height_section">किबोर्ड उचाइ</string>
+    <string name="akshar__setup__appearance__day_tab">दिन</string>
+    <string name="akshar__setup__appearance__night_tab">रात</string>
+    <string name="akshar__setup__appearance__height_preset_compact">सानो</string>
+    <string name="akshar__setup__appearance__height_preset_default">सामान्य</string>
+    <string name="akshar__setup__appearance__height_preset_tall">अग्लो</string>
+    <string name="akshar__setup__appearance__height_preset_extra_tall">धेरै अग्लो</string>
+    <string name="akshar__setup__appearance__reset_height">रिसेट</string>
     <string name="akshar__dictionary__clear_learned__label">सिकेको टाइपिङ डेटा मेटाउनुहोस्</string>
     <string name="akshar__dictionary__clear_learned__summary">स्थानीय रूपमा सिकेको शब्द प्रयोग, सन्दर्भ र पूर्ववत इतिहास रिसेट गर्नुहोस् (व्यक्तिगत शब्दहरू सुरक्षित रहन्छन्)</string>
     <string name="akshar__dictionary__clear_learned__confirm">स्थानीय रूपमा सिकेको शब्द प्रयोग, सन्दर्भ जोडी र स्वतः सुधार अस्वीकृति इतिहास मेटाउने हो? तपाईंले सुरक्षित गरेका व्यक्तिगत शब्दकोश र सर्टकटहरू हट्ने छैनन्।</string>

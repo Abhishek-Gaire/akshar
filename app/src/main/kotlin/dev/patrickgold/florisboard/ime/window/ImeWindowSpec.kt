@@ -300,7 +300,7 @@ sealed class ImeWindowSpec {
         val Fallback: ImeWindowSpec = Fixed(
             fixedMode = ImeWindowMode.Fixed.NORMAL,
             props = ImeWindowProps.Fixed(
-                keyboardHeight = 250.dp,
+                keyboardHeight = 312.5.dp,
                 paddingLeft = 0.dp,
                 paddingRight = 0.dp,
                 paddingBottom = 0.dp,

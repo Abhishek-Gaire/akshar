@@ -159,4 +159,27 @@ class AksharWindowConfigHelperTest : FunSpec({
             FlorisImeSizing.effectiveSizingRowCount(numberRowEnabled = true) shouldBe 5
         }
     }
+
+    context("Akshar +25 percent taller default keyboard height") {
+        test("fixed default heights are 25 percent taller than upstream baseline factors across form factors") {
+            val expectedFactors = mapOf(
+                ImeFormFactor.Type.PHONE_PORTRAIT to 0.325f,
+                ImeFormFactor.Type.PHONE_LANDSCAPE to 0.5875f,
+                ImeFormFactor.Type.TABLET_PORTRAIT to 0.275f,
+                ImeFormFactor.Type.TABLET_LANDSCAPE to 0.4375f,
+            )
+            for ((type, expectedFactor) in expectedFactors) {
+                val rootInsets = AksharWindowConfigHelper.baselineRootInsets(type)
+                val constraints = ImeWindowConstraints.of(rootInsets, ImeWindowMode.Fixed.NORMAL)
+                val expectedHeight = ImeWindowConstraints.BaselineScreens.getValue(type).height * expectedFactor
+                constraints.defKeyboardHeight shouldBe expectedHeight
+            }
+        }
+
+        test("onboarding height presets fit cleanly inside phone portrait slider range") {
+            val range = AksharWindowConfigHelper.heightPercentRange(ImeFormFactor.Type.PHONE_PORTRAIT)
+            range.first shouldBeLessThanOrEqual 85
+            range.last shouldBeGreaterThanOrEqual 130
+        }
+    }
 })

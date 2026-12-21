@@ -353,7 +353,7 @@ private fun KeyboardHeightDialog(
 }
 
 @Composable
-private fun KeyboardHeightPreviewCard(
+internal fun KeyboardHeightPreviewCard(
     heightPercent: Int,
     widthPercent: Int,
     layoutMode: AksharWindowLayoutMode,
@@ -623,7 +623,7 @@ private fun KeyboardLayoutModeDialog(
 }
 
 @Composable
-private fun PercentSliderSection(
+internal fun PercentSliderSection(
     label: String,
     percent: Int,
     range: IntRange,
