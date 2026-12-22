@@ -17,6 +17,7 @@
 package dev.patrickgold.florisboard.app.widget
 
 import dev.patrickgold.florisboard.ime.utilities.currentLocalEpochDay
+import dev.patrickgold.florisboard.ime.utilities.nextLocalMidnightMillis
 import org.akshar.linguistics.AdDate
 import org.akshar.linguistics.BikramSambatCalendar
 import org.w3c.dom.Document
@@ -118,6 +119,19 @@ class BsDateWidgetTest {
         assertEquals("८", after.dayNumber)
         assertEquals("बुधबार", after.weekday)
         assertEquals("23 Dec 2026", after.adDate)
+    }
+
+    @Test
+    fun `the out-of-range notice has its own two-line view, hidden until needed`() {
+        val layout = parse(File(appDir(), "src/main/res/layout/akshar_bs_date_widget.xml"))
+        val byId = layout.elements("*").associateBy { it.getAttribute("android:id") }
+
+        val notice = assertNotNull(byId["@+id/akshar_bs_widget_notice"])
+        assertEquals("2", notice.getAttribute("android:maxLines"))
+        assertEquals("gone", notice.getAttribute("android:visibility"))
+        for (name in listOf("day_frame", "day", "day_saturday", "month_year", "weekday", "ad")) {
+            assertNotNull(byId["@+id/akshar_bs_widget_$name"], "Missing widget view akshar_bs_widget_$name")
+        }
     }
 
     @Test

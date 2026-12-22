@@ -4,7 +4,9 @@
     Licensed under the Apache License, Version 2.0
 
     Home screen widget: today's Bikram Sambat date, the Nepali weekday and the AD date.
-    Filled in by BsDateWidgetProvider. Only RemoteViews-safe views are used.
+    Filled in by BsDateWidgetProvider. Only RemoteViews-safe views are used. Vertical padding is
+    small so the three lines fit a one-row cell; only the Latin AD line drops its font padding,
+    since Devanagari vowel signs need theirs.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
@@ -14,11 +16,12 @@
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingStart="14dp"
-    android:paddingTop="8dp"
+    android:paddingTop="4dp"
     android:paddingEnd="14dp"
-    android:paddingBottom="8dp">
+    android:paddingBottom="4dp">
 
     <FrameLayout
+        android:id="@+id/akshar_bs_widget_day_frame"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="12dp"
@@ -59,6 +62,18 @@
         android:importantForAccessibility="no"
         android:orientation="vertical">
 
+        <!-- Shown instead of the date when the device clock is outside the BS table. -->
+        <TextView
+            android:id="@+id/akshar_bs_widget_notice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:importantForAccessibility="no"
+            android:maxLines="2"
+            android:textColor="@color/akshar_widget_text"
+            android:textSize="13sp"
+            android:visibility="gone"/>
+
         <TextView
             android:id="@+id/akshar_bs_widget_month_year"
             android:layout_width="match_parent"
@@ -86,6 +101,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:importantForAccessibility="no"
+            android:includeFontPadding="false"
             android:maxLines="1"
             android:textColor="@color/akshar_widget_text_secondary"
             android:textSize="12sp"/>

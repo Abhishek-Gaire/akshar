@@ -20,6 +20,8 @@ import org.akshar.linguistics.AdDate
 import org.akshar.linguistics.BikramSambatCalendar
 import org.akshar.linguistics.BsDate
 import org.akshar.linguistics.DevanagariScript
+import java.time.Instant
+import java.time.ZoneId
 import java.util.TimeZone
 
 /**
@@ -50,6 +52,14 @@ internal data class BsYearMonth(val year: Int, val month: Int) : Comparable<BsYe
     /** The month after this one, or `null` at the end of the supported range. */
     fun next(): BsYearMonth? = plusMonths(1).takeIf { it <= LAST }
 
+    /**
+     * The month to show after the date changed from [previousToday] to [newToday] while the calendar
+     * was open (after midnight, or after a clock or time zone change). A calendar left on today's
+     * month moves to the new today's month; a month the user paged to stays.
+     */
+    fun followToday(previousToday: Long, newToday: Long): BsYearMonth =
+        if (this == containing(previousToday)) containing(newToday) else this
+
     companion object {
         val FIRST = BsYearMonth(BikramSambatCalendar.SUPPORTED_RANGE.first, 1)
         val LAST = BsYearMonth(BikramSambatCalendar.SUPPORTED_RANGE.last, 12)
@@ -58,13 +68,10 @@ internal data class BsYearMonth(val year: Int, val month: Int) : Comparable<BsYe
          * The BS month that contains [epochDay] (days since 1970-01-01 AD), clamped to the supported
          * range so a wrong device clock still opens a valid month.
          */
-        fun containing(epochDay: Long): BsYearMonth {
-            val supported = BikramSambatCalendar.SUPPORTED_AD_RANGE
-            return when {
-                epochDay < BikramSambatCalendar.epochDayOf(supported.start) -> FIRST
-                epochDay > BikramSambatCalendar.epochDayOf(supported.endInclusive) -> LAST
-                else -> BikramSambatCalendar.bsFromEpochDay(epochDay).let { BsYearMonth(it.year, it.month) }
-            }
+        fun containing(epochDay: Long): BsYearMonth = when {
+            epochDay < SUPPORTED_EPOCH_DAYS.first -> FIRST
+            epochDay > SUPPORTED_EPOCH_DAYS.last -> LAST
+            else -> BikramSambatCalendar.bsFromEpochDay(epochDay).let { BsYearMonth(it.year, it.month) }
         }
     }
 }
@@ -217,6 +224,26 @@ internal enum class BsDateInsertFormat(val label: String) {
     }
 }
 
+/**
+ * The days (since 1970-01-01 AD) the BS table covers. A day outside it, from a badly wrong device
+ * clock, has no BS date to show.
+ */
+internal val SUPPORTED_EPOCH_DAYS: LongRange = BikramSambatCalendar.SUPPORTED_AD_RANGE.let { range ->
+    BikramSambatCalendar.epochDayOf(range.start)..BikramSambatCalendar.epochDayOf(range.endInclusive)
+}
+
+/**
+ * The selected day after the date changed from [previousToday] to [newToday] while the calendar was
+ * open: a selection that was on today moves to the new today, a day the user picked stays. Both
+ * todays are clamped to [SUPPORTED_EPOCH_DAYS], like the selection itself.
+ */
+internal fun followTodaySelection(selectedEpochDay: Long, previousToday: Long, newToday: Long): Long =
+    if (selectedEpochDay == previousToday.coerceIn(SUPPORTED_EPOCH_DAYS)) {
+        newToday.coerceIn(SUPPORTED_EPOCH_DAYS)
+    } else {
+        selectedEpochDay
+    }
+
 /** Today's date in the device time zone, as days since 1970-01-01 AD. */
 internal fun currentLocalEpochDay(
     nowMillis: Long = System.currentTimeMillis(),
@@ -225,3 +252,19 @@ internal fun currentLocalEpochDay(
     val localMillis = nowMillis + timeZone.getOffset(nowMillis)
     return Math.floorDiv(localMillis, 86_400_000L)
 }
+
+/**
+ * The first instant of the local day after [nowMillis], in epoch milliseconds: when the date changes.
+ * Uses [java.time] so a daylight saving jump at midnight (where 00:00 does not exist) gives the first
+ * real instant of the new day instead of a time that never happens.
+ */
+internal fun nextLocalMidnightMillis(
+    nowMillis: Long,
+    zone: ZoneId = ZoneId.systemDefault(),
+): Long = Instant.ofEpochMilli(nowMillis)
+    .atZone(zone)
+    .toLocalDate()
+    .plusDays(1)
+    .atStartOfDay(zone)
+    .toInstant()
+    .toEpochMilli()
