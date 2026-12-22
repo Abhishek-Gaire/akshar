@@ -23,6 +23,7 @@ import dev.patrickgold.florisboard.ime.editor.EditorContent
 import dev.patrickgold.florisboard.ime.editor.EditorRange
 import dev.patrickgold.florisboard.ime.nlp.AksharInputPolicy
 import dev.patrickgold.florisboard.ime.nlp.BreakIteratorGroup
+import dev.patrickgold.florisboard.ime.nlp.PersonalizationPrivacyGate
 import dev.patrickgold.florisboard.ime.nlp.SpellingProvider
 import dev.patrickgold.florisboard.ime.nlp.SpellingResult
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
@@ -116,7 +117,10 @@ class NepaliRomanizedProvider(
             val rawTyped = (candidate as? WordSuggestionCandidate)?.rawTypedText?.toString()?.trim()
                 ?: candidate.secondaryText?.toString()?.trim().orEmpty()
             val rejected = candidate.text.toString().trim()
-            if (rawTyped.isNotEmpty() && rejected.isNotEmpty()) {
+            if (rawTyped.isNotEmpty() && rejected.isNotEmpty() &&
+                PersonalizationPrivacyGate.isRecordableText(rawTyped) &&
+                PersonalizationPrivacyGate.isRecordableText(rejected)
+            ) {
                 overlay.recordRejection(
                     rawTyped = rawTyped,
                     rejectedText = rejected,
