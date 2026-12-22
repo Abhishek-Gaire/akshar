@@ -114,14 +114,14 @@ class BsDateWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(R.id.akshar_bs_widget_notice, View.GONE)
                 views.setViewVisibility(R.id.akshar_bs_widget_day_frame, View.VISIBLE)
                 views.setTextViewText(R.id.akshar_bs_widget_day, content.dayNumber)
-                views.setTextViewText(R.id.akshar_bs_widget_day_saturday, content.dayNumber)
+                views.setTextViewText(R.id.akshar_bs_widget_day_weekend, content.dayNumber)
                 views.setViewVisibility(
                     R.id.akshar_bs_widget_day,
-                    if (content.isSaturday) View.GONE else View.VISIBLE,
+                    if (content.isWeekend) View.GONE else View.VISIBLE,
                 )
                 views.setViewVisibility(
-                    R.id.akshar_bs_widget_day_saturday,
-                    if (content.isSaturday) View.VISIBLE else View.GONE,
+                    R.id.akshar_bs_widget_day_weekend,
+                    if (content.isWeekend) View.VISIBLE else View.GONE,
                 )
                 views.setTextViewText(R.id.akshar_bs_widget_month_year, content.monthYear)
                 views.setViewVisibility(R.id.akshar_bs_widget_month_year, View.VISIBLE)

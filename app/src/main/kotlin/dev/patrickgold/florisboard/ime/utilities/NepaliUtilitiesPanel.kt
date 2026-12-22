@@ -481,7 +481,7 @@ private object DateToolState {
 
 /**
  * Month view of the Bikram Sambat calendar: every day shows its BS and AD date, today is
- * highlighted and Saturdays are red. Tapping a day inserts that date in the chosen format (for
+ * highlighted and weekends (Saturday and Sunday) are red. Tapping a day inserts that date in the chosen format (for
  * forms and letters); the format chips below the calendar pick the format.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -510,7 +510,7 @@ private fun BikramSambatDateSection(
             muted = palette.muted,
             accent = palette.accent,
             onAccent = palette.onAccent,
-            saturday = saturdayRedFor(palette.surface),
+            weekend = weekendRedFor(palette.surface),
             controlBackground = palette.subtleAccentSurface,
         )
     }

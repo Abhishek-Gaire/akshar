@@ -1265,7 +1265,7 @@
     <string name="akshar__home__extensions__summary">Import or manage keyboard, theme &amp; language pack extensions</string>
     <string name="akshar__home__other__summary">App language (Nepali / English), theme, physical keyboard &amp; backup</string>
     <string name="akshar__home__about__summary">Version, offline edition status &amp; open-source licenses</string>
-    <string name="akshar__home__calendar__summary">Bikram Sambat months with AD dates, today and Saturdays marked</string>
+    <string name="akshar__home__calendar__summary">Bikram Sambat months with AD dates, today and weekends marked</string>
 
     <string name="akshar__keyboard__height__label">Keyboard height</string>
     <string name="akshar__keyboard__height__summary">Portrait: {portrait}% / Landscape: {landscape}%</string>

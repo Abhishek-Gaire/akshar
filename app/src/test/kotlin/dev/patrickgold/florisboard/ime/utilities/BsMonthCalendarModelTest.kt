@@ -49,24 +49,31 @@ class BsMonthCalendarModelTest {
         assertEquals(BsDate(2083, 9, 7), today.bs)
         assertEquals(AdDate(2026, 12, 22), today.ad)
         assertEquals(2, today.dayOfWeek)
-        assertFalse(today.isSaturday)
+        assertFalse(today.isWeekend)
 
         assertEquals(AdDate(2027, 1, 1), grid.days[16].ad)
     }
 
     @Test
-    fun `Saturdays are flagged, for example 2072 Baisakh 12 is Saturday 25 April 2015`() {
+    fun `Saturdays and Sundays are weekends, for example 2072 Baisakh 12 and 13 are 25 and 26 April 2015`() {
         val grid = BsMonthGrid.build(BsYearMonth(2072, 1), todayEpochDay = null)
 
-        val day = grid.days[11]
-        assertEquals(BsDate(2072, 1, 12), day.bs)
-        assertEquals(AdDate(2015, 4, 25), day.ad)
-        assertEquals(BsCalendarDay.SATURDAY, day.dayOfWeek)
-        assertTrue(day.isSaturday)
+        val saturday = grid.days[11]
+        assertEquals(BsDate(2072, 1, 12), saturday.bs)
+        assertEquals(AdDate(2015, 4, 25), saturday.ad)
+        assertEquals(BsCalendarDay.SATURDAY, saturday.dayOfWeek)
+        assertTrue(saturday.isWeekend)
 
-        assertEquals(grid.days.filter { it.dayOfWeek == 6 }, grid.days.filter { it.isSaturday })
+        val sunday = grid.days[12]
+        assertEquals(BsDate(2072, 1, 13), sunday.bs)
+        assertEquals(AdDate(2015, 4, 26), sunday.ad)
+        assertEquals(BsCalendarDay.SUNDAY, sunday.dayOfWeek)
+        assertTrue(sunday.isWeekend)
+
+        assertEquals(listOf(0, 6), (0..6).filter { BsCalendarDay.isWeekend(it) })
+        assertEquals(grid.days.filter { it.dayOfWeek == 0 || it.dayOfWeek == 6 }, grid.days.filter { it.isWeekend })
         assertTrue(grid.days.none { it.isToday })
-        // Every Saturday sits in the last column of the grid.
+        // Every Sunday sits in the first column of the grid and every Saturday in the last.
         for (week in grid.weeks) {
             week.forEachIndexed { column, cell -> if (cell != null) assertEquals(column, cell.dayOfWeek) }
         }

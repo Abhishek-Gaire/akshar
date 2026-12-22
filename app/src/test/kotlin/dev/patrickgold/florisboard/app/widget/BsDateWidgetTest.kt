@@ -53,20 +53,26 @@ class BsDateWidgetTest {
         assertEquals("पुस २०८३", content.monthYear)
         assertEquals("मंगलबार", content.weekday)
         assertEquals("22 Dec 2026", content.adDate)
-        assertFalse(content.isSaturday)
+        assertFalse(content.isWeekend)
         assertEquals("मंगलबार, २०८३ पुस ७, Tuesday, 22 December 2026", content.contentDescription)
     }
 
     @Test
-    fun `Saturday is flagged so the day number is drawn in red`() {
+    fun `Saturday and Sunday are flagged so the day number is drawn in red`() {
         // 2072 Baisakh 12 BS = Saturday 25 April 2015 AD.
         val content = assertNotNull(BsDateWidgetContent.forEpochDay(epochDay(2015, 4, 25)))
 
-        assertTrue(content.isSaturday)
+        assertTrue(content.isWeekend)
         assertEquals("शनिबार", content.weekday)
         assertEquals("१२", content.dayNumber)
         assertEquals("बैशाख २०७२", content.monthYear)
         assertEquals("25 Apr 2015", content.adDate)
+
+        // 2072 Baisakh 13 BS = Sunday 26 April 2015 AD.
+        val sunday = assertNotNull(BsDateWidgetContent.forEpochDay(epochDay(2015, 4, 26)))
+        assertTrue(sunday.isWeekend)
+        assertEquals("आइतबार", sunday.weekday)
+        assertEquals("१३", sunday.dayNumber)
     }
 
     @Test
@@ -129,7 +135,7 @@ class BsDateWidgetTest {
         val notice = assertNotNull(byId["@+id/akshar_bs_widget_notice"])
         assertEquals("2", notice.getAttribute("android:maxLines"))
         assertEquals("gone", notice.getAttribute("android:visibility"))
-        for (name in listOf("day_frame", "day", "day_saturday", "month_year", "weekday", "ad")) {
+        for (name in listOf("day_frame", "day", "day_weekend", "month_year", "weekday", "ad")) {
             assertNotNull(byId["@+id/akshar_bs_widget_$name"], "Missing widget view akshar_bs_widget_$name")
         }
     }

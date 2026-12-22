@@ -4,12 +4,12 @@
     Licensed under the Apache License, Version 2.0
 
     Home screen date widget colours. Android 12+ uses the wallpaper (dynamic) colours from
-    values-v31 and values-night-v31; Saturday red matches the month calendar.
+    values-v31 and values-night-v31; the weekend red matches the month calendar.
 -->
 <resources>
     <color name="akshar_widget_background">#F2FFFFFF</color>
     <color name="akshar_widget_text">#FF1C1B1F</color>
     <color name="akshar_widget_text_secondary">#FF49454F</color>
     <color name="akshar_widget_accent">#FF1B2A4A</color>
-    <color name="akshar_widget_saturday">#FFC62828</color>
+    <color name="akshar_widget_weekend">#FFC62828</color>
 </resources>
