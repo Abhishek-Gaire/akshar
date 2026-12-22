@@ -91,17 +91,27 @@ private enum class StickerPanelMode {
     ART_TEXT,
 }
 
+/** Narrowest character or Momo Couple tile: four per row on a typical phone, three on small ones. */
+private val CharacterTileMinWidth = 84.dp
+
+/** Narrowest artistic text tile: four per row even on small phones. */
+private val ArtTextTileMinWidth = 76.dp
+
 /**
  * Shared, 100% offline sticker send pipeline used by the Emoji / Media panel Stickers tab and the
  * Smartbar Selection Actions bar.
  *
  * 1. Refuses immediately in password / PIN / sensitive / Incognito editors.
- * 2. Negotiates the host editor's supported MIME types before rendering:
- *    - Sends looping transparent **Animated GIF (`image/gif`)** when [preferAnimated] is `true`
- *      and the host app supports animated GIFs (`image/gif`, `image/*`, `*/*`).
- *    - Automatically sends crisp transparent **Static PNG (`image/png`)** in static-only apps,
- *      and also falls back cleanly to Static PNG if an app rejects a GIF at commit time.
- * 3. Renders strictly off the main thread (`Dispatchers.Default` / `Dispatchers.IO`).
+ * 2. Asks the host editor which sticker formats it takes ([EditorInstance.stickerDeliveryPlan]) and
+ *    tries them best first, rendering each one only when it is needed:
+ *    - In WhatsApp chat boxes, a **real WhatsApp sticker** (`image/webp.wasticker`): a looping
+ *      animated WebP when [preferAnimated] is `true`, and a still WebP otherwise or when the
+ *      animated one cannot be made.
+ *    - A looping transparent **Animated GIF (`image/gif`)** when [preferAnimated] is `true` and the
+ *      host app supports animated GIFs (`image/gif`, the image wildcard or the any-type wildcard).
+ *    - A crisp transparent **Static PNG (`image/png`)** in static-only apps, which is also the
+ *      fallback when an app rejects the GIF at commit time.
+ * 3. Renders strictly off the main thread (`Dispatchers.Default`).
  */
 object NepaliStickerSender {
     suspend fun send(
@@ -115,47 +125,22 @@ object NepaliStickerSender {
         preferAnimated: Boolean = true,
     ): StickerSendOutcome {
         if (isPrivacyBlocked) return StickerSendOutcome.PRIVACY_BLOCKED
-        val preferredFormat = editorInstance.supportedStickerDeliveryFormat(preferAnimated = preferAnimated)
-            ?: return StickerSendOutcome.UNSUPPORTED_APP
-
-        if (preferredFormat == StickerDeliveryFormat.ANIMATED_GIF) {
-            val gifUri = withContext(Dispatchers.Default) {
-                runCatching {
-                    NepaliStickerRenderer.renderAnimatedToContentUri(
-                        context = context,
-                        stickerId = stickerId,
-                        rawText = text,
-                        subtitle = subtitle,
-                        style = style,
-                    )
-                }.getOrNull()
-            }
-            if (gifUri != null && commitOnMain(editorInstance, gifUri, StickerDeliveryFormat.ANIMATED_GIF.mimeType, text)) {
-                return StickerSendOutcome.SENT
-            }
-            if (editorInstance.supportedStickerDeliveryFormat(preferAnimated = false) != StickerDeliveryFormat.STATIC_PNG) {
-                return if (gifUri == null) StickerSendOutcome.RENDER_FAILED else StickerSendOutcome.UNSUPPORTED_APP
-            }
+        val plan = editorInstance.stickerDeliveryPlan(preferAnimated = preferAnimated)
+        return deliver(editorInstance, plan, description = text) { format ->
+            NepaliStickerRenderer.renderForDelivery(
+                context = context,
+                stickerId = stickerId,
+                rawText = text,
+                subtitle = subtitle,
+                style = style,
+                format = format,
+            )
         }
-
-        val pngUri = withContext(Dispatchers.IO) {
-            runCatching {
-                NepaliStickerRenderer.renderToContentUri(
-                    context = context,
-                    stickerId = stickerId,
-                    rawText = text,
-                    subtitle = subtitle,
-                    style = style,
-                )
-            }.getOrNull()
-        } ?: return StickerSendOutcome.RENDER_FAILED
-        val sentPng = commitOnMain(editorInstance, pngUri, StickerDeliveryFormat.STATIC_PNG.mimeType, text)
-        return if (sentPng) StickerSendOutcome.SENT else StickerSendOutcome.UNSUPPORTED_APP
     }
 
     /**
-     * Sends one of the 116 artistic Devanagari text-only stickers, animated in supported apps
-     * and static transparent PNG in static-only apps.
+     * Sends one of the 116 artistic Devanagari text-only stickers: a real sticker in WhatsApp, an
+     * animated GIF in other apps that take one and a static transparent PNG in static-only apps.
      */
     suspend fun sendArtText(
         context: Context,
@@ -165,38 +150,10 @@ object NepaliStickerSender {
         preferAnimated: Boolean = true,
     ): StickerSendOutcome {
         if (isPrivacyBlocked) return StickerSendOutcome.PRIVACY_BLOCKED
-        val preferredFormat = editorInstance.supportedStickerDeliveryFormat(preferAnimated = preferAnimated)
-            ?: return StickerSendOutcome.UNSUPPORTED_APP
-
-        if (preferredFormat == StickerDeliveryFormat.ANIMATED_GIF) {
-            val gifUri = withContext(Dispatchers.Default) {
-                runCatching {
-                    NepaliStickerRenderer.renderArtTextToContentUri(
-                        context = context,
-                        sticker = sticker,
-                        animated = true,
-                    )
-                }.getOrNull()
-            }
-            if (gifUri != null && commitOnMain(editorInstance, gifUri, StickerDeliveryFormat.ANIMATED_GIF.mimeType, sticker.text)) {
-                return StickerSendOutcome.SENT
-            }
-            if (editorInstance.supportedStickerDeliveryFormat(preferAnimated = false) != StickerDeliveryFormat.STATIC_PNG) {
-                return if (gifUri == null) StickerSendOutcome.RENDER_FAILED else StickerSendOutcome.UNSUPPORTED_APP
-            }
+        val plan = editorInstance.stickerDeliveryPlan(preferAnimated = preferAnimated)
+        return deliver(editorInstance, plan, description = sticker.text) { format ->
+            NepaliStickerRenderer.renderArtTextForDelivery(context = context, sticker = sticker, format = format)
         }
-
-        val pngUri = withContext(Dispatchers.IO) {
-            runCatching {
-                NepaliStickerRenderer.renderArtTextToContentUri(
-                    context = context,
-                    sticker = sticker,
-                    animated = false,
-                )
-            }.getOrNull()
-        } ?: return StickerSendOutcome.RENDER_FAILED
-        val sentPng = commitOnMain(editorInstance, pngUri, StickerDeliveryFormat.STATIC_PNG.mimeType, sticker.text)
-        return if (sentPng) StickerSendOutcome.SENT else StickerSendOutcome.UNSUPPORTED_APP
     }
 
     /** Sends a sticker and shows a short toast for any outcome other than [StickerSendOutcome.SENT]. */
@@ -249,6 +206,29 @@ object NepaliStickerSender {
         return outcome
     }
 
+    /**
+     * Renders the formats of [plan] in order and commits each one until the host app accepts it.
+     * Returns [StickerSendOutcome.UNSUPPORTED_APP] when the app takes none of them (or [plan] is
+     * empty) and [StickerSendOutcome.RENDER_FAILED] when none of them could be rendered.
+     */
+    private suspend fun deliver(
+        editorInstance: EditorInstance,
+        plan: List<StickerDeliveryFormat>,
+        description: String,
+        render: (StickerDeliveryFormat) -> Uri?,
+    ): StickerSendOutcome {
+        if (plan.isEmpty()) return StickerSendOutcome.UNSUPPORTED_APP
+        var renderedAny = false
+        for (format in plan) {
+            val uri = withContext(Dispatchers.Default) {
+                runCatching { render(format) }.getOrNull()
+            } ?: continue
+            renderedAny = true
+            if (commitOnMain(editorInstance, uri, format.mimeType, description)) return StickerSendOutcome.SENT
+        }
+        return if (renderedAny) StickerSendOutcome.UNSUPPORTED_APP else StickerSendOutcome.RENDER_FAILED
+    }
+
     private suspend fun commitOnMain(
         editorInstance: EditorInstance,
         uri: Uri,
@@ -272,6 +252,9 @@ object NepaliStickerSender {
  * - **Artistic Text:** 116 sculpted Devanagari calligraphy / brush / poster text-only stickers
  *   (animated GIF or static PNG).
  * - **Custom Text-to-Sticker:** quick offline comic speech-bubble sticker from selected/composing/clipboard text.
+ *
+ * In WhatsApp every sticker goes out as a real WhatsApp sticker instead (see [NepaliStickerSender]).
+ * Tiles sit in grids whose columns stretch to the panel width and use the keyboard theme's colours.
  */
 @Composable
 fun NepaliStickersPanel(
@@ -296,7 +279,7 @@ fun NepaliStickersPanel(
         activeInfo.imeOptions.flagNoPersonalizedLearning
 
     val hostSupportsAnimated = remember(activeInfo) {
-        editorInstance.supportedStickerDeliveryFormat(preferAnimated = true) == StickerDeliveryFormat.ANIMATED_GIF
+        editorInstance.supportedStickerDeliveryFormat(preferAnimated = true)?.isAnimated == true
     }
     var preferAnimated by remember { mutableStateOf(true) }
     val effectiveAnimated = preferAnimated && hostSupportsAnimated
@@ -491,18 +474,18 @@ private fun NepaliStickersSection(
                 modifier = Modifier.padding(horizontal = 2.dp),
             )
 
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                for (item in charStickers) {
-                    NepaliStickerTile(
-                        sticker = item,
-                        showAnimatedBadge = effectiveAnimated,
-                        onClick = { onSendSticker(item.id, item.text, item.subtitle, item.defaultStyle) },
-                    )
-                }
+            StickerGrid(
+                items = charStickers,
+                minCellWidth = CharacterTileMinWidth,
+                equalRowHeights = true,
+            ) { item, cellModifier ->
+                NepaliStickerTile(
+                    sticker = item,
+                    palette = palette,
+                    showAnimatedBadge = effectiveAnimated,
+                    onClick = { onSendSticker(item.id, item.text, item.subtitle, item.defaultStyle) },
+                    modifier = cellModifier,
+                )
             }
         }
 
@@ -515,18 +498,18 @@ private fun NepaliStickersSection(
                 modifier = Modifier.padding(horizontal = 2.dp),
             )
 
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                for (item in NepaliStickerPacks.momoCoupleStickers) {
-                    NepaliStickerTile(
-                        sticker = item,
-                        showAnimatedBadge = effectiveAnimated,
-                        onClick = { onSendSticker(item.id, item.text, item.subtitle, item.defaultStyle) },
-                    )
-                }
+            StickerGrid(
+                items = NepaliStickerPacks.momoCoupleStickers,
+                minCellWidth = CharacterTileMinWidth,
+                equalRowHeights = true,
+            ) { item, cellModifier ->
+                NepaliStickerTile(
+                    sticker = item,
+                    palette = palette,
+                    showAnimatedBadge = effectiveAnimated,
+                    onClick = { onSendSticker(item.id, item.text, item.subtitle, item.defaultStyle) },
+                    modifier = cellModifier,
+                )
             }
         }
 
@@ -566,18 +549,17 @@ private fun NepaliStickersSection(
                 modifier = Modifier.padding(horizontal = 2.dp),
             )
 
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                for (artSticker in artStickers) {
-                    NepaliArtTextStickerTile(
-                        sticker = artSticker,
-                        showAnimatedBadge = effectiveAnimated,
-                        onClick = { onSendArtTextSticker(artSticker) },
-                    )
-                }
+            StickerGrid(
+                items = artStickers,
+                minCellWidth = ArtTextTileMinWidth,
+            ) { artSticker, cellModifier ->
+                NepaliArtTextStickerTile(
+                    sticker = artSticker,
+                    palette = palette,
+                    showAnimatedBadge = effectiveAnimated,
+                    onClick = { onSendArtTextSticker(artSticker) },
+                    modifier = cellModifier,
+                )
             }
         }
     }

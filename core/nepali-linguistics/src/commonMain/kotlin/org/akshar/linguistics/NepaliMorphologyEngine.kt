@@ -283,9 +283,12 @@ object NepaliMorphologyEngine {
                     val minQ = if (suf.requireExactStem) 1.0 else MIN_STEM_QUALITY
                     if (m.quality < minQ) continue
                     if (!isVerbInfinitive(m.entry.word)) continue
+                    val fidelity = stemPhoneticFidelity(probe, m)
+                    if (probe.length >= 4 && fidelity < MIN_STEM_FIDELITY) continue
                     val fused = fuseVerbInflection(m.entry.word, suf) ?: continue
                     val exact = m.explicitAlias || m.autoExact
-                    val score = scoreCandidate(m.quality, m.entry.frequency, exact, romanSuf.length)
+                    val effectiveQuality = minOf(m.quality, fidelity)
+                    val score = scoreCandidate(effectiveQuality, m.entry.frequency, exact, romanSuf.length)
                     offer(fused, score)
                 }
             }
@@ -352,9 +355,12 @@ object NepaliMorphologyEngine {
             for (probe in verbInfinitiveProbes(stemLatin, suf)) {
                 for (m in lexicon.lookupRomanized(probe)) {
                     if (m.quality < MIN_STEM_QUALITY || !isVerbInfinitive(m.entry.word)) continue
+                    val fidelity = stemPhoneticFidelity(probe, m)
+                    if (probe.length >= 4 && fidelity < MIN_STEM_FIDELITY) continue
                     val fused = fuseVerbInflection(m.entry.word, suf) ?: continue
                     val exact = m.explicitAlias || m.autoExact
-                    offer(fused, scoreCandidate(m.quality, m.entry.frequency, exact, romanSuf.length))
+                    val effectiveQuality = minOf(m.quality, fidelity)
+                    offer(fused, scoreCandidate(effectiveQuality, m.entry.frequency, exact, romanSuf.length))
                 }
             }
         }
@@ -712,9 +718,16 @@ object NepaliMorphologyEngine {
     // Romanized verb stem probing and Devanagari orthography fusion
 
     private fun verbInfinitiveProbes(stemLatin: String, suf: VerbSuffix): List<String> {
-        val probes = ArrayList<String>(4)
+        val probes = ArrayList<String>(6)
         probes.add(stemLatin + "nu")
         probes.add(stemLatin + "na")
+        val endsWithConsonant = stemLatin.isNotEmpty() && stemLatin.last() !in "aeiou"
+        if (endsWithConsonant && stemLatin.length >= 2) {
+            // Nepali consonant-cluster infinitives spell inherent schwa without virama before नु
+            // (e.g. फर्कनु -> pharkanu, पर्खनु -> parkhanu, सम्झनु -> samjhanu, बिर्सनु -> birsanu).
+            probes.add(stemLatin + "anu")
+            probes.add(stemLatin + "ana")
+        }
         when (suf.kind) {
             VerbKind.CONSONANT_ATTACH -> {
                 if (stemLatin.endsWith("n") && stemLatin.length >= 3) {
@@ -735,6 +748,17 @@ object NepaliMorphologyEngine {
             VerbKind.NU_FAMILY -> Unit
         }
         return probes
+    }
+
+    private fun stemPhoneticFidelity(probe: String, match: NepaliCoreLexicon.RomanMatch): Double {
+        if (match.explicitAlias) return 1.0
+        val roman = match.romanization.ifEmpty { NepaliPhonetics.romanize(match.entry.word) }
+        return NepaliPhonetics.phoneticFidelity(
+            lowerLatin = probe,
+            devanagariWord = match.entry.word,
+            romanizedWord = roman,
+            strictAspiration = true,
+        )
     }
 
     private fun fuseVerbInflection(infinitive: String, suf: VerbSuffix): String? {
@@ -814,5 +838,6 @@ object NepaliMorphologyEngine {
         word.count { DevanagariScript.isConsonant(it) || DevanagariScript.isIndependentVowel(it) }
 
     private const val MIN_STEM_QUALITY = 0.9
+    private const val MIN_STEM_FIDELITY = 0.78
     private const val MAX_DECOMPOSITIONS = 6
 }

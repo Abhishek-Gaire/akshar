@@ -25,6 +25,7 @@ import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import org.akshar.linguistics.DevanagariScript
 import org.akshar.linguistics.EnglishWordEngine
 import org.akshar.linguistics.NepaliCoreLexicon
+import org.akshar.linguistics.NepaliMorphologyEngine
 import org.akshar.linguistics.RomanizedNepaliTransliterator
 import org.akshar.linguistics.UserLexiconOverlay
 
@@ -91,6 +92,34 @@ data class ResolvedGlideResult(
 }
 
 /**
+ * Pure, immutable snapshot of one glide evaluation across every stage of the pipeline:
+ * captured corner key path, scored classifier hypotheses, chosen Roman source token,
+ * and final Nepali or Latin output.
+ *
+ * Allows unit tests to assert path-to-text decoding and transliteration independently and
+ * supports debug-only diagnostics without persisting or uploading typed text.
+ */
+data class GlideEvaluationTrace(
+    val routingMode: GlideRoutingMode,
+    val capturedKeyPath: String?,
+    val classifierHypotheses: List<ScoredGlideHypothesis>,
+    val chosenRomanToken: String?,
+    val finalOutput: String?,
+    val resolvedResult: ResolvedGlideResult,
+) {
+    companion object {
+        val EMPTY = GlideEvaluationTrace(
+            routingMode = GlideRoutingMode.DISABLED,
+            capturedKeyPath = null,
+            classifierHypotheses = emptyList(),
+            chosenRomanToken = null,
+            finalOutput = null,
+            resolvedResult = ResolvedGlideResult.EMPTY,
+        )
+    }
+}
+
+/**
  * Central policy, vocabulary builder, and transliteration-aided routing helper for swipe/glide
  * typing across Akshar's keyboard layouts:
  * - Enables and routes glide typing for English QWERTY (`qwerty`) with contextual bigram
@@ -128,6 +157,30 @@ object AksharSwipeTypingPolicy {
         "number", "address", "check", "confirm", "update", "project", "report", "exam",
         "class", "sir", "madam", "brother", "sister", "uncle", "aunty", "best", "congrats",
         "welcome", "bye", "later", "nepal", "kathmandu", "pokhara", "lalitpur", "bhaktapur",
+    )
+
+    private val NON_VERB_INFINITIVES: Set<String> = setOf(
+        "प्रश्न", "साउन", "रत्न", "यत्न", "प्रयत्न", "विघ्न", "मग्न", "लग्न",
+    )
+
+    private val PRODUCTIVE_VERB_INFLECTION_SUFFIXES: List<Pair<String, Double>> = listOf(
+        "era" to 0.94,
+        "eko" to 0.95,
+        "eki" to 0.88,
+        "eka" to 0.90,
+        "dai" to 0.92,
+        "yo" to 0.92,
+        "ne" to 0.92,
+        "nu" to 0.92,
+        "na" to 0.90,
+        "chha" to 0.92,
+        "chhu" to 0.92,
+        "xa" to 0.90,
+        "xu" to 0.90,
+        "nus" to 0.88,
+        "nuhos" to 0.88,
+        "ena" to 0.88,
+        "daina" to 0.88,
     )
 
     /**
@@ -180,18 +233,20 @@ object AksharSwipeTypingPolicy {
 
     /**
      * Builds an offline ASCII Romanized vocabulary map (`word -> normalized frequency in 0.05..1.0`)
-     * from the full [lexicon] (including compact `AKD1` binary entries when loaded), Architecture A
-     * curated Nepali chat aliases, common informal spelling variants (`chh->x`, `bh->v`, schwa-drop),
-     * high-frequency English code-switch words, and the user's personal dictionary overlay.
+     * from the curated core [lexicon] entries (never evicted by unranked dictionary floors),
+     * productive core verb inflections, the full `AKD1` binary lexicon, Architecture A curated
+     * Nepali chat aliases, natural Romanized swipe spellings (single vowels, `ph->f`, `chh->ch/x`,
+     * `bh->v`, `w->v/b`, `sh->s`, silent final/medial schwa deletion, candrabindu nasal omission),
+     * bilingual English code-switch words, and the user's personal dictionary overlay.
      */
     fun buildRomanizedGlideVocabulary(
         lexicon: NepaliCoreLexicon,
-        maxLexiconEntries: Int = 12_000,
+        maxLexiconEntries: Int = 28_000,
         englishEngine: EnglishWordEngine? = null,
         maxEnglishWords: Int = 4_000,
         overlay: UserLexiconOverlay? = null,
     ): Map<String, Double> {
-        val vocab = LinkedHashMap<String, Double>(20_000)
+        val vocab = LinkedHashMap<String, Double>(32_000)
 
         fun putIfBetter(rawToken: String, weight: Double) {
             val token = rawToken.trim().lowercase()
@@ -206,63 +261,169 @@ object AksharSwipeTypingPolicy {
             }
         }
 
-        fun addInformalRomanVariants(roman: String, baseWeight: Double) {
-            putIfBetter(roman, baseWeight)
-            if (roman.length >= 3 && roman.endsWith('a')) {
-                putIfBetter(roman.dropLast(1), baseWeight * 0.96)
-            }
-            if (roman.contains("chh")) {
-                val xForm = roman.replace("chh", "x")
-                putIfBetter(xForm, baseWeight * 0.92)
-                if (xForm.length >= 3 && xForm.endsWith('a')) {
-                    putIfBetter(xForm.dropLast(1), baseWeight * 0.90)
+        fun addInformalRomanVariants(
+            roman: String,
+            baseWeight: Double,
+            devanagariWord: String,
+            richVariants: Boolean,
+        ) {
+            val single = collapseLongVowels(roman)
+            val endsWithAaMatra = devanagariWord.endsWith(DevanagariScript.VOWEL_SIGN_AA)
+
+            fun emitForm(form: String, weight: Double) {
+                putIfBetter(form, weight)
+                if (form.length >= 3 && form.endsWith('a') && !endsWithAaMatra) {
+                    putIfBetter(form.dropLast(1), weight * 0.98)
                 }
-                val chForm = roman.replace("chh", "ch")
-                putIfBetter(chForm, baseWeight * 0.90)
             }
-            if (roman.startsWith("bh") && roman.length >= 4) {
-                val vForm = "v" + roman.substring(2)
-                putIfBetter(vForm, baseWeight * 0.90)
-                if (vForm.endsWith('a')) {
-                    putIfBetter(vForm.dropLast(1), baseWeight * 0.88)
+
+            emitForm(single, baseWeight)
+
+            if (single.contains("ph")) {
+                emitForm(single.replace("ph", "f"), baseWeight * 0.98)
+            }
+            if (richVariants) {
+                if (single.contains("chh")) {
+                    emitForm(single.replace("chh", "x"), baseWeight * 0.94)
+                    emitForm(single.replace("chh", "ch"), baseWeight * 0.95)
+                }
+                if (single.startsWith("bh") && single.length >= 4) {
+                    emitForm("v" + single.substring(2), baseWeight * 0.93)
+                }
+                if (single.contains('w')) {
+                    emitForm(single.replace('w', 'v'), baseWeight * 0.95)
+                    emitForm(single.replace('w', 'b'), baseWeight * 0.93)
+                }
+                if (single.contains("sh")) {
+                    emitForm(single.replace("sh", "s"), baseWeight * 0.90)
+                }
+                val syncopated = medialSchwaDeletedRoman(devanagariWord)
+                if (syncopated != null && syncopated != single) {
+                    emitForm(syncopated, baseWeight * 0.96)
+                    if (syncopated.contains("ph")) {
+                        emitForm(syncopated.replace("ph", "f"), baseWeight * 0.96)
+                    }
+                    if (syncopated.contains('w')) {
+                        emitForm(syncopated.replace('w', 'v'), baseWeight * 0.92)
+                    }
+                }
+            } else if (single.contains('w')) {
+                emitForm(single.replace('w', 'v'), baseWeight * 0.94)
+            }
+
+            if (devanagariWord.contains(DevanagariScript.CANDRABINDU)) {
+                val stripped = devanagariWord.replace(DevanagariScript.CANDRABINDU.toString(), "")
+                val noNasalRoman = RomanizedNepaliTransliterator.romanizeDevanagari(stripped)
+                if (noNasalRoman.isNotEmpty()) {
+                    emitForm(collapseLongVowels(noNasalRoman), baseWeight * 0.94)
                 }
             }
         }
 
+        // 1. Always include every curated starter lexicon entry first so everyday Nepali words
+        //    are never evicted by unranked dictionary floor entries.
+        val starterWords = HashSet<String>(lexicon.entries.size * 2)
+        for (entry in lexicon.entries) {
+            if (entry.isPossiblyOffensive) continue
+            starterWords.add(entry.word)
+            val mergedFreq = maxOf(entry.frequency, lexicon.frequencyOf(entry.word))
+            val baseWeight = calibrateLexiconWeight(mergedFreq, isStarterCore = true)
+            for (alias in entry.aliases) {
+                putIfBetter(alias, baseWeight)
+                val singleAlias = collapseLongVowels(alias)
+                if (singleAlias != alias) {
+                    putIfBetter(singleAlias, baseWeight)
+                }
+            }
+            val roman = lexicon.romanizationOf(entry.word)
+            if (!roman.isNullOrEmpty()) {
+                addInformalRomanVariants(
+                    roman = roman,
+                    baseWeight = baseWeight * 0.96,
+                    devanagariWord = entry.word,
+                    richVariants = true,
+                )
+            }
+            // Emit productive Romanized verb inflections for curated verb stems so everyday
+            // conjugated forms (e.g. farkera, samjhera, birsera, bhetera, pugera) swipe cleanly.
+            val verbStem = extractCuratedVerbStem(entry.word)
+            if (verbStem != null) {
+                val stemRoman = collapseLongVowels(RomanizedNepaliTransliterator.romanizeDevanagari(verbStem))
+                    .let { r ->
+                        if (r.length >= 3 && r.endsWith('a') && !verbStem.endsWith(DevanagariScript.VOWEL_SIGN_AA)) {
+                            r.dropLast(1)
+                        } else {
+                            r
+                        }
+                    }
+                if (stemRoman.length >= 2 && stemRoman.all { it in 'a'..'z' }) {
+                    val inflBase = baseWeight * 0.92
+                    val stemVariants = ArrayList<String>(3)
+                    stemVariants.add(stemRoman)
+                    if (stemRoman.contains("ph")) stemVariants.add(stemRoman.replace("ph", "f"))
+                    if (stemRoman.contains("chh")) {
+                        stemVariants.add(stemRoman.replace("chh", "ch"))
+                        stemVariants.add(stemRoman.replace("chh", "x"))
+                    }
+                    if (stemRoman.startsWith("bh") && stemRoman.length >= 3) {
+                        stemVariants.add("v" + stemRoman.substring(2))
+                    }
+                    for (sf in stemVariants) {
+                        for ((suffix, multiplier) in PRODUCTIVE_VERB_INFLECTION_SUFFIXES) {
+                            putIfBetter(sf + suffix, inflBase * multiplier)
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. Include top entries from the full binary + core lexicon.
         val limit = maxLexiconEntries.coerceAtLeast(0)
         val topEntries = if (limit > 0) lexicon.topEntries(limit) else emptyList()
         for (entry in topEntries) {
             if (entry.isPossiblyOffensive) continue
-            val baseWeight = (entry.frequency.coerceIn(1, 1000) / 1000.0).coerceIn(0.08, 1.0)
+            val isStarter = entry.word in starterWords
+            val baseWeight = calibrateLexiconWeight(entry.frequency, isStarterCore = isStarter)
             for (alias in entry.aliases) {
                 putIfBetter(alias, baseWeight)
+                val singleAlias = collapseLongVowels(alias)
+                if (singleAlias != alias) {
+                    putIfBetter(singleAlias, baseWeight)
+                }
             }
             val roman = lexicon.romanizationOf(entry.word)
             if (!roman.isNullOrEmpty()) {
-                addInformalRomanVariants(roman, baseWeight * 0.92)
+                addInformalRomanVariants(
+                    roman = roman,
+                    baseWeight = baseWeight * 0.95,
+                    devanagariWord = entry.word,
+                    richVariants = isStarter || entry.frequency >= 596,
+                )
             }
         }
 
-        // Include curated Architecture A conversational Nepali Romanized aliases
-        // (e.g., testo, yesto, vayo, xaina, hunxa, garirako, garchu, sanchai, dhanyabad).
+        // 3. Include curated Architecture A conversational Nepali Romanized aliases
+        //    (e.g. testo, yesto, vayo, xaina, hunxa, garirako, garchu, sanchai, dhanyabad).
         for (alias in RomanizedNepaliTransliterator.curatedRomanizedAliases()) {
             putIfBetter(alias, 0.78)
+            val singleAlias = collapseLongVowels(alias)
+            if (singleAlias != alias) {
+                putIfBetter(singleAlias, 0.78)
+            }
         }
 
-        // Bilingual code-switching English vocabulary so common English words swipe cleanly
-        // without switching away from Romanized Nepali.
+        // 4. Bilingual code-switching English vocabulary so common English words swipe cleanly
+        //    without switching away from Romanized Nepali.
         if (englishEngine != null && maxEnglishWords > 0) {
             for ((enWord, enWeight) in englishEngine.topWords(limit = maxEnglishWords)) {
-                // Slightly discount English prior vs core Nepali so Nepali words win on close ties,
-                // while strong English geometric matches still surface cleanly.
-                putIfBetter(enWord, (enWeight * 0.72).coerceIn(0.08, 0.72))
+                putIfBetter(enWord, (enWeight * 0.55).coerceIn(0.08, 0.55))
             }
         }
         for (codeSwitchWord in COMMON_CODE_SWITCH_GLIDE_WORDS) {
-            putIfBetter(codeSwitchWord, 0.58)
+            putIfBetter(codeSwitchWord, 0.54)
         }
 
-        // Personal dictionary words and shortcuts
+        // 5. Personal dictionary words and shortcuts.
         if (overlay != null) {
             val snap = overlay.snapshot
             for (pw in snap.personalWords) {
@@ -272,7 +433,12 @@ object AksharSwipeTypingPolicy {
                 if (DevanagariScript.isDevanagari(word[0])) {
                     val roman = RomanizedNepaliTransliterator.romanizeDevanagari(word)
                     if (roman.isNotEmpty()) {
-                        addInformalRomanVariants(roman, pwWeight)
+                        addInformalRomanVariants(
+                            roman = roman,
+                            baseWeight = pwWeight,
+                            devanagariWord = word,
+                            richVariants = true,
+                        )
                     }
                 } else {
                     putIfBetter(word, pwWeight)
@@ -342,8 +508,41 @@ object AksharSwipeTypingPolicy {
         keyPathFallback: String? = null,
         lexicon: NepaliCoreLexicon = NepaliCoreLexicon.default(),
     ): ResolvedGlideResult {
+        return evaluateScoredGlideSuggestions(
+            hypotheses = hypotheses,
+            routingMode = routingMode,
+            transliterator = transliterator,
+            previousWord = previousWord,
+            previousPreviousWord = previousPreviousWord,
+            maxCandidates = maxCandidates,
+            overlay = overlay,
+            allowPossiblyOffensive = allowPossiblyOffensive,
+            englishEngine = englishEngine,
+            keyPathFallback = keyPathFallback,
+            lexicon = lexicon,
+        ).resolvedResult
+    }
+
+    /**
+     * Evaluates scored hypotheses and returns a pure, observable [GlideEvaluationTrace] holding
+     * the captured key path, ordered classifier hypotheses, chosen Roman source token, and final
+     * Devanagari or Latin output.
+     */
+    fun evaluateScoredGlideSuggestions(
+        hypotheses: List<ScoredGlideHypothesis>,
+        routingMode: GlideRoutingMode,
+        transliterator: RomanizedNepaliTransliterator,
+        previousWord: String? = null,
+        previousPreviousWord: String? = null,
+        maxCandidates: Int = 8,
+        overlay: UserLexiconOverlay? = null,
+        allowPossiblyOffensive: Boolean = false,
+        englishEngine: EnglishWordEngine? = null,
+        keyPathFallback: String? = null,
+        lexicon: NepaliCoreLexicon = NepaliCoreLexicon.default(),
+    ): GlideEvaluationTrace {
         if (routingMode == GlideRoutingMode.DISABLED || maxCandidates <= 0) {
-            return ResolvedGlideResult.EMPTY
+            return GlideEvaluationTrace.EMPTY
         }
         val cleaned = LinkedHashMap<String, ScoredGlideHypothesis>()
         for (h in hypotheses) {
@@ -360,11 +559,20 @@ object AksharSwipeTypingPolicy {
         val fallbackToken = keyPathFallback?.trim()?.lowercase()
             ?.takeIf { it.length in 2..20 && it.all { ch -> ch in 'a'..'z' } }
 
-        if (orderedHypotheses.isEmpty() && (routingMode != GlideRoutingMode.ROMANIZED_NEPALI || fallbackToken == null)) {
-            return ResolvedGlideResult.EMPTY
+        if (orderedHypotheses.isEmpty() &&
+            (routingMode != GlideRoutingMode.ROMANIZED_NEPALI || fallbackToken == null)
+        ) {
+            return GlideEvaluationTrace(
+                routingMode = routingMode,
+                capturedKeyPath = fallbackToken,
+                classifierHypotheses = emptyList(),
+                chosenRomanToken = null,
+                finalOutput = null,
+                resolvedResult = ResolvedGlideResult.EMPTY,
+            )
         }
 
-        return when (routingMode) {
+        val resolved = when (routingMode) {
             GlideRoutingMode.DISABLED -> ResolvedGlideResult.EMPTY
             GlideRoutingMode.LATIN_DIRECT -> {
                 resolveEnglishGlide(
@@ -389,6 +597,60 @@ object AksharSwipeTypingPolicy {
                 )
             }
         }
+        return GlideEvaluationTrace(
+            routingMode = routingMode,
+            capturedKeyPath = fallbackToken,
+            classifierHypotheses = orderedHypotheses,
+            chosenRomanToken = resolved.rawSourceText,
+            finalOutput = resolved.primaryCommitText,
+            resolvedResult = resolved,
+        )
+    }
+
+    /**
+     * Pure end-to-end evaluator running a [GlideGesturePath] through [GlideGestureMatcher] and
+     * [evaluateScoredGlideSuggestions] without touching Android framework classes.
+     */
+    fun evaluateGlideGesture(
+        matcher: GlideGestureMatcher,
+        gesture: GlideGesturePath,
+        routingMode: GlideRoutingMode,
+        transliterator: RomanizedNepaliTransliterator,
+        previousWord: String? = null,
+        previousPreviousWord: String? = null,
+        maxCandidates: Int = 8,
+        overlay: UserLexiconOverlay? = null,
+        allowPossiblyOffensive: Boolean = false,
+        englishEngine: EnglishWordEngine? = null,
+        lexicon: NepaliCoreLexicon = NepaliCoreLexicon.default(),
+    ): GlideEvaluationTrace {
+        if (routingMode == GlideRoutingMode.DISABLED || maxCandidates <= 0 || gesture.isEmpty) {
+            return GlideEvaluationTrace.EMPTY
+        }
+        val keyPath = if (routingMode == GlideRoutingMode.ROMANIZED_NEPALI) {
+            matcher.extractKeyPath(gesture)
+        } else {
+            null
+        }
+        val scoredHypotheses = matcher.match(
+            gesture = gesture,
+            maxSuggestionCount = maxCandidates,
+            includeKeyPathFallback = routingMode == GlideRoutingMode.ROMANIZED_NEPALI,
+            precomputedKeyPath = keyPath,
+        )
+        return evaluateScoredGlideSuggestions(
+            hypotheses = scoredHypotheses,
+            routingMode = routingMode,
+            transliterator = transliterator,
+            previousWord = previousWord,
+            previousPreviousWord = previousPreviousWord,
+            maxCandidates = maxCandidates,
+            overlay = overlay,
+            allowPossiblyOffensive = allowPossiblyOffensive,
+            englishEngine = englishEngine,
+            keyPathFallback = keyPath,
+            lexicon = lexicon,
+        )
     }
 
     private fun resolveEnglishGlide(
@@ -439,8 +701,8 @@ object AksharSwipeTypingPolicy {
         keyPathFallback: String?,
         lexicon: NepaliCoreLexicon,
     ): ResolvedGlideResult {
-        val evalList = ArrayList<ScoredGlideHypothesis>(6)
-        evalList.addAll(hypotheses.take(5))
+        val evalList = ArrayList<ScoredGlideHypothesis>(9)
+        evalList.addAll(hypotheses.take(8))
         if (keyPathFallback != null && evalList.none { it.word.equals(keyPathFallback, ignoreCase = true) }) {
             // Add the direct key-path fallback when the geometric dictionary missed an OOV Nepali word.
             val fallbackGeo = if (evalList.isEmpty()) 0.70 else 0.42
@@ -462,13 +724,13 @@ object AksharSwipeTypingPolicy {
         val bestByText = LinkedHashMap<String, ScoredCandidate>()
         var primaryVerbatim: ResolvedGlideCandidate? = null
         var preservePrimaryEnglishAtTop = false
+        val consistentMaxPerHyp = maxCandidates.coerceAtLeast(6)
 
         for ((hypIndex, hyp) in evalList.withIndex()) {
-            val maxForHyp = if (hypIndex == 0) maxCandidates.coerceAtLeast(4) else 3
             val transliterated = transliterator.transliterate(
                 romanizedWord = hyp.word,
                 previousNepaliWord = previousNepaliWord,
-                maxCandidates = maxForHyp,
+                maxCandidates = consistentMaxPerHyp,
                 overlay = overlay,
                 allowPossiblyOffensive = allowPossiblyOffensive,
                 englishEngine = englishEngine,
@@ -481,7 +743,16 @@ object AksharSwipeTypingPolicy {
                 preservePrimaryEnglishAtTop = true
             }
 
-            for ((rankInHyp, cand) in transliterated.withIndex()) {
+            // Normalize confidence relative to the best Devanagari candidate of THIS hypothesis so
+            // everyday words with multiple valid readings (e.g. ghar -> घर/घार/घर्र) are never
+            // penalized against obscure unambiguous stems (e.g. ghasr -> घस्र).
+            val topDevaConf = transliterated
+                .firstOrNull { !it.isVerbatim }
+                ?.confidence
+                ?.coerceAtLeast(1e-6) ?: 1.0
+
+            var devaRank = 0
+            for (cand in transliterated) {
                 val conf = cand.confidence.coerceIn(0.05, 1.0)
                 if (cand.isVerbatim) {
                     if (hypIndex == 0 && primaryVerbatim == null) {
@@ -493,7 +764,10 @@ object AksharSwipeTypingPolicy {
                             isVerbatim = true,
                         )
                     }
-                    if (hypIndex == 0 && preservePrimaryEnglishAtTop && cand.text.equals(hyp.word, ignoreCase = true)) {
+                    if (hypIndex == 0 &&
+                        preservePrimaryEnglishAtTop &&
+                        cand.text.equals(hyp.word, ignoreCase = true)
+                    ) {
                         val englishScore = hyp.geometricScore * 1.15 + 0.15
                         val existing = bestByText[cand.text]
                         if (existing == null || englishScore > existing.fusedScore) {
@@ -511,19 +785,24 @@ object AksharSwipeTypingPolicy {
                 }
 
                 // Multi-hypothesis transliteration fusion:
-                // Reward geometric proximity AND attested Nepali lexicon/alias/personal words +
-                // bigram/trigram context so a close geometric runner-up (e.g. "ramro" -> "राम्रो")
-                // beats an unattested OOV lattice guess from a slightly grazed path ("ramto").
-                val rankDecay = 1.0 - (rankInHyp * 0.08).coerceAtMost(0.32)
+                // Combine geometric proximity, within-hypothesis relative rank, attestation
+                // (core lexicon, curated aliases, valid Nepali inflections, personal words),
+                // and bigram/trigram context.
+                val rankInHyp = devaRank++
+                val relConf = (conf / topDevaConf).coerceIn(0.05, 1.0)
+                val rankDecay = 1.0 - (rankInHyp * 0.10).coerceAtMost(0.35)
                 val lexEntry = lexicon.entry(cand.text)
                 val directAliases = RomanizedNepaliTransliterator.directAliasCandidates(hyp.word.lowercase())
                 val isDirectAlias = directAliases != null && cand.text in directAliases
                 val isPersonal = overlay?.isPersonalWord(cand.text) == true
                 val attestationBonus = when {
-                    isPersonal -> 0.24
-                    isDirectAlias -> 0.22
-                    lexEntry != null && !lexEntry.isExtendedVocabulary ->
-                        0.18 + 0.06 * (lexEntry.frequency.coerceIn(1, 1000) / 1000.0)
+                    isPersonal -> 0.25
+                    isDirectAlias -> 0.23
+                    lexEntry != null && !lexEntry.isExtendedVocabulary -> {
+                        val freqExcess = (lexEntry.frequency.coerceIn(1, 1000) - 500).coerceAtLeast(0) / 500.0
+                        0.18 + 0.05 * freqExcess
+                    }
+                    NepaliMorphologyEngine.isValidInflectedDevanagari(cand.text, lexicon, overlay) -> 0.17
                     lexEntry != null -> 0.08
                     else -> 0.0
                 }
@@ -539,7 +818,7 @@ object AksharSwipeTypingPolicy {
                     0.0
                 }
                 val primaryGeoTiebreak = if (hypIndex == 0) 0.03 else 0.0
-                val fused = (hyp.geometricScore * (0.50 + 0.50 * conf) * rankDecay) +
+                val fused = (hyp.geometricScore * (0.72 + 0.28 * relConf) * rankDecay) +
                     attestationBonus +
                     contextBonus +
                     primaryGeoTiebreak
@@ -595,5 +874,111 @@ object AksharSwipeTypingPolicy {
             rawSourceText = winningSourceRaw,
             candidates = finalCandidates,
         )
+    }
+
+    private fun calibrateLexiconWeight(frequency: Int, isStarterCore: Boolean): Double {
+        val f = frequency.coerceIn(1, 1000)
+        if (isStarterCore) {
+            return (0.40 + 0.60 * (f / 1000.0)).coerceIn(0.50, 1.0)
+        }
+        if (f > 600) {
+            return (0.45 + 0.55 * ((f - 600) / 400.0)).coerceIn(0.45, 1.0)
+        }
+        return (0.12 + 0.26 * (f / 600.0)).coerceIn(0.12, 0.38)
+    }
+
+    /**
+     * Collapses Devanagari long-vowel markers (`aa->a`, `ii->i`, `uu->u`) emitted by
+     * [RomanizedNepaliTransliterator.romanizeDevanagari] into the single-vowel Latin spelling
+     * people actually swipe (`saajhaa->sajha`, `haamii->hami`, `khetii->kheti`).
+     */
+    internal fun collapseLongVowels(roman: String): String {
+        val sb = StringBuilder(roman.length)
+        var i = 0
+        while (i < roman.length) {
+            val c = roman[i]
+            if (i + 1 < roman.length && roman[i + 1] == c && (c == 'a' || c == 'i' || c == 'u')) {
+                sb.append(c)
+                i += 2
+            } else {
+                sb.append(c)
+                i++
+            }
+        }
+        return sb.toString()
+    }
+
+    /**
+     * Extracts the Devanagari verb stem from a curated verb infinitive (`-नु`, `-्न`, `-उन`) or
+     * past participle (`-ेको`) in the starter lexicon, or `null` for non-verbs.
+     */
+    private fun extractCuratedVerbStem(word: String): String? {
+        if (word.length < 3 || word in NON_VERB_INFINITIVES || word == "हुनु") return null
+        return when {
+            word.endsWith("नु") -> word.removeSuffix("नु")
+            word.endsWith("\u094D\u0928") -> word.removeSuffix("\u094D\u0928")
+            word.endsWith("\u0909\u0928") -> word.removeSuffix("\u0928")
+            word.length >= 4 && word.endsWith("\u0947\u0915\u094B") -> word.removeSuffix("\u0947\u0915\u094B")
+            else -> null
+        }?.takeIf { it.length >= 2 }
+    }
+
+    /**
+     * Produces a spoken-Nepali medial-schwa-deleted single-vowel romanization for 3+ syllable
+     * Devanagari words where an interior consonant has inherent schwa directly before a
+     * vowel-marked syllable (e.g. `सरकार` -> `sarkar`, `घटना` -> `ghatna`, `सफलता` -> `safalta`,
+     * `फर्कनु` -> `farknu`).
+     */
+    private fun medialSchwaDeletedRoman(devanagariWord: String): String? {
+        val n = devanagariWord.length
+        if (n < 3) return null
+        // Collect indices of consonants carrying bare inherent schwa (no virama, no matra).
+        // Prefer inserting virama before a syllable that carries an explicit vowel matra.
+        var candidatePos = -1
+        var seenInitialSyllable = false
+        var i = 0
+        while (i < n) {
+            val c = devanagariWord[i]
+            if (DevanagariScript.isConsonant(c)) {
+                var end = i + 1
+                if (end < n && devanagariWord[end] == DevanagariScript.NUKTA) end++
+                val hasVirama = end < n && devanagariWord[end] == DevanagariScript.VIRAMA
+                val hasMatra = end < n && DevanagariScript.isDependentVowel(devanagariWord[end])
+                if (hasVirama) {
+                    end++
+                    while (end < n && DevanagariScript.isJoiner(devanagariWord[end])) end++
+                } else if (hasMatra) {
+                    end++
+                }
+                if (seenInitialSyllable && !hasVirama && !hasMatra && end < n &&
+                    DevanagariScript.isConsonant(devanagariWord[end])
+                ) {
+                    var nextEnd = end + 1
+                    if (nextEnd < n && devanagariWord[nextEnd] == DevanagariScript.NUKTA) nextEnd++
+                    val nextHasMatra = nextEnd < n && DevanagariScript.isDependentVowel(devanagariWord[nextEnd])
+                    if (nextHasMatra) {
+                        candidatePos = end
+                        break
+                    }
+                }
+                if (!hasVirama) {
+                    seenInitialSyllable = true
+                }
+                i = end
+            } else {
+                if (DevanagariScript.isIndependentVowel(c)) {
+                    seenInitialSyllable = true
+                }
+                i++
+            }
+        }
+        if (candidatePos <= 0) return null
+        val syncopatedDeva = buildString(n + 1) {
+            append(devanagariWord, 0, candidatePos)
+            append(DevanagariScript.VIRAMA)
+            append(devanagariWord, candidatePos, n)
+        }
+        val roman = collapseLongVowels(RomanizedNepaliTransliterator.romanizeDevanagari(syncopatedDeva))
+        return roman.takeIf { it.length in 2..20 && it.all { ch -> ch in 'a'..'z' } }
     }
 }

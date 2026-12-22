@@ -59,7 +59,7 @@ import dev.patrickgold.florisboard.ime.utilities.SUPPORTED_EPOCH_DAYS
 import dev.patrickgold.florisboard.ime.utilities.followTodaySelection
 import dev.patrickgold.florisboard.ime.utilities.formatDayOffsetBadge
 import dev.patrickgold.florisboard.ime.utilities.rememberTodayEpochDay
-import dev.patrickgold.florisboard.ime.utilities.saturdayRedFor
+import dev.patrickgold.florisboard.ime.utilities.weekendRedFor
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import org.akshar.linguistics.BikramSambatCalendar
 import org.florisboard.lib.compose.stringRes
@@ -104,7 +104,7 @@ fun NepaliCalendarScreen() = FlorisScreen {
             muted = colorScheme.onSurfaceVariant,
             accent = colorScheme.primary,
             onAccent = colorScheme.onPrimary,
-            saturday = saturdayRedFor(cardColor),
+            weekend = weekendRedFor(cardColor),
             controlBackground = colorScheme.secondaryContainer,
         )
         val copiedMessage = stringRes(R.string.akshar__calendar__copied)

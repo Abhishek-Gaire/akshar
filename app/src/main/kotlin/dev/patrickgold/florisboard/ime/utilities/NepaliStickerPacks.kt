@@ -108,7 +108,8 @@ enum class NepaliStickerCategory(
 
 /**
  * Output delivery format negotiated against the active editor's declared MIME types.
- * Animated-capable apps receive looping transparent GIFs; static-only apps receive crisp PNGs.
+ * WhatsApp receives real stickers in its own `image/webp.wasticker` type, other animated-capable
+ * apps receive looping transparent GIFs and static-only apps receive crisp PNGs.
  */
 enum class StickerDeliveryFormat(
     val mimeType: String,
@@ -117,6 +118,17 @@ enum class StickerDeliveryFormat(
 ) {
     ANIMATED_GIF(mimeType = "image/gif", extension = "gif", isAnimated = true),
     STATIC_PNG(mimeType = "image/png", extension = "png", isAnimated = false),
+
+    /** Looping 512x512 animated WebP that WhatsApp posts as a real animated sticker. */
+    WHATSAPP_ANIMATED(mimeType = "image/webp.wasticker", extension = "webp", isAnimated = true),
+
+    /** Still 512x512 WebP that WhatsApp posts as a real sticker. */
+    WHATSAPP_STATIC(mimeType = "image/webp.wasticker", extension = "webp", isAnimated = false),
+    ;
+
+    /** True for WhatsApp's own sticker type, which WhatsApp shows as a sticker, not a photo or GIF. */
+    val isWhatsAppSticker: Boolean
+        get() = this == WHATSAPP_ANIMATED || this == WHATSAPP_STATIC
 }
 
 /**
@@ -176,6 +188,15 @@ object NepaliStickerPacks {
     const val CUSTOM_STICKER_ID = "custom"
     const val CUSTOM_EPHEMERAL_FILE_NAME = "sticker_custom_ephemeral.png"
     const val CUSTOM_EPHEMERAL_ANIMATED_FILE_NAME = "sticker_custom_ephemeral.gif"
+
+    /** WhatsApp's own MIME type for stickers a keyboard hands over through `commitContent`. */
+    const val WHATSAPP_STICKER_MIME_TYPE = "image/webp.wasticker"
+    const val WHATSAPP_CACHE_FILE_PREFIX = "sticker_v${ANIMATED_RENDER_VERSION}_wa_"
+    const val CUSTOM_EPHEMERAL_WHATSAPP_FILE_NAME = "sticker_custom_ephemeral_wa.webp"
+    const val CUSTOM_EPHEMERAL_WHATSAPP_ANIMATED_FILE_NAME = "sticker_custom_ephemeral_wa_anim.webp"
+
+    /** WhatsApp and WhatsApp Business, whose chat boxes take [WHATSAPP_STICKER_MIME_TYPE]. */
+    val WHATSAPP_PACKAGES: Set<String> = setOf("com.whatsapp", "com.whatsapp.w4b")
 
     val curatedStickers: List<NepaliStickerItem> = listOf(
         // Funny & Reactions
@@ -648,6 +669,11 @@ object NepaliStickerPacks {
                     !fileName.startsWith(ANIMATED_CACHE_FILE_PREFIX) &&
                     !fileName.startsWith(ART_TEXT_CACHE_FILE_PREFIX)
             }
+            fileName.endsWith(".webp") -> {
+                fileName != CUSTOM_EPHEMERAL_WHATSAPP_FILE_NAME &&
+                    fileName != CUSTOM_EPHEMERAL_WHATSAPP_ANIMATED_FILE_NAME &&
+                    !fileName.startsWith(WHATSAPP_CACHE_FILE_PREFIX)
+            }
             else -> false
         }
     }
@@ -697,26 +723,71 @@ object NepaliStickerPacks {
     }
 
     /**
-     * Negotiates the best sticker delivery format for the active editor:
-     * - When [preferAnimated] is `true` and the host app accepts `image/gif` (or `image/*`, `*/*`),
-     *   delivers [StickerDeliveryFormat.ANIMATED_GIF].
-     * - Otherwise falls back cleanly to [StickerDeliveryFormat.STATIC_PNG] when PNG is accepted.
-     * - If an editor only declares `image/gif` (without `image/png`), still delivers GIF rather
-     *   than failing.
-     * - Returns `null` when the editor accepts neither sticker format.
+     * True when the editor is a WhatsApp chat box that takes real stickers: it declares
+     * [WHATSAPP_STICKER_MIME_TYPE] itself, or it belongs to WhatsApp or WhatsApp Business
+     * ([WHATSAPP_PACKAGES], an exact package match) and accepts that type through the image
+     * wildcard or the any-type wildcard. A generic image-wildcard editor in any other app never
+     * receives WhatsApp's sticker type.
+     *
+     * (Wildcard MIME types are spelled out in words in these comments: Kotlin block comments
+     * nest, so a slash followed by an asterisk would open a comment that never closes.)
+     */
+    fun supportsWhatsAppStickers(mimeTypes: Array<String>?, packageName: String?): Boolean {
+        if (mimeTypes.isNullOrEmpty()) return false
+        val declaresStickerType = mimeTypes.any { raw ->
+            raw.trim().equals(WHATSAPP_STICKER_MIME_TYPE, ignoreCase = true)
+        }
+        if (declaresStickerType) return true
+        val isWhatsApp = packageName != null && packageName in WHATSAPP_PACKAGES
+        return isWhatsApp && supportsMimeType(mimeTypes, WHATSAPP_STICKER_MIME_TYPE)
+    }
+
+    /**
+     * Ordered sticker formats to try for the active editor, best first. The sender commits the
+     * first one the app accepts, so a later entry is only used when an earlier one fails.
+     * - WhatsApp chat boxes ([supportsWhatsAppStickers]) get real stickers first: animated WebP
+     *   when [preferAnimated] is `true`, then still WebP.
+     * - When [preferAnimated] is `true`, `image/gif` editors (and wildcard editors) get a GIF, and
+     *   PNG editors a PNG after that.
+     * - When [preferAnimated] is `false`, PNG editors get a PNG, and GIF-only editors still get
+     *   a GIF rather than nothing.
+     * - Empty when the editor accepts no sticker format.
+     */
+    fun deliveryPlan(
+        supportedMimeTypes: Array<String>?,
+        preferAnimated: Boolean,
+        packageName: String? = null,
+    ): List<StickerDeliveryFormat> {
+        val supportsGif = supportsAnimatedGifMimeType(supportedMimeTypes)
+        val supportsPng = supportsImageMimeType(supportedMimeTypes)
+        val plan = ArrayList<StickerDeliveryFormat>(4)
+        if (supportsWhatsAppStickers(supportedMimeTypes, packageName)) {
+            if (preferAnimated) plan.add(StickerDeliveryFormat.WHATSAPP_ANIMATED)
+            plan.add(StickerDeliveryFormat.WHATSAPP_STATIC)
+        }
+        if (preferAnimated) {
+            if (supportsGif) plan.add(StickerDeliveryFormat.ANIMATED_GIF)
+            if (supportsPng) plan.add(StickerDeliveryFormat.STATIC_PNG)
+        } else {
+            if (supportsPng) {
+                plan.add(StickerDeliveryFormat.STATIC_PNG)
+            } else if (supportsGif) {
+                plan.add(StickerDeliveryFormat.ANIMATED_GIF)
+            }
+        }
+        return plan
+    }
+
+    /**
+     * The best sticker delivery format for the active editor (the first entry of [deliveryPlan]),
+     * or `null` when the editor accepts no sticker format.
      */
     fun resolveDeliveryFormat(
         supportedMimeTypes: Array<String>?,
         preferAnimated: Boolean,
+        packageName: String? = null,
     ): StickerDeliveryFormat? {
-        val supportsGif = supportsAnimatedGifMimeType(supportedMimeTypes)
-        val supportsPng = supportsImageMimeType(supportedMimeTypes)
-        return when {
-            preferAnimated && supportsGif -> StickerDeliveryFormat.ANIMATED_GIF
-            supportsPng -> StickerDeliveryFormat.STATIC_PNG
-            supportsGif -> StickerDeliveryFormat.ANIMATED_GIF
-            else -> null
-        }
+        return deliveryPlan(supportedMimeTypes, preferAnimated, packageName).firstOrNull()
     }
 
     /**
@@ -777,6 +848,43 @@ object NepaliStickerPacks {
         val hex = digest.joinToString("") { "%02x".format(it) }.take(16)
         val cleanId = sticker.id.lowercase().replace(Regex("[^a-z0-9_]"), "_").take(24)
         return "$ART_TEXT_CACHE_FILE_PREFIX${cleanId}_${mode}_$hex.$ext"
+    }
+
+    /**
+     * Deterministic safe cache filename for a WhatsApp sticker (still or animated WebP) of a
+     * character, Momo Couple or custom sticker. Custom user text always reuses one ephemeral file
+     * per mode, so custom phrases are overwritten rather than accumulated on disk.
+     */
+    fun safeWhatsAppFileName(
+        stickerId: String,
+        style: NepaliStickerStyle,
+        text: String,
+        animated: Boolean,
+    ): String {
+        if (stickerId.equals(CUSTOM_STICKER_ID, ignoreCase = true)) {
+            return if (animated) CUSTOM_EPHEMERAL_WHATSAPP_ANIMATED_FILE_NAME else CUSTOM_EPHEMERAL_WHATSAPP_FILE_NAME
+        }
+        val mode = if (animated) "anim" else "still"
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest("v$ANIMATED_RENDER_VERSION|wa|$mode|$stickerId|${style.id}|$text".toByteArray(Charsets.UTF_8))
+        val hex = digest.joinToString("") { "%02x".format(it) }.take(16)
+        val cleanId = stickerId.lowercase().replace(Regex("[^a-z0-9_]"), "_").take(24)
+        return "$WHATSAPP_CACHE_FILE_PREFIX${mode}_${cleanId}_${style.id}_$hex.webp"
+    }
+
+    /**
+     * Deterministic safe cache filename for a WhatsApp artistic text-only sticker (still or
+     * animated WebP).
+     */
+    fun safeArtTextWhatsAppFileName(sticker: NepaliArtTextSticker, animated: Boolean): String {
+        val mode = if (animated) "anim" else "still"
+        val payload = "v$ANIMATED_RENDER_VERSION|wa|art|$mode|${sticker.id}|${sticker.fontStyle.id}|" +
+            "${sticker.design.id}|${sticker.palette.id}|${sticker.animation.id}|${sticker.text}"
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest(payload.toByteArray(Charsets.UTF_8))
+        val hex = digest.joinToString("") { "%02x".format(it) }.take(16)
+        val cleanId = sticker.id.lowercase().replace(Regex("[^a-z0-9_]"), "_").take(24)
+        return "${WHATSAPP_CACHE_FILE_PREFIX}art_${mode}_${cleanId}_$hex.webp"
     }
 
     /**

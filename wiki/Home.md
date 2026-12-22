@@ -20,20 +20,20 @@ Welcome to the official wiki of **Akshar (अक्षर)** - an independent, c
 <!-- AKSHAR:GENERATED:START id="home-status" -->
 | Metric | Current Verified Value | Source |
 | :--- | :--- | :--- |
-| **Current Version** | `0.7.1-alpha.1` (versionCode `8`, Early Alpha - not yet production-ready) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
+| **Current Version** | `0.8.0-alpha.1` (versionCode `9`, Early Alpha - not yet production-ready) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **Application ID** | `org.projectakshar.keyboard` (`.debug` suffix on debug builds) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **Android Support** | Android 8.0+ (`minSdk` `26`, `targetSdk` `36`, `compileSdk` `36`) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **Strict Offline Permissions** | Zero `INTERNET`, zero `RECORD_AUDIO` (`2` manifest permissions) | [`app/src/main/AndroidManifest.xml`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/AndroidManifest.xml) |
 | **Bundled Offline Dictionaries** | 136,940 Nepali words (50,000 MPP LGPL-2.1 base + extended headwords, Leipzig CC-BY-4.0 frequencies) + 58,000 English words (SCOWL Permissive) | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
 | **Shared KMP Engine API** | 33 public declarations (`JVM` + `NepaliLinguisticsKit` XCFramework) | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
 | **Benchmark Seed Suite** | 215 provisional seed items (target: 5,000) | [`benchmarks/datasets/MANIFEST.json`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/datasets/MANIFEST.json) |
-| **Automated Test Suites** | 75 test files (639 test cases across KMP, Android, Python, Website) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
-| **Source Snapshot** | Commit `06617dfb` (2026-12-22) | [06617dfb](https://github.com/Rajsitaula/akshar/commit/06617dfbfb1c0360471c5e3794b7674917d0f808) |
+| **Automated Test Suites** | 78 test files (663 test cases across KMP, Android, Python, Website) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **Source Snapshot** | Commit `a699e2d8` (2026-12-22) | [a699e2d8](https://github.com/Rajsitaula/akshar/commit/a699e2d8ab2d0369cbd7155f19516bf4f6c357c1) |
 <!-- AKSHAR:GENERATED:END id="home-status" -->
 
 ---
 
-## Download Android Alpha (`v0.7.1-alpha.1`)
+## Download Android Alpha (`v0.8.0-alpha.1`)
 
 ### Option 1: Google Play Closed Testing (Strict Offline Edition)
 Akshar Alpha (`org.projectakshar.keyboard`, zero `INTERNET` and zero `RECORD_AUDIO`) is live in **Google Play Closed Testing**:
@@ -46,11 +46,11 @@ Akshar Alpha (`org.projectakshar.keyboard`, zero `INTERNET` and zero `RECORD_AUD
 Use the **same Google account** for both the signup form and Google Play Store.
 
 ### Option 2: Direct Signed APKs (No Account Required)
-Download the permanently signed `v0.7.1-alpha.1` pre-release directly from GitHub Releases (no Google account or login required):
+Download the permanently signed `v0.8.0-alpha.1` pre-release directly from GitHub Releases (no Google account or login required):
 
-- **[Strict Offline Edition (`akshar-v0.7.1-alpha.1-offline-release.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.7.1-alpha.1/akshar-v0.7.1-alpha.1-offline-release.apk)** - *Recommended:* CI-verified zero `INTERNET` and zero `RECORD_AUDIO` permissions.
-- **[Full Edition (`akshar-v0.7.1-alpha.1-full-release.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.7.1-alpha.1/akshar-v0.7.1-alpha.1-full-release.apk)** - Includes optional opt-in Voice Typing (`RECORD_AUDIO` isolated strictly to `full`; zero `INTERNET`).
-- **[Release Notes, SBOMs & `SHA256SUMS.txt`](https://github.com/Rajsitaula/akshar/releases/tag/v0.7.1-alpha.1)** | **[All GitHub Releases](https://github.com/Rajsitaula/akshar/releases)**
+- **[Strict Offline Edition (`akshar-v0.8.0-alpha.1-offline-release.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.8.0-alpha.1/akshar-v0.8.0-alpha.1-offline-release.apk)** - *Recommended:* CI-verified zero `INTERNET` and zero `RECORD_AUDIO` permissions.
+- **[Full Edition (`akshar-v0.8.0-alpha.1-full-release.apk`)](https://github.com/Rajsitaula/akshar/releases/download/v0.8.0-alpha.1/akshar-v0.8.0-alpha.1-full-release.apk)** - Includes optional opt-in Voice Typing (`RECORD_AUDIO` isolated strictly to `full`; zero `INTERNET`).
+- **[Release Notes, SBOMs & `SHA256SUMS.txt`](https://github.com/Rajsitaula/akshar/releases/tag/v0.8.0-alpha.1)** | **[All GitHub Releases](https://github.com/Rajsitaula/akshar/releases)**
 
 Need step-by-step install instructions? Read **[Installation](Installation)** and **[Getting Started](Getting-Started)**.
 

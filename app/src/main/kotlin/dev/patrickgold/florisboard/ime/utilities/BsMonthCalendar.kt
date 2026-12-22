@@ -82,14 +82,14 @@ internal data class BsCalendarColors(
     val accent: Color,
     /** Text drawn on [accent]. */
     val onAccent: Color,
-    /** Saturdays (शनिबार), the weekly holiday. */
-    val saturday: Color,
+    /** Weekend days, Saturday (शनिबार) and Sunday (आइतबार), Nepal's weekly holidays. */
+    val weekend: Color,
     /** Background of the previous / next month buttons. */
     val controlBackground: Color,
 )
 
-/** A red for Saturdays that stays readable on both light and dark backgrounds. */
-internal fun saturdayRedFor(background: Color): Color =
+/** A red for weekend days that stays readable on both light and dark backgrounds. */
+internal fun weekendRedFor(background: Color): Color =
     if (background.luminance() < 0.5f) Color(0xFFFF8A80) else Color(0xFFC62828)
 
 /** Read the date this long after midnight, so the new local day has surely begun. */
@@ -120,7 +120,7 @@ internal fun rememberTodayEpochDay(): Long {
 /**
  * Bikram Sambat month view: a Sunday-first grid where each day shows its BS date (Nepali digits) and
  * the AD date of the same day. Today is filled with [BsCalendarColors.accent], the selected day is
- * outlined and Saturdays are red. Used by the keyboard date tool (tap inserts the date) and by the
+ * outlined and weekends (Saturday and Sunday) are red. Used by the keyboard date tool (tap inserts the date) and by the
  * in-app Nepali calendar screen (tap shows the date's details).
  *
  * Rows grow taller than [cellHeight] when the system font size needs it, so no date is clipped.
@@ -221,7 +221,7 @@ internal fun BsMonthCalendar(
             for (dayOfWeek in 0..6) {
                 Text(
                     text = BsCalendarText.WEEKDAY_SHORT_NEPALI[dayOfWeek],
-                    color = if (dayOfWeek == BsCalendarDay.SATURDAY) colors.saturday else colors.muted,
+                    color = if (BsCalendarDay.isWeekend(dayOfWeek)) colors.weekend else colors.muted,
                     fontSize = if (compact) 11.sp else 13.sp,
                     fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.Center,
@@ -282,12 +282,12 @@ private fun BsCalendarDayCell(
     val shape = RoundedCornerShape(if (compact) 10.dp else 12.dp)
     val bsColor = when {
         day.isToday -> colors.onAccent
-        day.isSaturday -> colors.saturday
+        day.isWeekend -> colors.weekend
         else -> colors.content
     }
     val adColor = when {
         day.isToday -> colors.onAccent.copy(alpha = 0.85f)
-        day.isSaturday -> colors.saturday.copy(alpha = 0.8f)
+        day.isWeekend -> colors.weekend.copy(alpha = 0.8f)
         else -> colors.muted
     }
     val description = remember(day, todayLabel) {

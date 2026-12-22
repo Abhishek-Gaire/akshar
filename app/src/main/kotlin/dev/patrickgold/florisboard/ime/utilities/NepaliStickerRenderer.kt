@@ -29,6 +29,7 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.Build
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -36,6 +37,7 @@ import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.ConcurrentHashMap
@@ -47,7 +49,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * 100% offline Android Canvas + GIF89a renderer for Akshar Nepali stickers.
+ * 100% offline Android Canvas + GIF89a + WebP renderer for Akshar Nepali stickers.
  *
  * Supports:
  * 1. **Curated illustrated character stickers** (24 original Apache-2.0 VectorDrawables):
@@ -60,6 +62,10 @@ import kotlin.math.sin
  *      calligraphic swash, neon glow, comic slam, brush slash, royal filigree) with Viber-style
  *      white die-cut outlines — both animated GIF and static PNG.
  * 3. **Custom user text stickers**: comic speech bubble with sparkles (animated GIF or static PNG).
+ *
+ * WhatsApp chat boxes get every kind of sticker as a real WhatsApp sticker instead: an exactly
+ * 512x512 WebP within WhatsApp's size limits (looping animated WebP, or still WebP), sent under
+ * WhatsApp's own `image/webp.wasticker` type and laid out by [StickerWebp].
  *
  * Uses [StaticLayout] so Android's HarfBuzz shaping handles Devanagari conjuncts, matras,
  * reph, rakar, and ZWJ/ZWNJ eyelash-ra accurately. Output files live strictly in the app cache
@@ -83,11 +89,63 @@ object NepaliStickerRenderer {
     /** Keeps everything (art + die-cut + shadow) inside the 512px canvas. */
     private const val SAFE_MARGIN_PX = 26f
 
+    /** WebP qualities tried, best first, until a still WhatsApp sticker fits WhatsApp's size limit. */
+    private val WHATSAPP_STILL_QUALITIES = intArrayOf(90, 82, 74, 66, 58, 50, 42)
+
+    /**
+     * WebP qualities tried for each frame of an animated WhatsApp sticker, best first. Once a frame
+     * needed a lower quality the next frames start there, so the whole loop looks alike.
+     */
+    private val WHATSAPP_FRAME_QUALITIES = intArrayOf(80, 70, 60, 50, 42, 35)
+
+    /**
+     * Frame strides tried for an animated WhatsApp sticker: every frame first, then every other
+     * frame shown twice as long when all of them cannot fit WhatsApp's size limit.
+     */
+    private val WHATSAPP_FRAME_STRIDES = intArrayOf(1, 2)
+
     private val typefaceCache = ConcurrentHashMap<Int, Typeface>()
 
     // ---------------------------------------------------------------------------------------
-    // Public entry points: static PNG & animated GIF
+    // Public entry points: static PNG, animated GIF & WhatsApp WebP stickers
     // ---------------------------------------------------------------------------------------
+
+    /**
+     * Renders a character, Momo Couple or custom sticker in [format] and returns its content URI,
+     * or `null` when it cannot be rendered in that format.
+     */
+    fun renderForDelivery(
+        context: Context,
+        stickerId: String,
+        rawText: String,
+        subtitle: String,
+        style: NepaliStickerStyle,
+        format: StickerDeliveryFormat,
+    ): Uri? = when (format) {
+        StickerDeliveryFormat.ANIMATED_GIF ->
+            renderAnimatedToContentUri(context, stickerId, rawText, subtitle, style)
+        StickerDeliveryFormat.STATIC_PNG ->
+            renderToContentUri(context, stickerId, rawText, subtitle, style)
+        StickerDeliveryFormat.WHATSAPP_ANIMATED ->
+            renderWhatsAppToContentUri(context, stickerId, rawText, subtitle, style, animated = true)
+        StickerDeliveryFormat.WHATSAPP_STATIC ->
+            renderWhatsAppToContentUri(context, stickerId, rawText, subtitle, style, animated = false)
+    }
+
+    /**
+     * Renders an artistic text-only sticker in [format] and returns its content URI, or `null` when
+     * it cannot be rendered in that format.
+     */
+    fun renderArtTextForDelivery(
+        context: Context,
+        sticker: NepaliArtTextSticker,
+        format: StickerDeliveryFormat,
+    ): Uri? = when (format) {
+        StickerDeliveryFormat.ANIMATED_GIF -> renderArtTextToContentUri(context, sticker, animated = true)
+        StickerDeliveryFormat.STATIC_PNG -> renderArtTextToContentUri(context, sticker, animated = false)
+        StickerDeliveryFormat.WHATSAPP_ANIMATED -> renderArtTextWhatsAppToContentUri(context, sticker, animated = true)
+        StickerDeliveryFormat.WHATSAPP_STATIC -> renderArtTextWhatsAppToContentUri(context, sticker, animated = false)
+    }
 
     fun renderToContentUri(
         context: Context,
@@ -105,18 +163,12 @@ object NepaliStickerRenderer {
         val isCustom = stickerId.equals(NepaliStickerPacks.CUSTOM_STICKER_ID, ignoreCase = true)
         val outFile = File(dir, fileName)
         if (isCustom || !outFile.exists() || outFile.length() == 0L) {
-            val artwork = artworkResId?.let { resId ->
-                runCatching { ContextCompat.getDrawable(context, resId) }.getOrNull()
+            val bitmap = renderStaticStickerBitmap(context, stickerId, text, subtitle, style, artworkResId)
+            val written = try {
+                writePngAtomically(dir, outFile, bitmap)
+            } finally {
+                bitmap.recycle()
             }
-            val isCouple = NepaliStickerPacks.isMomoCoupleSticker(stickerId)
-            val bitmap = if (isCouple && artwork != null) {
-                val typeface = resolveArtTypeface(context, ArtisticFontStyle.BRUSH)
-                renderStaticCoupleBitmap(text, style, artwork, typeface)
-            } else {
-                renderStaticBitmap(text, subtitle, style, artwork)
-            }
-            val written = writePngAtomically(dir, outFile, bitmap)
-            bitmap.recycle()
             if (!written) return null
             pruneCache(dir)
         } else {
@@ -148,34 +200,9 @@ object NepaliStickerRenderer {
         val isCustom = stickerId.equals(NepaliStickerPacks.CUSTOM_STICKER_ID, ignoreCase = true)
         val outFile = File(dir, fileName)
         if (isCustom || !outFile.exists() || outFile.length() == 0L) {
-            val artwork = artworkResId?.let { resId ->
-                runCatching { ContextCompat.getDrawable(context, resId) }.getOrNull()
-            }
-            val stickerMeta = NepaliStickerPacks.stickerById(stickerId)
-            val isCouple = stickerMeta?.packId == NepaliStickerPacks.MOMO_COUPLE_PACK_ID ||
-                animationPreset.isMomoCouplePreset
-            val frames = if (isCouple && artwork != null) {
-                val altArtwork = stickerMeta?.altDrawableRes?.let { resId ->
-                    runCatching { ContextCompat.getDrawable(context, resId) }.getOrNull()
-                }
-                val typeface = resolveArtTypeface(context, ArtisticFontStyle.BRUSH)
-                renderAnimatedCoupleFrames(
-                    text = text,
-                    style = style,
-                    artwork = artwork,
-                    altArtwork = altArtwork,
-                    typeface = typeface,
-                    preset = animationPreset,
-                )
-            } else {
-                renderAnimatedCharacterFrames(
-                    text = text,
-                    subtitle = subtitle,
-                    style = style,
-                    artwork = artwork,
-                    preset = animationPreset,
-                )
-            }
+            val animation = stickerAnimation(context, stickerId, text, subtitle, style, artworkResId, animationPreset)
+            val dieCutRadius = if (animation.isCouple) COUPLE_ANIM_DIE_CUT_RADIUS_PX else ANIM_DIE_CUT_RADIUS_PX
+            val frames = renderGifFrames(animation, dieCutRadius)
             if (!writeGifAtomically(dir, outFile, frames)) return null
             pruneCache(dir)
         } else {
@@ -203,15 +230,96 @@ object NepaliStickerRenderer {
         if (!outFile.exists() || outFile.length() == 0L) {
             val typeface = resolveArtTypeface(context, sticker.fontStyle)
             val ok = if (animated) {
-                val frames = renderAnimatedArtTextFrames(sticker, text, typeface)
+                val frames = renderGifFrames(artTextAnimation(sticker, text, typeface), ANIM_DIE_CUT_RADIUS_PX)
                 writeGifAtomically(dir, outFile, frames)
             } else {
                 val bitmap = renderStaticArtTextBitmap(sticker, text, typeface)
-                val written = writePngAtomically(dir, outFile, bitmap)
-                bitmap.recycle()
-                written
+                try {
+                    writePngAtomically(dir, outFile, bitmap)
+                } finally {
+                    bitmap.recycle()
+                }
             }
             if (!ok) return null
+            pruneCache(dir)
+        } else {
+            outFile.setLastModified(System.currentTimeMillis())
+        }
+        return toFileProviderUri(context, outFile)
+    }
+
+    /**
+     * Renders a character, Momo Couple or custom sticker as a real WhatsApp sticker: an exactly
+     * 512x512 WebP within WhatsApp's size limits, looping when [animated] is `true`. Returns `null`
+     * when the sticker cannot be made to fit those limits.
+     */
+    fun renderWhatsAppToContentUri(
+        context: Context,
+        stickerId: String,
+        rawText: String,
+        subtitle: String,
+        style: NepaliStickerStyle,
+        animated: Boolean,
+        @DrawableRes artworkResId: Int? = NepaliStickerPacks.stickerById(stickerId)?.drawableRes,
+        animationPreset: StickerAnimationPreset = NepaliStickerPacks.stickerById(stickerId)?.animationPreset
+            ?: StickerAnimationPreset.BOUNCE_CHEER,
+    ): Uri? {
+        val text = NepaliStickerPacks.normalizeStickerText(rawText)
+        if (text.isEmpty()) return null
+
+        val dir = ensureCacheDir(context) ?: return null
+        val fileName = NepaliStickerPacks.safeWhatsAppFileName(stickerId, style, text, animated)
+        val isCustom = stickerId.equals(NepaliStickerPacks.CUSTOM_STICKER_ID, ignoreCase = true)
+        val outFile = File(dir, fileName)
+        if (isCustom || !outFile.exists() || outFile.length() == 0L) {
+            val webp: ByteArray? = if (animated) {
+                val animation =
+                    stickerAnimation(context, stickerId, text, subtitle, style, artworkResId, animationPreset)
+                val dieCutRadius = if (animation.isCouple) COUPLE_DIE_CUT_RADIUS_PX else DIE_CUT_RADIUS_PX
+                encodeWhatsAppAnimation(animation, dieCutRadius)
+            } else {
+                val bitmap = renderStaticStickerBitmap(context, stickerId, text, subtitle, style, artworkResId)
+                try {
+                    encodeWhatsAppStill(bitmap)
+                } finally {
+                    bitmap.recycle()
+                }
+            }
+            if (webp == null || !writeBytesAtomically(dir, outFile, webp)) return null
+            pruneCache(dir)
+        } else {
+            outFile.setLastModified(System.currentTimeMillis())
+        }
+        return toFileProviderUri(context, outFile)
+    }
+
+    /**
+     * Renders an artistic text-only sticker as a real WhatsApp sticker, looping when [animated] is
+     * `true` (see [renderWhatsAppToContentUri]).
+     */
+    fun renderArtTextWhatsAppToContentUri(
+        context: Context,
+        sticker: NepaliArtTextSticker,
+        animated: Boolean,
+    ): Uri? {
+        val text = NepaliStickerPacks.normalizeStickerText(sticker.text)
+        if (text.isEmpty()) return null
+
+        val dir = ensureCacheDir(context) ?: return null
+        val outFile = File(dir, NepaliStickerPacks.safeArtTextWhatsAppFileName(sticker, animated))
+        if (!outFile.exists() || outFile.length() == 0L) {
+            val typeface = resolveArtTypeface(context, sticker.fontStyle)
+            val webp: ByteArray? = if (animated) {
+                encodeWhatsAppAnimation(artTextAnimation(sticker, text, typeface), DIE_CUT_RADIUS_PX)
+            } else {
+                val bitmap = renderStaticArtTextBitmap(sticker, text, typeface)
+                try {
+                    encodeWhatsAppStill(bitmap)
+                } finally {
+                    bitmap.recycle()
+                }
+            }
+            if (webp == null || !writeBytesAtomically(dir, outFile, webp)) return null
             pruneCache(dir)
         } else {
             outFile.setLastModified(System.currentTimeMillis())
@@ -230,6 +338,28 @@ object NepaliStickerRenderer {
     // ---------------------------------------------------------------------------------------
     // Static 512px rendering
     // ---------------------------------------------------------------------------------------
+
+    private fun loadDrawable(context: Context, @DrawableRes resId: Int): Drawable? {
+        return runCatching { ContextCompat.getDrawable(context, resId) }.getOrNull()
+    }
+
+    /** The static 512px die-cut bitmap of a character, Momo Couple or custom sticker. */
+    private fun renderStaticStickerBitmap(
+        context: Context,
+        stickerId: String,
+        text: String,
+        subtitle: String,
+        style: NepaliStickerStyle,
+        @DrawableRes artworkResId: Int?,
+    ): Bitmap {
+        val artwork = artworkResId?.let { loadDrawable(context, it) }
+        return if (NepaliStickerPacks.isMomoCoupleSticker(stickerId) && artwork != null) {
+            val typeface = resolveArtTypeface(context, ArtisticFontStyle.BRUSH)
+            renderStaticCoupleBitmap(text, style, artwork, typeface)
+        } else {
+            renderStaticBitmap(text, subtitle, style, artwork)
+        }
+    }
 
     private fun renderStaticBitmap(
         text: String,
@@ -291,62 +421,6 @@ object NepaliStickerRenderer {
         )
         content.recycle()
         return result
-    }
-
-    /**
-     * Renders a smooth, seamless 2.4-second animated GIF89a loop (24 frames @ 100 ms/frame)
-     * for a Momo Couple sticker with natural dual-keyframe blinking/expression switching,
-     * gentle squash-and-stretch body motion, and floating romantic/playful secondary particles.
-     */
-    private fun renderAnimatedCoupleFrames(
-        text: String,
-        style: NepaliStickerStyle,
-        artwork: Drawable,
-        altArtwork: Drawable?,
-        typeface: Typeface,
-        preset: StickerAnimationPreset,
-    ): List<AnimatedGifEncoder.GifFrame> {
-        val size = NepaliStickerPacks.ANIMATED_STICKER_SIZE_PX
-        val virtualSize = NepaliStickerPacks.STICKER_SIZE_PX
-        val scale = size.toFloat() / virtualSize.toFloat()
-        val frameCount = NepaliStickerPacks.MOMO_COUPLE_FRAME_COUNT
-        val delayCs = NepaliStickerPacks.MOMO_COUPLE_FRAME_DELAY_CS
-        val frames = ArrayList<AnimatedGifEncoder.GifFrame>(frameCount)
-        for (i in 0 until frameCount) {
-            val phase = i.toFloat() / frameCount.toFloat()
-            val frameArtwork = if (altArtwork != null && shouldUseCoupleAltFrame(preset, i, frameCount)) {
-                altArtwork
-            } else {
-                artwork
-            }
-            val content = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(content)
-            canvas.save()
-            canvas.scale(scale, scale)
-            drawMomoCoupleSticker(
-                canvas = canvas,
-                size = virtualSize,
-                artwork = frameArtwork,
-                text = text,
-                style = style,
-                typeface = typeface,
-                phase = phase,
-                preset = preset,
-            )
-            canvas.restore()
-            val dieCut = applyDieCut(
-                content = content,
-                dieCutRadius = COUPLE_ANIM_DIE_CUT_RADIUS_PX,
-                dieCutSteps = ANIM_DIE_CUT_STEPS,
-                withShadow = false,
-            )
-            content.recycle()
-            val pixels = IntArray(size * size)
-            dieCut.getPixels(pixels, 0, size, 0, 0, size, size)
-            dieCut.recycle()
-            frames.add(AnimatedGifEncoder.GifFrame(size, size, pixels, delayCs = delayCs))
-        }
-        return frames
     }
 
     private fun shouldUseCoupleAltFrame(
@@ -690,69 +764,202 @@ object NepaliStickerRenderer {
     }
 
     // ---------------------------------------------------------------------------------------
-    // Animated 320px GIF frame generators
+    // Animation frames: 320px GIF and 512px WhatsApp WebP
     // ---------------------------------------------------------------------------------------
 
-    private fun renderAnimatedCharacterFrames(
+    /**
+     * An animated sticker ready to render: its frame count, frame delay and [draw], which draws
+     * frame `frameIndex` of the loop, at loop position `phase` from 0 (inclusive) to 1 (exclusive),
+     * on a canvas `virtualSize` px a side.
+     */
+    private class StickerAnimation(
+        val frameCount: Int,
+        val frameDelayCs: Int,
+        val isCouple: Boolean,
+        val draw: (canvas: Canvas, virtualSize: Int, frameIndex: Int, phase: Float) -> Unit,
+    )
+
+    /**
+     * The animation of a curated character sticker, a Momo Couple sticker (smooth, seamless 2.4 s
+     * loop of 24 frames at 100 ms with natural dual-keyframe blinking and expression switching,
+     * gentle squash-and-stretch body motion and floating secondary particles), or a custom comic
+     * speech bubble when [artworkResId] is `null`.
+     */
+    private fun stickerAnimation(
+        context: Context,
+        stickerId: String,
         text: String,
         subtitle: String,
         style: NepaliStickerStyle,
-        artwork: Drawable?,
+        @DrawableRes artworkResId: Int?,
         preset: StickerAnimationPreset,
-    ): List<AnimatedGifEncoder.GifFrame> {
-        val size = NepaliStickerPacks.ANIMATED_STICKER_SIZE_PX
-        val virtualSize = NepaliStickerPacks.STICKER_SIZE_PX
-        val scale = size.toFloat() / virtualSize.toFloat()
-        val frames = ArrayList<AnimatedGifEncoder.GifFrame>(ANIM_FRAME_COUNT)
-        for (i in 0 until ANIM_FRAME_COUNT) {
-            val phase = i.toFloat() / ANIM_FRAME_COUNT.toFloat()
-            val content = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(content)
-            canvas.save()
-            canvas.scale(scale, scale)
+    ): StickerAnimation {
+        val artwork = artworkResId?.let { loadDrawable(context, it) }
+        val stickerMeta = NepaliStickerPacks.stickerById(stickerId)
+        val isCouple = stickerMeta?.packId == NepaliStickerPacks.MOMO_COUPLE_PACK_ID || preset.isMomoCouplePreset
+        if (isCouple && artwork != null) {
+            val altArtwork = stickerMeta?.altDrawableRes?.let { loadDrawable(context, it) }
+            val typeface = resolveArtTypeface(context, ArtisticFontStyle.BRUSH)
+            val frameCount = NepaliStickerPacks.MOMO_COUPLE_FRAME_COUNT
+            return StickerAnimation(
+                frameCount = frameCount,
+                frameDelayCs = NepaliStickerPacks.MOMO_COUPLE_FRAME_DELAY_CS,
+                isCouple = true,
+            ) { canvas, virtualSize, frameIndex, phase ->
+                val useAlt = altArtwork != null && shouldUseCoupleAltFrame(preset, frameIndex, frameCount)
+                drawMomoCoupleSticker(
+                    canvas = canvas,
+                    size = virtualSize,
+                    artwork = if (useAlt && altArtwork != null) altArtwork else artwork,
+                    text = text,
+                    style = style,
+                    typeface = typeface,
+                    phase = phase,
+                    preset = preset,
+                )
+            }
+        }
+        return StickerAnimation(
+            frameCount = ANIM_FRAME_COUNT,
+            frameDelayCs = ANIM_FRAME_DELAY_CS,
+            isCouple = false,
+        ) { canvas, virtualSize, _, phase ->
             if (artwork != null) {
                 drawCharacterSticker(canvas, virtualSize, artwork, text, style, phase = phase, preset = preset)
             } else {
                 drawSpeechBubbleSticker(canvas, virtualSize, text, subtitle, style, phase = phase, animate = true)
             }
-            canvas.restore()
-            // For GIF89a, sharp crisp white die-cut without fuzzy semi-transparent black shadow
-            // produces razor-clean edges on both dark and light chat wallpapers.
-            val dieCut = applyDieCut(content, dieCutRadius = ANIM_DIE_CUT_RADIUS_PX, dieCutSteps = ANIM_DIE_CUT_STEPS, withShadow = false)
-            content.recycle()
-            val pixels = IntArray(size * size)
-            dieCut.getPixels(pixels, 0, size, 0, 0, size, size)
-            dieCut.recycle()
-            frames.add(AnimatedGifEncoder.GifFrame(size, size, pixels, delayCs = ANIM_FRAME_DELAY_CS))
         }
-        return frames
     }
 
-    private fun renderAnimatedArtTextFrames(
+    private fun artTextAnimation(
         sticker: NepaliArtTextSticker,
         text: String,
         typeface: Typeface,
-    ): List<AnimatedGifEncoder.GifFrame> {
-        val size = NepaliStickerPacks.ANIMATED_STICKER_SIZE_PX
+    ): StickerAnimation {
+        return StickerAnimation(
+            frameCount = ANIM_FRAME_COUNT,
+            frameDelayCs = ANIM_FRAME_DELAY_CS,
+            isCouple = false,
+        ) { canvas, virtualSize, _, phase ->
+            drawArtTextSticker(canvas, virtualSize, sticker, text, typeface, phase = phase, animate = true)
+        }
+    }
+
+    /**
+     * Draws the frames of [animation] at [frameIndices] one by one on a [size] px canvas (scaled
+     * from the 512px virtual canvas), gives each a white die-cut border and hands it to [onFrame].
+     * The frame bitmap is recycled as soon as [onFrame] returns, so [onFrame] copies what it keeps.
+     * Stops and returns `false` as soon as [onFrame] returns `false`.
+     */
+    private fun renderDieCutFrames(
+        animation: StickerAnimation,
+        size: Int,
+        frameIndices: IntProgression,
+        dieCutRadius: Float,
+        dieCutSteps: Int,
+        onFrame: (frameIndex: Int, frame: Bitmap) -> Boolean,
+    ): Boolean {
         val virtualSize = NepaliStickerPacks.STICKER_SIZE_PX
         val scale = size.toFloat() / virtualSize.toFloat()
-        val frames = ArrayList<AnimatedGifEncoder.GifFrame>(ANIM_FRAME_COUNT)
-        for (i in 0 until ANIM_FRAME_COUNT) {
-            val phase = i.toFloat() / ANIM_FRAME_COUNT.toFloat()
+        for (i in frameIndices) {
+            val phase = i.toFloat() / animation.frameCount.toFloat()
             val content = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(content)
             canvas.save()
             canvas.scale(scale, scale)
-            drawArtTextSticker(canvas, virtualSize, sticker, text, typeface, phase = phase, animate = true)
+            animation.draw(canvas, virtualSize, i, phase)
             canvas.restore()
-            val dieCut = applyDieCut(content, dieCutRadius = ANIM_DIE_CUT_RADIUS_PX, dieCutSteps = ANIM_DIE_CUT_STEPS, withShadow = false)
+            // A sharp white die-cut without the PNG's fuzzy semi-transparent shadow gives
+            // razor-clean edges on both dark and light chat wallpapers.
+            val dieCut = applyDieCut(
+                content = content,
+                dieCutRadius = dieCutRadius,
+                dieCutSteps = dieCutSteps,
+                withShadow = false,
+            )
             content.recycle()
+            val keepGoing = try {
+                onFrame(i, dieCut)
+            } finally {
+                dieCut.recycle()
+            }
+            if (!keepGoing) return false
+        }
+        return true
+    }
+
+    /** The 320px looping GIF89a frames of [animation]. */
+    private fun renderGifFrames(
+        animation: StickerAnimation,
+        dieCutRadius: Float,
+    ): List<AnimatedGifEncoder.GifFrame> {
+        val size = NepaliStickerPacks.ANIMATED_STICKER_SIZE_PX
+        val frames = ArrayList<AnimatedGifEncoder.GifFrame>(animation.frameCount)
+        val frameIndices = 0 until animation.frameCount
+        renderDieCutFrames(animation, size, frameIndices, dieCutRadius, ANIM_DIE_CUT_STEPS) { _, frame ->
             val pixels = IntArray(size * size)
-            dieCut.getPixels(pixels, 0, size, 0, 0, size, size)
-            dieCut.recycle()
-            frames.add(AnimatedGifEncoder.GifFrame(size, size, pixels, delayCs = ANIM_FRAME_DELAY_CS))
+            frame.getPixels(pixels, 0, size, 0, 0, size, size)
+            frames.add(AnimatedGifEncoder.GifFrame(size, size, pixels, delayCs = animation.frameDelayCs))
+            true
         }
         return frames
+    }
+
+    /**
+     * A still WebP of the 512x512 [bitmap] within WhatsApp's still-sticker size limit, at the best
+     * quality that fits, or `null` when none does.
+     */
+    private fun encodeWhatsAppStill(bitmap: Bitmap): ByteArray? {
+        val side = StickerWebp.SIDE
+        if (bitmap.width != side || bitmap.height != side) return null
+        for (quality in WHATSAPP_STILL_QUALITIES) {
+            val webp = compressWebp(bitmap, quality) ?: continue
+            if (webp.size <= StickerWebp.STILL_BUDGET_BYTES && StickerWebp.canvasSize(webp) == side to side) {
+                return webp
+            }
+        }
+        return null
+    }
+
+    /**
+     * A looping 512x512 animated WebP of [animation] within WhatsApp's animated-sticker size limit.
+     * Frames are encoded one at a time, each within its share of what the earlier frames left of
+     * the budget. When even the lowest quality does not fit, every other frame is kept and shown
+     * twice as long. Returns `null` when that does not fit either.
+     */
+    private fun encodeWhatsAppAnimation(animation: StickerAnimation, dieCutRadius: Float): ByteArray? {
+        val side = StickerWebp.SIDE
+        val frameMs = animation.frameDelayCs * 10
+        for (stride in WHATSAPP_FRAME_STRIDES) {
+            val frameIndices = 0 until animation.frameCount step stride
+            val keptCount = (animation.frameCount + stride - 1) / stride
+            val frames = ArrayList<StickerWebp.Frame>(keptCount)
+            var budgetLeft = StickerWebp.pictureBudgetBytes(keptCount)
+            var qualityIndex = 0
+            val fits = renderDieCutFrames(animation, side, frameIndices, dieCutRadius, DIE_CUT_STEPS) { i, frame ->
+                val frameBudget = budgetLeft / (keptCount - frames.size)
+                var picture: ByteArray? = null
+                while (picture == null && qualityIndex < WHATSAPP_FRAME_QUALITIES.size) {
+                    val data = compressWebp(frame, WHATSAPP_FRAME_QUALITIES[qualityIndex])
+                        ?.let { StickerWebp.frameData(it) }
+                    if (data != null && data.size <= frameBudget) {
+                        picture = data
+                    } else {
+                        qualityIndex++
+                    }
+                }
+                if (picture == null) return@renderDieCutFrames false
+                budgetLeft -= picture.size
+                val durationMs = (minOf(i + stride, animation.frameCount) - i) * frameMs
+                frames.add(StickerWebp.Frame(picture, durationMs))
+                true
+            }
+            if (fits && StickerWebp.animatedSizeBytes(frames) <= StickerWebp.ANIMATED_BUDGET_BYTES) {
+                return StickerWebp.assembleAnimated(side, side, frames)
+            }
+        }
+        return null
     }
 
     // ---------------------------------------------------------------------------------------
@@ -1629,6 +1836,37 @@ object NepaliStickerRenderer {
         }
     }
 
+    private fun writeBytesAtomically(dir: File, outFile: File, bytes: ByteArray): Boolean {
+        val tempFile = File(dir, "${outFile.name}.tmp")
+        return try {
+            FileOutputStream(tempFile).use { stream ->
+                stream.write(bytes)
+                stream.flush()
+            }
+            if (outFile.exists()) outFile.delete()
+            if (!tempFile.renameTo(outFile)) {
+                tempFile.copyTo(outFile, overwrite = true)
+                tempFile.delete()
+            }
+            true
+        } finally {
+            if (tempFile.exists()) tempFile.delete()
+        }
+    }
+
+    /** A lossy WebP of [bitmap] at [quality] (0 to 100), or `null` when Android cannot encode it. */
+    @Suppress("DEPRECATION")
+    private fun compressWebp(bitmap: Bitmap, quality: Int): ByteArray? {
+        val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Bitmap.CompressFormat.WEBP_LOSSY
+        } else {
+            // Before Android 11 there is only WEBP, which is lossy below quality 100.
+            Bitmap.CompressFormat.WEBP
+        }
+        val out = ByteArrayOutputStream(64 * 1024)
+        return if (bitmap.compress(format, quality, out)) out.toByteArray() else null
+    }
+
     private fun toFileProviderUri(context: Context, outFile: File): Uri {
         val authority = "${context.packageName}.provider.file"
         return FileProvider.getUriForFile(context, authority, outFile)
@@ -1638,7 +1876,7 @@ object NepaliStickerRenderer {
         dir.listFiles { file -> file.isFile && NepaliStickerPacks.isStaleCacheFile(file.name) }
             ?.forEach { stale -> runCatching { stale.delete() } }
         val cached = dir.listFiles { file ->
-            file.isFile && (file.name.endsWith(".png") || file.name.endsWith(".gif"))
+            file.isFile && (file.name.endsWith(".png") || file.name.endsWith(".gif") || file.name.endsWith(".webp"))
         }?.sortedBy { it.lastModified() } ?: return
         val toRemove = NepaliStickerPacks.selectFilesToPrune(cached.map { it.name })
         for (name in toRemove) {
