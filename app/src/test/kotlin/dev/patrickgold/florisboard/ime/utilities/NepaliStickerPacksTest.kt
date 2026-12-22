@@ -195,6 +195,113 @@ class NepaliStickerPacksTest {
     }
 
     @Test
+    fun deliveryPlanSendsRealStickersToWhatsApp() {
+        val waTypes = arrayOf("image/webp.wasticker", "image/png", "image/gif")
+        assertEquals(
+            listOf(
+                StickerDeliveryFormat.WHATSAPP_ANIMATED,
+                StickerDeliveryFormat.WHATSAPP_STATIC,
+                StickerDeliveryFormat.ANIMATED_GIF,
+                StickerDeliveryFormat.STATIC_PNG,
+            ),
+            NepaliStickerPacks.deliveryPlan(waTypes, preferAnimated = true, packageName = "com.whatsapp"),
+        )
+        assertEquals(
+            listOf(StickerDeliveryFormat.WHATSAPP_STATIC, StickerDeliveryFormat.STATIC_PNG),
+            NepaliStickerPacks.deliveryPlan(waTypes, preferAnimated = false, packageName = "com.whatsapp"),
+        )
+
+        // An editor that declares the sticker type itself gets stickers, whatever its package.
+        assertEquals(
+            StickerDeliveryFormat.WHATSAPP_ANIMATED,
+            NepaliStickerPacks.resolveDeliveryFormat(arrayOf(" IMAGE/WEBP.WASTICKER "), preferAnimated = true),
+        )
+
+        // WhatsApp and WhatsApp Business chat boxes that only declare a wildcard still get stickers.
+        for (pkg in listOf("com.whatsapp", "com.whatsapp.w4b")) {
+            assertEquals(
+                StickerDeliveryFormat.WHATSAPP_ANIMATED,
+                NepaliStickerPacks.resolveDeliveryFormat(arrayOf("image/*"), preferAnimated = true, packageName = pkg),
+            )
+            assertEquals(
+                StickerDeliveryFormat.WHATSAPP_STATIC,
+                NepaliStickerPacks.resolveDeliveryFormat(arrayOf("*/*"), preferAnimated = false, packageName = pkg),
+            )
+            assertTrue(NepaliStickerPacks.supportsWhatsAppStickers(arrayOf("image/*"), pkg))
+        }
+
+        // Other apps, look-alike packages and WhatsApp fields that take no stickers never do.
+        assertEquals(
+            listOf(StickerDeliveryFormat.ANIMATED_GIF, StickerDeliveryFormat.STATIC_PNG),
+            NepaliStickerPacks.deliveryPlan(
+                arrayOf("image/*"),
+                preferAnimated = true,
+                packageName = "org.telegram.messenger",
+            ),
+        )
+        assertFalse(NepaliStickerPacks.supportsWhatsAppStickers(arrayOf("image/*"), "com.whatsappfake"))
+        assertFalse(NepaliStickerPacks.supportsWhatsAppStickers(arrayOf("image/*"), null))
+        assertFalse(NepaliStickerPacks.supportsWhatsAppStickers(arrayOf("image/png", "image/gif"), "com.whatsapp"))
+        assertFalse(NepaliStickerPacks.supportsWhatsAppStickers(null, "com.whatsapp"))
+        assertTrue(NepaliStickerPacks.deliveryPlan(arrayOf("text/plain"), true, "com.whatsapp").isEmpty())
+        assertTrue(NepaliStickerPacks.deliveryPlan(null, true, "com.whatsapp").isEmpty())
+
+        for (format in StickerDeliveryFormat.entries) {
+            assertEquals(format.mimeType == NepaliStickerPacks.WHATSAPP_STICKER_MIME_TYPE, format.isWhatsAppSticker)
+        }
+        assertTrue(StickerDeliveryFormat.WHATSAPP_ANIMATED.isAnimated)
+        assertFalse(StickerDeliveryFormat.WHATSAPP_STATIC.isAnimated)
+        assertEquals("webp", StickerDeliveryFormat.WHATSAPP_STATIC.extension)
+    }
+
+    @Test
+    fun whatsAppCacheFilenamesAreSafeDeterministicAndNotStale() {
+        val style = NepaliStickerStyle.CHARCOAL_MODERN
+        val anim = NepaliStickerPacks.safeWhatsAppFileName("fun_babal", style, "बबाल!", animated = true)
+        val still = NepaliStickerPacks.safeWhatsAppFileName("fun_babal", style, "बबाल!", animated = false)
+        assertEquals(anim, NepaliStickerPacks.safeWhatsAppFileName("fun_babal", style, "बबाल!", animated = true))
+        assertTrue(anim != still)
+        for (name in listOf(anim, still)) {
+            assertTrue(name.startsWith(NepaliStickerPacks.WHATSAPP_CACHE_FILE_PREFIX), name)
+            assertTrue(name.endsWith(".webp"), name)
+            assertTrue(name.all { it.isLetterOrDigit() || it == '_' || it == '.' }, name)
+            assertFalse(NepaliStickerPacks.isStaleCacheFile(name), name)
+        }
+        assertTrue(anim != NepaliStickerPacks.safeAnimatedFileName("fun_babal", style, "बबाल!"))
+
+        val customId = NepaliStickerPacks.CUSTOM_STICKER_ID
+        assertEquals(
+            NepaliStickerPacks.CUSTOM_EPHEMERAL_WHATSAPP_ANIMATED_FILE_NAME,
+            NepaliStickerPacks.safeWhatsAppFileName(customId, style, "नमस्ते", animated = true),
+        )
+        assertEquals(
+            NepaliStickerPacks.CUSTOM_EPHEMERAL_WHATSAPP_FILE_NAME,
+            NepaliStickerPacks.safeWhatsAppFileName(customId, style, "अर्को कुरा", animated = false),
+        )
+        for (name in listOf(
+            NepaliStickerPacks.CUSTOM_EPHEMERAL_WHATSAPP_FILE_NAME,
+            NepaliStickerPacks.CUSTOM_EPHEMERAL_WHATSAPP_ANIMATED_FILE_NAME,
+        )) {
+            assertFalse(NepaliStickerPacks.isStaleCacheFile(name), name)
+        }
+
+        val art = NepaliArtTextStickers.all.first()
+        val artAnim = NepaliStickerPacks.safeArtTextWhatsAppFileName(art, animated = true)
+        val artStill = NepaliStickerPacks.safeArtTextWhatsAppFileName(art, animated = false)
+        assertTrue(artAnim != artStill)
+        assertEquals(artAnim, NepaliStickerPacks.safeArtTextWhatsAppFileName(art, animated = true))
+        for (name in listOf(artAnim, artStill)) {
+            assertTrue(name.startsWith(NepaliStickerPacks.WHATSAPP_CACHE_FILE_PREFIX) && name.endsWith(".webp"), name)
+            assertFalse(NepaliStickerPacks.isStaleCacheFile(name), name)
+        }
+        val allArtNames = NepaliArtTextStickers.all.map { NepaliStickerPacks.safeArtTextWhatsAppFileName(it, true) }
+        assertEquals(allArtNames.size, allArtNames.toSet().size)
+
+        assertTrue(NepaliStickerPacks.isStaleCacheFile("sticker_v1_wa_anim_old.webp"))
+        assertTrue(NepaliStickerPacks.isStaleCacheFile("leftover.webp"))
+    }
+
+    @Test
     fun animatedAndArtTextCacheFilenamesAreSafeDeterministicAndNotStale() {
         val animName = NepaliStickerPacks.safeAnimatedFileName("fun_babal", NepaliStickerStyle.CHARCOAL_MODERN, "बबाल!")
         assertTrue(animName.startsWith(NepaliStickerPacks.ANIMATED_CACHE_FILE_PREFIX))
