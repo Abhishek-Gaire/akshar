@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 The Akshar Contributors
+    Licensed under the Apache License, Version 2.0
+
+    Today's Nepali date widget (BsDateWidgetProvider). A midnight alarm keeps the date current;
+    updatePeriodMillis (3 hours) is only a backstop. The attributes the minimum SDK does not know
+    (description, previewLayout, target cells) are ignored on older Android versions.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:description="@string/akshar__widget__bs_date__description"
+    android:initialLayout="@layout/akshar_bs_date_widget"
+    android:minWidth="110dp"
+    android:minHeight="40dp"
+    android:previewLayout="@layout/akshar_bs_date_widget_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="3"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="10800000"
+    android:widgetCategory="home_screen"
+    tools:targetApi="s"/>

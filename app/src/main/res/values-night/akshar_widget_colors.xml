@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 The Akshar Contributors
+    Licensed under the Apache License, Version 2.0
+-->
+<resources>
+    <color name="akshar_widget_background">#F21F1F1F</color>
+    <color name="akshar_widget_text">#FFE6E1E5</color>
+    <color name="akshar_widget_text_secondary">#FFCAC4D0</color>
+    <color name="akshar_widget_accent">#FFA8C7FA</color>
+    <color name="akshar_widget_saturday">#FFFF8A80</color>
+</resources>

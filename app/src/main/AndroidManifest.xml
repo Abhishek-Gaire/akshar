@@ -130,6 +130,22 @@
             </intent-filter>
         </activity>
 
+        <!-- Home screen widget: today's Nepali date. Adds no permission; the system
+             delivers widget updates and time changes to this non-exported receiver. -->
+        <receiver
+            android:name="dev.patrickgold.florisboard.app.widget.BsDateWidgetProvider"
+            android:label="@string/akshar__widget__bs_date__label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/akshar_bs_date_widget_info"/>
+        </receiver>
+
         <!-- Clipboard Media File Provider -->
         <provider
             android:name="dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardMediaProvider"
