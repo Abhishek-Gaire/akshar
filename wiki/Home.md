@@ -27,8 +27,8 @@ Welcome to the official wiki of **Akshar (अक्षर)** - an independent, c
 | **Bundled Offline Dictionaries** | 136,940 Nepali words (50,000 MPP LGPL-2.1 base + extended headwords, Leipzig CC-BY-4.0 frequencies) + 58,000 English words (SCOWL Permissive) | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
 | **Shared KMP Engine API** | 31 public declarations (`JVM` + `NepaliLinguisticsKit` XCFramework) | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
 | **Benchmark Seed Suite** | 215 provisional seed items (target: 5,000) | [`benchmarks/datasets/MANIFEST.json`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/datasets/MANIFEST.json) |
-| **Automated Test Suites** | 70 test files (596 test cases across KMP, Android, Python, Website) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
-| **Source Snapshot** | Commit `936d46cb` (2026-12-22) | [936d46cb](https://github.com/Rajsitaula/akshar/commit/936d46cb502012245db53844a83805850fa26233) |
+| **Automated Test Suites** | 70 test files (602 test cases across KMP, Android, Python, Website) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **Source Snapshot** | Commit `2eedde57` (2026-12-22) | [2eedde57](https://github.com/Rajsitaula/akshar/commit/2eedde574a0cfa59b55586825d20c1a3b5a893b6) |
 <!-- AKSHAR:GENERATED:END id="home-status" -->
 
 ---

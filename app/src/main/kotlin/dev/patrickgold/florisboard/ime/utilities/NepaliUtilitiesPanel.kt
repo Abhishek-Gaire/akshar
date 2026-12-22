@@ -54,6 +54,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -489,8 +490,17 @@ private fun BikramSambatDateSection(
     palette: UtilitiesPalette,
     onInsert: (String) -> Unit,
 ) {
-    val todayEpochDay = remember { currentLocalEpochDay() }
+    val todayEpochDay = rememberTodayEpochDay()
     var visibleMonth by remember { mutableStateOf(BsYearMonth.containing(todayEpochDay)) }
+    // After midnight (or when the keyboard comes back on a later day) a calendar left on today's
+    // month moves along. The outline marks the last inserted day, so it stays where it is.
+    var shownToday by remember { mutableLongStateOf(todayEpochDay) }
+    LaunchedEffect(todayEpochDay) {
+        if (todayEpochDay != shownToday) {
+            visibleMonth = visibleMonth.followToday(shownToday, todayEpochDay)
+            shownToday = todayEpochDay
+        }
+    }
     var selectedEpochDay by remember { mutableStateOf<Long?>(null) }
     var lastInserted by remember { mutableStateOf<String?>(null) }
     val insertFormat = DateToolState.insertFormat

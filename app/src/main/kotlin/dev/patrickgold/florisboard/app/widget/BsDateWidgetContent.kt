@@ -19,10 +19,9 @@ package dev.patrickgold.florisboard.app.widget
 import dev.patrickgold.florisboard.ime.utilities.BsCalendarDay
 import dev.patrickgold.florisboard.ime.utilities.BsCalendarText
 import dev.patrickgold.florisboard.ime.utilities.BsYearMonth
+import dev.patrickgold.florisboard.ime.utilities.SUPPORTED_EPOCH_DAYS
 import org.akshar.linguistics.BikramSambatCalendar
 import org.akshar.linguistics.DevanagariScript
-import java.time.Instant
-import java.time.ZoneId
 
 /**
  * What the home screen date widget shows for one day.
@@ -50,12 +49,7 @@ internal data class BsDateWidgetContent(
          * supported BS range (a badly wrong device clock), so the widget never shows a wrong date.
          */
         fun forEpochDay(epochDay: Long): BsDateWidgetContent? {
-            val supported = BikramSambatCalendar.SUPPORTED_AD_RANGE
-            if (epochDay < BikramSambatCalendar.epochDayOf(supported.start) ||
-                epochDay > BikramSambatCalendar.epochDayOf(supported.endInclusive)
-            ) {
-                return null
-            }
+            if (epochDay !in SUPPORTED_EPOCH_DAYS) return null
             val ad = BikramSambatCalendar.adFromEpochDay(epochDay)
             val bs = BikramSambatCalendar.adToBs(ad)
             val dayOfWeek = BikramSambatCalendar.dayOfWeek(ad)
@@ -71,19 +65,3 @@ internal data class BsDateWidgetContent(
         }
     }
 }
-
-/**
- * The first instant of the local day after [nowMillis], in epoch milliseconds: when the widget's date
- * changes. Uses [java.time] so a daylight saving jump at midnight (where 00:00 does not exist) gives
- * the first real instant of the new day instead of a time that never happens.
- */
-internal fun nextLocalMidnightMillis(
-    nowMillis: Long,
-    zone: ZoneId = ZoneId.systemDefault(),
-): Long = Instant.ofEpochMilli(nowMillis)
-    .atZone(zone)
-    .toLocalDate()
-    .plusDays(1)
-    .atStartOfDay(zone)
-    .toInstant()
-    .toEpochMilli()
