@@ -20,24 +20,13 @@ package dev.patrickgold.florisboard.ime.text.gestures
 import android.content.Context
 import androidx.collection.LruCache
 import androidx.collection.SparseArrayCompat
-import androidx.collection.set
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.keyboard.CaseSelector
 import dev.patrickgold.florisboard.ime.keyboard.KeyData
 import dev.patrickgold.florisboard.ime.text.key.KeyCode
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKey
 import dev.patrickgold.florisboard.nlpManager
-import java.text.Normalizer
-import java.util.*
-import java.util.concurrent.ConcurrentHashMap
-import kotlin.math.abs
-import kotlin.math.exp
-import kotlin.math.ln
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.pow
 import kotlin.math.roundToInt
-import kotlin.math.sqrt
 
 private fun TextKey.baseCode(): Int {
     val direct = when (val keyData = data) {
@@ -53,12 +42,11 @@ private fun TextKey.baseCode(): Int {
 }
 
 /**
- * Classifies gestures by comparing them with an "ideal gesture" in numerically stable log-space
- * (avoiding Float underflow on long English/Romanized Nepali words such as `kathmandu` and
- * `dhanyabad`) and emits normalized [ScoredGlideHypothesis] candidates for downstream
- * transliteration fusion or English bigram reranking.
+ * Classifies gestures by comparing them with ideal paths in numerically stable log-space
+ * via [GlideGestureMatcher] and emits normalized [ScoredGlideHypothesis] candidates for
+ * downstream transliteration fusion or English bigram reranking.
  *
- * Based on Étienne Desticourt's write-up at https://github.com/AnySoftKeyboard/AnySoftKeyboard/pull/1870
+ * Based on Etienne Desticourt's write-up at https://github.com/AnySoftKeyboard/AnySoftKeyboard/pull/1870
  */
 class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier {
     private val nlpManager by context.nlpManager()
@@ -67,14 +55,14 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
     private val classifierLock = Any()
 
     private val gesture = Gesture()
-    private var keysByCharacter: SparseArrayCompat<TextKey> = SparseArrayCompat()
+    private var keyGeometries: List<GlideKeyGeometry> = emptyList()
     private var words: List<String> = emptyList()
-    private var keys: ArrayList<TextKey> = arrayListOf()
-    private var pruner: Pruner? = null
+    private var matcher: GlideGestureMatcher? = null
     private var wordDataSubtype: Subtype? = null
     private var wordDataSize: Int = 0
     private var layoutSubtype: Subtype? = null
     private var layoutGeometrySignature: Long = 0L
+
     @Volatile
     private var currentSubtype: Subtype? = null
 
@@ -84,10 +72,12 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
                 currentSubtype == layoutSubtype &&
                 wordDataSubtype == layoutSubtype &&
                 words.isNotEmpty() &&
-                pruner != null
+                matcher?.isReady == true
         }
 
-    private val prunerCache = LruCache<Pair<Long, Long>, Pruner>(PRUNER_CACHE_SIZE)
+    private val matcherCache = LruCache<Pair<Long, Long>, GlideGestureMatcher>(MATCHER_CACHE_SIZE)
+    private val lruSuggestionCache =
+        LruCache<Triple<Gesture, Int, Boolean>, List<ScoredGlideHypothesis>>(SUGGESTION_CACHE_SIZE)
 
     /**
      * The minimum distance squared between points to be added to a gesture.
@@ -96,26 +86,23 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
     private var distanceThresholdSquared = 0
 
     companion object {
-        private const val PRUNING_LENGTH_THRESHOLD = 8.42
-        private const val SAMPLING_POINTS: Int = 200
-        private const val SHAPE_STD = 22.08
-        private const val LOCATION_STD = 0.5109
         private const val SUGGESTION_CACHE_SIZE = 5
-        private const val PRUNER_CACHE_SIZE = 6
-        private const val SCORE_TEMPERATURE = 6.0
+        private const val MATCHER_CACHE_SIZE = 6
     }
 
     override fun addGesturePoint(position: GlideTypingGesture.Detector.Position) {
         synchronized(gestureLock) {
-            if (!gesture.isEmpty) {
-                val dx = gesture.getLastX() - position.x
-                val dy = gesture.getLastY() - position.y
-                if (dx * dx + dy * dy > distanceThresholdSquared) {
-                    gesture.addPoint(position.x, position.y)
-                }
-            } else {
-                gesture.addPoint(position.x, position.y)
-            }
+            gesture.path.addPointFiltered(position.x, position.y, distanceThresholdSquared.toFloat())
+        }
+    }
+
+    /**
+     * Preserves the final lift-off touch position even when it lies within the move threshold,
+     * ensuring end-key geometry is never clipped at finger lift.
+     */
+    fun finishGesturePoint(position: GlideTypingGesture.Detector.Position) {
+        synchronized(gestureLock) {
+            gesture.path.addFinalPointIfDistinct(position.x, position.y)
         }
     }
 
@@ -124,10 +111,26 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
     }
 
     override fun setLayout(keyViews: List<TextKey>, subtype: Subtype) {
-        val validKeys = keyViews.filter { it.visibleBounds.width > 0f && it.visibleBounds.height > 0f }
-        if (validKeys.isEmpty()) return
+        val letterGeoms = ArrayList<GlideKeyGeometry>(keyViews.size)
+        for (key in keyViews) {
+            val bounds = key.visibleBounds
+            if (bounds.width <= 0f || bounds.height <= 0f) continue
+            val code = key.baseCode()
+            if (code > KeyCode.SPACE && Character.isLetter(code)) {
+                letterGeoms.add(
+                    GlideKeyGeometry(
+                        code = code,
+                        centerX = bounds.center.x,
+                        centerY = bounds.center.y,
+                        width = bounds.width,
+                        height = bounds.height,
+                    ),
+                )
+            }
+        }
+        if (letterGeoms.isEmpty()) return
 
-        val geomSig = computeGeometrySignature(validKeys)
+        val geomSig = computeGeometrySignature(letterGeoms)
         val loadedWords = nlpManager.getListOfWords(subtype)
 
         synchronized(classifierLock) {
@@ -139,28 +142,18 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
             }
 
             val layoutChanged = layoutSubtype != subtype || layoutGeometrySignature != geomSig
-            if (!layoutChanged && !wordsChanged && pruner != null) {
+            if (!layoutChanged && !wordsChanged && matcher != null) {
                 return
             }
 
             if (layoutChanged) {
-                keysByCharacter.clear()
-                keys.clear()
-                validKeys.forEach {
-                    val code = it.baseCode()
-                    if (code > KeyCode.SPACE) {
-                        keysByCharacter[code] = it
-                        keys.add(it)
-                    }
-                }
+                this.keyGeometries = letterGeoms
                 layoutSubtype = subtype
                 layoutGeometrySignature = geomSig
-                val threshold = (validKeys.first().visibleBounds.width / 4f).toInt().coerceAtLeast(1)
-                distanceThresholdSquared = threshold * threshold
             }
 
-            if (wordDataSubtype == layoutSubtype && this.words.isNotEmpty() && keys.isNotEmpty()) {
-                initializePrunerLocked(invalidateCache = layoutChanged || wordsChanged)
+            if (wordDataSubtype == layoutSubtype && this.words.isNotEmpty() && this.keyGeometries.isNotEmpty()) {
+                initializeMatcherLocked(invalidateCache = layoutChanged || wordsChanged)
                 lruSuggestionCache.evictAll()
             }
         }
@@ -176,55 +169,56 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
             this.words = loadedWords
             this.wordDataSubtype = subtype
             this.wordDataSize = loadedWords.size
-            if (wordDataSubtype == layoutSubtype && keys.isNotEmpty()) {
-                initializePrunerLocked(invalidateCache = true)
+            if (wordDataSubtype == layoutSubtype && keyGeometries.isNotEmpty()) {
+                initializeMatcherLocked(invalidateCache = true)
                 lruSuggestionCache.evictAll()
             }
         }
     }
 
-    private fun computeGeometrySignature(keyViews: List<TextKey>): Long {
-        var acc = keyViews.size.toLong() * 31L
-        val first = keyViews.first().visibleBounds
-        val last = keyViews.last().visibleBounds
+    private fun computeGeometrySignature(keys: List<GlideKeyGeometry>): Long {
+        var acc = keys.size.toLong() * 31L
+        val first = keys.first()
+        val last = keys.last()
         acc = acc * 31L + first.width.roundToInt()
         acc = acc * 31L + first.height.roundToInt()
-        acc = acc * 31L + last.right.roundToInt()
-        acc = acc * 31L + last.bottom.roundToInt()
+        acc = acc * 31L + (last.centerX + last.width / 2f).roundToInt()
+        acc = acc * 31L + (last.centerY + last.height / 2f).roundToInt()
         return acc
     }
 
-    private fun initializePrunerLocked(invalidateCache: Boolean) {
+    private fun initializeMatcherLocked(invalidateCache: Boolean) {
         val activeSubtype = this.layoutSubtype ?: return
         val cacheKey = activeSubtype.id to layoutGeometrySignature
-        val cached = if (invalidateCache) null else prunerCache.get(cacheKey)
-        if (cached == null) {
-            val created = Pruner(PRUNING_LENGTH_THRESHOLD, this.words, keysByCharacter)
-            this.pruner = created
-            prunerCache.put(cacheKey, created)
+        val cached = if (invalidateCache) null else matcherCache.get(cacheKey)
+        val resolved = if (cached == null) {
+            val created = GlideGestureMatcher(
+                keys = this.keyGeometries,
+                words = this.words,
+                frequencyProvider = { word -> nlpManager.getFrequencyForWord(activeSubtype, word) },
+            )
+            matcherCache.put(cacheKey, created)
+            created
         } else {
-            this.pruner = cached
+            cached
         }
+        this.matcher = resolved
+        val threshold = resolved.distanceThresholdPx
+        this.distanceThresholdSquared = threshold * threshold
         this.currentSubtype = activeSubtype
     }
 
     override fun initGestureFromPointerData(pointerData: GlideTypingGesture.Detector.PointerData) {
         synchronized(gestureLock) {
+            val threshSq = distanceThresholdSquared.toFloat()
             for (position in pointerData.positions) {
-                if (!gesture.isEmpty) {
-                    val dx = gesture.getLastX() - position.x
-                    val dy = gesture.getLastY() - position.y
-                    if (dx * dx + dy * dy > distanceThresholdSquared) {
-                        gesture.addPoint(position.x, position.y)
-                    }
-                } else {
-                    gesture.addPoint(position.x, position.y)
-                }
+                gesture.path.addPointFiltered(position.x, position.y, threshSq)
+            }
+            pointerData.positions.lastOrNull()?.let { last ->
+                gesture.path.addFinalPointIfDistinct(last.x, last.y)
             }
         }
     }
-
-    private val lruSuggestionCache = LruCache<Pair<Gesture, Int>, List<ScoredGlideHypothesis>>(SUGGESTION_CACHE_SIZE)
 
     override fun getSuggestions(maxSuggestionCount: Int, gestureCompleted: Boolean): List<String> {
         return getScoredSuggestionsForGesture(snapshotGesture(), maxSuggestionCount).map { it.word }
@@ -233,134 +227,31 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
     fun getScoredSuggestionsForGesture(
         gestureSnapshot: Gesture,
         maxSuggestionCount: Int,
+        includeKeyPathFallback: Boolean = false,
+        precomputedKeyPath: String? = null,
     ): List<ScoredGlideHypothesis> {
         if (gestureSnapshot.isEmpty || maxSuggestionCount <= 0) return emptyList()
-        val cacheKey = Pair(gestureSnapshot, maxSuggestionCount)
+        val cacheKey = Triple(gestureSnapshot, maxSuggestionCount, includeKeyPathFallback)
         lruSuggestionCache.get(cacheKey)?.let { return it }
-        val computed = unCachedGetScoredSuggestions(gestureSnapshot, maxSuggestionCount)
-        lruSuggestionCache.put(Pair(gestureSnapshot.clone(), maxSuggestionCount), computed)
+        val activeMatcher = synchronized(classifierLock) { matcher } ?: return emptyList()
+        val computed = activeMatcher.match(
+            gesture = gestureSnapshot.path,
+            maxSuggestionCount = maxSuggestionCount,
+            includeKeyPathFallback = includeKeyPathFallback,
+            precomputedKeyPath = precomputedKeyPath,
+        )
+        lruSuggestionCache.put(Triple(gestureSnapshot.clone(), maxSuggestionCount, includeKeyPathFallback), computed)
         return computed
     }
 
     /**
-     * Extracts a compact sequence of distinct ASCII letters (`a..z`) anchored at the start,
-     * direction-change turns, and end of [gestureSnapshot]. Used as an OOV transliteration
-     * fallback on Romanized Nepali when a swiped proper noun or chat spelling is outside the
-     * static swipe dictionary.
+     * Extracts a compact sequence of lowercase ASCII letters (`a..z`) anchored at the start,
+     * direction-change turns/reversals, and end of [gestureSnapshot]. Straight pass-through keys
+     * crossed between turns are ignored.
      */
-    fun extractKeyPathFallback(gestureSnapshot: Gesture): String? = synchronized(classifierLock) {
-        if (gestureSnapshot.isEmpty || keys.isEmpty()) return@synchronized null
-        val sampled = gestureSnapshot.resample(32)
-        if (sampled.isEmpty) return@synchronized null
-        val rawSeq = ArrayList<Pair<Char, Int>>(16)
-        for (i in 0 until sampled.pointCount) {
-            val code = findClosestKeyCode(sampled.getX(i), sampled.getY(i), keys) ?: continue
-            if (code !in 'a'.code..'z'.code) continue
-            val ch = code.toChar()
-            if (rawSeq.isNotEmpty() && rawSeq.last().first == ch) {
-                rawSeq[rawSeq.lastIndex] = ch to (rawSeq.last().second + 1)
-            } else {
-                rawSeq.add(ch to 1)
-            }
-        }
-        if (rawSeq.isEmpty()) return@synchronized null
-        val sb = StringBuilder(rawSeq.size)
-        for ((idx, pair) in rawSeq.withIndex()) {
-            val (ch, dwell) = pair
-            if (idx == 0 || idx == rawSeq.lastIndex || dwell >= 2) {
-                sb.append(ch)
-            }
-        }
-        val token = sb.toString()
-        token.takeIf { it.length in 2..20 }
-    }
-
-    private fun unCachedGetScoredSuggestions(
-        gestureSnapshot: Gesture,
-        maxSuggestionCount: Int,
-    ): List<ScoredGlideHypothesis> {
-        val activePruner: Pruner
-        val activeKeys: List<TextKey>
-        val activeKeyMap: SparseArrayCompat<TextKey>
-        val activeSubtype: Subtype
-        synchronized(classifierLock) {
-            activePruner = pruner ?: return emptyList()
-            activeSubtype = currentSubtype ?: return emptyList()
-            if (keys.isEmpty()) return emptyList()
-            activeKeys = ArrayList(keys)
-            activeKeyMap = keysByCharacter.clone()
-        }
-
-        val key = activeKeys.firstOrNull() ?: return emptyList()
-        val radius = min(key.visibleBounds.height, key.visibleBounds.width)
-        if (radius <= 0f) return emptyList()
-
-        val userGesture = gestureSnapshot.resample(SAMPLING_POINTS)
-        if (userGesture.isEmpty) return emptyList()
-        val normalizedUserGesture: Gesture = userGesture.normalizeByBoxSide()
-
-        var remainingWords = activePruner.pruneByExtremities(gestureSnapshot, activeKeys)
-        remainingWords = activePruner.pruneByLength(gestureSnapshot, remainingWords, activeKeyMap, activeKeys)
-        if (remainingWords.isEmpty()) return emptyList()
-
-        val candidates = ArrayList<String>(maxSuggestionCount + 1)
-        val candidateLogScores = ArrayList<Double>(maxSuggestionCount + 1)
-        val locSigma = (LOCATION_STD * radius).coerceAtLeast(1.0)
-
-        for (i in remainingWords.indices) {
-            val word = remainingWords[i]
-            val idealGestures = Gesture.generateIdealGestures(word, activeKeyMap)
-            val freq = max(255.0 * nlpManager.getFrequencyForWord(activeSubtype, word), 0.01)
-            val logFreq = ln(freq)
-
-            for (idealGesture in idealGestures) {
-                if (idealGesture.isEmpty) continue
-                val wordGesture = idealGesture.resample(SAMPLING_POINTS)
-                if (wordGesture.isEmpty) continue
-                val normalizedGesture: Gesture = wordGesture.normalizeByBoxSide()
-                val shapeDistance = calcShapeDistance(normalizedGesture, normalizedUserGesture).toDouble()
-                val locationDistance = calcLocationDistance(wordGesture, userGesture).toDouble()
-                if (!shapeDistance.isFinite() || !locationDistance.isFinite()) continue
-
-                val logShape = -0.5 * (shapeDistance / SHAPE_STD).pow(2.0)
-                val logLoc = -0.5 * (locationDistance / locSigma).pow(2.0)
-                val logScore = logShape + logLoc + logFreq
-
-                var insertIndex = 0
-                var duplicateIndex = Int.MAX_VALUE
-                while (insertIndex < candidateLogScores.size && candidateLogScores[insertIndex] >= logScore) {
-                    if (candidates[insertIndex].contentEquals(word)) {
-                        duplicateIndex = insertIndex
-                    }
-                    insertIndex++
-                }
-                if (insertIndex < maxSuggestionCount && insertIndex <= duplicateIndex) {
-                    if (duplicateIndex < Int.MAX_VALUE) {
-                        candidateLogScores.removeAt(duplicateIndex)
-                        candidates.removeAt(duplicateIndex)
-                    } else {
-                        val laterDup = candidates.indexOf(word)
-                        if (laterDup >= 0) {
-                            candidateLogScores.removeAt(laterDup)
-                            candidates.removeAt(laterDup)
-                        }
-                    }
-                    candidateLogScores.add(insertIndex, logScore)
-                    candidates.add(insertIndex, word)
-                    if (candidateLogScores.size > maxSuggestionCount) {
-                        candidateLogScores.removeAt(maxSuggestionCount)
-                        candidates.removeAt(maxSuggestionCount)
-                    }
-                }
-            }
-        }
-
-        if (candidates.isEmpty()) return emptyList()
-        val bestLog = candidateLogScores.first()
-        return candidates.indices.map { idx ->
-            val rel = exp((candidateLogScores[idx] - bestLog) / SCORE_TEMPERATURE).coerceIn(0.05, 1.0)
-            ScoredGlideHypothesis(word = candidates[idx], geometricScore = rel)
-        }
+    fun extractKeyPathFallback(gestureSnapshot: Gesture): String? {
+        val activeMatcher = synchronized(classifierLock) { matcher } ?: return null
+        return activeMatcher.extractKeyPath(gestureSnapshot.path)
     }
 
     override fun clear() {
@@ -369,365 +260,57 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
         }
     }
 
-    private fun findClosestKeyCode(x: Float, y: Float, keyList: List<TextKey>): Int? {
-        var bestCode: Int? = null
-        var bestDist = Float.POSITIVE_INFINITY
-        for (key in keyList) {
-            val c = key.visibleBounds.center
-            val d = Gesture.distance(c.x, c.y, x, y)
-            if (d < bestDist) {
-                bestDist = d
-                bestCode = key.baseCode()
-            }
-        }
-        return bestCode
-    }
-
-    private fun calcLocationDistance(gesture1: Gesture, gesture2: Gesture): Float {
-        var totalDistance = 0.0f
-        for (i in 0 until SAMPLING_POINTS) {
-            val x1 = gesture1.getX(i)
-            val x2 = gesture2.getX(i)
-            val y1 = gesture1.getY(i)
-            val y2 = gesture2.getY(i)
-            val distance = abs(x1 - x2) + abs(y1 - y2)
-            totalDistance += distance
-        }
-        return totalDistance / SAMPLING_POINTS / 2
-    }
-
-    private fun calcShapeDistance(gesture1: Gesture, gesture2: Gesture): Float {
-        var distance: Float
-        var totalDistance = 0.0f
-        for (i in 0 until SAMPLING_POINTS) {
-            val x1 = gesture1.getX(i)
-            val x2 = gesture2.getX(i)
-            val y1 = gesture1.getY(i)
-            val y2 = gesture2.getY(i)
-            distance = Gesture.distance(x1, y1, x2, y2)
-            totalDistance += distance
-        }
-        return totalDistance
-    }
-
-    class Pruner(
-        private val lengthThreshold: Double,
-        words: List<String>,
-        keysByCharacter: SparseArrayCompat<TextKey>,
+    class Gesture internal constructor(
+        internal val path: GlideGesturePath,
     ) {
-        private val wordTree = Collections.synchronizedMap(HashMap<Pair<Int, Int>, ArrayList<String>>())
-
-        fun pruneByExtremities(
-            userGesture: Gesture,
-            keys: Iterable<TextKey>,
-        ): ArrayList<String> {
-            val remainingWords = ArrayList<String>()
-            val startX = userGesture.getFirstX()
-            val startY = userGesture.getFirstY()
-            val endX = userGesture.getLastX()
-            val endY = userGesture.getLastY()
-            val startKeys = findNClosestKeys(startX, startY, 2, keys)
-            val endKeys = findNClosestKeys(endX, endY, 2, keys)
-            for (startKey in startKeys) {
-                for (endKey in endKeys) {
-                    val keyPair = Pair(startKey, endKey)
-                    val wordsForKeys = synchronized(wordTree) { wordTree[keyPair] }
-                    if (wordsForKeys != null) {
-                        remainingWords.addAll(wordsForKeys)
-                    }
-                }
-            }
-            return remainingWords
-        }
-
-        fun pruneByLength(
-            userGesture: Gesture,
-            words: ArrayList<String>,
-            keysByCharacter: SparseArrayCompat<TextKey>,
-            keys: List<TextKey>,
-        ): ArrayList<String> {
-            val remainingWords = ArrayList<String>()
-
-            val key = keys.firstOrNull() ?: return arrayListOf()
-            val radius = min(key.visibleBounds.height, key.visibleBounds.width)
-            val userLength = userGesture.getLength()
-            for (word in words) {
-                val idealGestures = Gesture.generateIdealGestures(word, keysByCharacter)
-                for (idealGesture in idealGestures) {
-                    val wordIdealLength = getCachedIdealLength(word, idealGesture)
-                    if (abs(userLength - wordIdealLength) < lengthThreshold * radius) {
-                        remainingWords.add(word)
-                        break
-                    }
-                }
-            }
-            return remainingWords
-        }
-
-        private val cachedIdealLength = ConcurrentHashMap<String, Float>()
-        private fun getCachedIdealLength(word: String, idealGesture: Gesture): Float {
-            return cachedIdealLength.getOrPut(word) { idealGesture.getLength() }
-        }
+        constructor(
+            xs: FloatArray = FloatArray(GlideGesturePath.MAX_SIZE),
+            ys: FloatArray = FloatArray(GlideGesturePath.MAX_SIZE),
+            size: Int = 0,
+        ) : this(GlideGesturePath(xs, ys, size))
 
         companion object {
-            private fun getFirstKeyLastKey(
+            fun generateIdealGestures(
                 word: String,
                 keysByCharacter: SparseArrayCompat<TextKey>,
-            ): Pair<Int, Int>? {
-                if (word.isEmpty()) return null
-                val firstLetter = Character.toLowerCase(word[0])
-                val lastLetter = Character.toLowerCase(word[word.length - 1])
-                val firstBaseChar = Normalizer.normalize(firstLetter.toString(), Normalizer.Form.NFD)[0]
-                val lastBaseChar = Normalizer.normalize(lastLetter.toString(), Normalizer.Form.NFD)[0]
-                val firstKey = keysByCharacter[firstBaseChar.code] ?: return null
-                val lastKey = keysByCharacter[lastBaseChar.code] ?: return null
-                return firstKey.baseCode() to lastKey.baseCode()
-            }
-
-            private fun findNClosestKeys(
-                x: Float, y: Float, n: Int, keys: Iterable<TextKey>,
-            ): Iterable<Int> {
-                val keyDistances = HashMap<TextKey, Float>()
-                for (key in keys) {
-                    val visibleBoundsCenter = key.visibleBounds.center
-                    val distance = Gesture.distance(
-                        visibleBoundsCenter.x,
-                        visibleBoundsCenter.y,
-                        x,
-                        y,
-                    )
-                    keyDistances[key] = distance
+            ): List<Gesture> {
+                val map = HashMap<Int, GlideKeyGeometry>(keysByCharacter.size() * 2)
+                for (i in 0 until keysByCharacter.size()) {
+                    val code = keysByCharacter.keyAt(i)
+                    val key = keysByCharacter.valueAt(i)
+                    val b = key.visibleBounds
+                    map[code] = GlideKeyGeometry(code, b.center.x, b.center.y, b.width, b.height)
                 }
-
-                return keyDistances.entries.sortedWith { c1, c2 -> c1.value.compareTo(c2.value) }.take(n)
-                    .map { it.key.baseCode() }
+                return GlideGesturePath.generateIdealPaths(word, map).map { Gesture(it) }
             }
+
+            fun distance(x1: Float, y1: Float, x2: Float, y2: Float): Float =
+                GlideGesturePath.distance(x1, y1, x2, y2)
         }
 
-        init {
-            synchronized(wordTree) {
-                for (word in words) {
-                    val keyPair = getFirstKeyLastKey(word, keysByCharacter)
-                    keyPair?.let {
-                        wordTree.getOrPut(keyPair) { arrayListOf() }.add(word)
-                    }
-                }
-            }
-        }
-    }
+        val isEmpty: Boolean get() = path.isEmpty
+        val pointCount: Int get() = path.pointCount
 
-    class Gesture(
-        private val xs: FloatArray = FloatArray(MAX_SIZE),
-        private val ys: FloatArray = FloatArray(MAX_SIZE),
-        private var size: Int = 0,
-    ) {
-        companion object {
-            private const val MAX_SIZE = 500
-
-            fun generateIdealGestures(word: String, keysByCharacter: SparseArrayCompat<TextKey>): List<Gesture> {
-                val idealGesture = Gesture()
-                val idealGestureWithLoops = Gesture()
-                var previousLetter = '\u0000'
-                var hasLoops = false
-
-                for (c in word) {
-                    val lc = Character.toLowerCase(c)
-                    var key = keysByCharacter[lc.code]
-                    if (key == null) {
-                        val baseCharacter: Char = Normalizer.normalize(lc.toString(), Normalizer.Form.NFD)[0]
-                        key = keysByCharacter[baseCharacter.code]
-                        if (key == null) {
-                            continue
-                        }
-                    }
-                    val visibleBoundsCenter = key.visibleBounds.center
-
-                    if (previousLetter == lc) {
-                        idealGestureWithLoops.addPoint(
-                            visibleBoundsCenter.x + key.visibleBounds.width / 4.0f,
-                            visibleBoundsCenter.y + key.visibleBounds.height / 4.0f,
-                        )
-                        idealGestureWithLoops.addPoint(
-                            visibleBoundsCenter.x + key.visibleBounds.width / 4.0f,
-                            visibleBoundsCenter.y - key.visibleBounds.height / 4.0f,
-                        )
-                        idealGestureWithLoops.addPoint(
-                            visibleBoundsCenter.x - key.visibleBounds.width / 4.0f,
-                            visibleBoundsCenter.y - key.visibleBounds.height / 4.0f,
-                        )
-                        idealGestureWithLoops.addPoint(
-                            visibleBoundsCenter.x - key.visibleBounds.width / 4.0f,
-                            visibleBoundsCenter.y + key.visibleBounds.height / 4.0f,
-                        )
-                        hasLoops = true
-
-                        idealGesture.addPoint(
-                            visibleBoundsCenter.x,
-                            visibleBoundsCenter.y,
-                        )
-                    } else {
-                        idealGesture.addPoint(
-                            visibleBoundsCenter.x,
-                            visibleBoundsCenter.y,
-                        )
-                        idealGestureWithLoops.addPoint(
-                            visibleBoundsCenter.x,
-                            visibleBoundsCenter.y,
-                        )
-                    }
-                    previousLetter = lc
-                }
-                return when (hasLoops) {
-                    true -> listOf(idealGesture, idealGestureWithLoops)
-                    false -> listOf(idealGesture)
-                }
-            }
-
-            fun distance(x1: Float, y1: Float, x2: Float, y2: Float): Float {
-                return sqrt((x1 - x2).pow(2) + (y1 - y2).pow(2))
-            }
-        }
-
-        val isEmpty: Boolean
-            get() = size == 0
-
-        val pointCount: Int
-            get() = size
-
-        fun addPoint(x: Float, y: Float) {
-            if (size >= MAX_SIZE) {
-                return
-            }
-            xs[size] = x
-            ys[size] = y
-            size += 1
-        }
-
-        fun resample(numPoints: Int): Gesture {
-            val resampledGesture = Gesture()
-            if (this.size == 0 || numPoints <= 0) {
-                return resampledGesture
-            }
-            val totalLength = getLength()
-            if (this.size == 1 || totalLength < 1e-4f) {
-                for (i in 0 until numPoints) {
-                    resampledGesture.addPoint(xs[0], ys[0])
-                }
-                return resampledGesture
-            }
-
-            val interpointDistance = totalLength / numPoints
-            resampledGesture.addPoint(xs[0], ys[0])
-            var lastX = xs[0]
-            var lastY = ys[0]
-            var cumulativeError = 0.0f
-
-            for (i in 0 until size - 1) {
-                var dx = xs[i + 1] - xs[i]
-                var dy = ys[i + 1] - ys[i]
-                val norm = sqrt(dx.pow(2.0f) + dy.pow(2.0f))
-                if (norm < 1e-5f) continue
-                dx /= norm
-                dy /= norm
-
-                var numNewPoints = norm / interpointDistance
-                cumulativeError += numNewPoints - numNewPoints.toInt()
-                if (cumulativeError > 1f) {
-                    numNewPoints = (numNewPoints.toInt() + cumulativeError.toInt()).toFloat()
-                    cumulativeError %= 1f
-                }
-                for (j in 0 until numNewPoints.toInt()) {
-                    val newX = lastX + dx * interpointDistance
-                    val newY = lastY + dy * interpointDistance
-                    lastX = newX
-                    lastY = newY
-                    resampledGesture.addPoint(newX, newY)
-                    if (resampledGesture.size >= numPoints) break
-                }
-                if (resampledGesture.size >= numPoints) break
-            }
-            while (resampledGesture.size < numPoints) {
-                resampledGesture.addPoint(xs[size - 1], ys[size - 1])
-            }
-            return resampledGesture
-        }
-
-        fun normalizeByBoxSide(): Gesture {
-            val normalizedGesture = Gesture()
-            if (size == 0) return normalizedGesture
-
-            var maxX = Float.NEGATIVE_INFINITY
-            var maxY = Float.NEGATIVE_INFINITY
-            var minX = Float.POSITIVE_INFINITY
-            var minY = Float.POSITIVE_INFINITY
-
-            for (i in 0 until size) {
-                maxX = max(xs[i], maxX)
-                maxY = max(ys[i], maxY)
-                minX = min(xs[i], minX)
-                minY = min(ys[i], minY)
-            }
-
-            val width = maxX - minX
-            val height = maxY - minY
-            val longestSide = max(max(width, height), 0.00001f)
-
-            val centroidX = (width / 2f + minX) / longestSide
-            val centroidY = (height / 2f + minY) / longestSide
-
-            for (i in 0 until size) {
-                val x = xs[i] / longestSide - centroidX
-                val y = ys[i] / longestSide - centroidY
-                normalizedGesture.addPoint(x, y)
-            }
-
-            return normalizedGesture
-        }
-
-        fun getFirstX(): Float = xs.getOrElse(0) { 0f }
-        fun getFirstY(): Float = ys.getOrElse(0) { 0f }
-        fun getLastX(): Float = xs.getOrElse(size - 1) { 0f }
-        fun getLastY(): Float = ys.getOrElse(size - 1) { 0f }
-
-        fun getLength(): Float {
-            var length = 0f
-            for (i in 1 until size) {
-                length += distance(xs[i - 1], ys[i - 1], xs[i], ys[i])
-            }
-            return length
-        }
-
-        fun clear() {
-            this.size = 0
-        }
-
-        fun getX(i: Int): Float = xs.getOrElse(i) { 0f }
-        fun getY(i: Int): Float = ys.getOrElse(i) { 0f }
-
-        fun clone(): Gesture {
-            return Gesture(xs.clone(), ys.clone(), size)
-        }
+        fun addPoint(x: Float, y: Float) = path.addPoint(x, y)
+        fun resample(numPoints: Int): Gesture = Gesture(path.resample(numPoints))
+        fun normalizeByBoxSide(): Gesture = Gesture(path.normalizeByBoxSide())
+        fun getFirstX(): Float = path.getFirstX()
+        fun getFirstY(): Float = path.getFirstY()
+        fun getLastX(): Float = path.getLastX()
+        fun getLastY(): Float = path.getLastY()
+        fun getLength(): Float = path.getLength()
+        fun clear() = path.clear()
+        fun getX(i: Int): Float = path.getX(i)
+        fun getY(i: Int): Float = path.getY(i)
+        fun clone(): Gesture = Gesture(path.clone())
 
         override fun equals(other: Any?): Boolean {
             if (this === other) return true
             if (javaClass != other?.javaClass) return false
-
             other as Gesture
-
-            if (this.size != other.size) return false
-
-            for (i in 0 until size) {
-                if (xs[i] != other.xs[i] || ys[i] != other.ys[i]) return false
-            }
-
-            return true
+            return path == other.path
         }
 
-        override fun hashCode(): Int {
-            var result = xs.contentHashCode()
-            result = 31 * result + ys.contentHashCode()
-            result = 31 * result + size
-            return result
-        }
+        override fun hashCode(): Int = path.hashCode()
     }
 }
