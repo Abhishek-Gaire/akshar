@@ -37,7 +37,7 @@ Passing `-Pakshar.kmpOnly=true` to Gradle builds and tests `:core:nepali-linguis
 - **Module:** `:core:nepali-linguistics` ([`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts))
 - **JVM Target:** `JVM_11`
 - **Apple XCFramework:** `NepaliLinguisticsKit.xcframework` (`isStatic = true`), targets: `iosArm64`, `iosSimulatorArm64`, `iosX64`
-- **Public API Count:** 31 top-level declarations in `org.akshar.linguistics`
+- **Public API Count:** 32 top-level declarations in `org.akshar.linguistics`
 
 | Declaration | Kind | Source File | Summary |
 | :--- | :--- | :--- | :--- |
@@ -70,6 +70,7 @@ Passing `-Pakshar.kmpOnly=true` to Gradle builds and tests `:core:nepali-linguis
 | `TransliterationEnhancementConfig` | `data class` | [`NikitInspiredEnhancements.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/NikitInspiredEnhancements.kt) | Feature-flagged configuration for opt-in Architecture A (model-free) transliteration enhancements derived from the NikitHamal/translitera... |
 | `PreetiUnicodeConverter` | `object` | [`PreetiUnicodeConverter.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/PreetiUnicodeConverter.kt) | Clean-room converter between legacy **Preeti** font text (ASCII codes rendered as Nepali glyphs) and standard Nepali Unicode. |
 | `RomanizedNepaliTransliterator` | `class` | [`RomanizedNepaliTransliterator.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/RomanizedNepaliTransliterator.kt) | Hybrid Romanized-Nepali to Devanagari transliterator. |
+| `SensitiveTokenFilter` | `object` | [`SensitiveTokenFilter.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/SensitiveTokenFilter.kt) | Pure Kotlin Multiplatform token safety filter deciding whether a single committed word token is safe to learn as personal vocabulary. |
 | `TransliterationCandidate` | `data class` | [`TransliterationCandidate.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/TransliterationCandidate.kt) | A single suggestion produced by [RomanizedNepaliTransliterator] or [NepaliWordPredictor]. |
 | `UserLexiconOverlay` | `class` | [`UserLexiconOverlay.kt`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/src/commonMain/kotlin/org/akshar/linguistics/UserLexiconOverlay.kt) | The user's personal language data, layered on top of the shared lexicons: - **personal words** ([addWord]) – boosted in suggestions and n... |
 <!-- AKSHAR:GENERATED:END id="engine-apis" -->

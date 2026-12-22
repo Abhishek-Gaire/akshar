@@ -57,9 +57,10 @@ aapt2 dump permissions akshar-<version>-offline-debug.apk
 1. **क्लिपबोर्ड गोपनीयता सुरक्षा:**
    - ऐच्छिक स्थानीय क्लिपबोर्ड इतिहास **Settings → Clipboard** बाट जुनसुकै बेला बन्द वा खाली गर्न सकिन्छ।
    - **Incognito मोड**, `IME_FLAG_NO_PERSONALIZED_LEARNING`, **पासवर्ड/PIN फिल्ड** र **`EXTRA_IS_SENSITIVE`** चिह्न भएका क्लिपहरूमा क्लिपबोर्ड भण्डारण, मिडिया क्लोनिङ र स्मार्टबार सुझाव स्वतः रोकिन्छ।
-2. **व्यक्तिगत शब्दकोश Cloud Backup बाट बाहिर:**
-   - तपाईंको व्यक्तिगत शब्दकोश (`floris_user_dictionary`) Android को cloud backup बाट बाहिर राखिएको छ ([`backup_rules.xml`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/res/xml/backup_rules.xml))।
-   - Incognito सत्रमा अस्वीकृत सुधार सिकाइ (rejection learning) पूर्णतः निष्क्रिय रहन्छ।
+2. **व्यक्तिगत शब्दकोश Cloud Backup र Device Transfer बाट बाहिर:**
+   - तपाईंको व्यक्तिगत शब्दकोश (`floris_user_dictionary`) Android को cloud backup र device-to-device transfer दुवैबाट बाहिर राखिएको छ ([`backup_rules.xml`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/res/xml/backup_rules.xml) र [`data_extraction_rules.xml`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/res/xml/data_extraction_rules.xml))।
+   - पासवर्ड/PIN फिल्ड, Incognito मोड र OTP/PIN/भुक्तानी सङ्केत भएका फिल्डहरूमा व्यक्तिगत शब्दकोशका शब्द सुझावमा देखाइँदैनन्; स्थिर शब्दकोश र ट्रान्सलिटेरेसन भने सामान्य रूपमा चल्छन्।
+   - `IME_FLAG_NO_PERSONALIZED_LEARNING` लागू भएका एपहरूमा (Incognito बन्द राखिएको भए पनि) सिकाइ, शब्द ब्लक र इमोजी प्रयोग इतिहास अद्यावधिक गरिँदैन।
 3. **थिम/एक्सटेन्सन सुरक्षा (`ZipUtils`):**
    - `.flex` थिम वा एक्सटेन्सन आयात गर्दा Zip-Slip र Zip-Bomb आक्रमण रोक्ने कडा सीमाहरू लागू हुन्छन्।
 4. **स्थानीय क्र्यास संवाद मात्र:**

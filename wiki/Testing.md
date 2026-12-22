@@ -12,8 +12,8 @@ A Nepali keyboard succeeds or fails on **Devanagari Unicode correctness, Bakaman
 <!-- AKSHAR:GENERATED:START id="test-suites" -->
 | Suite | Directory | Test Files | Test Cases | Command |
 | :--- | :--- | ---: | ---: | :--- |
-| Akshar Engine (KMP `commonTest`) | [`core/nepali-linguistics/src/commonTest`](https://github.com/Rajsitaula/akshar/tree/main/core/nepali-linguistics/src/commonTest) | 17 | 161 | `./gradlew :core:nepali-linguistics:jvmTest` |
-| Android App Unit Tests | [`app/src/test`](https://github.com/Rajsitaula/akshar/tree/main/app/src/test) | 35 | 237 | `./gradlew :app:testOfflineDebugUnitTest :app:testFullDebugUnitTest` |
+| Akshar Engine (KMP `commonTest`) | [`core/nepali-linguistics/src/commonTest`](https://github.com/Rajsitaula/akshar/tree/main/core/nepali-linguistics/src/commonTest) | 18 | 168 | `./gradlew :core:nepali-linguistics:jvmTest` |
+| Android App Unit Tests | [`app/src/test`](https://github.com/Rajsitaula/akshar/tree/main/app/src/test) | 37 | 248 | `./gradlew :app:testOfflineDebugUnitTest :app:testFullDebugUnitTest` |
 | Dictionary Pipeline Tests | [`tools/dict-pipeline`](https://github.com/Rajsitaula/akshar/tree/main/tools/dict-pipeline) | 1 | 13 | `python3 -B -m unittest -v tools/dict-pipeline/test_pipeline.py` |
 | CycloneDX SBOM & Compliance Tests | [`tools/sbom`](https://github.com/Rajsitaula/akshar/tree/main/tools/sbom) | 1 | 6 | `python3 -B -m unittest -v tools/sbom/test_sbom.py` |
 | Akshar Corpus CLI Tests | [`tools/corpus`](https://github.com/Rajsitaula/akshar/tree/main/tools/corpus) | 1 | 27 | `python3 -B -m unittest -v tools/corpus/test_corpus.py` |
@@ -21,7 +21,7 @@ A Nepali keyboard succeeds or fails on **Devanagari Unicode correctness, Bakaman
 | Website & Akshar Lab Tests | [`website/src`](https://github.com/Rajsitaula/akshar/tree/main/website/src) | 8 | 36 | `cd website && npm test` |
 | Wiki Automation Tests | [`scripts/wiki`](https://github.com/Rajsitaula/akshar/tree/main/scripts/wiki) | 1 | 28 | `python3 -B -m unittest -v scripts/wiki/test_wiki.py` |
 | Project Automation Tests | [`scripts/project`](https://github.com/Rajsitaula/akshar/tree/main/scripts/project) | 1 | 23 | `python3 -B -m unittest -v scripts/project/test_project_automation.py` |
-| **Total** | - | **68** | **577** | See [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **Total** | - | **71** | **595** | See [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
 <!-- AKSHAR:GENERATED:END id="test-suites" -->
 
 ---
@@ -33,7 +33,7 @@ Akshar's testing blueprint in [`docs/TESTING.md`](https://github.com/Rajsitaula/
 1. **Layers 1–2 (Active in CI):** Unit, property-based (`kotest-property`), coroutine (`turbine`), and cross-platform KMP `commonTest` parity across JVM and iOS Simulator.
 2. **Layers 3–5 (Active in KMP tests & Benchmark seeds):** Exhaustive 47-key Bakaman mapping tests, 19 mandatory complex Devanagari golden words (`नमस्ते`, `काठमाडौं`, `कृष्ण`, `क्षत्री`, `ज्ञानी`, `श्रमिक`, `विद्यालय`, `प्रकृति`, `विश्वविद्यालय`, `अन्तर्राष्ट्रिय`, `संविधान`, `राष्ट्रपति`, `अक्षर`, `छुट्टी`, `उत्कृष्ट`, `गर्छन्`, `पृथ्वी`, `हृदय`, `द्वन्द्व`), eyelash-ra (`र्‍`), Preeti `ि` reorder, step-wise deletion, and Romanized transliteration regressions.
 3. **Layer 6 (Tooling Active; Engine Runner & Device Runs Pending):** Reproducible evaluation via [Akshar Benchmark](Akshar-Benchmark) (`check_leakage.py`, `evaluate.py`).
-4. **Layer 7 (Active in CI & Unit Tests):** Merged-manifest permission assertions, Incognito / password / `EXTRA_IS_SENSITIVE` clipboard suppression, `ZipUtilsSecurityTest` (Zip-Slip & streamed Zip-Bombs), and `backup_rules.xml` verification.
+4. **Layer 7 (Active in CI & Unit Tests):** Merged-manifest permission assertions, Incognito / password / `EXTRA_IS_SENSITIVE` clipboard suppression, `PersonalizationPrivacyGateTest`, `SensitiveTokenFilterTest`, `ZipUtilsSecurityTest` (Zip-Slip & streamed Zip-Bombs), and `BackupRulesXmlTest` (`backup_rules.xml` and `data_extraction_rules.xml` verification).
 5. **Layers 8–11 (Pending Physical Hardware / Capable Dev Devices):** Espresso/UIAutomator instrumentation tests, visual Devanagari matra-clipping screenshot tests, Macrobenchmark (`:benchmark` upgrade to `compileSdk = 36` / AGP `9.0.0`), and the 15-app real-world compatibility matrix.
 6. **Layer 12 (Active):** Automated GitHub Actions CI gating every push and pull request across all 4 workflows (`compliance-and-specs`, `android-build-and-test`, `ios-kmp-verify`, `website-and-lab-ci`).
 

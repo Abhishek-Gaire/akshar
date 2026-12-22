@@ -45,10 +45,11 @@ All keyboard data remains strictly inside Android's private application sandbox:
    - Can be disabled or cleared anytime in **Settings → Clipboard**.
    - **Hardened sensitive-field suppression:** Clipboard persistence, media URI cloning, and smartbar clipboard suggestions are automatically suppressed in Incognito Mode, `IME_FLAG_NO_PERSONALIZED_LEARNING`, password/PIN fields (`PASSWORD`, `VISIBLE_PASSWORD`, `WEB_PASSWORD`), and whenever clips carry `EXTRA_IS_SENSITIVE` (API 26–32 compatibility & API 33+).
    - Never uploaded to any server and excluded from Android backups.
-3. **Personal Dictionary & Rejection Learning (Local Room DB + In-Memory Overlay):**
-   - Words and text-expansion shortcuts you explicitly add remain strictly local.
-   - **Excluded from Android cloud backup** in both [`res/xml/backup_rules.xml`](app/src/main/res/xml/backup_rules.xml) and [`res/xml-v31/backup_rules.xml`](app/src/main/res/xml-v31/backup_rules.xml) (explicit local export remains available in Settings).
-   - Correction-undo rejection learning is strictly a no-op during Incognito / private sessions.
+3. **Personal Dictionary & In-Memory Overlay (Local Room DB + RAM Overlay):**
+   - Words and text-expansion shortcuts you explicitly add remain strictly local on your device.
+   - **Excluded from Android cloud backup and device-to-device transfer** in both [`res/xml/backup_rules.xml`](app/src/main/res/xml/backup_rules.xml) and [`res/xml/data_extraction_rules.xml`](app/src/main/res/xml/data_extraction_rules.xml) using strict allowlist rules (explicit local export remains available in Settings).
+   - **Incognito and sensitive-field privacy gate:** Personal dictionary words, shortcuts, and session overlay data are suppressed from suggestions, spell-checking, and swipe typing in password/PIN fields (including numeric PIN), effective Incognito sessions, and fields carrying OTP, PIN, or payment hints, while static transliteration and bundled dictionaries keep working.
+   - **No learning in private or structured fields:** In-memory usage, bigram, rejection, suggestion-block, and emoji-history updates are disabled in password/PIN fields, Incognito sessions, OTP/PIN/payment fields, email/URI/number/phone/datetime/raw editors, and whenever an app sets `IME_FLAG_NO_PERSONALIZED_LEARNING` (even if Incognito mode is set to Forced Off).
 4. **Offline Handwriting & Nepali Utilities:** Pure-Kotlin stroke recognition, Bikram Sambat calendar, snippets, numeral conversion, and Preeti↔Unicode conversion run 100% on-device. Preeti/numeral converters never read sensitive clipboard items.
 5. **Emoji History & Imported Themes (`.flex`):** Stored locally; archive imports enforce strict Zip-Slip and Zip-Bomb limits.
 

@@ -71,9 +71,10 @@ All keyboard data stays inside Android's private application sandbox:
      - **Password and PIN fields** (`PASSWORD`, `VISIBLE_PASSWORD`, `WEB_PASSWORD`)
      - Clips marked with **`EXTRA_IS_SENSITIVE`** (supported across API 26–32 compatibility keys and API 33+ native API)
    - Nepali numeral and Preeti converters never read sensitive clipboard entries.
-2. **Personal Dictionary Excluded From Cloud Backups:**
-   - Local personal dictionary entries and text-expansion shortcuts (`floris_user_dictionary`) are explicitly excluded from Android cloud backups in [`app/src/main/res/xml/backup_rules.xml`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/res/xml/backup_rules.xml) and [`app/src/main/res/xml-v31/backup_rules.xml`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/res/xml-v31/backup_rules.xml).
-   - Correction-undo rejection learning is strictly a no-op during Incognito / private sessions.
+2. **Personal Dictionary Excluded From Cloud Backups & Device Transfer:**
+   - Local personal dictionary entries and text-expansion shortcuts (`floris_user_dictionary`) are explicitly excluded from Android cloud backup and device-to-device transfer in [`app/src/main/res/xml/backup_rules.xml`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/res/xml/backup_rules.xml) and [`app/src/main/res/xml/data_extraction_rules.xml`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/res/xml/data_extraction_rules.xml).
+   - Personal dictionary words and overlay data are suppressed from suggestions, spell-checking, and swipe typing in password/PIN fields, effective Incognito sessions, and fields carrying OTP/PIN/payment hints, while static transliteration and bundled dictionaries continue working.
+   - Local session learning, suggestion blocking, and emoji usage history are disabled in private, sensitive, and structured/raw fields, and whenever an app sets `IME_FLAG_NO_PERSONALIZED_LEARNING` (even if Incognito mode is set to Forced Off).
 3. **Hardened Extension/Theme Imports (`ZipUtils`):**
    - Importing `.flex` themes or extensions enforces strict Zip-Slip path traversal checks and streamed Zip-Bomb limits (`MAX_ENTRIES`, `MAX_ENTRY_BYTES`, `MAX_TOTAL_UNCOMPRESSED_BYTES`, `MAX_READ_FILE_BYTES`).
 4. **Release Build Debug-Tool Guard:**

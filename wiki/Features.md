@@ -43,7 +43,7 @@ This page documents every feature in **Akshar (अक्षर)** with an honest
 | **`AKD1` v1 Binary Lexicon & Offline Dictionaries** | Available (Alpha) | 100% Offline | Build-time compiled `AKD1` v1 binary lexicon (`akshar_ne_v1.akd`, CRC-32 verified, **136,940 Nepali words** + 8,324 MWE/bigram heads: 50,000 MPP `LGPL-2.1` base + normalized headword-only vocabulary + Leipzig `CC-BY-4.0` empirical frequencies/bigrams) + 58,000-word English SCOWL dictionary with SHA-256 `PROVENANCE.json`. |
 | **Conservative Autocorrection (`NepaliAutocorrectEngine`)** | Available (Alpha) | 100% Offline | Weighted Damerau-Levenshtein tuned for Nepali confusions (`ब↔व`, `स↔श↔ष`, `ि↔ी`, `ु↔ू`, `े↔ै`, `ो↔ौ`, `ण↔न`, `त↔ट`, `ं↔ँ`), O(1) Devanagari skeleton matching, and valid inflection protection. Traditional Bakaman defaults to **suggestions only**. |
 | **1-Tap Backspace & Smartbar Undo Chip + Rejection Learning** | Available (Alpha) | 100% Offline | Pressing Backspace right after an auto-committed candidate (or tapping the Smartbar Undo chip) reverts cleanly and suppresses repeating unwanted corrections. Strictly disabled in Incognito/private sessions. |
-| **Personal Dictionary, Text Expansion & Clear Learned Data** | Available (Alpha) | 100% Offline | Local Room DB + Android UserDictionary bridged into `UserLexiconOverlay` for personal words, shortcuts, and blocklist, plus a 1-tap **Clear learned typing data** reset in Settings. Excluded from Android cloud backups. |
+| **Personal Dictionary, Text Expansion & Clear Learned Data** | Available (Alpha) | 100% Offline | Local Room DB + Android UserDictionary bridged into `UserLexiconOverlay` for personal words, shortcuts, and blocklist, plus a 1-tap **Clear learned typing data** reset in Settings. Excluded from Android cloud backup and device-to-device transfer. |
 | **Gesture / Swipe Typing (`AksharSwipeTypingPolicy`)** | Available (Alpha) | 100% Offline | Enabled on English QWERTY and Romanized Nepali; automatically suppressed on direct Devanagari layouts (Bakaman, Preeti, Unicode Phonetic, Alphabet) so direct typing is never disrupted. |
 
 ---
@@ -74,7 +74,7 @@ This page documents every feature in **Akshar (अक्षर)** with an honest
 
 - **CI-Verified Strict Offline Manifest:** Automated CI fails if `INTERNET` or `RECORD_AUDIO` enters the merged `offlineDebug` (or `offlineRelease`) manifest.
 - **Archive Safety (`ZipUtils`):** Hardened against Zip-Slip path traversal and streamed Zip-Bombs when importing themes or extensions.
-- **Cloud Backup Exclusion:** Personal dictionary database (`floris_user_dictionary`) is excluded from Android cloud backups in `backup_rules.xml`.
+- **Backup & Device-Transfer Exclusion:** Personal dictionary (`floris_user_dictionary`) and clipboard databases are excluded from Android cloud backup and device-to-device transfer in `backup_rules.xml` and `data_extraction_rules.xml`.
 - **Release Debug-Tool Guard:** Developer diagnostic routes (`devtools`, `export-debug-log`) are gated behind `BuildConfig.DEBUG`.
 
 See **[Offline & Privacy](Offline-Privacy)** and **[Security](Security)** for full verification details.
