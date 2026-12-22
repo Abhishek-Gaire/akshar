@@ -55,7 +55,7 @@ class BsMonthCalendarModelTest {
     }
 
     @Test
-    fun `Saturdays are flagged, e.g. 2072 Baisakh 12 is Saturday 25 April 2015`() {
+    fun `Saturdays are flagged, for example 2072 Baisakh 12 is Saturday 25 April 2015`() {
         val grid = BsMonthGrid.build(BsYearMonth(2072, 1), todayEpochDay = null)
 
         val day = grid.days[11]
