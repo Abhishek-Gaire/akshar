@@ -1265,6 +1265,7 @@
     <string name="akshar__home__extensions__summary">Import or manage keyboard, theme &amp; language pack extensions</string>
     <string name="akshar__home__other__summary">App language (Nepali / English), theme, physical keyboard &amp; backup</string>
     <string name="akshar__home__about__summary">Version, offline edition status &amp; open-source licenses</string>
+    <string name="akshar__home__calendar__summary">Bikram Sambat months with AD dates, today and Saturdays marked</string>
 
     <string name="akshar__keyboard__height__label">Keyboard height</string>
     <string name="akshar__keyboard__height__summary">Portrait: {portrait}% / Landscape: {landscape}%</string>
@@ -1384,8 +1385,8 @@
     <string name="akshar__tour__keyboard__body">Everything you need for Nepali and English typing lives in one clean keyboard. Tap Next to see each highlight, or try typing in the box below.</string>
     <string name="akshar__tour__flag__title">Switch layouts with the flag</string>
     <string name="akshar__tour__flag__body">Tap the top-right flag badge to switch between Bakaman, Preeti, Romanized, Unicode Phonetic, Alphabet, and English. Long-press the flag to pick or manage layouts, or hold Spacebar to change keyboard apps.</string>
-    <string name="akshar__tour__calendar__title">Bikram Sambat (BS) dates</string>
-    <string name="akshar__tour__calendar__body">Tap the Calendar icon in the top bar to insert today\'s BS date in Nepali or English with one tap. You can also convert any BS and AD date completely offline.</string>
+    <string name="akshar__tour__calendar__title">Bikram Sambat (BS) calendar</string>
+    <string name="akshar__tour__calendar__body">Tap the Calendar icon in the top bar to see the BS month with the AD date of every day. Tap any day to insert it in Nepali or English, completely offline. The app has a full Nepali calendar screen too.</string>
     <string name="akshar__tour__wakyansa__title">Ready-made Nepali snippets (वाक्यांश)</string>
     <string name="akshar__tour__wakyansa__body">Inside the Calendar panel, open the वाक्यांश tab for ready-to-insert Nepali greetings, replies, and formal letter templates. Tap any snippet to insert it right away.</string>
     <string name="akshar__tour__long_press_enter__title">Hold Enter for a new line</string>
@@ -1400,5 +1401,19 @@
     <string name="akshar__tour__joiner__body">On direct Nepali layouts, tap the ▸|◂ key left of Enter for ZWJ half-forms like गर्‍यो. Long-press or Shift it (◂|▸) to insert ZWNJ and keep conjuncts separate, like क्‌ष.</string>
     <string name="akshar__illustration__keyboard_description">Akshar Nepali keyboard illustration</string>
     <string name="akshar__illustration__utilities_description">Akshar Nepali utilities panel illustration</string>
+
+    <!-- Nepali calendar: month view in the keyboard date tool and the in-app calendar screen -->
+    <string name="akshar__calendar__title">Nepali calendar</string>
+    <string name="akshar__calendar__today">Today</string>
+    <string name="akshar__calendar__previous_month">Previous month</string>
+    <string name="akshar__calendar__next_month">Next month</string>
+    <string name="akshar__calendar__insert_action">Insert this date</string>
+    <string name="akshar__calendar__select_action">Show this date</string>
+    <string name="akshar__calendar__insert_as">Insert as</string>
+    <string name="akshar__calendar__tap_day_hint">Tap a day to insert it as {format}</string>
+    <string name="akshar__calendar__inserted">Inserted: {date}</string>
+    <string name="akshar__calendar__copy">Copy {format}</string>
+    <string name="akshar__calendar__copied">Date copied</string>
+    <string name="akshar__calendar__footnote">Dates are worked out on your device for 1970 to 2100 BS. Month lengths after about 2090 BS are projections and may change. Public holidays are not shown yet.</string>
 
 </resources>

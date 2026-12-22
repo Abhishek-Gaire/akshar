@@ -1247,6 +1247,7 @@
     <string name="akshar__home__extensions__summary">किबोर्ड, थिम र भाषा प्याक एक्सटेन्सन आयात वा व्यवस्थापन गर्नुहोस्</string>
     <string name="akshar__home__other__summary">एप भाषा (नेपाली / अङ्ग्रेजी), एप थिम, भौतिक किबोर्ड र ब्याकअप</string>
     <string name="akshar__home__about__summary">संस्करण, अफलाइन संस्करण स्थिति र खुला-स्रोत इजाजतपत्र</string>
+    <string name="akshar__home__calendar__summary">अङ्ग्रेजी मितिसहित वि.सं. महिना, आज र शनिबार छुट्टै देखिने</string>
 
     <string name="akshar__keyboard__height__label">किबोर्ड उचाइ</string>
     <string name="akshar__keyboard__height__summary">ठाडो (Portrait): {portrait}% / तेर्सो (Landscape): {landscape}%</string>
@@ -1366,8 +1367,8 @@
     <string name="akshar__tour__keyboard__body">नेपाली र अङ्ग्रेजी टाइपिङका सबै सुविधा एउटै सफा किबोर्डमा छन्। प्रत्येक सुविधा हेर्न अर्को थिच्नुहोस्, वा तलको बक्समा टाइप गरी अभ्यास गर्नुहोस्।</string>
     <string name="akshar__tour__flag__title">झन्डाबाट लेआउट बदल्नुहोस्</string>
     <string name="akshar__tour__flag__body">बकमान, प्रीति, रोमनाइज्ड, युनिकोड ध्वन्यात्मक, वर्णमाला र अङ्ग्रेजीबीच बदल्न माथि दायाँको झन्डा ट्याप गर्नुहोस्। लेआउट छान्न वा व्यवस्थापन गर्न झन्डा लामो थिच्नुहोस्, र अर्को किबोर्ड एपमा जान स्पेसबार लामो थिच्नुहोस्।</string>
-    <string name="akshar__tour__calendar__title">विक्रम संवत् (वि.सं.) मिति</string>
-    <string name="akshar__tour__calendar__body">माथिल्लो पट्टीको पात्रो आइकन ट्याप गरी आजको वि.सं. मिति नेपाली वा अङ्ग्रेजीमा एकै ट्यापमा थप्नुहोस्। जुनसुकै वि.सं. र इ.सं. मिति पूर्ण रूपमा अफलाइन रूपान्तरण गर्न पनि सकिन्छ।</string>
+    <string name="akshar__tour__calendar__title">विक्रम संवत् (वि.सं.) पात्रो</string>
+    <string name="akshar__tour__calendar__body">माथिल्लो पट्टीको पात्रो आइकन ट्याप गरी हरेक दिनको अङ्ग्रेजी मितिसहित वि.सं. महिना हेर्नुहोस्। कुनै पनि दिनमा ट्याप गरी त्यो मिति नेपाली वा अङ्ग्रेजीमा पूर्ण रूपमा अफलाइन थप्नुहोस्। एपमा पूरा नेपाली पात्रो पनि छ।</string>
     <string name="akshar__tour__wakyansa__title">तयारी नेपाली वाक्यांश</string>
     <string name="akshar__tour__wakyansa__body">पात्रो प्यानलभित्रको वाक्यांश ट्याबमा तयारी नेपाली अभिवादन, सन्देश र औपचारिक पत्रका ढाँचाहरू छन्। कुनै पनि वाक्यांश ट्याप गरी तुरुन्तै लेख्नुहोस्।</string>
     <string name="akshar__tour__long_press_enter__title">नयाँ पङ्क्तिका लागि Enter लामो थिच्नुहोस्</string>
@@ -1382,5 +1383,19 @@
     <string name="akshar__tour__joiner__body">प्रत्यक्ष नेपाली लेआउटमा Enter को बायाँ रहेको ▸|◂ कुञ्जीले गर्‍यो जस्ता आधा रूपका लागि ZWJ थप्छ। लामो थिच्दा वा Shift गर्दा (◂|▸) क्‌ष जस्ता संयुक्त अक्षर छुट्ट्याउन ZWNJ थप्छ।</string>
     <string name="akshar__illustration__keyboard_description">अक्षर नेपाली किबोर्ड चित्रण</string>
     <string name="akshar__illustration__utilities_description">अक्षर नेपाली उपकरण प्यानल चित्रण</string>
+
+    <!-- Nepali calendar: month view in the keyboard date tool and the in-app calendar screen -->
+    <string name="akshar__calendar__title">नेपाली पात्रो</string>
+    <string name="akshar__calendar__today">आज</string>
+    <string name="akshar__calendar__previous_month">अघिल्लो महिना</string>
+    <string name="akshar__calendar__next_month">अर्को महिना</string>
+    <string name="akshar__calendar__insert_action">यो मिति थप्नुहोस्</string>
+    <string name="akshar__calendar__select_action">यो मिति हेर्नुहोस्</string>
+    <string name="akshar__calendar__insert_as">थप्ने ढाँचा</string>
+    <string name="akshar__calendar__tap_day_hint">दिनमा ट्याप गर्दा मिति {format} ढाँचामा थपिन्छ</string>
+    <string name="akshar__calendar__inserted">थपियो: {date}</string>
+    <string name="akshar__calendar__copy">{format} कपी गर्नुहोस्</string>
+    <string name="akshar__calendar__copied">मिति कपी गरियो</string>
+    <string name="akshar__calendar__footnote">वि.सं. १९७० देखि २१०० सम्मका मिति तपाईंको उपकरणमै निकालिन्छन्। करिब वि.सं. २०९० पछिका महिनाका दिन अनुमानित हुन् र फेरिन सक्छन्। सार्वजनिक बिदा अहिले देखाइँदैन।</string>
 
 </resources>
