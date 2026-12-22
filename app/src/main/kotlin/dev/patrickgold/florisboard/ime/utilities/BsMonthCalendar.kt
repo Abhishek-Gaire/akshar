@@ -22,11 +22,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,7 +42,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,7 +66,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.patrickgold.florisboard.R
+import kotlinx.coroutines.delay
 import org.akshar.linguistics.BikramSambatCalendar
+import org.florisboard.lib.compose.DisposableLifecycleEffect
 import org.florisboard.lib.compose.stringRes
 
 /** Colours for [BsMonthCalendar]: the keyboard passes its theme palette, the app its Material colours. */
@@ -83,12 +92,40 @@ internal data class BsCalendarColors(
 internal fun saturdayRedFor(background: Color): Color =
     if (background.luminance() < 0.5f) Color(0xFFFF8A80) else Color(0xFFC62828)
 
+/** Read the date this long after midnight, so the new local day has surely begun. */
+private const val AFTER_MIDNIGHT_MILLIS = 1_000L
+
+/**
+ * Today's date (days since 1970-01-01 AD) that stays current while a calendar is open: it is read
+ * again whenever the screen or the keyboard comes back (ON_RESUME, which also covers a device that
+ * slept past midnight) and just after each local midnight while it stays on screen.
+ */
+@Composable
+internal fun rememberTodayEpochDay(): Long {
+    var today by remember { mutableLongStateOf(currentLocalEpochDay()) }
+    DisposableLifecycleEffect(
+        onResume = { today = currentLocalEpochDay() },
+        onPause = { },
+    )
+    LaunchedEffect(Unit) {
+        while (true) {
+            val now = System.currentTimeMillis()
+            delay(nextLocalMidnightMillis(now) - now + AFTER_MIDNIGHT_MILLIS)
+            today = currentLocalEpochDay()
+        }
+    }
+    return today
+}
+
 /**
  * Bikram Sambat month view: a Sunday-first grid where each day shows its BS date (Nepali digits) and
  * the AD date of the same day. Today is filled with [BsCalendarColors.accent], the selected day is
  * outlined and Saturdays are red. Used by the keyboard date tool (tap inserts the date) and by the
  * in-app Nepali calendar screen (tap shows the date's details).
  *
+ * Rows grow taller than [cellHeight] when the system font size needs it, so no date is clipped.
+ *
+ * @param onTodayClick what the Today button does; by default it shows today's month.
  * @param compact smaller text for the keyboard panel; the app screen uses `false`.
  */
 @Composable
@@ -100,6 +137,7 @@ internal fun BsMonthCalendar(
     onYearMonthChange: (BsYearMonth) -> Unit,
     onDayClick: (BsCalendarDay) -> Unit,
     modifier: Modifier = Modifier,
+    onTodayClick: (() -> Unit)? = null,
     dayClickLabel: String? = null,
     cellHeight: Dp = 40.dp,
     compact: Boolean = true,
@@ -154,7 +192,9 @@ internal fun BsMonthCalendar(
                     modifier = Modifier
                         .clip(CircleShape)
                         .background(colors.accent)
-                        .clickable(role = Role.Button) { onYearMonthChange(todayMonth) }
+                        .clickable(role = Role.Button) {
+                            if (onTodayClick != null) onTodayClick() else onYearMonthChange(todayMonth)
+                        }
                         .padding(horizontal = 10.dp, vertical = 5.dp),
                 ) {
                     Text(
@@ -198,12 +238,18 @@ internal fun BsMonthCalendar(
         }
 
         for (week in grid.weeks) {
-            Row(modifier = Modifier.fillMaxWidth()) {
+            // Every cell of a week is as tall as the tallest one (large font sizes wrap the AD date).
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
+            ) {
                 for (day in week) {
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(cellHeight),
+                            .fillMaxHeight()
+                            .heightIn(min = cellHeight),
                     ) {
                         if (day != null) {
                             BsCalendarDayCell(
@@ -281,9 +327,9 @@ private fun BsCalendarDayCell(
             text = BsCalendarText.adDayLabel(day),
             color = adColor,
             fontSize = if (compact) 9.sp else 11.sp,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Clip,
+            textAlign = TextAlign.Center,
+            // "Dec 16" wraps onto a second line rather than being cut to "Dec 1".
+            maxLines = 2,
             modifier = Modifier.clearAndSetSemantics { },
         )
     }
@@ -303,7 +349,7 @@ private fun MonthArrowButton(
             .size(size)
             .clip(CircleShape)
             .background(colors.controlBackground)
-            .clickable(enabled = enabled, onClickLabel = description, role = Role.Button, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {

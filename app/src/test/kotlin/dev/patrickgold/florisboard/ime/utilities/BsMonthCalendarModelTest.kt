@@ -159,6 +159,57 @@ class BsMonthCalendarModelTest {
     }
 
     @Test
+    fun `SUPPORTED_EPOCH_DAYS is exactly the range of the BS table`() {
+        val supported = BikramSambatCalendar.SUPPORTED_AD_RANGE
+        assertEquals(BikramSambatCalendar.epochDayOf(supported.start), SUPPORTED_EPOCH_DAYS.first)
+        assertEquals(BikramSambatCalendar.epochDayOf(supported.endInclusive), SUPPORTED_EPOCH_DAYS.last)
+        assertEquals(BsYearMonth.FIRST, BsYearMonth.containing(SUPPORTED_EPOCH_DAYS.first))
+        assertEquals(BsYearMonth.LAST, BsYearMonth.containing(SUPPORTED_EPOCH_DAYS.last))
+        assertEquals(
+            BsDate(BikramSambatCalendar.SUPPORTED_RANGE.first, 1, 1),
+            BikramSambatCalendar.bsFromEpochDay(SUPPORTED_EPOCH_DAYS.first),
+        )
+        assertEquals(12, BikramSambatCalendar.bsFromEpochDay(SUPPORTED_EPOCH_DAYS.last).month)
+    }
+
+    @Test
+    fun `after midnight a calendar left on the month of today moves to the new month`() {
+        // 2083 Poush 30 is 14 January 2027, so the next day is 2083 Magh 1.
+        val lastOfPoush = epochDay(2027, 1, 14)
+        assertEquals(BsYearMonth(2083, 10), BsYearMonth(2083, 9).followToday(lastOfPoush, lastOfPoush + 1))
+        val sameMonth = BsYearMonth(2083, 9).followToday(epochDay(2026, 12, 22), epochDay(2026, 12, 23))
+        assertEquals(BsYearMonth(2083, 9), sameMonth)
+    }
+
+    @Test
+    fun `a month the user paged to stays when the date changes`() {
+        val lastOfPoush = epochDay(2027, 1, 14)
+        assertEquals(BsYearMonth(2083, 5), BsYearMonth(2083, 5).followToday(lastOfPoush, lastOfPoush + 1))
+        assertEquals(BsYearMonth(2083, 10), BsYearMonth(2083, 10).followToday(lastOfPoush, lastOfPoush + 1))
+    }
+
+    @Test
+    fun `a selection on today follows the new today and a picked day stays`() {
+        val today = epochDay(2026, 12, 22)
+        assertEquals(today + 1, followTodaySelection(today, today, today + 1))
+        assertEquals(today - 5, followTodaySelection(today - 5, today, today + 1))
+        assertEquals(today + 30, followTodaySelection(today + 30, today, today + 1))
+    }
+
+    @Test
+    fun `a clock outside the BS table keeps month and selection inside it`() {
+        val last = SUPPORTED_EPOCH_DAYS.last
+        val today = epochDay(2026, 12, 22)
+        // The clock jumps past the table: the selection stays on the last day that can be shown.
+        assertEquals(last, followTodaySelection(last, last, last + 400))
+        assertEquals(BsYearMonth.LAST, BsYearMonth.LAST.followToday(last, last + 400))
+        // The clock is fixed again: the calendar, still on the clamped today, comes back to today.
+        assertEquals(today, followTodaySelection(last, last + 400, today))
+        assertEquals(BsYearMonth(2083, 9), BsYearMonth.LAST.followToday(last + 400, today))
+        assertEquals(SUPPORTED_EPOCH_DAYS.first, (SUPPORTED_EPOCH_DAYS.first - 10).coerceIn(SUPPORTED_EPOCH_DAYS))
+    }
+
+    @Test
     fun `currentLocalEpochDay uses the device time zone`() {
         // 2026-12-21T18:30:00Z is already 00:15 on 22 December in Nepal (UTC+05:45).
         val instantMillis = epochDay(2026, 12, 21) * 86_400_000L + (18 * 60 + 30) * 60_000L

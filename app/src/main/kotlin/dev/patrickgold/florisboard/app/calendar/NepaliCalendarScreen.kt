@@ -33,6 +33,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -54,8 +55,10 @@ import dev.patrickgold.florisboard.ime.utilities.BsCalendarText
 import dev.patrickgold.florisboard.ime.utilities.BsDateInsertFormat
 import dev.patrickgold.florisboard.ime.utilities.BsMonthCalendar
 import dev.patrickgold.florisboard.ime.utilities.BsYearMonth
-import dev.patrickgold.florisboard.ime.utilities.currentLocalEpochDay
+import dev.patrickgold.florisboard.ime.utilities.SUPPORTED_EPOCH_DAYS
+import dev.patrickgold.florisboard.ime.utilities.followTodaySelection
 import dev.patrickgold.florisboard.ime.utilities.formatDayOffsetBadge
+import dev.patrickgold.florisboard.ime.utilities.rememberTodayEpochDay
 import dev.patrickgold.florisboard.ime.utilities.saturdayRedFor
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import org.akshar.linguistics.BikramSambatCalendar
@@ -78,11 +81,22 @@ fun NepaliCalendarScreen() = FlorisScreen {
     val clipboardManager by context.clipboardManager()
 
     content {
-        val todayEpochDay = remember { currentLocalEpochDay() }
+        val todayEpochDay = rememberTodayEpochDay()
         var visibleMonth by rememberSaveable(saver = BsYearMonthStateSaver) {
             mutableStateOf(BsYearMonth.containing(todayEpochDay))
         }
-        var selectedEpochDay by rememberSaveable { mutableLongStateOf(todayEpochDay) }
+        // Clamped so a device clock outside the BS table still selects a day that can be shown.
+        var selectedEpochDay by rememberSaveable { mutableLongStateOf(todayEpochDay.coerceIn(SUPPORTED_EPOCH_DAYS)) }
+        // The today the month and selection were last moved for. Saved with them, so a screen restored
+        // on a later day also moves on.
+        var shownToday by rememberSaveable { mutableLongStateOf(todayEpochDay) }
+        LaunchedEffect(todayEpochDay) {
+            if (todayEpochDay != shownToday) {
+                visibleMonth = visibleMonth.followToday(shownToday, todayEpochDay)
+                selectedEpochDay = followTodaySelection(selectedEpochDay, shownToday, todayEpochDay)
+                shownToday = todayEpochDay
+            }
+        }
         val colorScheme = MaterialTheme.colorScheme
         val cardColor = colorScheme.surfaceContainerLow
         val calendarColors = BsCalendarColors(
@@ -113,6 +127,10 @@ fun NepaliCalendarScreen() = FlorisScreen {
                     colors = calendarColors,
                     onYearMonthChange = { visibleMonth = it },
                     onDayClick = { day -> selectedEpochDay = day.epochDay },
+                    onTodayClick = {
+                        visibleMonth = BsYearMonth.containing(todayEpochDay)
+                        selectedEpochDay = todayEpochDay.coerceIn(SUPPORTED_EPOCH_DAYS)
+                    },
                     dayClickLabel = stringRes(R.string.akshar__calendar__select_action),
                     cellHeight = 54.dp,
                     compact = false,
@@ -124,7 +142,7 @@ fun NepaliCalendarScreen() = FlorisScreen {
 
             SelectedDayCard(
                 epochDay = selectedEpochDay,
-                todayEpochDay = todayEpochDay,
+                todayEpochDay = todayEpochDay.takeIf { it in SUPPORTED_EPOCH_DAYS },
                 cardColor = cardColor,
                 onCopy = { text ->
                     runCatching { clipboardManager.addNewPlaintext(text) }.onSuccess {
@@ -143,10 +161,11 @@ fun NepaliCalendarScreen() = FlorisScreen {
     }
 }
 
+/** @param todayEpochDay `null` when the device clock is outside the BS table: no "today" badge then. */
 @Composable
 private fun SelectedDayCard(
     epochDay: Long,
-    todayEpochDay: Long,
+    todayEpochDay: Long?,
     cardColor: Color,
     onCopy: (String) -> Unit,
 ) {
@@ -166,12 +185,14 @@ private fun SelectedDayCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(
-                text = formatDayOffsetBadge((epochDay - todayEpochDay).toInt()),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = colorScheme.primary,
-            )
+            if (todayEpochDay != null) {
+                Text(
+                    text = formatDayOffsetBadge((epochDay - todayEpochDay).toInt()),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colorScheme.primary,
+                )
+            }
             Text(
                 text = BikramSambatCalendar.formatNepaliWithWeekday(bs),
                 style = MaterialTheme.typography.titleLarge,
