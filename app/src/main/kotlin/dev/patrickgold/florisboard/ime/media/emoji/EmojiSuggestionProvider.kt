@@ -130,7 +130,11 @@ class EmojiSuggestionProvider(private val context: Context) : SuggestionProvider
         return candidates
     }
 
-    override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
+    override suspend fun notifySuggestionAccepted(
+        subtype: Subtype,
+        candidate: SuggestionCandidate,
+        isAutoCommitted: Boolean,
+    ) {
         val updateHistory = prefs.emoji.suggestionUpdateHistory.get()
         if (!updateHistory || candidate !is EmojiSuggestionCandidate) {
             return

@@ -31,6 +31,7 @@ import dev.patrickgold.florisboard.ime.editor.InputAttributes
 import dev.patrickgold.florisboard.ime.keyboard.IncognitoMode
 import dev.patrickgold.florisboard.ime.media.emoji.EmojiSuggestionProvider
 import dev.patrickgold.florisboard.ime.nlp.latin.LatinLanguageProvider
+import dev.patrickgold.florisboard.ime.nlp.nepali.AksharLinguisticsStore
 import dev.patrickgold.florisboard.ime.nlp.nepali.NepaliDevanagariProvider
 import dev.patrickgold.florisboard.ime.nlp.nepali.NepaliRomanizedProvider
 import dev.patrickgold.florisboard.ime.text.key.KeyVariation
@@ -88,6 +89,8 @@ class NlpManager(context: Context) {
     private var lastSuggestedComposing: String? = null
     @Volatile
     private var lastSuggestedCanUsePersonalData: Boolean = false
+    @Volatile
+    private var lastSuggestedOverlayVersion: Long = -1L
 
     private val _activeCandidatesFlow = MutableStateFlow(listOf<SuggestionCandidate>())
     val activeCandidatesFlow = _activeCandidatesFlow.asStateFlow()
@@ -305,6 +308,11 @@ class NlpManager(context: Context) {
                 lastSuggestedSubtypeId = targetSubtypeId
                 lastSuggestedComposing = content.composingText
                 lastSuggestedCanUsePersonalData = decision.canUsePersonalData
+                lastSuggestedOverlayVersion = if (decision.canUsePersonalData) {
+                    AksharLinguisticsStore.userOverlay.snapshot.version
+                } else {
+                    -1L
+                }
             }
         }
     }
@@ -342,6 +350,7 @@ class NlpManager(context: Context) {
         lastSuggestedSubtypeId = targetSubtypeId
         lastSuggestedComposing = null
         lastSuggestedCanUsePersonalData = false
+        lastSuggestedOverlayVersion = -1L
         activeCandidates = emptyList()
         scope.launch { assembleCandidates() }
     }
@@ -366,9 +375,15 @@ class NlpManager(context: Context) {
         val isRomanizedSubtype = AksharInputPolicy.isTransliterationInputMethod(activeProviderId)
         if (isRomanizedSubtype) {
             val decision = currentPrivacyDecision()
+            val expectedOverlayVersion = if (decision.canUsePersonalData) {
+                AksharLinguisticsStore.userOverlay.snapshot.version
+            } else {
+                -1L
+            }
             val hasFreshRomanizedCandidates = lastSuggestedSubtypeId == activeSubtype.id &&
                 lastSuggestedComposing == composing &&
                 lastSuggestedCanUsePersonalData == decision.canUsePersonalData &&
+                lastSuggestedOverlayVersion == expectedOverlayVersion &&
                 activeCandidates.any {
                     AksharInputPolicy.isCandidateMatchingActiveSubtype(
                         candidateProviderId = it.sourceProvider?.providerId,
@@ -398,12 +413,16 @@ class NlpManager(context: Context) {
         return candidate
     }
 
-    suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
+    suspend fun notifySuggestionAccepted(
+        subtype: Subtype,
+        candidate: SuggestionCandidate,
+        isAutoCommitted: Boolean = false,
+    ) {
         val sourceProvider = candidate.sourceProvider ?: return
         if (candidate !is ClipboardSuggestionCandidate && !currentPrivacyDecision().canLearn) {
             return
         }
-        sourceProvider.notifySuggestionAccepted(subtype, candidate)
+        sourceProvider.notifySuggestionAccepted(subtype, candidate, isAutoCommitted)
     }
 
     suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {
@@ -604,7 +623,11 @@ class NlpManager(context: Context) {
             }
         }
 
-        override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
+        override suspend fun notifySuggestionAccepted(
+            subtype: Subtype,
+            candidate: SuggestionCandidate,
+            isAutoCommitted: Boolean,
+        ) {
             if (candidate is ClipboardSuggestionCandidate) {
                 lastClipboardItemId = candidate.clipboardItem.id
             }

@@ -33,6 +33,8 @@ import dev.patrickgold.florisboard.ime.text.gestures.AksharSwipeTypingPolicy
 import dev.patrickgold.florisboard.keyboardManager
 import dev.patrickgold.florisboard.nlpManager
 import org.akshar.linguistics.NepaliCoreLexicon
+import org.akshar.linguistics.RomanizedNepaliTransliterator
+import org.akshar.linguistics.UserLexiconOverlay
 
 /**
  * Offline Romanized Nepali transliteration and suggestion provider powered by the
@@ -49,6 +51,90 @@ class NepaliRomanizedProvider(
 ) : SpellingProvider, SuggestionProvider {
     companion object {
         const val ProviderId = "org.akshar.nlp.providers.nepali.romanized"
+
+        /**
+         * Pure helper applying Romanized preference learning for an accepted candidate.
+         *
+         * - Explicit taps (`isAutoCommitted == false`) record a preference for
+         *   `(rawInput, chosenText, isVerbatim)`. Verbatim Latin candidates have `rawTypedText == null`
+         *   and `isEligibleForUserRemoval == false`, so their raw input is the candidate text itself.
+         * - Auto-commits (`isAutoCommitted == true`) never create or increment a preference; they
+         *   only refresh the last-used epoch day of an already-active preference.
+         * - Next-word predictions, bypassed tokens (URLs/emails/digits), and text-expansion shortcuts
+         *   never record Romanized preferences.
+         */
+        internal fun recordRomanizedPreferenceForAccepted(
+            candidate: SuggestionCandidate,
+            accepted: String,
+            isAutoCommitted: Boolean,
+            overlay: UserLexiconOverlay,
+            transliterator: RomanizedNepaliTransliterator,
+            epochDay: Long,
+        ) {
+            val wordCandidate = candidate as? WordSuggestionCandidate ?: return
+            val rawTyped = wordCandidate.rawTypedText?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val rawInput: String
+            val isVerbatim: Boolean
+            if (rawTyped != null) {
+                if (transliterator.isBypassedToken(rawTyped)) return
+                if (overlay.expansionFor(rawTyped) == accepted) return
+                rawInput = rawTyped
+                isVerbatim = false
+            } else if (!wordCandidate.isEligibleForUserRemoval && !transliterator.isBypassedToken(accepted)) {
+                rawInput = accepted
+                isVerbatim = true
+            } else {
+                return
+            }
+            if (isAutoCommitted) {
+                overlay.refreshRomanizedPreferenceRecency(
+                    romanInput = rawInput,
+                    targetWord = accepted,
+                    epochDay = epochDay,
+                    isPrivateSession = false,
+                )
+            } else {
+                overlay.recordRomanizedPreference(
+                    romanInput = rawInput,
+                    targetWord = accepted,
+                    isVerbatim = isVerbatim,
+                    epochDay = epochDay,
+                    isPrivateSession = false,
+                )
+            }
+        }
+
+        /**
+         * Pure helper recording both correction rejection and Romanized preference rejection when a
+         * candidate is reverted by the user.
+         */
+        internal fun recordRejectionForReverted(
+            candidate: SuggestionCandidate,
+            overlay: UserLexiconOverlay,
+            epochDay: Long,
+        ) {
+            val rawTyped = (candidate as? WordSuggestionCandidate)?.rawTypedText?.toString()?.trim()
+                ?: candidate.secondaryText?.toString()?.trim().orEmpty()
+            val rejected = candidate.text.toString().trim()
+            if (rawTyped.isNotEmpty() && rejected.isNotEmpty()) {
+                overlay.recordRejection(
+                    rawTyped = rawTyped,
+                    rejectedText = rejected,
+                    isPrivateSession = false,
+                )
+            }
+            val prefRaw = rawTyped.ifEmpty {
+                if (!candidate.isEligibleForUserRemoval) rejected else ""
+            }
+            if (prefRaw.isNotEmpty() && rejected.isNotEmpty()) {
+                overlay.recordRomanizedPreferenceRejection(
+                    romanInput = prefRaw,
+                    rejectedTarget = rejected,
+                    epochDay = epochDay,
+                    isPrivateSession = false,
+                )
+            }
+        }
     }
 
     private val editorInstance by context.editorInstance()
@@ -62,7 +148,7 @@ class NepaliRomanizedProvider(
     @Volatile
     private var cachedGlideEnglish: org.akshar.linguistics.EnglishWordEngine? = null
     @Volatile
-    private var cachedGlideOverlayCount: Int = -1
+    private var cachedGlideOverlayVersion: Long = -1L
     @Volatile
     private var cachedGlideIncludesPersonal: Boolean = false
     @Volatile
@@ -220,7 +306,7 @@ class NepaliRomanizedProvider(
         if (raw.isBlank()) return null
         val (prevWord, prevPrevWord) = extractPreviousTwoWords(content.textBeforeSelection, raw)
         lastContextWordForLearn = if (isPrivateSession) null else prevWord
-        val top = AksharLinguisticsStore.romanizedTransliterator.transliterate(
+        val autoCandidate = AksharLinguisticsStore.romanizedTransliterator.transliterate(
             romanizedWord = raw,
             previousNepaliWord = prevWord,
             maxCandidates = 4,
@@ -228,20 +314,19 @@ class NepaliRomanizedProvider(
             allowPossiblyOffensive = allowPossiblyOffensive,
             englishEngine = AksharLinguisticsStore.englishEngine,
             previousPreviousNepaliWord = prevPrevWord,
-        ).firstOrNull() ?: return null
-        if (!top.isAutoCommit) return null
+        ).firstOrNull { it.isAutoCommit } ?: return null
         return WordSuggestionCandidate(
-            text = top.text,
+            text = autoCandidate.text,
             secondaryText = AksharCandidatePresentation.romanizedSecondaryText(
-                candidateText = top.text,
+                candidateText = autoCandidate.text,
                 rawTyped = raw,
-                isVerbatim = top.isVerbatim,
+                isVerbatim = autoCandidate.isVerbatim,
             ),
-            confidence = top.confidence.coerceIn(0.0, 1.0),
+            confidence = autoCandidate.confidence.coerceIn(0.0, 1.0),
             isEligibleForAutoCommit = true,
-            isEligibleForUserRemoval = !top.isVerbatim,
+            isEligibleForUserRemoval = !autoCandidate.isVerbatim,
             sourceProvider = this,
-            rawTypedText = raw.takeIf { it.isNotBlank() && !top.isVerbatim },
+            rawTypedText = raw.takeIf { it.isNotBlank() && !autoCandidate.isVerbatim },
         )
     }
 
@@ -266,7 +351,11 @@ class NepaliRomanizedProvider(
         return if (start < end) EditorRange(start, end) else EditorRange.Unspecified
     }
 
-    override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
+    override suspend fun notifySuggestionAccepted(
+        subtype: Subtype,
+        candidate: SuggestionCandidate,
+        isAutoCommitted: Boolean,
+    ) {
         if (!nlpManager.currentPrivacyDecision().canLearn) return
         val accepted = candidate.text.toString().trim()
         if (accepted.isEmpty()) return
@@ -282,20 +371,23 @@ class NepaliRomanizedProvider(
                 isPrivateSession = false,
             )
         }
+        recordRomanizedPreferenceForAccepted(
+            candidate = candidate,
+            accepted = accepted,
+            isAutoCommitted = isAutoCommitted,
+            overlay = AksharLinguisticsStore.userOverlay,
+            transliterator = AksharLinguisticsStore.romanizedTransliterator,
+            epochDay = AksharLinguisticsStore.currentEpochDay(),
+        )
     }
 
     override suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {
         if (!nlpManager.currentPrivacyDecision().canLearn) return
-        val rawTyped = (candidate as? WordSuggestionCandidate)?.rawTypedText?.toString()
-            ?: candidate.secondaryText?.toString().orEmpty()
-        val rejected = candidate.text.toString()
-        if (rawTyped.isNotEmpty() && rejected.isNotEmpty()) {
-            AksharLinguisticsStore.recordRejection(
-                rawTyped = rawTyped,
-                rejectedText = rejected,
-                isPrivateSession = false,
-            )
-        }
+        recordRejectionForReverted(
+            candidate = candidate,
+            overlay = AksharLinguisticsStore.userOverlay,
+            epochDay = AksharLinguisticsStore.currentEpochDay(),
+        )
     }
 
     override suspend fun removeSuggestion(subtype: Subtype, candidate: SuggestionCandidate): Boolean {
@@ -308,6 +400,9 @@ class NepaliRomanizedProvider(
 
     override suspend fun getListOfWords(subtype: Subtype, canUsePersonalData: Boolean): List<String> {
         AksharLinguisticsStore.ensureLoaded(context)
+        if (canUsePersonalData) {
+            AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
+        }
         return ensureGlideVocabulary(includePersonalData = canUsePersonalData).keys.toList()
     }
 
@@ -323,16 +418,11 @@ class NepaliRomanizedProvider(
         val currentLexicon = AksharLinguisticsStore.nepaliLexicon
         val currentEnglish = AksharLinguisticsStore.englishEngine
         val overlay = if (includePersonalData) AksharLinguisticsStore.userOverlay else null
-        val overlayCount = if (overlay != null) {
-            overlay.snapshot.personalWords.size + overlay.snapshot.shortcutList.size
-        } else {
-            0
-        }
-        val effectivePersonal = includePersonalData && overlayCount > 0
+        val overlayVersion = overlay?.snapshot?.version ?: -1L
         if (cachedGlideLexicon === currentLexicon &&
             cachedGlideEnglish === currentEnglish &&
-            cachedGlideOverlayCount == overlayCount &&
-            cachedGlideIncludesPersonal == effectivePersonal &&
+            cachedGlideOverlayVersion == overlayVersion &&
+            cachedGlideIncludesPersonal == includePersonalData &&
             cachedGlideVocabulary.isNotEmpty()
         ) {
             return cachedGlideVocabulary
@@ -340,16 +430,11 @@ class NepaliRomanizedProvider(
         return synchronized(glideVocabLock) {
             val latestLexicon = AksharLinguisticsStore.nepaliLexicon
             val latestEnglish = AksharLinguisticsStore.englishEngine
-            val latestCount = if (overlay != null) {
-                overlay.snapshot.personalWords.size + overlay.snapshot.shortcutList.size
-            } else {
-                0
-            }
-            val latestPersonal = includePersonalData && latestCount > 0
+            val latestVersion = overlay?.snapshot?.version ?: -1L
             if (cachedGlideLexicon === latestLexicon &&
                 cachedGlideEnglish === latestEnglish &&
-                cachedGlideOverlayCount == latestCount &&
-                cachedGlideIncludesPersonal == latestPersonal &&
+                cachedGlideOverlayVersion == latestVersion &&
+                cachedGlideIncludesPersonal == includePersonalData &&
                 cachedGlideVocabulary.isNotEmpty()
             ) {
                 cachedGlideVocabulary
@@ -357,12 +442,12 @@ class NepaliRomanizedProvider(
                 val built = AksharSwipeTypingPolicy.buildRomanizedGlideVocabulary(
                     lexicon = latestLexicon,
                     englishEngine = latestEnglish,
-                    overlay = if (latestPersonal) overlay else null,
+                    overlay = if (includePersonalData) overlay else null,
                 )
                 cachedGlideLexicon = latestLexicon
                 cachedGlideEnglish = latestEnglish
-                cachedGlideOverlayCount = latestCount
-                cachedGlideIncludesPersonal = latestPersonal
+                cachedGlideOverlayVersion = latestVersion
+                cachedGlideIncludesPersonal = includePersonalData
                 cachedGlideVocabulary = built
                 built
             }

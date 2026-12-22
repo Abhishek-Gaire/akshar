@@ -65,7 +65,7 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
     @Volatile
     private var cachedGlideEngine: org.akshar.linguistics.EnglishWordEngine? = null
     @Volatile
-    private var cachedGlideOverlayCount: Int = -1
+    private var cachedGlideOverlayVersion: Long = -1L
     @Volatile
     private var cachedGlideIncludesPersonal: Boolean = false
     @Volatile
@@ -175,7 +175,11 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
         }
     }
 
-    override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
+    override suspend fun notifySuggestionAccepted(
+        subtype: Subtype,
+        candidate: SuggestionCandidate,
+        isAutoCommitted: Boolean,
+    ) {
         // Explicit user additions go through Personal Dictionary; no silent background collection.
     }
 
@@ -235,25 +239,30 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
         includePersonalData: Boolean,
     ): Map<String, Double> {
         val engine = AksharLinguisticsStore.englishEngine
-        val personalWords = if (includePersonalData) {
-            AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale).snapshot.personalWords
+        val snapshot = if (includePersonalData) {
+            AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale).snapshot
         } else {
-            emptyList()
+            null
         }
-        val overlayCount = personalWords.size
-        val effectivePersonal = includePersonalData && overlayCount > 0
+        val overlayVersion = snapshot?.version ?: -1L
         if (cachedGlideEngine === engine &&
-            cachedGlideOverlayCount == overlayCount &&
-            cachedGlideIncludesPersonal == effectivePersonal &&
+            cachedGlideOverlayVersion == overlayVersion &&
+            cachedGlideIncludesPersonal == includePersonalData &&
             cachedGlideVocabulary.isNotEmpty()
         ) {
             return cachedGlideVocabulary
         }
         val extraWordData = wordData.withLock { HashMap(it) }
         return synchronized(glideVocabLock) {
+            val latestSnapshot = if (includePersonalData) {
+                AksharLinguisticsStore.userOverlay.snapshot
+            } else {
+                null
+            }
+            val latestVersion = latestSnapshot?.version ?: -1L
             if (cachedGlideEngine === engine &&
-                cachedGlideOverlayCount == overlayCount &&
-                cachedGlideIncludesPersonal == effectivePersonal &&
+                cachedGlideOverlayVersion == latestVersion &&
+                cachedGlideIncludesPersonal == includePersonalData &&
                 cachedGlideVocabulary.isNotEmpty()
             ) {
                 cachedGlideVocabulary
@@ -271,8 +280,8 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
                         vocab[w] = weight
                     }
                 }
-                if (effectivePersonal) {
-                    for (pw in personalWords) {
+                if (latestSnapshot != null) {
+                    for (pw in latestSnapshot.personalWords) {
                         val w = pw.word.trim().lowercase()
                         if (w.length !in 2..20 || !w.all { it in 'a'..'z' }) continue
                         val weight = (pw.frequency.coerceIn(1, 1000) / 1000.0).coerceIn(0.55, 1.0)
@@ -283,8 +292,8 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
                     }
                 }
                 cachedGlideEngine = engine
-                cachedGlideOverlayCount = overlayCount
-                cachedGlideIncludesPersonal = effectivePersonal
+                cachedGlideOverlayVersion = latestVersion
+                cachedGlideIncludesPersonal = includePersonalData
                 cachedGlideVocabulary = vocab
                 vocab
             }

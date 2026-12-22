@@ -193,7 +193,11 @@ class NepaliDevanagariProvider(
         return AksharInputPolicy.findDevanagariComposingRange(textBeforeSelection, localLastCommitPosition)
     }
 
-    override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
+    override suspend fun notifySuggestionAccepted(
+        subtype: Subtype,
+        candidate: SuggestionCandidate,
+        isAutoCommitted: Boolean,
+    ) {
         if (!nlpManager.currentPrivacyDecision().canLearn) return
         val accepted = candidate.text.toString().trim()
         if (accepted.isEmpty()) return
