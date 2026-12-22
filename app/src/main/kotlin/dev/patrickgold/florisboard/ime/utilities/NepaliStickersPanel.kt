@@ -108,7 +108,7 @@ private val ArtTextTileMinWidth = 76.dp
  *      animated WebP when [preferAnimated] is `true`, and a still WebP otherwise or when the
  *      animated one cannot be made.
  *    - A looping transparent **Animated GIF (`image/gif`)** when [preferAnimated] is `true` and the
- *      host app supports animated GIFs (`image/gif`, `image/*`, `*/*`).
+ *      host app supports animated GIFs (`image/gif`, the image wildcard or the any-type wildcard).
  *    - A crisp transparent **Static PNG (`image/png`)** in static-only apps, which is also the
  *      fallback when an app rejects the GIF at commit time.
  * 3. Renders strictly off the main thread (`Dispatchers.Default`).

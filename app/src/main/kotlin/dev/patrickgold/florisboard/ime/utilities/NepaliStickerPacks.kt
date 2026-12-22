@@ -725,8 +725,12 @@ object NepaliStickerPacks {
     /**
      * True when the editor is a WhatsApp chat box that takes real stickers: it declares
      * [WHATSAPP_STICKER_MIME_TYPE] itself, or it belongs to WhatsApp or WhatsApp Business
-     * ([WHATSAPP_PACKAGES], an exact package match) and accepts that type through `image/*` or `*/*`.
-     * A generic `image/*` editor in any other app never receives WhatsApp's sticker type.
+     * ([WHATSAPP_PACKAGES], an exact package match) and accepts that type through the image
+     * wildcard or the any-type wildcard. A generic image-wildcard editor in any other app never
+     * receives WhatsApp's sticker type.
+     *
+     * (Wildcard MIME types are spelled out in words in these comments: Kotlin block comments
+     * nest, so a slash followed by an asterisk would open a comment that never closes.)
      */
     fun supportsWhatsAppStickers(mimeTypes: Array<String>?, packageName: String?): Boolean {
         if (mimeTypes.isNullOrEmpty()) return false
@@ -743,7 +747,7 @@ object NepaliStickerPacks {
      * first one the app accepts, so a later entry is only used when an earlier one fails.
      * - WhatsApp chat boxes ([supportsWhatsAppStickers]) get real stickers first: animated WebP
      *   when [preferAnimated] is `true`, then still WebP.
-     * - When [preferAnimated] is `true`, `image/gif` editors (or `image/*`, `*/*`) get a GIF, and
+     * - When [preferAnimated] is `true`, `image/gif` editors (and wildcard editors) get a GIF, and
      *   PNG editors a PNG after that.
      * - When [preferAnimated] is `false`, PNG editors get a PNG, and GIF-only editors still get
      *   a GIF rather than nothing.
