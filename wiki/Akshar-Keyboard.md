@@ -18,7 +18,7 @@ It brings together faithful Traditional Nepali **Bakaman (बकमान)** typ
 | Platform | Implementation | Status | Distribution Strategy |
 | :--- | :--- | :--- | :--- |
 | **Android (8.0+ / API 26–36)** | Kotlin + Jetpack Compose IME (`app/`, `lib/*`) derived from [FlorisBoard](Upstream-FlorisBoard) (`2a44855c`), powered by [Akshar Engine](Akshar-Engine) | **In development (Alpha)** | Two Gradle flavors from one codebase: **Strict Offline Edition** (`offline`) and **Full Edition** (`full`) |
-| **iOS (Planned)** | Native Swift `UIInputViewController` keyboard extension + SwiftUI companion app (`ios/`) over static `NepaliLinguisticsKit.xcframework` | **Planned (Swift bridge scaffolded; KMP core CI-verified on macOS)** | Single offline-first app where core Nepali typing works 100% with **Allow Full Access OFF** |
+| **iOS (Early prototype)** | Native Swift `UIInputViewController` keyboard extension + SwiftUI companion app (`ios/`) over static `NepaliLinguisticsKit.xcframework` | **Early prototype (build from source; not on TestFlight or the App Store)** | Single offline-first app where core Nepali typing works 100% with **Allow Full Access OFF** |
 
 For platform-specific engineering guides, see [Android Development](Android-Development) and [iOS Development](iOS-Development).
 
@@ -81,7 +81,7 @@ For end-user guides to each layout, see [Keyboard Layouts](Keyboard-Layouts), [B
 - **Original openly licensed Nepali cultural sticker packs**, custom sticker creator, and offline Devanagari text-to-sticker generator (SIL OFL-1.1 fonts).
 - **Optional ad-free replaceable GIF provider** and on-device neural translation (`full` flavor only, opt-in).
 - **Broad physical-device QA**, full Nepali/English TalkBack accessibility audit, and published comparative benchmarks.
-- **Native Swift/SwiftUI iOS keyboard extension & companion app** *(deferred until Android v1.0 maturity; shared KMP core remains verified in CI)*.
+- **Native Swift/SwiftUI iOS keyboard extension & companion app** *(early prototype in `ios/`; device testing, daily-driver quality and an App Store release are still to come)*.
 
 ---
 

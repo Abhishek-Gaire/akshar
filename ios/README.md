@@ -61,6 +61,8 @@ The SwiftUI app includes setup guidance and a typing test field. The extension p
 - Only the KMP built-in starter lexicons are loaded, so Romanized suggestions are far less complete than on Android.
 - The keyboard redraws all keys on every change; this is simple but not yet optimised.
 - Deleting by `UITextDocumentProxy.deleteBackward()` assumes one call removes one UTF-16 unit; this needs checking on device with Devanagari candidates and reverts.
+- Romanized auto-conversion is not yet switched off in email, web-address, username and one-time-code fields; the keyboard does not read `keyboardType` or `textContentType` yet.
+- Tapping to move the cursor inside the same text field does not reset the word being typed, so the next Space can replace the wrong text.
 
 ## 2. System Architecture
 

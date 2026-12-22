@@ -1106,8 +1106,8 @@ def render_blocks(facts: dict[str, Any], repo_root: Path) -> dict[str, str]:
             f"| **Linkage** | `isStatic = {str(kmp['is_static']).lower()}` | {link('core/nepali-linguistics/build.gradle.kts')} |",
             f"| **Apple Targets** | {apple_str} | {link('core/nepali-linguistics/build.gradle.kts')} |",
             f"| **KMP-Only Gradle Flag** | `-Pakshar.kmpOnly=true` (skips Android modules on macOS CI) | {link('settings.gradle.kts')} |",
-            f"| **Swift Bridge Scaffold** | {swift_links} | {link('ios/README.md')} |",
-            f"| **macOS CI Job** | `ios-kmp-verify` (`compileKotlinIosArm64`, `iosSimulatorArm64Test`, `linkDebugFrameworkIosSimulatorArm64`) | {link('.github/workflows/android.yml')} |",
+            f"| **Swift Sources** | {swift_links} | {link('ios/README.md')} |",
+            f"| **macOS CI Job** | `ios-kmp-verify` (`compileKotlinIosArm64`, `iosSimulatorArm64Test`, `linkDebugFrameworkIosSimulatorArm64`, then `xcodebuild` of the app for the iOS Simulator) | {link('.github/workflows/android.yml')} |",
         ]
     )
 

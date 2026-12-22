@@ -21,7 +21,7 @@ flowchart LR
 
 | Pillar | Directory / Module | Role |
 | :--- | :--- | :--- |
-| **[Akshar Keyboard](Akshar-Keyboard)** | `app/`, `lib/*`, `specs/`, `ios/` | Android (8.0+) Compose IME derived from FlorisBoard + planned native Swift/SwiftUI iOS keyboard |
+| **[Akshar Keyboard](Akshar-Keyboard)** | `app/`, `lib/*`, `specs/`, `ios/` | Android (8.0+) Compose IME derived from FlorisBoard + early native Swift/SwiftUI iOS keyboard prototype |
 | **[Akshar Engine](Akshar-Engine)** | `core/nepali-linguistics/` | Shared Kotlin Multiplatform offline Nepali & bilingual intelligence (`jvm` + `iosX64` / `iosArm64` / `iosSimulatorArm64`) |
 | **[Akshar Corpus](Akshar-Corpus)** | `corpus/`, `tools/corpus/`, `tools/dict-pipeline/` | Open, provenance-tiered Nepali & English datasets, 8 JSON Schemas, multi-format import/export & dictionary builders |
 | **[Akshar Lab & Website](Akshar-Lab)** | `website/` | Bilingual Nepali/English SvelteKit + TypeScript + PostgreSQL community platform, interactive playground & moderation console |
@@ -38,7 +38,7 @@ akshar/
 ├── lib/                         # Inherited FlorisBoard libraries (android, color, compose, kotlin, native, snygg)
 ├── core/nepali-linguistics/     # Akshar Engine (KMP: JVM 11 + NepaliLinguisticsKit static XCFramework)
 ├── specs/layouts/               # Machine-readable Nepali keyboard specs (Bakaman MPP/LTK)
-├── ios/                         # Native iOS architecture & Swift bridge scaffold (AksharLinguisticsBridge / ViewModel)
+├── ios/                         # Early native iOS prototype: SwiftUI app + UIKit keyboard extension over the KMP engine
 ├── corpus/                      # 8 JSON Schemas, 4 trust-tier dataset dirs, 7 manifests + catalog.json
 ├── tools/
 │   ├── dict-pipeline/           # Reproducible verified dictionary builder (MPP ne_NP + SCOWL en_US)

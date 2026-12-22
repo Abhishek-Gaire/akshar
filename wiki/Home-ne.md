@@ -102,7 +102,7 @@
 
 ## अक्षर इकोसिस्टमका ६ स्तम्भहरू
 
-1. **[Akshar Keyboard](Akshar-Keyboard)** - Android 8.0+ किबोर्ड (Strict Offline र Full) तथा योजनाबद्ध iOS एप
+1. **[Akshar Keyboard](Akshar-Keyboard)** - Android 8.0+ किबोर्ड (Strict Offline र Full) तथा प्रारम्भिक iOS प्रोटोटाइप
 2. **[Akshar Engine](Akshar-Engine)** - साझा अफलाइन Kotlin Multiplatform नेपाली भाषा इन्जिन (`:core:nepali-linguistics`)
 3. **[Akshar Corpus](Akshar-Corpus)** - खुला, संस्करणबद्ध र स्रोत-प्रमाणित नेपाली भाषिक डेटासेटहरू
 4. **[Akshar Lab](Akshar-Lab)** - नेपाली/अङ्ग्रेजी द्विभाषी सामुदायिक वेब प्लेटफर्म र ट्रान्सलिटरेसन प्लेग्राउन्ड

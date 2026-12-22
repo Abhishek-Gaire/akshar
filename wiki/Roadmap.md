@@ -27,7 +27,7 @@ Akshar uses six consistent status labels across this roadmap and [Development Pr
 - **~15%** - Android keyboard UI/UX, daily typing responsiveness, and advanced features
 - **~10%** - Linguistic benchmarks, regression testing, and performance
 - **~10%** - Akshar Corpus, Website, and Akshar Lab
-- **0%** - Active iOS development *(deferred until Android v1.0 & ecosystem maturity + explicit owner authorization)*
+- **0%** - Native iOS development *(no planned maintainer time; an early community prototype is in `ios/`)*
 
 ---
 
@@ -85,9 +85,9 @@ Akshar uses six consistent status labels across this roadmap and [Development Pr
 - Physical-device comparative benchmark runs against Google Gboard (offline and online reported separately) with published reproducible reports.
 - Public Android Beta, security/privacy/license audits, SBOM, Google Play, GitHub Release, and F-Droid Strict Offline submission → **Android v1.0**.
 
-### Phases 6–8 - Native iOS App & iOS Stable v1.0 - `Deferred` *(Android-First Priority)*
-- Active iOS development is **Deferred** until Android reaches stable v1.0, offline Romanized Nepali and predictions are mature, Akshar Corpus/Lab/Website are operational, and the project owner explicitly authorizes starting iOS. Existing `ios/` scaffolds and KMP compatibility in `:core:nepali-linguistics` remain preserved; Milestones 7–8 remain open without committed dates.
-- Native Swift `UIInputViewController` keyboard extension + SwiftUI companion app over `NepaliLinguisticsKit.xcframework` (zero Full Access required for offline typing, `<= 15–20 MB` steady-state RSS inside Jetsam ceiling).
+### Phases 6–8 - Native iOS App & iOS Stable v1.0 - `Early Prototype` *(Android-First Priority)*
+- An early native iOS prototype (SwiftUI companion app + UIKit keyboard extension over `NepaliLinguisticsKit.xcframework`) is in `ios/`; build it from source. It has not been tested on physical iPhones or released, and Android stays the priority. Milestones 7–8 remain open without committed dates.
+- Bring the `ios/` prototype to daily-driver quality over `NepaliLinguisticsKit.xcframework` (zero Full Access required for offline typing, `<= 15–20 MB` steady-state RSS inside Jetsam ceiling).
 - TestFlight beta, App Store Review Guideline 4.4.1 compliance audit, and **iOS v1.0** sharing Akshar Corpus packages and cross-platform regression tests.
 
 ---
