@@ -54,7 +54,7 @@ import kotlin.math.sin
  *    - Static 512x512 transparent die-cut PNGs for static-only apps.
  *    - Animated 320x320 transparent looping GIF89a stickers with character-matched motion
  *      choreography for animated-capable apps (WhatsApp, Viber, Telegram, Messenger, etc.).
- * 2. **Artistic Devanagari text-only stickers** (117 curated phrases rendered with bundled
+ * 2. **Artistic Devanagari text-only stickers** (116 curated phrases rendered with bundled
  *    SIL OFL 1.1 display fonts: Yatra One, Kalam Bold, Rozha One):
  *    - Pure sculpted typography on a transparent canvas (3D extrusion, glyph gradients,
  *      calligraphic swash, neon glow, comic slam, brush slash, royal filigree) with Viber-style
@@ -70,8 +70,10 @@ object NepaliStickerRenderer {
     private const val OUTLINE_ARGB = 0xFF3A2216.toInt()
     private const val SHADOW_ARGB = 0x4A000000
     private const val DIE_CUT_RADIUS_PX = 11f
+    private const val COUPLE_DIE_CUT_RADIUS_PX = 13f
     private const val DIE_CUT_STEPS = 28
     private const val ANIM_DIE_CUT_RADIUS_PX = 7f
+    private const val COUPLE_ANIM_DIE_CUT_RADIUS_PX = 8f
     private const val ANIM_DIE_CUT_STEPS = 16
     private const val SHADOW_BLUR_PX = 12f
     private const val SHADOW_OFFSET_Y_PX = 6f
@@ -106,7 +108,13 @@ object NepaliStickerRenderer {
             val artwork = artworkResId?.let { resId ->
                 runCatching { ContextCompat.getDrawable(context, resId) }.getOrNull()
             }
-            val bitmap = renderStaticBitmap(text, subtitle, style, artwork)
+            val isCouple = NepaliStickerPacks.isMomoCoupleSticker(stickerId)
+            val bitmap = if (isCouple && artwork != null) {
+                val typeface = resolveArtTypeface(context, ArtisticFontStyle.BRUSH)
+                renderStaticCoupleBitmap(text, style, artwork, typeface)
+            } else {
+                renderStaticBitmap(text, subtitle, style, artwork)
+            }
             val written = writePngAtomically(dir, outFile, bitmap)
             bitmap.recycle()
             if (!written) return null
@@ -118,8 +126,9 @@ object NepaliStickerRenderer {
     }
 
     /**
-     * Renders an animated looping transparent GIF89a for a curated character sticker (or custom
-     * comic speech bubble when [artworkResId] is `null`).
+     * Renders an animated looping transparent GIF89a for a curated character sticker, an
+     * animated Momo Couple sticker (2.4 s dual-keyframe seamless loop), or a custom comic
+     * speech bubble when [artworkResId] is `null`.
      */
     fun renderAnimatedToContentUri(
         context: Context,
@@ -142,13 +151,31 @@ object NepaliStickerRenderer {
             val artwork = artworkResId?.let { resId ->
                 runCatching { ContextCompat.getDrawable(context, resId) }.getOrNull()
             }
-            val frames = renderAnimatedCharacterFrames(
-                text = text,
-                subtitle = subtitle,
-                style = style,
-                artwork = artwork,
-                preset = animationPreset,
-            )
+            val stickerMeta = NepaliStickerPacks.stickerById(stickerId)
+            val isCouple = stickerMeta?.packId == NepaliStickerPacks.MOMO_COUPLE_PACK_ID ||
+                animationPreset.isMomoCouplePreset
+            val frames = if (isCouple && artwork != null) {
+                val altArtwork = stickerMeta?.altDrawableRes?.let { resId ->
+                    runCatching { ContextCompat.getDrawable(context, resId) }.getOrNull()
+                }
+                val typeface = resolveArtTypeface(context, ArtisticFontStyle.BRUSH)
+                renderAnimatedCoupleFrames(
+                    text = text,
+                    style = style,
+                    artwork = artwork,
+                    altArtwork = altArtwork,
+                    typeface = typeface,
+                    preset = animationPreset,
+                )
+            } else {
+                renderAnimatedCharacterFrames(
+                    text = text,
+                    subtitle = subtitle,
+                    style = style,
+                    artwork = artwork,
+                    preset = animationPreset,
+                )
+            }
             if (!writeGifAtomically(dir, outFile, frames)) return null
             pruneCache(dir)
         } else {
@@ -235,6 +262,431 @@ object NepaliStickerRenderer {
         val result = applyDieCut(content, dieCutRadius = DIE_CUT_RADIUS_PX, dieCutSteps = DIE_CUT_STEPS, withShadow = true)
         content.recycle()
         return result
+    }
+
+    private fun renderStaticCoupleBitmap(
+        text: String,
+        style: NepaliStickerStyle,
+        artwork: Drawable,
+        typeface: Typeface,
+    ): Bitmap {
+        val size = NepaliStickerPacks.STICKER_SIZE_PX
+        val content = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(content)
+        drawMomoCoupleSticker(
+            canvas = canvas,
+            size = size,
+            artwork = artwork,
+            text = text,
+            style = style,
+            typeface = typeface,
+            phase = 0f,
+            preset = null,
+        )
+        val result = applyDieCut(
+            content = content,
+            dieCutRadius = COUPLE_DIE_CUT_RADIUS_PX,
+            dieCutSteps = DIE_CUT_STEPS,
+            withShadow = true,
+        )
+        content.recycle()
+        return result
+    }
+
+    /**
+     * Renders a smooth, seamless 2.4-second animated GIF89a loop (24 frames @ 100 ms/frame)
+     * for a Momo Couple sticker with natural dual-keyframe blinking/expression switching,
+     * gentle squash-and-stretch body motion, and floating romantic/playful secondary particles.
+     */
+    private fun renderAnimatedCoupleFrames(
+        text: String,
+        style: NepaliStickerStyle,
+        artwork: Drawable,
+        altArtwork: Drawable?,
+        typeface: Typeface,
+        preset: StickerAnimationPreset,
+    ): List<AnimatedGifEncoder.GifFrame> {
+        val size = NepaliStickerPacks.ANIMATED_STICKER_SIZE_PX
+        val virtualSize = NepaliStickerPacks.STICKER_SIZE_PX
+        val scale = size.toFloat() / virtualSize.toFloat()
+        val frameCount = NepaliStickerPacks.MOMO_COUPLE_FRAME_COUNT
+        val delayCs = NepaliStickerPacks.MOMO_COUPLE_FRAME_DELAY_CS
+        val frames = ArrayList<AnimatedGifEncoder.GifFrame>(frameCount)
+        for (i in 0 until frameCount) {
+            val phase = i.toFloat() / frameCount.toFloat()
+            val frameArtwork = if (altArtwork != null && shouldUseCoupleAltFrame(preset, i, frameCount)) {
+                altArtwork
+            } else {
+                artwork
+            }
+            val content = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(content)
+            canvas.save()
+            canvas.scale(scale, scale)
+            drawMomoCoupleSticker(
+                canvas = canvas,
+                size = virtualSize,
+                artwork = frameArtwork,
+                text = text,
+                style = style,
+                typeface = typeface,
+                phase = phase,
+                preset = preset,
+            )
+            canvas.restore()
+            val dieCut = applyDieCut(
+                content = content,
+                dieCutRadius = COUPLE_ANIM_DIE_CUT_RADIUS_PX,
+                dieCutSteps = ANIM_DIE_CUT_STEPS,
+                withShadow = false,
+            )
+            content.recycle()
+            val pixels = IntArray(size * size)
+            dieCut.getPixels(pixels, 0, size, 0, 0, size, size)
+            dieCut.recycle()
+            frames.add(AnimatedGifEncoder.GifFrame(size, size, pixels, delayCs = delayCs))
+        }
+        return frames
+    }
+
+    private fun shouldUseCoupleAltFrame(
+        preset: StickerAnimationPreset,
+        frameIndex: Int,
+        frameCount: Int,
+    ): Boolean {
+        val p = frameIndex.toFloat() / frameCount.toFloat()
+        return when (preset) {
+            // Natural kawaii eye-blink cadence (brief cute blink twice in the 2.4 s loop)
+            StickerAnimationPreset.COUPLE_POUT_PUFF,
+            StickerAnimationPreset.COUPLE_ROSE_OFFER,
+            StickerAnimationPreset.COUPLE_YEARNING,
+            StickerAnimationPreset.COUPLE_SHARE_ACHAR -> {
+                frameIndex in 9..11 || frameIndex in 21..22
+            }
+            // Rhythmic affectionate squeeze / smooch / playful tease / happy hop beat
+            StickerAnimationPreset.COUPLE_HUG_HEARTS,
+            StickerAnimationPreset.COUPLE_KISS_BLUSH,
+            StickerAnimationPreset.COUPLE_TEASE_BLUSH,
+            StickerAnimationPreset.COUPLE_SQUISH_HUG,
+            StickerAnimationPreset.COUPLE_HIGH_FIVE,
+            StickerAnimationPreset.COUPLE_HOLD_HANDS,
+            StickerAnimationPreset.COUPLE_HEART_EYES -> {
+                (p in 0.25f..0.46f) || (p in 0.75f..0.92f)
+            }
+            // Slow cozy sleeping breath swell over the middle half of the 2.4 s loop
+            StickerAnimationPreset.COUPLE_SLEEP_COZY -> {
+                p in 0.28f..0.72f
+            }
+            else -> frameIndex % 6 in 3..4
+        }
+    }
+
+    /**
+     * Draws one Momo Couple sticker frame: isolated transparent background, centered square 1:1
+     * composition with generous safe margins, kawaii artwork above bold hand-lettered Kalam Bold
+     * Nepali Devanagari typography (dark-brown cartoon outline + warm pastel-vibrant gradient fill,
+     * no rectangular box or English text).
+     */
+    private fun drawMomoCoupleSticker(
+        canvas: Canvas,
+        size: Int,
+        artwork: Drawable,
+        text: String,
+        style: NepaliStickerStyle,
+        typeface: Typeface,
+        phase: Float,
+        preset: StickerAnimationPreset?,
+    ) {
+        val maxTextWidth = (size - 2 * SAFE_MARGIN_PX - 36f).toInt()
+        val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.typeface = typeface
+            textSize = coupleCaptionSizePx(text)
+            strokeJoin = Paint.Join.ROUND
+            strokeCap = Paint.Cap.ROUND
+        }
+        var layout = buildStaticLayout(text, textPaint, maxTextWidth)
+        while ((layout.lineCount > 2 || layout.height > 128) && textPaint.textSize > 34f) {
+            textPaint.textSize -= 3f
+            layout = buildStaticLayout(text, textPaint, maxTextWidth)
+        }
+        val textHeight = layout.height.toFloat()
+        val textBottom = size - SAFE_MARGIN_PX - 4f
+        val textTop = textBottom - textHeight
+        val textLeft = (size - maxTextWidth) / 2f
+
+        val artTop = SAFE_MARGIN_PX - 2f
+        val artSide = min(min(368f, textTop + 18f - artTop), size - 2 * SAFE_MARGIN_PX).toInt()
+        val artLeft = ((size - artSide) / 2f).toInt()
+        val artCx = artLeft + artSide / 2f
+        val artCy = artTop + artSide / 2f
+        val artBottom = artTop + artSide
+
+        val angle = 2.0 * PI * phase
+        val s1 = sin(angle).toFloat()
+        val c1 = cos(angle).toFloat()
+        val s2 = sin(2.0 * angle).toFloat()
+        val s4 = sin(4.0 * angle).toFloat()
+
+        var artDx = 0f
+        var artDy = 0f
+        var artScaleX = 1f
+        var artScaleY = 1f
+        var artRot = 0f
+        var textScale = 1f
+        var textRot = -1.8f
+
+        when (preset) {
+            StickerAnimationPreset.COUPLE_HUG_HEARTS -> {
+                val sway = s2
+                val squish = 0.5f - 0.5f * cos(2.0 * angle).toFloat()
+                artRot = sway * 3.8f
+                artDy = -squish * 8f
+                artScaleX = 1f - squish * 0.045f
+                artScaleY = 1f + squish * 0.05f
+                textScale = 1f + squish * 0.035f
+                textRot = -1.8f + sway * 1.4f
+            }
+            StickerAnimationPreset.COUPLE_SQUISH_HUG -> {
+                val squish = abs(s2)
+                artDy = -squish * 12f
+                artScaleX = 1.03f - squish * 0.09f
+                artScaleY = 0.97f + squish * 0.10f
+                artRot = s1 * 4.5f
+                textScale = 1f + squish * 0.045f
+                textRot = -1.8f - s2 * 1.8f
+            }
+            StickerAnimationPreset.COUPLE_KISS_BLUSH -> {
+                val pulse = abs(s2)
+                artDx = -pulse * 6f
+                artDy = -pulse * 10f
+                artScaleX = 1f + (1f - pulse) * 0.04f - pulse * 0.03f
+                artScaleY = 1f - (1f - pulse) * 0.04f + pulse * 0.05f
+                artRot = -pulse * 3.5f
+                textScale = 1f + pulse * 0.04f
+            }
+            StickerAnimationPreset.COUPLE_POUT_PUFF -> {
+                val huff = abs(s2)
+                artDy = -huff * 9f
+                artScaleX = 1f + huff * 0.06f
+                artScaleY = 1f - huff * 0.04f
+                artRot = s2 * 3.8f
+                textRot = -1.8f + s2 * 2.0f
+            }
+            StickerAnimationPreset.COUPLE_ROSE_OFFER -> {
+                val sway = s2
+                artDx = sway * 7f
+                artDy = -abs(s2) * 8f
+                artScaleX = 1f - abs(s2) * 0.03f
+                artScaleY = 1f + abs(s2) * 0.04f
+                artRot = sway * 3.2f
+                textScale = 1f + abs(s2) * 0.03f
+            }
+            StickerAnimationPreset.COUPLE_YEARNING -> {
+                val bob = s2
+                artDy = bob * 7f
+                artScaleX = 1f + bob * 0.03f
+                artScaleY = 1f - bob * 0.03f
+                artRot = c1 * 2.4f
+            }
+            StickerAnimationPreset.COUPLE_HOLD_HANDS -> {
+                val hop = abs(s2)
+                artDy = -hop * 14f
+                artScaleX = 1.04f - hop * 0.07f
+                artScaleY = 0.96f + hop * 0.08f
+                artRot = s2 * 3.2f
+                textScale = 1f + hop * 0.04f
+            }
+            StickerAnimationPreset.COUPLE_TEASE_BLUSH -> {
+                artDx = s2 * 8f
+                artDy = -abs(s4) * 7f
+                artRot = s2 * 4.2f
+                artScaleX = 1f + abs(s2) * 0.035f
+                artScaleY = 1f - abs(s2) * 0.025f
+                textRot = -1.8f - s2 * 2.0f
+            }
+            StickerAnimationPreset.COUPLE_HEART_EYES -> {
+                val floatBounce = abs(s2)
+                artDy = -floatBounce * 13f
+                artScaleX = 1.03f - floatBounce * 0.06f
+                artScaleY = 0.97f + floatBounce * 0.08f
+                artRot = s1 * 3.5f
+                textScale = 1f + floatBounce * 0.05f
+            }
+            StickerAnimationPreset.COUPLE_SHARE_ACHAR -> {
+                val hop = abs(s2)
+                artDy = -hop * 10f
+                artScaleX = 1.04f - hop * 0.06f
+                artScaleY = 0.96f + hop * 0.07f
+                artRot = s2 * 2.5f
+                textScale = 1f + hop * 0.035f
+            }
+            StickerAnimationPreset.COUPLE_SLEEP_COZY -> {
+                // Slow, calm, seamless breathing motion
+                val breath = 0.5f - 0.5f * c1
+                artDy = -breath * 5f
+                artScaleX = 1f + breath * 0.035f
+                artScaleY = 1f + breath * 0.045f
+                artRot = s1 * 1.4f
+                textRot = -1.2f + s1 * 0.8f
+            }
+            StickerAnimationPreset.COUPLE_HIGH_FIVE -> {
+                val jump = abs(s2)
+                artDy = -jump * 18f
+                artScaleX = 1.05f - jump * 0.09f
+                artScaleY = 0.95f + jump * 0.11f
+                artRot = s2 * 4.0f
+                textScale = 1f + jump * 0.05f
+                textRot = -1.8f + s2 * 2.2f
+            }
+            else -> Unit
+        }
+
+        canvas.save()
+        canvas.translate(artDx, artDy)
+        canvas.rotate(artRot, artCx, artCy)
+        canvas.scale(artScaleX, artScaleY, artCx, artBottom)
+        artwork.setBounds(artLeft, artTop.toInt(), artLeft + artSide, artTop.toInt() + artSide)
+        artwork.draw(canvas)
+        canvas.restore()
+
+        if (preset != null) {
+            drawAnimatedCoupleParticles(canvas, size, preset, phase)
+        }
+
+        // Bold, playful, perfectly legible illustrated Devanagari caption (no rectangular box!)
+        val (topColor, botColor) = coupleCaptionGradient(style)
+        val strokeW = (textPaint.textSize * 0.22f).coerceIn(9f, 17f)
+        canvas.save()
+        canvas.rotate(textRot, size / 2f, textTop + textHeight / 2f)
+        canvas.scale(textScale, textScale, size / 2f, textTop + textHeight / 2f)
+        canvas.translate(textLeft, textTop)
+        textPaint.shader = null
+        textPaint.style = Paint.Style.STROKE
+        textPaint.strokeWidth = strokeW
+        textPaint.color = OUTLINE_ARGB
+        layout.draw(canvas)
+        textPaint.style = Paint.Style.FILL
+        textPaint.shader = LinearGradient(
+            0f, 0f, 0f, textHeight.coerceAtLeast(1f),
+            topColor, botColor,
+            Shader.TileMode.CLAMP,
+        )
+        layout.draw(canvas)
+        textPaint.shader = null
+        canvas.restore()
+    }
+
+    private fun coupleCaptionSizePx(text: String): Float {
+        val len = text.length
+        return when {
+            len <= 6 -> 74f
+            len <= 10 -> 66f
+            len <= 14 -> 58f
+            else -> 50f
+        }
+    }
+
+    private fun coupleCaptionGradient(style: NepaliStickerStyle): Pair<Int, Int> = when (style) {
+        NepaliStickerStyle.CRIMSON_FESTIVE -> 0xFFFF758F.toInt() to 0xFFD6284F.toInt()
+        NepaliStickerStyle.MARIGOLD_TIHAR -> 0xFFFFB74D.toInt() to 0xFFE65100.toInt()
+        NepaliStickerStyle.HIMALAYAN_BLUE -> 0xFF81B2FF.toInt() to 0xFF3A5BA0.toInt()
+        NepaliStickerStyle.FOREST_EMERALD -> 0xFFFFD54F.toInt() to 0xFFE67E22.toInt()
+        else -> 0xFFFF758F.toInt() to 0xFFD6284F.toInt()
+    }
+
+    /**
+     * Seamless 2.4-second floating secondary motion particles for Momo Couple stickers
+     * (hearts, stars, sparkles, rose glints, cozy steam — strictly ZERO English text).
+     */
+    private fun drawAnimatedCoupleParticles(
+        canvas: Canvas,
+        size: Int,
+        preset: StickerAnimationPreset,
+        phase: Float,
+    ) {
+        val angle = 2.0 * PI * phase
+        val twinkleA = 0.55f + 0.45f * sin(2.0 * angle).toFloat()
+        val twinkleB = 0.55f + 0.45f * cos(2.0 * angle).toFloat()
+        val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = OUTLINE_ARGB
+            style = Paint.Style.STROKE
+            strokeWidth = 4.5f
+            strokeJoin = Paint.Join.ROUND
+        }
+        val redHeart = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFEE3355.toInt() }
+        val pinkHeart = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFF7799.toInt() }
+        val goldFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFDD55.toInt() }
+
+        when (preset) {
+            StickerAnimationPreset.COUPLE_HUG_HEARTS,
+            StickerAnimationPreset.COUPLE_SQUISH_HUG,
+            StickerAnimationPreset.COUPLE_HEART_EYES -> {
+                val p1 = phase
+                val p2 = (phase + 0.5f) % 1f
+                drawFloatingHeart(canvas, 84f + sin(angle).toFloat() * 12f, 160f - p1 * 76f, 14f + sin(p1 * PI).toFloat() * 6f, pinkHeart, outline)
+                drawFloatingHeart(canvas, size - 84f - cos(angle).toFloat() * 12f, 170f - p2 * 82f, 15f + sin(p2 * PI).toFloat() * 6f, redHeart, outline)
+                drawSparkle(canvas, 68f, 224f - twinkleA * 10f, 8f + twinkleA * 8f, goldFill, outline)
+                drawSparkle(canvas, size - 68f, 220f - twinkleB * 10f, 8f + twinkleB * 8f, goldFill, outline)
+            }
+            StickerAnimationPreset.COUPLE_KISS_BLUSH,
+            StickerAnimationPreset.COUPLE_ROSE_OFFER,
+            StickerAnimationPreset.COUPLE_YEARNING -> {
+                val p1 = phase
+                val p2 = (phase + 0.5f) % 1f
+                drawFloatingHeart(canvas, size / 2f + sin(2.0 * angle).toFloat() * 10f, 138f - p1 * 56f, 13f + sin(p1 * PI).toFloat() * 7f, redHeart, outline)
+                drawFloatingHeart(canvas, 96f, 156f - p2 * 50f, 10f + sin(p2 * PI).toFloat() * 5f, pinkHeart, outline)
+                drawSparkle(canvas, size - 82f, 142f - twinkleB * 10f, 9f + twinkleB * 7f, goldFill, outline)
+            }
+            StickerAnimationPreset.COUPLE_HOLD_HANDS,
+            StickerAnimationPreset.COUPLE_TEASE_BLUSH -> {
+                val p1 = phase
+                drawFloatingHeart(canvas, size - 90f, 148f - p1 * 54f, 12f + sin(p1 * PI).toFloat() * 5f, pinkHeart, outline)
+                drawSparkle(canvas, 80f, 134f - twinkleA * 10f, 9f + twinkleA * 8f, goldFill, outline)
+                drawSparkle(canvas, size - 74f, 214f - twinkleB * 8f, 8f + twinkleB * 7f, goldFill, outline)
+            }
+            StickerAnimationPreset.COUPLE_POUT_PUFF -> {
+                drawSparkle(canvas, 76f, 144f - twinkleA * 8f, 8f + twinkleA * 6f, pinkHeart, outline)
+                drawSparkle(canvas, size - 78f, 128f - twinkleB * 10f, 9f + twinkleB * 7f, goldFill, outline)
+            }
+            StickerAnimationPreset.COUPLE_SHARE_ACHAR -> {
+                val p1 = phase
+                drawFloatingHeart(canvas, size / 2f, 124f - p1 * 48f, 12f + sin(p1 * PI).toFloat() * 5f, redHeart, outline)
+                drawSparkle(canvas, 84f, 154f - twinkleA * 8f, 9f + twinkleA * 7f, goldFill, outline)
+                drawSparkle(canvas, size - 84f, 154f - twinkleB * 8f, 9f + twinkleB * 7f, goldFill, outline)
+            }
+            StickerAnimationPreset.COUPLE_SLEEP_COZY -> {
+                // Dreamy softly twinkling stars & floating dream heart — zero English letters!
+                drawSparkle(canvas, 92f, 118f - twinkleA * 6f, 9f + twinkleA * 7f, goldFill, outline)
+                drawSparkle(canvas, size - 76f, 148f - twinkleB * 6f, 8f + twinkleB * 7f, goldFill, outline)
+                drawFloatingHeart(canvas, size * 0.62f, 136f - phase * 42f, 10f + sin(phase * PI).toFloat() * 4f, pinkHeart, outline)
+            }
+            StickerAnimationPreset.COUPLE_HIGH_FIVE -> {
+                val bounceA = abs(sin(2.0 * angle).toFloat())
+                val bounceB = abs(cos(2.0 * angle).toFloat())
+                drawSparkle(canvas, 78f, 144f - bounceA * 18f, 12f + bounceA * 9f, goldFill, outline)
+                drawSparkle(canvas, size - 78f, 144f - bounceB * 18f, 12f + bounceB * 9f, goldFill, outline)
+                drawSparkle(canvas, size / 2f, 68f - bounceA * 14f, 10f + bounceB * 8f, goldFill, outline)
+            }
+            else -> Unit
+        }
+    }
+
+    private fun drawFloatingHeart(
+        canvas: Canvas,
+        cx: Float,
+        cy: Float,
+        s: Float,
+        fill: Paint,
+        outline: Paint,
+    ) {
+        val path = Path().apply {
+            moveTo(cx, cy + s * 0.9f)
+            cubicTo(cx - s * 1.25f, cy + s * 0.05f, cx - s * 0.95f, cy - s * 0.95f, cx, cy - s * 0.4f)
+            cubicTo(cx + s * 0.95f, cy - s * 0.95f, cx + s * 1.25f, cy + s * 0.05f, cx, cy + s * 0.9f)
+            close()
+        }
+        canvas.drawPath(path, fill)
+        canvas.drawPath(path, outline)
     }
 
     // ---------------------------------------------------------------------------------------
@@ -420,7 +872,7 @@ object NepaliStickerRenderer {
                 artRot = s1 * 4f
                 ribbonScale = 1f + pulse * 0.05f
             }
-            null -> Unit
+            else -> Unit
         }
 
         // Draw animated VectorDrawable character
@@ -548,6 +1000,7 @@ object NepaliStickerRenderer {
                 }
                 drawStrokedGlyph(canvas, "?", size - 96f, 112f - pulseA * 12f, qPaint, OUTLINE_ARGB)
             }
+            else -> Unit
         }
     }
 
@@ -645,6 +1098,10 @@ object NepaliStickerRenderer {
                     rot = sticker.tiltDeg + c1 * 3.5f
                     scaleX = 1f + abs(s1) * 0.04f
                     scaleY = 1f + abs(s1) * 0.04f
+                }
+                else -> {
+                    dy = -s1 * 10f
+                    rot = sticker.tiltDeg + c1 * 3f
                 }
             }
         }

@@ -27,8 +27,8 @@ Welcome to the official wiki of **Akshar (अक्षर)** - an independent, c
 | **Bundled Offline Dictionaries** | 136,940 Nepali words (50,000 MPP LGPL-2.1 base + extended headwords, Leipzig CC-BY-4.0 frequencies) + 58,000 English words (SCOWL Permissive) | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
 | **Shared KMP Engine API** | 31 public declarations (`JVM` + `NepaliLinguisticsKit` XCFramework) | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
 | **Benchmark Seed Suite** | 215 provisional seed items (target: 5,000) | [`benchmarks/datasets/MANIFEST.json`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/datasets/MANIFEST.json) |
-| **Automated Test Suites** | 67 test files (564 test cases across KMP, Android, Python, Website) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
-| **Source Snapshot** | Commit `e83626b1` (2026-12-21) | [e83626b1](https://github.com/Rajsitaula/akshar/commit/e83626b159b0d265c56e77f22bca717b1bd66aa2) |
+| **Automated Test Suites** | 68 test files (577 test cases across KMP, Android, Python, Website) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **Source Snapshot** | Commit `4d54a2a8` (2026-12-21) | [4d54a2a8](https://github.com/Rajsitaula/akshar/commit/4d54a2a8cf70aa95e033086a3b93a1fe2ce0d116) |
 <!-- AKSHAR:GENERATED:END id="home-status" -->
 
 ---
@@ -102,7 +102,7 @@ Statuses reflect the verified repository state on `main`:
 | **Devanagari-Safe Text Editing Panel & Clipboard Privacy Hardening** | Available *(Alpha)* | 100% Offline | [Features](Features) |
 | **Offline CLDR Nepali Emoji Search, Swipe Typing, Stylish Text & Offline Phrase Translation** | Available *(Alpha)* | 100% Offline | [Features](Features) |
 | **Offline Handwriting Recognition** | Experimental | 100% Offline | [Features](Features) |
-| **Animated Nepali Stickers (24 Characters + 117 Artistic Text + Custom Generator)** | Available *(Alpha)* | 100% Offline | [Features](Features) |
+| **Animated Nepali Stickers (24 Characters + 116 Artistic Text + Custom Generator)** | Available *(Alpha)* | 100% Offline | [Features](Features) |
 | **10 Built-In Nepali Themes, 9-Step Quick Guide Tour, 1-Step Onboarding & Smartbar Selection Actions** | Available *(Alpha)* | 100% Offline | [Features](Features) |
 | **Voice Typing (`ne-NP` / `en-US`)** | Available *(Full Edition only)* | Online (`ne-NP`) | [Offline & Privacy](Offline-Privacy) |
 | **Optional Ad-Free GIFs & Physical-Device Comparative Benchmarks** | Planned *(Phase 4-5)* | Opt-in (`full`) | [Roadmap](Roadmap) |

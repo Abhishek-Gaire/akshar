@@ -24,6 +24,7 @@ from typing import Callable, Dict, List, NamedTuple, Optional, Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from momo_couple import COUPLE_STICKERS, CoupleSticker, build_couple  # noqa: E402
 from sticker_characters import (  # noqa: E402
     BLUE, CLAY, DAURA, GOLD, GREEN, HAIR, JAMARA, KURTA, LEAF, MARIGOLD, MOMO, ORANGE, PANDA, PANDA_DARK,
     PINK, PURPLE, RED, SKIN, SKIN_SH, SKY_SUN, TEAR, WHITE, YELLOW,
@@ -376,13 +377,13 @@ STICKERS: List[Sticker] = [
     Sticker("fun_ke_bhanya", "के भन्या?!", "WHAT?!", "FUNNY", "dai", s_ke_bhanya),
     Sticker("fun_hahaha", "हाहाहा!", "LOL", "FUNNY", "momo", s_hahaha),
     Sticker("fun_paisa_chaina", "पैसा छैन!", "NO MONEY", "FUNNY", "dai", s_paisa_chaina),
-    Sticker("fun_thakyo", "थाकें यार!", "SO TIRED", "FUNNY", "red_panda", s_thakyo),
+    Sticker("fun_thakyo", "थाकेँ यार!", "SO TIRED", "FUNNY", "red_panda", s_thakyo),
     Sticker("fun_maaf", "माफ गर!", "SORRY", "FUNNY", "red_panda", s_maaf),
     Sticker("fun_kaha_chau", "कहाँ छौ?", "WHERE ARE YOU", "FUNNY", "red_panda", s_kaha_chau),
     # Greetings / अभिवादन
     Sticker("greet_namaste", "नमस्ते!", "NAMASTE", "GREETINGS", "dai", s_namaste),
     Sticker("greet_morning", "शुभ बिहानी!", "GOOD MORNING", "GREETINGS", "chiya", s_morning),
-    Sticker("greet_night", "शुभ रात्री!", "GOOD NIGHT", "GREETINGS", "dai", s_night),
+    Sticker("greet_night", "शुभ रात्रि!", "GOOD NIGHT", "GREETINGS", "dai", s_night),
     Sticker("greet_how_are_you", "सञ्चै हुनुहुन्छ?", "HOW ARE YOU", "GREETINGS", "didi", s_how_are_you),
     Sticker("greet_thanks", "धन्यवाद!", "THANK YOU", "GREETINGS", "didi", s_thanks),
     # Everyday / दैनिक
@@ -393,10 +394,10 @@ STICKERS: List[Sticker] = [
     Sticker("day_on_way", "बाटोमा छु!", "ON MY WAY", "EVERYDAY", "dai", s_on_way),
     Sticker("day_congrats", "बधाई छ!", "CONGRATS", "EVERYDAY", "red_panda", s_congrats),
     # Tea & Food / चिया खाजा
-    Sticker("food_chiya", "चिया खाऔं!", "TEA TIME", "TEA_FOOD", "chiya", s_chiya),
-    Sticker("food_momo", "म:म: खाने?", "MOMO TIME", "TEA_FOOD", "momo", s_momo),
+    Sticker("food_chiya", "चिया खाऔँ!", "TEA TIME", "TEA_FOOD", "chiya", s_chiya),
+    Sticker("food_momo", "मःमः खाने?", "MOMO TIME", "TEA_FOOD", "momo", s_momo),
     # Festivals / चाडपर्व
-    Sticker("fest_dashain", "दशैंको शुभकामना!", "HAPPY DASHAIN", "FESTIVALS", "dai", s_dashain),
+    Sticker("fest_dashain", "दशैँको शुभकामना!", "HAPPY DASHAIN", "FESTIVALS", "dai", s_dashain),
     Sticker("fest_tihar", "तिहारको शुभकामना!", "HAPPY TIHAR", "FESTIVALS", "diyo", s_tihar),
     Sticker("fest_new_year", "नयाँ वर्षको शुभकामना!", "HAPPY NEW YEAR", "FESTIVALS", "himal", s_new_year),
     Sticker("fest_holi", "होलीको शुभकामना!", "HAPPY HOLI", "FESTIVALS", "didi", s_holi),
@@ -413,6 +414,10 @@ def drawable_name(sticker_id: str) -> str:
     return DRAWABLE_PREFIX + sticker_id
 
 
+def alt_drawable_name(sticker_id: str) -> str:
+    return DRAWABLE_PREFIX + sticker_id + "_alt"
+
+
 def generate(out_dir: Path) -> List[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     written = []
@@ -421,6 +426,12 @@ def generate(out_dir: Path) -> List[Path]:
         path = out_dir / f"{drawable_name(st.id)}.xml"
         path.write_text(xml, encoding="utf-8")
         written.append(path)
+    for cst in COUPLE_STICKERS:
+        for alt, name in ((False, drawable_name(cst.id)), (True, alt_drawable_name(cst.id))):
+            xml = build_couple(cst, alt=alt).to_vector_xml(HEADER)
+            path = out_dir / f"{name}.xml"
+            path.write_text(xml, encoding="utf-8")
+            written.append(path)
     return written
 
 

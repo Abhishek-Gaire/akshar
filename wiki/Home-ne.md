@@ -31,7 +31,7 @@
 | **अफलाइन शब्दकोश** | 136,940 नेपाली (50,000 MPP LGPL-2.1 आधार + विस्तारित शब्द, Leipzig CC-BY-4.0 आवृत्ति) + 58,000 अंग्रेजी (SCOWL) | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
 | **साझा KMP इन्जिन** | 31 सार्वजनिक API (`JVM` + `NepaliLinguisticsKit`) | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
 | **बेन्चमार्क बीज सेट** | 215 बीज परीक्षण उदाहरण (लक्ष्य: 5,000) | [`benchmarks/datasets/MANIFEST.json`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/datasets/MANIFEST.json) |
-| **स्वचालित परीक्षणहरू** | 67 परीक्षण फाइलहरू (564 परीक्षण केसहरू) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **स्वचालित परीक्षणहरू** | 68 परीक्षण फाइलहरू (577 परीक्षण केसहरू) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
 <!-- AKSHAR:GENERATED:END id="home-status-ne" -->
 
 ---

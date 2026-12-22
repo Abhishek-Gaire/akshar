@@ -165,7 +165,8 @@ enum class ArtisticTextPalette(
 }
 
 /**
- * Motion choreography shared by animated character stickers and animated artistic text stickers.
+ * Motion choreography shared by animated character stickers, animated Momo Couple stickers,
+ * and animated artistic text stickers.
  */
 enum class StickerAnimationPreset(val id: String) {
     BOUNCE_CHEER("bounce_cheer"),
@@ -180,6 +181,22 @@ enum class StickerAnimationPreset(val id: String) {
     NEON_PULSE("neon_pulse"),
     WAVE_FLOAT("wave_float"),
     SLAM_SHAKE("slam_shake"),
+    // Momo Couple 2.4-second seamless romantic & playful loops
+    COUPLE_HUG_HEARTS("couple_hug_hearts"),
+    COUPLE_KISS_BLUSH("couple_kiss_blush"),
+    COUPLE_POUT_PUFF("couple_pout_puff"),
+    COUPLE_ROSE_OFFER("couple_rose_offer"),
+    COUPLE_YEARNING("couple_yearning"),
+    COUPLE_HOLD_HANDS("couple_hold_hands"),
+    COUPLE_TEASE_BLUSH("couple_tease_blush"),
+    COUPLE_HEART_EYES("couple_heart_eyes"),
+    COUPLE_SHARE_ACHAR("couple_share_achar"),
+    COUPLE_SLEEP_COZY("couple_sleep_cozy"),
+    COUPLE_SQUISH_HUG("couple_squish_hug"),
+    COUPLE_HIGH_FIVE("couple_high_five");
+
+    val isMomoCouplePreset: Boolean
+        get() = id.startsWith("couple_")
 }
 
 /**
@@ -213,7 +230,7 @@ data class NepaliArtTextSticker(
 )
 
 /**
- * Curated collection of 117 standalone artistic Devanagari text-only stickers for Nepali chat,
+ * Curated collection of 116 standalone artistic Devanagari text-only stickers for Nepali chat,
  * spanning polite greetings, hype slang, dramatic reactions, playful banter, and love/tea/momo.
  */
 object NepaliArtTextStickers {
@@ -234,16 +251,16 @@ object NepaliArtTextStickers {
         // -------------------------------------------------------------------------
         // 1. Greetings & Warmth (20)
         // -------------------------------------------------------------------------
-        s("art_namaste", ArtisticTextCategory.GREETINGS, "नमस्ते", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.FESTIVAL_SWASH, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.NAMASTE_BOW, -3f),
-        s("art_dhanyabad", ArtisticTextCategory.GREETINGS, "धन्यवाद", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.FESTIVAL_SWASH, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.NAMASTE_BOW, -2f),
+        s("art_namaste", ArtisticTextCategory.GREETINGS, "नमस्ते!", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.FESTIVAL_SWASH, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.NAMASTE_BOW, -3f),
+        s("art_dhanyabad", ArtisticTextCategory.GREETINGS, "धन्यवाद!", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.FESTIVAL_SWASH, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.NAMASTE_BOW, -2f),
         s("art_shubhaprabhat", ArtisticTextCategory.GREETINGS, "शुभप्रभात", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.FESTIVAL_SWASH, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.STEAM_WARM, -3f),
         s("art_shubharatri", ArtisticTextCategory.GREETINGS, "शुभरात्रि", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.NEON_VIBE, ArtisticTextPalette.HIMALAYAN_ICE, StickerAnimationPreset.SLEEPY_FLOAT, -2f),
-        s("art_badhai_chha", ArtisticTextCategory.GREETINGS, "बधाई छ", ArtisticFontStyle.POSTER, ArtisticTextDesign.POP_3D, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.BOUNCE_CHEER, -4f),
+        s("art_badhai_chha", ArtisticTextCategory.GREETINGS, "बधाइ छ", ArtisticFontStyle.POSTER, ArtisticTextDesign.POP_3D, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.BOUNCE_CHEER, -4f),
         s("art_shubhakamana", ArtisticTextCategory.GREETINGS, "शुभकामना", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.ROYAL_SEAL, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.STEAM_WARM, -2f),
-        s("art_jaya_ho", ArtisticTextCategory.GREETINGS, "जय हो", ArtisticFontStyle.POSTER, ArtisticTextDesign.POP_3D, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.POP_ZOOM, -5f),
-        s("art_jaya_nepal", ArtisticTextCategory.GREETINGS, "जय नेपाल", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.ROYAL_SEAL, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.POP_ZOOM, -2f),
-        s("art_la_hai", ArtisticTextCategory.GREETINGS, "ल है", ArtisticFontStyle.BRUSH, ArtisticTextDesign.BRUSH_SLASH, ArtisticTextPalette.EMERALD_CHILL, StickerAnimationPreset.WAVE_FLOAT, -4f),
-        s("art_hunchha_ni", ArtisticTextCategory.GREETINGS, "हुन्छ नि", ArtisticFontStyle.BRUSH, ArtisticTextDesign.POP_3D, ArtisticTextPalette.EMERALD_CHILL, StickerAnimationPreset.BOUNCE_CHEER, -3f),
+        s("art_jaya_ho", ArtisticTextCategory.GREETINGS, "जय हो!", ArtisticFontStyle.POSTER, ArtisticTextDesign.POP_3D, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.POP_ZOOM, -5f),
+        s("art_jaya_nepal", ArtisticTextCategory.GREETINGS, "जय नेपाल!", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.ROYAL_SEAL, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.POP_ZOOM, -2f),
+        s("art_la_hai", ArtisticTextCategory.GREETINGS, "ल है!", ArtisticFontStyle.BRUSH, ArtisticTextDesign.BRUSH_SLASH, ArtisticTextPalette.EMERALD_CHILL, StickerAnimationPreset.WAVE_FLOAT, -4f),
+        s("art_hunchha_ni", ArtisticTextCategory.GREETINGS, "हुन्छ नि!", ArtisticFontStyle.BRUSH, ArtisticTextDesign.POP_3D, ArtisticTextPalette.EMERALD_CHILL, StickerAnimationPreset.BOUNCE_CHEER, -3f),
         s("art_has", ArtisticTextCategory.GREETINGS, "हस्", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.ROYAL_SEAL, ArtisticTextPalette.HIMALAYAN_ICE, StickerAnimationPreset.NAMASTE_BOW, -3f),
         s("art_hawas", ArtisticTextCategory.GREETINGS, "हवस्", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.FESTIVAL_SWASH, ArtisticTextPalette.EMERALD_CHILL, StickerAnimationPreset.NAMASTE_BOW, -2f),
         s("art_aaudai_chhu", ArtisticTextCategory.GREETINGS, "आउँदै छु", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.RUSH_DASH, -5f),
@@ -275,36 +292,36 @@ object NepaliArtTextStickers {
         s("art_jigri", ArtisticTextCategory.HYPE, "जिग्री", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.POP_3D, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.BOUNCE_CHEER, -4f),
         s("art_ke_chha_bro", ArtisticTextCategory.HYPE, "के छ ब्रो?", ArtisticFontStyle.BRUSH, ArtisticTextDesign.NEON_VIBE, ArtisticTextPalette.NEON_POP, StickerAnimationPreset.PEEK_SWAY, -4f),
         s("art_party_chahiyo", ArtisticTextCategory.HYPE, "पार्टी चाहियो", ArtisticFontStyle.POSTER, ArtisticTextDesign.POP_3D, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.BOUNCE_CHEER, -5f),
-        s("art_single_jindabad", ArtisticTextCategory.HYPE, "सिङ्गल जिन्दावाद", ArtisticFontStyle.POSTER, ArtisticTextDesign.ROYAL_SEAL, ArtisticTextPalette.DRAMATIC_VIOLET, StickerAnimationPreset.POP_ZOOM, -3f),
+        s("art_single_jindabad", ArtisticTextCategory.HYPE, "सिङ्गल जिन्दावाद!", ArtisticFontStyle.POSTER, ArtisticTextDesign.ROYAL_SEAL, ArtisticTextPalette.DRAMATIC_VIOLET, StickerAnimationPreset.POP_ZOOM, -3f),
 
         // -------------------------------------------------------------------------
         // 3. Exclamations & Reactions (30)
         // -------------------------------------------------------------------------
-        s("art_launa", ArtisticTextCategory.REACTIONS, "लौन", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.SHOCK_SHAKE, -5f),
-        s("art_ammai", ArtisticTextCategory.REACTIONS, "आम्मै", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.SHOCK_SHAKE, -6f),
-        s("art_oho", ArtisticTextCategory.REACTIONS, "ओहो", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.POP_3D, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.POP_ZOOM, -4f),
-        s("art_aaha", ArtisticTextCategory.REACTIONS, "आहा", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.FESTIVAL_SWASH, ArtisticTextPalette.ROSE_MAYA, StickerAnimationPreset.WAVE_FLOAT, -3f),
-        s("art_aiya", ArtisticTextCategory.REACTIONS, "ऐया", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.SHOCK_SHAKE, -6f),
-        s("art_uf", ArtisticTextCategory.REACTIONS, "उफ्", ArtisticFontStyle.BRUSH, ArtisticTextDesign.BRUSH_SLASH, ArtisticTextPalette.DRAMATIC_VIOLET, StickerAnimationPreset.SLEEPY_FLOAT, -4f),
-        s("art_dhat", ArtisticTextCategory.REACTIONS, "धत्", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.SLAM_SHAKE, -5f),
-        s("art_chhya", ArtisticTextCategory.REACTIONS, "छ्या", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.ELECTRIC_LIME, StickerAnimationPreset.SHOCK_SHAKE, -5f),
-        s("art_baphre", ArtisticTextCategory.REACTIONS, "बाफ्रे", ArtisticFontStyle.POSTER, ArtisticTextDesign.POP_3D, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.SHOCK_SHAKE, -6f),
-        s("art_hatterika", ArtisticTextCategory.REACTIONS, "हत्तेरिका", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.LAUGH_WIGGLE, -5f),
+        s("art_launa", ArtisticTextCategory.REACTIONS, "लौन!", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.SHOCK_SHAKE, -5f),
+        s("art_ammai", ArtisticTextCategory.REACTIONS, "आम्मै!", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.SHOCK_SHAKE, -6f),
+        s("art_oho", ArtisticTextCategory.REACTIONS, "ओहो!", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.POP_3D, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.POP_ZOOM, -4f),
+        s("art_aaha", ArtisticTextCategory.REACTIONS, "आहा!", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.FESTIVAL_SWASH, ArtisticTextPalette.ROSE_MAYA, StickerAnimationPreset.WAVE_FLOAT, -3f),
+        s("art_aiya", ArtisticTextCategory.REACTIONS, "ऐया!", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.SHOCK_SHAKE, -6f),
+        s("art_uf", ArtisticTextCategory.REACTIONS, "उफ्!", ArtisticFontStyle.BRUSH, ArtisticTextDesign.BRUSH_SLASH, ArtisticTextPalette.DRAMATIC_VIOLET, StickerAnimationPreset.SLEEPY_FLOAT, -4f),
+        s("art_dhat", ArtisticTextCategory.REACTIONS, "धत्!", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.SLAM_SHAKE, -5f),
+        s("art_chhya", ArtisticTextCategory.REACTIONS, "छ्या!", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.ELECTRIC_LIME, StickerAnimationPreset.SHOCK_SHAKE, -5f),
+        s("art_baphre", ArtisticTextCategory.REACTIONS, "बाफ्रे!", ArtisticFontStyle.POSTER, ArtisticTextDesign.POP_3D, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.SHOCK_SHAKE, -6f),
+        s("art_hatterika", ArtisticTextCategory.REACTIONS, "हत्तेरिका!", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.LAUGH_WIGGLE, -5f),
         s("art_ho_ra", ArtisticTextCategory.REACTIONS, "हो र?", ArtisticFontStyle.BRUSH, ArtisticTextDesign.POP_3D, ArtisticTextPalette.HIMALAYAN_ICE, StickerAnimationPreset.PEEK_SWAY, -4f),
         s("art_sanchai", ArtisticTextCategory.REACTIONS, "साँच्चै?", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.POP_3D, ArtisticTextPalette.DRAMATIC_VIOLET, StickerAnimationPreset.PEEK_SWAY, -4f),
         s("art_ke_ho_para", ArtisticTextCategory.REACTIONS, "के हो पारा?", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.SHOCK_SHAKE, -5f),
         s("art_haina_hola", ArtisticTextCategory.REACTIONS, "हैन होला", ArtisticFontStyle.BRUSH, ArtisticTextDesign.BRUSH_SLASH, ArtisticTextPalette.HIMALAYAN_ICE, StickerAnimationPreset.PEEK_SWAY, -3f),
         s("art_tyasto_pani", ArtisticTextCategory.REACTIONS, "त्यस्तो पनि", ArtisticFontStyle.BRUSH, ArtisticTextDesign.BRUSH_SLASH, ArtisticTextPalette.DRAMATIC_VIOLET, StickerAnimationPreset.PEEK_SWAY, -3f),
         s("art_kurai_nagarau", ArtisticTextCategory.REACTIONS, "कुरै नगरौँ", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.SLAM_SHAKE, -4f),
-        s("art_hya_yaar", ArtisticTextCategory.REACTIONS, "ह्या यार", ArtisticFontStyle.BRUSH, ArtisticTextDesign.BRUSH_SLASH, ArtisticTextPalette.CHAI_SPICE, StickerAnimationPreset.SLEEPY_FLOAT, -4f),
-        s("art_hare_shiva", ArtisticTextCategory.REACTIONS, "हरे शिव", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.ROYAL_SEAL, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.SHOCK_SHAKE, -3f),
-        s("art_ram_ram", ArtisticTextCategory.REACTIONS, "राम राम", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.FESTIVAL_SWASH, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.NAMASTE_BOW, -2f),
+        s("art_hya_yaar", ArtisticTextCategory.REACTIONS, "ह्या यार!", ArtisticFontStyle.BRUSH, ArtisticTextDesign.BRUSH_SLASH, ArtisticTextPalette.CHAI_SPICE, StickerAnimationPreset.SLEEPY_FLOAT, -4f),
+        s("art_hare_shiva", ArtisticTextCategory.REACTIONS, "हरे शिव!", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.ROYAL_SEAL, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.SHOCK_SHAKE, -3f),
+        s("art_ram_ram", ArtisticTextCategory.REACTIONS, "राम! राम!", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.FESTIVAL_SWASH, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.NAMASTE_BOW, -2f),
         s("art_lau_maryo", ArtisticTextCategory.REACTIONS, "लौ मार्‍यो", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.SHOCK_SHAKE, -6f),
         s("art_barbad_bho", ArtisticTextCategory.REACTIONS, "बर्बाद भो", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.SLAM_SHAKE, -5f),
         s("art_sakdina_ba", ArtisticTextCategory.REACTIONS, "सक्दिनँ बा", ArtisticFontStyle.BRUSH, ArtisticTextDesign.BRUSH_SLASH, ArtisticTextPalette.CHAI_SPICE, StickerAnimationPreset.SLEEPY_FLOAT, -4f),
         s("art_ati_bho", ArtisticTextCategory.REACTIONS, "अति भो", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.SLAM_SHAKE, -5f),
         s("art_kati_saro", ArtisticTextCategory.REACTIONS, "कति सारो", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.DRAMATIC_VIOLET, StickerAnimationPreset.SHOCK_SHAKE, -4f),
-        s("art_tanab_chha", ArtisticTextCategory.REACTIONS, "तनाब छ", ArtisticFontStyle.BRUSH, ArtisticTextDesign.NEON_VIBE, ArtisticTextPalette.DRAMATIC_VIOLET, StickerAnimationPreset.SHOCK_SHAKE, -4f),
+        s("art_tanab_chha", ArtisticTextCategory.REACTIONS, "तनाव छ", ArtisticFontStyle.BRUSH, ArtisticTextDesign.NEON_VIBE, ArtisticTextPalette.DRAMATIC_VIOLET, StickerAnimationPreset.SHOCK_SHAKE, -4f),
         s("art_dimag_kharab", ArtisticTextCategory.REACTIONS, "दिमाग खराब", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.SLAM_SHAKE, -5f),
         s("art_khel_khattam", ArtisticTextCategory.REACTIONS, "खेल खत्तम", ArtisticFontStyle.POSTER, ArtisticTextDesign.ROYAL_SEAL, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.SLAM_SHAKE, -4f),
         s("art_jindagi_jhand", ArtisticTextCategory.REACTIONS, "जिन्दगी झन्ड", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.CHAI_SPICE, StickerAnimationPreset.LAUGH_WIGGLE, -4f),
@@ -312,14 +329,13 @@ object NepaliArtTextStickers {
         s("art_ma_ta_hide", ArtisticTextCategory.REACTIONS, "म त हिँडेँ", ArtisticFontStyle.BRUSH, ArtisticTextDesign.BRUSH_SLASH, ArtisticTextPalette.EMERALD_CHILL, StickerAnimationPreset.RUSH_DASH, -5f),
 
         // -------------------------------------------------------------------------
-        // 4. Playful Banter & Street Slang (33)
+        // 4. Playful Banter & Street Slang (32)
         // -------------------------------------------------------------------------
-        s("art_chup_laga", ArtisticTextCategory.BANTER, "चुप लाग", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.SLAM_SHAKE, -5f),
         s("art_chup_lag", ArtisticTextCategory.BANTER, "चुप लाग्", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.SLAM_SHAKE, -6f),
         s("art_najiska_na", ArtisticTextCategory.BANTER, "नजिस्क न", ArtisticFontStyle.BRUSH, ArtisticTextDesign.BRUSH_SLASH, ArtisticTextPalette.ROSE_MAYA, StickerAnimationPreset.LAUGH_WIGGLE, -4f),
         s("art_rag_nagara", ArtisticTextCategory.BANTER, "र्‍याग नगर", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.SHOCK_SHAKE, -5f),
         s("art_balai_bhayena", ArtisticTextCategory.BANTER, "बालै भएन", ArtisticFontStyle.POSTER, ArtisticTextDesign.NEON_VIBE, ArtisticTextPalette.NEON_POP, StickerAnimationPreset.WAVE_FLOAT, -4f),
-        s("art_ke_matlab", ArtisticTextCategory.BANTER, "के मतलब", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.HIMALAYAN_ICE, StickerAnimationPreset.PEEK_SWAY, -4f),
+        s("art_ke_matlab", ArtisticTextCategory.BANTER, "के मतलब?", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.HIMALAYAN_ICE, StickerAnimationPreset.PEEK_SWAY, -4f),
         s("art_hawa_nakhau", ArtisticTextCategory.BANTER, "हावा नखाऊ", ArtisticFontStyle.BRUSH, ArtisticTextDesign.POP_3D, ArtisticTextPalette.ELECTRIC_LIME, StickerAnimationPreset.LAUGH_WIGGLE, -5f),
         s("art_gaph_nadeu", ArtisticTextCategory.BANTER, "गफ नदेऊ", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.LAUGH_WIGGLE, -4f),
         s("art_dherai_nabola", ArtisticTextCategory.BANTER, "धेरै नबोल", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.SLAM_SHAKE, -4f),
@@ -332,7 +348,7 @@ object NepaliArtTextStickers {
         s("art_lastai_jhur", ArtisticTextCategory.BANTER, "लास्टै झुर", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.DRAMATIC_VIOLET, StickerAnimationPreset.SHOCK_SHAKE, -5f),
         s("art_kasto_chiplu", ArtisticTextCategory.BANTER, "कस्तो चिप्लु", ArtisticFontStyle.BRUSH, ArtisticTextDesign.BRUSH_SLASH, ArtisticTextPalette.ELECTRIC_LIME, StickerAnimationPreset.LAUGH_WIGGLE, -4f),
         s("art_ullu", ArtisticTextCategory.BANTER, "उल्लु", ArtisticFontStyle.POSTER, ArtisticTextDesign.POP_3D, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.LAUGH_WIGGLE, -5f),
-        s("art_latthak", ArtisticTextCategory.BANTER, "लठ्ठक", ArtisticFontStyle.BRUSH, ArtisticTextDesign.POP_3D, ArtisticTextPalette.CHAI_SPICE, StickerAnimationPreset.LAUGH_WIGGLE, -4f),
+        s("art_latthak", ArtisticTextCategory.BANTER, "लट्ठक", ArtisticFontStyle.BRUSH, ArtisticTextDesign.POP_3D, ArtisticTextPalette.CHAI_SPICE, StickerAnimationPreset.LAUGH_WIGGLE, -4f),
         s("art_burukka_naufra", ArtisticTextCategory.BANTER, "बुरुक्क नउफ्र", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.BOUNCE_CHEER, -4f),
         s("art_furukka_napara", ArtisticTextCategory.BANTER, "फुरुक्क नपर", ArtisticFontStyle.BRUSH, ArtisticTextDesign.BRUSH_SLASH, ArtisticTextPalette.DRAMATIC_VIOLET, StickerAnimationPreset.LAUGH_WIGGLE, -4f),
         s("art_gaphadi", ArtisticTextCategory.BANTER, "गफाडी", ArtisticFontStyle.POSTER, ArtisticTextDesign.POP_3D, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.LAUGH_WIGGLE, -5f),
@@ -342,11 +358,11 @@ object NepaliArtTextStickers {
         s("art_lu_ja", ArtisticTextCategory.BANTER, "लु जा", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.RUSH_DASH, -6f),
         s("art_ja_yaar", ArtisticTextCategory.BANTER, "जा यार", ArtisticFontStyle.BRUSH, ArtisticTextDesign.BRUSH_SLASH, ArtisticTextPalette.CHAI_SPICE, StickerAnimationPreset.RUSH_DASH, -5f),
         s("art_broko_taal", ArtisticTextCategory.BANTER, "ब्रोको ताल", ArtisticFontStyle.BRUSH, ArtisticTextDesign.NEON_VIBE, ArtisticTextPalette.NEON_POP, StickerAnimationPreset.LAUGH_WIGGLE, -4f),
-        s("art_mu_censored", ArtisticTextCategory.BANTER, "मू#", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.SLAM_SHAKE, -6f),
-        s("art_sala_censored", ArtisticTextCategory.BANTER, "साला#", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.SLAM_SHAKE, -6f),
+        s("art_mu_censored", ArtisticTextCategory.BANTER, "मु*#", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.SLAM_SHAKE, -6f),
+        s("art_sala_censored", ArtisticTextCategory.BANTER, "साला*#", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.SLAM_SHAKE, -6f),
         s("art_bhate", ArtisticTextCategory.BANTER, "भाते", ArtisticFontStyle.BRUSH, ArtisticTextDesign.POP_3D, ArtisticTextPalette.CHAI_SPICE, StickerAnimationPreset.LAUGH_WIGGLE, -5f),
         s("art_khattam_manchhe", ArtisticTextCategory.BANTER, "खत्तम मान्छे", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.DRAMATIC_VIOLET, StickerAnimationPreset.LAUGH_WIGGLE, -4f),
-        s("art_ke_bakdaichhas", ArtisticTextCategory.BANTER, "के बक्दैछस्?", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.SHOCK_SHAKE, -5f),
+        s("art_ke_bakdaichhas", ArtisticTextCategory.BANTER, "के बक्दै छस्?", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.SHOCK_SHAKE, -5f),
 
         // -------------------------------------------------------------------------
         // 5. Love, Feelings, Tea & Momo (16)
@@ -362,9 +378,9 @@ object NepaliArtTextStickers {
         s("art_love_paryo", ArtisticTextCategory.LOVE_FOOD, "लभ पर्‍यो", ArtisticFontStyle.BRUSH, ArtisticTextDesign.NEON_VIBE, ArtisticTextPalette.ROSE_MAYA, StickerAnimationPreset.BOUNCE_CHEER, -4f),
         s("art_dhoka_bhayo", ArtisticTextCategory.LOVE_FOOD, "धोका भयो", ArtisticFontStyle.POSTER, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.DRAMATIC_VIOLET, StickerAnimationPreset.SHOCK_SHAKE, -5f),
         s("art_chiya_khaau", ArtisticTextCategory.LOVE_FOOD, "चिया खाऔँ", ArtisticFontStyle.CALLIGRAPHY, ArtisticTextDesign.FESTIVAL_SWASH, ArtisticTextPalette.CHAI_SPICE, StickerAnimationPreset.STEAM_WARM, -3f),
-        s("art_momo_khaau", ArtisticTextCategory.LOVE_FOOD, "मःम खाऔँ", ArtisticFontStyle.POSTER, ArtisticTextDesign.POP_3D, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.BOUNCE_CHEER, -4f),
+        s("art_momo_khaau", ArtisticTextCategory.LOVE_FOOD, "मःमः खाऔँ", ArtisticFontStyle.POSTER, ArtisticTextDesign.POP_3D, ArtisticTextPalette.SUNSET_CRIMSON, StickerAnimationPreset.BOUNCE_CHEER, -4f),
         s("art_chiya_hanau", ArtisticTextCategory.LOVE_FOOD, "चिया हानौँ", ArtisticFontStyle.BRUSH, ArtisticTextDesign.POP_3D, ArtisticTextPalette.CHAI_SPICE, StickerAnimationPreset.STEAM_WARM, -4f),
-        s("art_momo_hanau", ArtisticTextCategory.LOVE_FOOD, "मःम हानौँ", ArtisticFontStyle.BRUSH, ArtisticTextDesign.POP_3D, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.BOUNCE_CHEER, -5f),
+        s("art_momo_hanau", ArtisticTextCategory.LOVE_FOOD, "मःमः हानौँ", ArtisticFontStyle.BRUSH, ArtisticTextDesign.POP_3D, ArtisticTextPalette.FIRE_ROAST, StickerAnimationPreset.BOUNCE_CHEER, -5f),
         s("art_bhok_lagyo", ArtisticTextCategory.LOVE_FOOD, "भोक लाग्यो", ArtisticFontStyle.BRUSH, ArtisticTextDesign.COMIC_SLAM, ArtisticTextPalette.ROYAL_MARIGOLD, StickerAnimationPreset.SHOCK_SHAKE, -4f),
         s("art_nidra_lagyo", ArtisticTextCategory.LOVE_FOOD, "निद्रा लाग्यो", ArtisticFontStyle.BRUSH, ArtisticTextDesign.BRUSH_SLASH, ArtisticTextPalette.HIMALAYAN_ICE, StickerAnimationPreset.SLEEPY_FLOAT, -3f),
     )

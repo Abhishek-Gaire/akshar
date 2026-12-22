@@ -140,7 +140,7 @@ class NepaliStickerPacksTest {
     @Test
     fun captionTextSizeShrinksForLongerCaptions() {
         val shortSize = NepaliStickerPacks.captionTextSizePx("हस्!")
-        val mediumSize = NepaliStickerPacks.captionTextSizePx("चिया खाऔं!")
+        val mediumSize = NepaliStickerPacks.captionTextSizePx("चिया खाऔँ!")
         val longSize = NepaliStickerPacks.captionTextSizePx("नयाँ वर्षको शुभकामना!")
         assertTrue(shortSize > mediumSize)
         assertTrue(mediumSize > longSize)
@@ -150,7 +150,7 @@ class NepaliStickerPacksTest {
     @Test
     fun recommendedTextSizeShrinksForLongerPhrases() {
         val shortSize = NepaliStickerPacks.recommendedTextSizePx("नमस्ते")
-        val mediumSize = NepaliStickerPacks.recommendedTextSizePx("दशैंको शुभकामना")
+        val mediumSize = NepaliStickerPacks.recommendedTextSizePx("दशैँको शुभकामना")
         val longSize = NepaliStickerPacks.recommendedTextSizePx("तपाईंलाई र तपाईंको परिवारलाई हार्दिक शुभकामना")
         assertTrue(shortSize > mediumSize)
         assertTrue(mediumSize > longSize)
@@ -213,5 +213,46 @@ class NepaliStickerPacksTest {
         assertFalse(NepaliStickerPacks.isStaleCacheFile(artGif))
         assertFalse(NepaliStickerPacks.isStaleCacheFile(artPng))
         assertTrue(NepaliStickerPacks.isStaleCacheFile("sticker_old_legacy.gif"))
+    }
+
+    @Test
+    fun momoCouplePackHasAllTwelveDualKeyframeAnimatedStickersWithExactSpelling() {
+        val couple = NepaliStickerPacks.momoCoupleStickers
+        assertEquals(12, couple.size)
+        assertEquals(12, couple.map { it.id }.toSet().size)
+        assertEquals(12, couple.mapNotNull { it.drawableRes }.toSet().size)
+        assertEquals(12, couple.mapNotNull { it.altDrawableRes }.toSet().size)
+
+        val expectedTexts = listOf(
+            "माया गर्छु",
+            "म्वाऽऽ",
+            "रिसाएँ है!",
+            "फकाऊ न!",
+            "याद आयो",
+            "मेरो मान्छे",
+            "नजिस्क न!",
+            "लभ पर्\u200dयो",
+            "सँगै खाऔँ",
+            "शुभ रात्रि माया",
+            "कति माया लागेको!",
+            "मेरो जिग्री",
+        )
+        assertEquals(expectedTexts, couple.map { it.text })
+
+        for (item in couple) {
+            assertEquals(NepaliStickerPacks.MOMO_COUPLE_PACK_ID, item.packId)
+            assertEquals("Apache-2.0", item.license)
+            assertEquals("momo_couple", item.characterTag)
+            assertNotNull(item.drawableRes, "Missing base drawable for ${item.id}")
+            assertNotNull(item.altDrawableRes, "Missing alt keyframe drawable for ${item.id}")
+            assertTrue(item.animationPreset.isMomoCouplePreset, "Expected Momo Couple preset for ${item.id}")
+            assertTrue(NepaliStickerPacks.isMomoCoupleSticker(item.id))
+            assertEquals(item, NepaliStickerPacks.stickerById(item.id))
+        }
+
+        // Loop duration must stay within the 2-3 second smooth animated sticker range.
+        val loopMs = NepaliStickerPacks.MOMO_COUPLE_FRAME_COUNT * NepaliStickerPacks.MOMO_COUPLE_FRAME_DELAY_CS * 10
+        assertTrue(loopMs in 2000..3000, "Expected 2-3s loop, got ${loopMs}ms")
+        assertFalse(NepaliStickerPacks.isMomoCoupleSticker("greet_namaste"))
     }
 }
