@@ -269,6 +269,7 @@ def validate_android_sbom_pair(
             "data:nepali-compiled-akd1-lexicon@",
             "data:leipzig-nep-news-2020-100k@",
             "data:nepali-extended-headwords@",
+            "data:nepali-extended-definition-words@",
             "data:scowl-en-us-dictionary@",
             "data:unicode-cldr-emoji-data@",
             "data:unicode-cldr-nepali-emoji-annotations@",
@@ -283,9 +284,9 @@ def validate_android_sbom_pair(
             if ref.startswith("rust:windows") or ref.startswith("rust:winapi-util"):
                 errors.append(f"Android {expected_edition} SBOM should not include Windows-only Rust crate {ref}")
 
-        # Verify sabdakosh headword-only component NEVER claims MIT or LGPL-2.1
+        # Verify sabdakosh headword-only and definition-word-form components NEVER claim MIT or LGPL-2.1
         for ref, comp in comps_by_ref.items():
-            if ref.startswith("data:nepali-extended-headwords@"):
+            if ref.startswith(("data:nepali-extended-headwords@", "data:nepali-extended-definition-words@")):
                 cprops = props_to_dict(comp)
                 if cprops.get("akshar:provenance:status") != "unknown-owner-override":
                     errors.append(f"{ref}: must declare akshar:provenance:status=unknown-owner-override")

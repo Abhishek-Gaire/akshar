@@ -1190,6 +1190,24 @@ def generate_android_sbom(
                         {"name": "akshar:provenance:owner_override_date", "value": str(sub.get("owner_override_date", "2026-12-19"))},
                     ]
                 )
+            elif sub_id == "nepali-extended-definition-words":
+                hw_info = ne_prov["extended_akd_sources"]["headword_only_vocabulary"]
+                def_file = hw_info["files"].get("definition_words")
+                if def_file:
+                    sub_hashes.append({"alg": "SHA-256", "content": def_file["sha256"]})
+                    sub_props.append({"name": "akshar:provenance:source_file", "value": def_file["path"]})
+                sub_props.extend(
+                    [
+                        {"name": "akshar:provenance:upstream_repo", "value": hw_info["upstream_repository"]},
+                        {"name": "akshar:provenance:underlying_work", "value": hw_info["underlying_work"]},
+                        {"name": "akshar:provenance:fields_extracted", "value": ",".join(hw_info["fields_extracted"])},
+                        {"name": "akshar:provenance:definitions_included", "value": "false"},
+                        {"name": "akshar:provenance:redistribution_permission_obtained", "value": "false"},
+                        {"name": "akshar:provenance:legal_clearance_obtained", "value": "false"},
+                        {"name": "akshar:provenance:is_open_source_license", "value": "false"},
+                        {"name": "akshar:provenance:owner_override_date", "value": str(sub.get("owner_override_date", "2026-12-22"))},
+                    ]
+                )
             elif sub_id == "nepali-hunspell-mpp-component":
                 sub_hashes.append({"alg": "SHA-256", "content": ne_prov["outputs"]["akshar_ne_v1.tsv"]["sha256"]})
 

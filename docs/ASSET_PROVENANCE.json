@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "project": "Akshar (अक्षर)",
   "project_license_spdx": "Apache-2.0",
-  "audit_date_utc": "2026-12-19",
+  "audit_date_utc": "2026-12-22",
   "description": "Canonical machine-readable provenance inventory covering 100% of bundled Android assets under app/src/main/assets/, required in-app AboutLibraries entries, fonts/stickers status, and forbidden asset checks.",
   "required_aboutlibraries_ids": [
     "florisboard-upstream",
@@ -122,14 +122,14 @@
     },
     {
       "id": "nepali-compiled-akd1-lexicon",
-      "name": "Compiled Akshar Nepali Binary Lexicon (akshar_ne_v1.akd, 136,940 words)",
+      "name": "Compiled Akshar Nepali Binary Lexicon (akshar_ne_v1.akd, 193,423 words)",
       "asset_globs": [
         "ime/dict/ne_NP/akshar_ne_v1.akd"
       ],
       "license_spdx": null,
-      "license_name": "Composite: LGPL-2.1-only (MPP base) + CC-BY-4.0 (Leipzig frequencies/bigrams) + Unknown Data License (unresolved exception; owner override 2026-12-19 is not an open-source license or legal clearance)",
+      "license_name": "Composite: LGPL-2.1-only (MPP base) + CC-BY-4.0 (Leipzig frequencies/bigrams) + Unknown Data License (unresolved exception; owner overrides 2026-12-19 and 2026-12-22 are not an open-source license or legal clearance; excluded from official F-Droid builds)",
       "license_status": "composite-with-owner-override",
-      "copyright": "Madan Puraskar Pustakalaya (LGPL-2.1); University of Leipzig (CC-BY-4.0); Nepal Academy / bikashpadhikari headwords (unknown data license, owner override 2026-12-19)",
+      "copyright": "Madan Puraskar Pustakalaya (LGPL-2.1); University of Leipzig (CC-BY-4.0); Nepal Academy / bikashpadhikari headwords and definition-derived word forms (unknown data license, owner overrides 2026-12-19 and 2026-12-22)",
       "source_url": "https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json",
       "provenance_file": "app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json",
       "editions": ["offline", "full"],
@@ -163,6 +163,20 @@
           "definitions_included": false,
           "redistribution_permission_obtained": false,
           "owner_override_date": "2026-12-19",
+          "aboutlibraries_id": "nepali-extended-headwords"
+        },
+        {
+          "id": "nepali-extended-definition-words",
+          "name": "Extended Nepali Definition-Derived Word Forms (61,010 single word forms; zero definitions)",
+          "license_spdx": null,
+          "license_name": "Unknown Data License (unresolved exception: word forms appearing in Nepal Academy dictionary definitions only; zero definitions; no written permission or legal clearance; owner override 2026-12-22 is not an open-source license; excluded from official F-Droid builds)",
+          "license_status": "unknown-owner-override",
+          "source_url": "https://github.com/bikashpadhikari/nepali-brihat-sabdakosh-json",
+          "underlying_work": "Nepal Academy Nepali Brihat Sabdakosh (extracted from a third-party Android app)",
+          "fields_extracted": ["word"],
+          "definitions_included": false,
+          "redistribution_permission_obtained": false,
+          "owner_override_date": "2026-12-22",
           "aboutlibraries_id": "nepali-extended-headwords"
         }
       ]

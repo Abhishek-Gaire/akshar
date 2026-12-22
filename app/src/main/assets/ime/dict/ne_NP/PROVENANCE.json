@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "locale": "ne-NP",
   "dictionary_version": "akshar_ne_v1",
-  "generated_date_utc": "2026-12-19",
+  "generated_date_utc": "2026-12-22",
   "generator": "tools/dict-pipeline/build_dictionaries.py",
   "license": "LGPL-2.1",
   "license_spdx": "LGPL-2.1-only",
@@ -66,15 +66,16 @@
       "bytes": 26419
     },
     "akshar_ne_v1.akd": {
-      "sha256": "38dc7e0aa0d17a5a65f008119a2a6d800f346ed55bcbc48b84643c1c6d96e70a",
-      "bytes": 4357258,
-      "gzip_bytes": 2043142,
-      "entries": 136940,
+      "sha256": "071c162186492c29122d6612f7c8e8aaa7cbde7fd7d46b4a8376662ae5d0db9e",
+      "bytes": 6212847,
+      "gzip_bytes": 2898046,
+      "entries": 193423,
       "mwe_and_bigram_heads": 8324,
       "corpus_calibrated_core": 15143,
       "corpus_calibrated_extended": 1412,
       "format": "AKD1-v1",
-      "payload_crc32": "0xa9a19a1b"
+      "payload_crc32": "0xf3c54acf",
+      "foss_only": false
     }
   },
   "extended_akd_sources": {
@@ -87,12 +88,17 @@
       ],
       "definitions_or_editorial_content_included": false,
       "redistribution_permission_obtained": false,
-      "owner_integration_decision": "Project owner override (2026-12-19): integrated normalized, deduplicated headword-only vocabulary (word field only; zero definitions or editorial content) into offline AKD1 for Nepali typing coverage, transliteration, and spelling recognition.",
+      "owner_integration_decision": "Project owner overrides: (2026-12-19) integrated normalized, deduplicated headword-only vocabulary (word field only; zero definitions or editorial content) into offline AKD1; (2026-12-22) appended normalized, deduplicated word forms appearing inside the dictionary's definition text (word forms only; zero definitions or editorial content) to improve coverage of inflected Nepali forms, transliteration, and spelling recognition.",
       "files": {
         "headwords": {
           "path": "tools/dict-pipeline/sources/nepali_extended/extended_headwords.txt.gz",
           "sha256": "0cdec25c119e21e3008fe85c9d636fb027d91e10c6ab21447c8a61146ff01476",
           "bytes": 434129
+        },
+        "definition_words": {
+          "path": "tools/dict-pipeline/sources/nepali_extended/extended_definition_words.txt.gz",
+          "sha256": "76425009e40db3b9663b868162e9c66d250ca1cc1f2924a0c3dc7e3c5eea145f",
+          "bytes": 253728
         },
         "compounds": {
           "path": "tools/dict-pipeline/sources/nepali_extended/extended_compounds.txt.gz",

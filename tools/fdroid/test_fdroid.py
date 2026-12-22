@@ -92,6 +92,10 @@ class TestFdroidComplianceAndRepoBuilder(unittest.TestCase):
             self.assertTrue(prov["outputs"]["akshar_ne_v1.akd"]["foss_only"])
             self.assertNotIn("headword_only_vocabulary", prov["extended_akd_sources"])
             self.assertTrue(prov["extended_akd_sources"]["foss_only"])
+            self.assertIn(
+                "extended_definition_words.txt.gz",
+                prov["extended_akd_sources"]["excluded_unknown_license_sources"],
+            )
             self.assertEqual(prov["extended_akd_sources"]["independent_corpus_calibration"]["license"], "CC-BY-4.0")
 
     def test_release_channel_classification_and_landing_page_rendering(self) -> None:

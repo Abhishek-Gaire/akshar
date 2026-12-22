@@ -173,6 +173,7 @@ def validate_repo(repo_root: Path) -> List[str]:
             "Repo: https://github.com/Rajsitaula/akshar.git",
             "- offline",
             "extended_headwords.txt.gz",
+            "extended_definition_words.txt.gz",
             "extended_compounds.txt.gz",
             "extended_mwe.txt.gz",
             "app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.akd",

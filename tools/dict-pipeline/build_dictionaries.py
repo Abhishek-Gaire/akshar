@@ -1375,6 +1375,7 @@ def _extended_source_paths() -> Dict[str, Path]:
     ext_dir = _PIPELINE_DIR / "sources" / "nepali_extended"
     return {
         "headwords": ext_dir / "extended_headwords.txt.gz",
+        "definition_words": ext_dir / "extended_definition_words.txt.gz",
         "compounds": ext_dir / "extended_compounds.txt.gz",
         "mwes": ext_dir / "extended_mwe.txt.gz",
         "leipzig_freq": ext_dir / "leipzig_nep_news_2020_100k_freq.tsv.gz",
@@ -1388,7 +1389,7 @@ def compile_public_nepali_akd(
     extra_bigram_path: Optional[Path] = None,
     foss_only: bool = False,
 ) -> Tuple[Dict[str, object], Dict[str, object]]:
-    """Compiles ne_NP/akshar_ne_v1.akd from MPP LGPL-2.1 base + Leipzig CC-BY-4.0 (and optional extended headwords)."""
+    """Compiles ne_NP/akshar_ne_v1.akd from MPP LGPL-2.1 base + Leipzig CC-BY-4.0 (and optional extended words)."""
     ext = _extended_source_paths()
     if foss_only:
         ext_words: List[Path] = []
@@ -1396,10 +1397,13 @@ def compile_public_nepali_akd(
         ext_mwes: List[Path] = []
         prov_tag = "akshar_ne_v1-foss;base=mpp-ne-np-lgpl2.1;freq=leipzig-nep-news-2020-100k-cc-by-4.0"
     else:
-        ext_words = [ext["headwords"]] if ext["headwords"].is_file() else []
+        ext_words = [ext[k] for k in ("headwords", "definition_words") if ext[k].is_file()]
         ext_compounds = [ext["compounds"]] if ext["compounds"].is_file() else []
         ext_mwes = [ext["mwes"]] if ext["mwes"].is_file() else []
-        prov_tag = "akshar_ne_v1;base=mpp-ne-np-lgpl2.1;extended=headwords-only;freq=leipzig-nep-news-2020-100k-cc-by-4.0"
+        prov_tag = (
+            "akshar_ne_v1;base=mpp-ne-np-lgpl2.1;"
+            "extended=headwords+definition-words-only;freq=leipzig-nep-news-2020-100k-cc-by-4.0"
+        )
     corpus_freqs = [ext["leipzig_freq"]] if ext["leipzig_freq"].is_file() else []
     bigrams: List[Path] = []
     if ext["leipzig_bigrams"].is_file():
@@ -1441,9 +1445,11 @@ def compile_public_nepali_akd(
             "definitions_or_editorial_content_included": False,
             "redistribution_permission_obtained": False,
             "owner_integration_decision": (
-                "Project owner override (2026-12-19): integrated normalized, deduplicated headword-only "
-                "vocabulary (word field only; zero definitions or editorial content) into offline AKD1 "
-                "for Nepali typing coverage, transliteration, and spelling recognition."
+                "Project owner overrides: (2026-12-19) integrated normalized, deduplicated headword-only "
+                "vocabulary (word field only; zero definitions or editorial content) into offline AKD1; "
+                "(2026-12-22) appended normalized, deduplicated word forms appearing inside the dictionary's "
+                "definition text (word forms only; zero definitions or editorial content) to improve "
+                "coverage of inflected Nepali forms, transliteration, and spelling recognition."
             ),
             "files": {
                 k: {
@@ -1451,7 +1457,7 @@ def compile_public_nepali_akd(
                     "sha256": sha256_file(ext[k]),
                     "bytes": ext[k].stat().st_size,
                 }
-                for k in ("headwords", "compounds", "mwes")
+                for k in ("headwords", "definition_words", "compounds", "mwes")
                 if ext[k].is_file()
             },
         }
@@ -1459,6 +1465,7 @@ def compile_public_nepali_akd(
         ext_meta["foss_only"] = True
         ext_meta["excluded_unknown_license_sources"] = [
             "extended_headwords.txt.gz",
+            "extended_definition_words.txt.gz",
             "extended_compounds.txt.gz",
             "extended_mwe.txt.gz",
         ]

@@ -80,7 +80,7 @@
 			status: `Shipped (${CURRENT_RELEASE_TAG})`,
 			badge: 'badge-forest',
 			items: [
-				'Shipped compact AKD1 v1 binary lexicon (136,940 Nepali words + 8,324 MWE/bigram heads calibrated with Leipzig CC-BY-4.0 frequencies) alongside ~50k MPP Nepali (LGPL-2.1) & ~58k SCOWL English dictionaries.',
+				'Shipped compact AKD1 v1 binary lexicon (193,423 Nepali words + 8,324 MWE/bigram heads calibrated with Leipzig CC-BY-4.0 frequencies) alongside ~50k MPP Nepali (LGPL-2.1) & ~58k SCOWL English dictionaries.',
 				'Shipped permanently signed org.projectakshar.keyboard APKs, self-hosted GitHub Pages F-Droid repository, Google Play Closed Testing (Strict Offline), and CycloneDX 1.5 SBOMs.',
 				'Shipped graphical 9-step Quick Guide tour, 6 new Nepali art themes (10 built-in total), 1-step-per-screen onboarding wizard with top-right EN | ने app language toggle, physical keyboard Nepali mapping, larger 7-8/row emoji grid, and 1-tap Smartbar selection actions.',
 				'Shipped 24 original Apache-2.0 illustrated Nepali character stickers, 116 artistic Devanagari text stickers (SIL OFL-1.1 fonts), custom text-to-sticker generator, and pure-Kotlin transparent animated GIF / static PNG auto-delivery.',
