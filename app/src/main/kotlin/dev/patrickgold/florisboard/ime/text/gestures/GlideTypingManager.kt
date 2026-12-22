@@ -18,6 +18,8 @@
 package dev.patrickgold.florisboard.ime.text.gestures
 
 import android.content.Context
+import android.util.Log
+import dev.patrickgold.florisboard.BuildConfig
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.editorInstance
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
@@ -26,6 +28,7 @@ import dev.patrickgold.florisboard.ime.text.keyboard.TextKey
 import dev.patrickgold.florisboard.keyboardManager
 import dev.patrickgold.florisboard.nlpManager
 import dev.patrickgold.florisboard.subtypeManager
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +45,7 @@ import kotlinx.coroutines.withContext
 class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
     companion object {
         private const val MAX_SUGGESTION_COUNT = 8
+        private const val DEBUG_TAG = "AksharGlide"
     }
 
     private val appContext = context.applicationContext ?: context
@@ -55,6 +59,7 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
     private var glideTypingClassifier = StatisticalGlideTypingClassifier(context)
     private val layoutInitSeq = AtomicLong(0L)
     private val gestureEvalSeq = AtomicLong(0L)
+
     @Volatile
     private var lastPreviewTime = 0L
 
@@ -62,6 +67,9 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
         if (AksharSwipeTypingPolicy.routingModeFor(subtypeManager.activeSubtype) == GlideRoutingMode.DISABLED) {
             glideTypingClassifier.clear()
             return
+        }
+        data.positions.lastOrNull()?.let { finalPos ->
+            glideTypingClassifier.finishGesturePoint(finalPos)
         }
         val snapshot = glideTypingClassifier.snapshotGesture()
         glideTypingClassifier.clear()
@@ -111,7 +119,7 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
         val seq = layoutInitSeq.incrementAndGet()
         scope.launch(Dispatchers.Default) {
             // Ensure full offline English (58k SCOWL) & Nepali (136k AKD1) dictionaries are loaded
-            // before building the swipe pruner so cold-start never caches an empty or starter list.
+            // before building the swipe matcher so cold-start never caches an empty or starter list.
             AksharLinguisticsStore.ensureLoaded(appContext)
             if (layoutInitSeq.get() != seq) return@launch
             glideTypingClassifier.setLayout(keysSnapshot, activeSubtype)
@@ -137,19 +145,24 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
         val evalSeq = gestureEvalSeq.incrementAndGet()
         val (prevWord, prevPrevWord) = extractPreviousTwoWords(editorInstance.activeContent.textBeforeSelection)
         val allowPossiblyOffensive = !prefs.suggestion.blockPossiblyOffensive.get()
+        val isPrivateSession = keyboardManager.activeState.isIncognitoMode ||
+            editorInstance.activeInfo.imeOptions.flagNoPersonalizedLearning
 
         scope.launch(Dispatchers.Default) {
             AksharLinguisticsStore.ensureLoaded(appContext)
-            val scoredHypotheses = glideTypingClassifier.getScoredSuggestionsForGesture(
-                gestureSnapshot = gestureSnapshot,
-                maxSuggestionCount = MAX_SUGGESTION_COUNT,
-            )
-            val keyPathFallback = if (routingMode == GlideRoutingMode.ROMANIZED_NEPALI) {
+            val isRomanized = routingMode == GlideRoutingMode.ROMANIZED_NEPALI
+            val keyPathFallback = if (isRomanized) {
                 glideTypingClassifier.extractKeyPathFallback(gestureSnapshot)
             } else {
                 null
             }
-            val resolved = AksharSwipeTypingPolicy.resolveScoredGlideSuggestions(
+            val scoredHypotheses = glideTypingClassifier.getScoredSuggestionsForGesture(
+                gestureSnapshot = gestureSnapshot,
+                maxSuggestionCount = MAX_SUGGESTION_COUNT,
+                includeKeyPathFallback = isRomanized,
+                precomputedKeyPath = keyPathFallback,
+            )
+            val trace = AksharSwipeTypingPolicy.evaluateScoredGlideSuggestions(
                 hypotheses = scoredHypotheses,
                 routingMode = routingMode,
                 transliterator = AksharLinguisticsStore.romanizedTransliterator,
@@ -162,6 +175,17 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
                 keyPathFallback = keyPathFallback,
                 lexicon = AksharLinguisticsStore.nepaliLexicon,
             )
+            if (BuildConfig.DEBUG && commit && !isPrivateSession) {
+                val topHyps = trace.classifierHypotheses.take(4).joinToString(",") { h ->
+                    "${h.word}:${String.format(Locale.US, "%.2f", h.geometricScore)}"
+                }
+                Log.d(
+                    DEBUG_TAG,
+                    "mode=${trace.routingMode} keyPath=${trace.capturedKeyPath} " +
+                        "hyps=[$topHyps] roman=${trace.chosenRomanToken} out=${trace.finalOutput}",
+                )
+            }
+            val resolved = trace.resolvedResult
 
             withContext(Dispatchers.Main) {
                 if (!commit && gestureEvalSeq.get() != evalSeq) return@withContext
@@ -212,7 +236,8 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
         val beforePrev = trimmed.substring(0, lastBreak).trimEnd()
         if (beforePrev.isEmpty()) return prev to null
         val prevBreak = beforePrev.lastIndexOfAny(breakChars)
-        val prevPrev = (if (prevBreak >= 0) beforePrev.substring(prevBreak + 1) else beforePrev).takeIf { it.isNotBlank() }
+        val prevPrev = (if (prevBreak >= 0) beforePrev.substring(prevBreak + 1) else beforePrev)
+            .takeIf { it.isNotBlank() }
         return prev to prevPrev
     }
 }

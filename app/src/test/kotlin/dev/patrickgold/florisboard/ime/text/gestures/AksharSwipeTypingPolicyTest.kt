@@ -336,5 +336,44 @@ class AksharSwipeTypingPolicyTest {
         assertTrue("xaina" in vocab, "Expected Architecture A alias 'xaina'")
         assertTrue("gm" in vocab, "Expected user shortcut 'gm'")
         assertTrue("morning" in vocab, "Expected English code-switch word 'morning'")
+        assertTrue("farkera" in vocab, "Expected productive verb inflection 'farkera'")
+        assertTrue("sarkar" in vocab, "Expected schwa-deleted form 'sarkar'")
+        assertTrue("ghatna" in vocab, "Expected schwa-deleted form 'ghatna'")
+    }
+
+    @Test
+    fun `evaluateScoredGlideSuggestions exposes separate trace stages and avoids softmax bias`() {
+        // Everyday words with multiple valid Devanagari readings (ghar -> घर/घार/घर्र) must
+        // never lose to an attested runner-up stem with a single reading (ghasr -> घस्र).
+        val competingLexicon = NepaliCoreLexicon.fromText(
+            """
+            घर 933 ghar
+            घार 596
+            घर्र 596
+            घस्र 596
+            """.trimIndent(),
+        )
+        val competingTransliterator = RomanizedNepaliTransliterator(
+            lexicon = competingLexicon,
+            englishEngine = englishEngine,
+            enhancementConfig = TransliterationEnhancementConfig.ARCHITECTURE_A,
+        )
+        val trace = AksharSwipeTypingPolicy.evaluateScoredGlideSuggestions(
+            hypotheses = listOf(
+                ScoredGlideHypothesis("ghar", 1.0),
+                ScoredGlideHypothesis("ghasr", 0.90),
+            ),
+            routingMode = GlideRoutingMode.ROMANIZED_NEPALI,
+            transliterator = competingTransliterator,
+            englishEngine = englishEngine,
+            keyPathFallback = "ghar",
+            lexicon = competingLexicon,
+        )
+        assertEquals(GlideRoutingMode.ROMANIZED_NEPALI, trace.routingMode)
+        assertEquals("ghar", trace.capturedKeyPath)
+        assertEquals(listOf("ghar", "ghasr"), trace.classifierHypotheses.map { it.word })
+        assertEquals("ghar", trace.chosenRomanToken)
+        assertEquals("घर", trace.finalOutput)
+        assertEquals("घर", trace.resolvedResult.primaryCommitText)
     }
 }

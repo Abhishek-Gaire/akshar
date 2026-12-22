@@ -76,4 +76,29 @@ class SwipeLexiconApiTest {
         assertTrue(testoCandidates != null && "त्यस्तो" in testoCandidates)
         assertEquals("namaste", RomanizedNepaliTransliterator.romanizeDevanagari("नमस्ते"))
     }
+
+    @Test
+    fun consonantClusterVerbInflectionsDecomposeWithAspirationFidelity() {
+        val customLexicon = NepaliCoreLexicon.fromText(
+            """
+            फर्कनु 300
+            पर्खनु 300
+            सम्झनु 250
+            बिर्सनु 200
+            परिकार 600
+            """.trimIndent(),
+        )
+        val transliterator = RomanizedNepaliTransliterator(
+            lexicon = customLexicon,
+            enhancementConfig = TransliterationEnhancementConfig.ARCHITECTURE_A,
+        )
+
+        assertEquals("फर्केर", transliterator.transliterate("farkera").first().text)
+        assertEquals("फर्केर", transliterator.transliterate("pharkera").first().text)
+        assertEquals("पर्खेर", transliterator.transliterate("parkhera").first().text)
+        assertEquals("सम्झेर", transliterator.transliterate("samjhera").first().text)
+        assertEquals("बिर्सेर", transliterator.transliterate("birsera").first().text)
+        assertTrue(NepaliMorphologyEngine.isValidInflectedDevanagari("फर्केर", customLexicon))
+        assertTrue(NepaliMorphologyEngine.isValidInflectedDevanagari("पर्खेर", customLexicon))
+    }
 }
