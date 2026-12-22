@@ -26,11 +26,11 @@ This page provides an honest, auditable engineering snapshot of **Akshar (अक
 | :--- | :--- | :--- |
 | **App Version & Editions** | `0.8.0-alpha.1` (`offline` Strict Offline + `full` Full Edition, `minSdk` `26`) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **Default Keyboard Modes** | 6 default subtypes (`nepali_bakaman`, `nepali_romanized`, `nepali_alphabet`, `qwerty`, `nepali_unicode_phonetic`, `nepali_bakaman_preeti`) | [`AksharDefaultSubtypes.kt`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/kotlin/dev/patrickgold/florisboard/ime/core/AksharDefaultSubtypes.kt) |
-| **Shared KMP Engine** | 31 public APIs (`JVM` + `NepaliLinguisticsKit` Apple XCFramework) | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
+| **Shared KMP Engine** | 33 public APIs (`JVM` + `NepaliLinguisticsKit` Apple XCFramework) | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
 | **Bundled Dictionaries** | 193,423 Nepali (50,000 MPP LGPL-2.1 base + extended headwords & word forms, Leipzig CC-BY-4.0 frequencies) + 58,000 English (SCOWL) | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
 | **Corpus Human-Verified Nepali Words** | 0 / 100,000 target (imported: 50,000) | [`corpus/manifests/catalog.json`](https://github.com/Rajsitaula/akshar/blob/main/corpus/manifests/catalog.json) |
 | **Benchmark Seed Dataset** | 215 / 5,000 target (`seed-v1`, provisional awaiting linguist review) | [`benchmarks/datasets/MANIFEST.json`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/datasets/MANIFEST.json) |
-| **Automated Tests** | 73 test files (626 test cases) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **Automated Tests** | 78 test files (663 test cases) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
 <!-- AKSHAR:GENERATED:END id="development-progress-snapshot" -->
 
 ---

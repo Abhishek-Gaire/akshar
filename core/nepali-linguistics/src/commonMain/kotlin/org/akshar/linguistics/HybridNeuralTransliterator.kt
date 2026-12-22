@@ -186,9 +186,10 @@ class HybridTransliterationCoordinator(
             return Stage1Result(emptyList(), shouldRunNeural = false, skipReason = GateSkipReason.TOO_SHORT, servedFromCache = false)
         }
 
+        val activeOverlay = overlay?.takeIf { it.snapshot.hasActiveOverlayData }
         val lowerRaw = token.lowercase()
         val cacheKey = buildCacheKey(lowerRaw, previousNepaliWord, maxCandidates, allowPossiblyOffensive)
-        val canUseCache = !isPrivateSession && overlay == null && neuralEngine != null
+        val canUseCache = !isPrivateSession && activeOverlay == null && neuralEngine != null
         if (canUseCache) {
             val hit = cacheGet(cacheKey)
             if (hit != null) {
@@ -200,7 +201,7 @@ class HybridTransliterationCoordinator(
             romanizedWord = token,
             previousNepaliWord = previousNepaliWord,
             maxCandidates = maxCandidates,
-            overlay = overlay,
+            overlay = activeOverlay,
             allowPossiblyOffensive = allowPossiblyOffensive,
             englishEngine = englishEngine,
             previousPreviousNepaliWord = previousPreviousNepaliWord,
@@ -210,7 +211,7 @@ class HybridTransliterationCoordinator(
             token = token,
             lowerRaw = lowerRaw,
             deterministic = deterministic,
-            overlay = overlay,
+            overlay = activeOverlay,
             isPrivateSession = isPrivateSession,
         )
         return Stage1Result(
@@ -245,10 +246,11 @@ class HybridTransliterationCoordinator(
                 servedFromCache = stage1.servedFromCache,
             )
         }
+        val activeOverlay = overlay?.takeIf { it.snapshot.hasActiveOverlayData }
         val token = romanizedWord.trim()
         val lowerRaw = token.lowercase()
         val cacheKey = buildCacheKey(lowerRaw, previousNepaliWord, maxCandidates, allowPossiblyOffensive)
-        val canUseCache = overlay == null
+        val canUseCache = activeOverlay == null
         if (canUseCache) {
             val hit = cacheGet(cacheKey)
             if (hit != null) {
@@ -290,7 +292,7 @@ class HybridTransliterationCoordinator(
             stage1Candidates = stage1.candidates,
             neuralBeam = rawNeural,
             maxCandidates = maxCandidates,
-            overlay = overlay,
+            overlay = activeOverlay,
             allowPossiblyOffensive = allowPossiblyOffensive,
         )
         if (canUseCache) {
@@ -409,14 +411,21 @@ class HybridTransliterationCoordinator(
             offer(word, neuralScore)
         }
 
-        // Apply personal boosts on merged Devanagari set.
+        // Apply bounded personal boosts on merged Devanagari set.
         if (overlay != null) {
             for (w in scoredDeva.keys.toList()) {
-                if (overlay.isPersonalWord(w)) {
-                    scoredDeva[w] = scoredDeva.getValue(w) + 1.5
+                val personalEntry = overlay.personalWord(w)
+                val personalBoost = when {
+                    personalEntry == null -> 0.0
+                    personalEntry.isExplicit -> 0.80
+                    else -> 0.50
                 }
                 val usage = overlay.wordUsageBoost(w)
-                if (usage > 0.0) scoredDeva[w] = scoredDeva.getValue(w) + usage
+                val pref = overlay.romanizedPreferenceBoost(lowerQuery, w)
+                val isConfirmedPref = pref > UserLexiconOverlay.ROMAN_PREF_SINGLE_ACCEPT_TIEBREAK
+                val cap = if (isConfirmedPref) 1.60 else 1.15
+                val totalBoost = (personalBoost + usage + pref).coerceAtMost(cap)
+                if (totalBoost > 0.0) scoredDeva[w] = scoredDeva.getValue(w) + totalBoost
             }
         }
 

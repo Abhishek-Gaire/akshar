@@ -147,9 +147,15 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
         val allowPossiblyOffensive = !prefs.suggestion.blockPossiblyOffensive.get()
         val isPrivateSession = keyboardManager.activeState.isIncognitoMode ||
             editorInstance.activeInfo.imeOptions.flagNoPersonalizedLearning
+        val privacyDecision = nlpManager.currentPrivacyDecision()
+        val canUsePersonalData = privacyDecision.canUsePersonalData
 
         scope.launch(Dispatchers.Default) {
             AksharLinguisticsStore.ensureLoaded(appContext)
+            glideTypingClassifier.ensureWordData(
+                subtype = activeSubtype,
+                includePersonalData = canUsePersonalData,
+            )
             val isRomanized = routingMode == GlideRoutingMode.ROMANIZED_NEPALI
             val keyPathFallback = if (isRomanized) {
                 glideTypingClassifier.extractKeyPathFallback(gestureSnapshot)
@@ -161,7 +167,13 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
                 maxSuggestionCount = MAX_SUGGESTION_COUNT,
                 includeKeyPathFallback = isRomanized,
                 precomputedKeyPath = keyPathFallback,
+                includePersonalData = canUsePersonalData,
             )
+            val overlay = if (canUsePersonalData) {
+                AksharLinguisticsStore.syncedOverlay(activeSubtype.primaryLocale)
+            } else {
+                null
+            }
             val trace = AksharSwipeTypingPolicy.evaluateScoredGlideSuggestions(
                 hypotheses = scoredHypotheses,
                 routingMode = routingMode,
@@ -169,13 +181,13 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
                 previousWord = prevWord,
                 previousPreviousWord = prevPrevWord,
                 maxCandidates = MAX_SUGGESTION_COUNT,
-                overlay = AksharLinguisticsStore.syncedOverlay(activeSubtype.primaryLocale),
+                overlay = overlay,
                 allowPossiblyOffensive = allowPossiblyOffensive,
                 englishEngine = AksharLinguisticsStore.englishEngine,
                 keyPathFallback = keyPathFallback,
                 lexicon = AksharLinguisticsStore.nepaliLexicon,
             )
-            if (BuildConfig.DEBUG && commit && !isPrivateSession) {
+            if (BuildConfig.DEBUG && commit && !isPrivateSession && canUsePersonalData) {
                 val topHyps = trace.classifierHypotheses.take(4).joinToString(",") { h ->
                     "${h.word}:${String.format(Locale.US, "%.2f", h.geometricScore)}"
                 }

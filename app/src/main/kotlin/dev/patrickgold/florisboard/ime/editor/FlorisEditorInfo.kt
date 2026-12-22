@@ -71,6 +71,10 @@ class FlorisEditorInfo private constructor(val base: EditorInfo) {
         if (initialCapsMode != other.initialCapsMode) return false
         if (extractedActionLabel != other.extractedActionLabel) return false
         if (extractedActionId != other.extractedActionId) return false
+        if (hintText != other.hintText) return false
+        if (privateImeOptions != other.privateImeOptions) return false
+        if (fieldName != other.fieldName) return false
+        if (label != other.label) return false
 
         return true
     }
@@ -83,6 +87,10 @@ class FlorisEditorInfo private constructor(val base: EditorInfo) {
         result = 31 * result + initialCapsMode.hashCode()
         result = 31 * result + (extractedActionLabel?.hashCode() ?: 0)
         result = 31 * result + extractedActionId
+        result = 31 * result + (hintText?.hashCode() ?: 0)
+        result = 31 * result + (privateImeOptions?.hashCode() ?: 0)
+        result = 31 * result + (fieldName?.hashCode() ?: 0)
+        result = 31 * result + (label?.hashCode() ?: 0)
         return result
     }
 
@@ -94,6 +102,18 @@ class FlorisEditorInfo private constructor(val base: EditorInfo) {
 
     val extractedActionId: Int
         get() = base.actionId
+
+    val hintText: String?
+        get() = base.hintText?.toString()
+
+    val privateImeOptions: String?
+        get() = base.privateImeOptions
+
+    val fieldName: String?
+        get() = base.fieldName
+
+    val label: String?
+        get() = base.label?.toString()
 
     val emojiCompatMetadataVersion: Int
         get() = base.extras?.getInt(EmojiCompat.EDITOR_INFO_METAVERSION_KEY, 0) ?: 0

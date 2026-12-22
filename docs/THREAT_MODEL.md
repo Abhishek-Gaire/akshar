@@ -125,16 +125,13 @@ Auditing `2a44855c` exposed **7 concrete security/privacy gaps** that MUST be re
   3. **Strict Data-Only Validation**: Reject any archive containing executable/binary extensions (`.dex`, `.jar`, `.apk`, `.so`, `.sh`, `.class`); validate JSON/Snygg schemas strictly before registering.
   4. **Integrity & User Consent**: Display archive SHA-256 fingerprint + source provenance warning dialog before importing third-party `.flex` files; evaluate Ed25519 signature verification for official Akshar language/sticker packs.
 
-### Gap 3: Android Cloud Auto Backup Includes Personal Dictionary **[VERIFIED GAP - P1]**
-- **Evidence**: [`AndroidManifest.xml`](../app/src/main/AndroidManifest.xml) sets `android:allowBackup="true"` referencing [`app/src/main/res/xml/backup_rules.xml`](../app/src/main/res/xml/backup_rules.xml), which explicitly declares:
-  ```xml
-  <include domain="database" path="floris_user_dictionary"/>
-  ```
-  Additionally, `android:dataExtractionRules` points to the legacy `<full-backup-content>` format instead of an API 31+ `<data-extraction-rules>` schema (`cloud-backup` vs `device-transfer`).
-- **Risk**: A user's custom personal vocabulary (names, medical/financial terms, private slang) can be silently backed up to Google Drive / OEM cloud servers without explicit user consent, violating Akshar's local-only privacy promise.
-- **Mandatory Remediation (Phase 1)**:
-  1. Create a proper API 31+ `res/xml/data_extraction_rules.xml` and update `res/xml/backup_rules.xml` so `floris_user_dictionary`, `ClipboardHistoryDatabase`, clipboard media files, and any future local n-gram adaptation database are **explicitly excluded from cloud backup by default**.
-  2. Provide explicit, user-initiated **local encrypted backup/restore** (AES-256-GCM with Argon2id/PBKDF2 passphrase) for users who choose to migrate personal dictionaries or settings manually.
+### Gap 3: Android Cloud Auto Backup & Device Transfer of Personal Dictionary **[REMEDIATED - P1]**
+- **Prior Baseline Gap**: Upstream FlorisBoard included `<include domain="database" path="floris_user_dictionary"/>` in backup rules, and the earlier API 31+ `res/xml-v31/backup_rules.xml` still included `database/floris_user_dictionary` in `<device-transfer>`.
+- **Current Implementation**:
+  - [`AndroidManifest.xml`](../app/src/main/AndroidManifest.xml) splits `android:fullBackupContent="@xml/backup_rules"` (API 30 and below) and `android:dataExtractionRules="@xml/data_extraction_rules"` (API 31+).
+  - Both [`app/src/main/res/xml/backup_rules.xml`](../app/src/main/res/xml/backup_rules.xml) and [`app/src/main/res/xml/data_extraction_rules.xml`](../app/src/main/res/xml/data_extraction_rules.xml) use strict allowlist rules containing only `root/jetpref_datastore` and `file/ime` across `<full-backup-content>`, `<cloud-backup>`, and `<device-transfer>`. No `database` domain entry is included anywhere, so `floris_user_dictionary`, any future personalization tables, and clipboard databases are excluded from both cloud backup and device-to-device transfer.
+  - Automated JVM test [`BackupRulesXmlTest.kt`](../app/src/test/kotlin/dev/patrickgold/florisboard/app/BackupRulesXmlTest.kt) parses the manifest and both XML files to fail CI if any `database` domain or dictionary/personalization/clipboard path is introduced.
+- **Remaining Future Work**: Provide explicit, user-initiated local encrypted backup/restore (AES-256-GCM with passphrase) for users who choose to migrate personal dictionaries manually.
 
 ### Gap 4: Exported Deep Links Expose Devtools Routes in Release Builds **[VERIFIED GAP - P1]**
 - **Evidence**: `FlorisAppActivity` (`android:exported="true"`) accepts `BROWSABLE` deep links for `ui://akshar/` (rebranded from `ui://florisboard/` in Phase 0). In [`Routes.kt`](../app/src/main/kotlin/dev/patrickgold/florisboard/app/Routes.kt) (lines 204–220), `Routes.Devtools.Home` (`devtools`), `AndroidLocales` (`devtools/android/locales`), `AndroidSettings` (`devtools/android/settings`), and `ExportDebugLog` (`export-debug-log`) are all registered via `composableWithDeepLink`.
@@ -151,20 +148,19 @@ Auditing `2a44855c` exposed **7 concrete security/privacy gaps** that MUST be re
   2. **Sanitizer Pipeline**: Implement a centralized `CrashReportSanitizer` that scrubs file paths with user data, strips any `EditorContent`/`ClipData` strings from exception messages, and warns the user to review crash reports before sharing.
   3. **CI Lint Check**: Add a custom static check / regex lint rule flagging unsafe logging of `editorContent`, `composingText`, or `clipboardItem.text`.
 
-### Gap 6: Sensitive Input Field Detection Matrix **[SECURITY REQUIREMENT - P0]**
-Using [`InputAttributes.kt`](../app/src/main/kotlin/dev/patrickgold/florisboard/ime/editor/InputAttributes.kt) and `EditorInfo.imeOptions`, Akshar MUST enforce the following deterministic matrix across every input session:
+### Gap 6: Sensitive Input Field Detection Matrix **[ENFORCED VIA `PersonalizationPrivacyGate` - P0]**
+Using [`PersonalizationPrivacyGate.kt`](../app/src/main/kotlin/dev/patrickgold/florisboard/ime/nlp/PersonalizationPrivacyGate.kt), [`InputAttributes.kt`](../app/src/main/kotlin/dev/patrickgold/florisboard/ime/editor/InputAttributes.kt), and `EditorInfo` (`imeOptions`, `hintText`, `privateImeOptions`, `fieldName`, `label`), Akshar enforces the following deterministic matrix across every input session:
 
-| Field Category / Android Flag | Local Personalization / Learning | Clipboard History Capture | Word Suggestions & Autocorrect | Romanized Transliteration | Optional Translation / Online Expressive Panels |
+| Field Category / Android Flag | Local Learning (`canLearn`) | Personal Overlay in Suggestions (`canUsePersonalData`) | Clipboard History Capture | Word Suggestions & Autocorrect | Romanized Transliteration |
 | --- | --- | --- | --- | --- | --- |
-| `TYPE_TEXT_VARIATION_PASSWORD` | **OFF** | **OFF** | **OFF** | **OFF** (force direct script/ASCII) | **OFF** |
-| `TYPE_TEXT_VARIATION_VISIBLE_PASSWORD` | **OFF** | **OFF** | **OFF** | **OFF** | **OFF** |
-| `TYPE_TEXT_VARIATION_WEB_PASSWORD` | **OFF** | **OFF** | **OFF** | **OFF** | **OFF** |
-| `TYPE_NUMBER_VARIATION_PASSWORD` (PIN) | **OFF** | **OFF** | **OFF** | **OFF** (numeric pad) | **OFF** |
-| `IME_FLAG_NO_PERSONALIZED_LEARNING` | **OFF** | **OFF** | Static dictionary only (no personal DB) | Allowed (stateless) | **OFF** |
-| Manual **Incognito Mode** Active | **OFF** | **OFF** | Static dictionary only (no personal DB) | Allowed (stateless) | **OFF** |
-| `TYPE_TEXT_FLAG_NO_SUGGESTIONS` | **OFF** | User setting | **OFF** | User setting (stateless) | User setting |
-| `TYPE_TEXT_VARIATION_URI` / `EMAIL_ADDRESS` / `WEB_EMAIL_ADDRESS` | **OFF** | User setting | **OFF** (no autocorrect) | **OFF** (bypass to Latin) | **OFF** |
-| Normal Text (`NORMAL`, `SHORT_MESSAGE`, `LONG_MESSAGE`) | Opt-in local only | User setting (respects `EXTRA_IS_SENSITIVE`) | Enabled (local) | Enabled (when Romanized active) | Opt-in only (Full Edition) |
+| Password fields (`PASSWORD`, `VISIBLE_PASSWORD`, `WEB_PASSWORD`, `TYPE_NUMBER_VARIATION_PASSWORD` PIN) | **OFF** | **OFF** (`overlay = null`) | **OFF** | **OFF** | **OFF** (direct script/ASCII or numeric pad) |
+| Effective **Incognito Mode** (`FORCE_ON`, or `DYNAMIC_ON_OFF` with `IME_FLAG_NO_PERSONALIZED_LEARNING` or user toggle) | **OFF** | **OFF** (`overlay = null`) | **OFF** | Static dictionary only | Allowed (stateless, static only) |
+| Conservative **OTP / PIN / payment hints** (`otp`, `one-time`, `verification code`, `passcode`, `pin`, `cvv`, `cvc`, `card number`, `credit/debit card`, `expiry`, `iban`, `routing/account number`, `ओटीपी`, `पिन`) | **OFF** | **OFF** (`overlay = null`) | User setting / host flags | Static dictionary only | Allowed (stateless, static only) |
+| `IME_FLAG_NO_PERSONALIZED_LEARNING` with `IncognitoMode.FORCE_OFF` | **OFF** | Allowed (user chose Forced Off) | **OFF** | Static + personal overlay (read-only) | Allowed (read-only) |
+| Structured & raw fields (`EMAIL_ADDRESS`, `WEB_EMAIL_ADDRESS`, `URI`, `NUMBER`, `PHONE`, `DATETIME`, `TYPE_NULL`) | **OFF** | Allowed (keeps manual shortcuts working) | User setting | Auto-commit **OFF** | Bypassed in email/non-text; no auto-commit in URI |
+| Normal text (`NORMAL`, `SHORT_MESSAGE`, `LONG_MESSAGE`, `FILTER`, `WEB_EDIT_TEXT`) | Allowed (subject to user toggles) | Allowed (subject to user toggles) | User setting (respects `EXTRA_IS_SENSITIVE`) | Enabled (local) | Enabled (when Romanized active) |
+
+Note: Plain-text fields with neither restrictive Android flags nor recognizable OTP/PIN/payment hints cannot be distinguished from ordinary prose with 100% certainty; `:core:nepali-linguistics` provides `SensitiveTokenFilter` as defense-in-depth for token-level filtering in future persistent learning.
 
 ### Gap 7: Optional Network, Sensor & Edition Isolation Boundaries **[SECURITY REQUIREMENT - P1]**
 1. **Strict Offline Edition (`offline` flavor)**:
@@ -204,7 +200,7 @@ Using [`InputAttributes.kt`](../app/src/main/kotlin/dev/patrickgold/florisboard/
 1. **Merged-Manifest Permission Gate**: Fails build if `offline` flavor merged manifest contains `android.permission.INTERNET`, `ACCESS_NETWORK_STATE`, `CAMERA`, or unapproved permissions.
 2. **Sensitive-Field & Incognito Unit Suite**: Automated Kotest verification of `InputAttributes` matrix and `ClipboardManager` suppression.
 3. **Zip-Slip & Zip-Bomb Unit Suite**: Adversarial test archives (`../evil`, spoofed `entry.size = 10` expanding to 50 MB, 1,000-entry archive) verified to throw and leave zero residual files.
-4. **Backup Rules Verification**: Unit/XML lint test confirming `floris_user_dictionary` and clipboard databases are absent from cloud-backup `<include>` rules.
+4. **Backup Rules Verification**: Unit/XML lint test (`BackupRulesXmlTest`) confirming `floris_user_dictionary`, personalization paths, and clipboard databases are absent from `<full-backup-content>`, `<cloud-backup>`, and `<device-transfer>` rules.
 5. **Release Deep-Link Verification**: Test confirming `devtools/*` routes are not deep-linkable in release configuration.
 
 ### Vulnerability Disclosure

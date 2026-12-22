@@ -88,10 +88,11 @@ interface SpellingProvider : NlpProvider {
      *  the suggestion algorithm must treat possibly offensive input as unknown words and ensure before returning that
      *  no potential offensive words for given language are included. This flag is based on explicit choice of the user
      *  in the Settings and should be respected as best as possible.
-     * @param isPrivateSession Flag indicating if this suggestion call is done within a private session. If true, it
-     *  means that this method should only provide suggestions based on already learned data, but MUST NOT use user
-     *  input to train the language model. Private sessions are mostly triggered in browser incognito windows and some
-     *  messenger apps, however the user may also have this enabled manually.
+     * @param isPrivateSession Flag indicating if this spell-check call is done in a session where
+     *  learning and retention must be disabled.
+     * @param canUsePersonalData Flag indicating whether personal dictionary entries and learned
+     *  overlay data may be consulted for this call. When false, only static bundled dictionaries
+     *  may be used.
      *
      * @return A spelling result object, which indicates both the validity of this word and if needed suggested
      *  corrections for the misspelled word.
@@ -104,6 +105,7 @@ interface SpellingProvider : NlpProvider {
         maxSuggestionCount: Int,
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
+        canUsePersonalData: Boolean = !isPrivateSession,
     ): SpellingResult
 }
 
@@ -125,10 +127,12 @@ interface SuggestionProvider : NlpProvider {
      *  the suggestion algorithm must treat possibly offensive input as unknown words and ensure before returning that
      *  no potential offensive words for given language are included. This flag is based on explicit choice of the user
      *  in the Settings and should be respected as best as possible.
-     * @param isPrivateSession Flag indicating if this suggestion call is done within a private session. If true, it
-     *  means that this method should only provide suggestions based on already learned data, but MUST NOT use user
-     *  input to train the language model. Private sessions are mostly triggered in browser incognito windows and some
-     *  messenger apps, however the user may also have this enabled manually.
+     * @param isPrivateSession Flag indicating if this suggestion call is done within a session where
+     *  learning and retention must be disabled.
+     * @param canUsePersonalData Flag indicating whether suggestions may read from the user's
+     *  personal overlay (manual personal dictionary words, shortcuts, learned usage, and
+     *  rejections). When false, providers must pass `overlay = null` and rely strictly on static
+     *  transliteration and bundled dictionaries.
      *
      * @return A list of candidate suggestions for the current editor content state, complying with the max count
      *  restrictions as best as possible. If the provider cannot at all provide any candidates, an empty list should be
@@ -140,6 +144,7 @@ interface SuggestionProvider : NlpProvider {
         maxCandidateCount: Int,
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
+        canUsePersonalData: Boolean = !isPrivateSession,
     ): List<SuggestionCandidate>
 
     /**
@@ -149,8 +154,14 @@ interface SuggestionProvider : NlpProvider {
      * @param subtype Information about the current subtype, primarily used for getting the primary and secondary
      *  language for correct dictionary selection.
      * @param candidate The exact suggestion candidate which has been accepted.
+     * @param isAutoCommitted `true` when the candidate was committed automatically (e.g. on Space/Enter/punctuation),
+     *  `false` when the user explicitly tapped the suggestion chip.
      */
-    suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate)
+    suspend fun notifySuggestionAccepted(
+        subtype: Subtype,
+        candidate: SuggestionCandidate,
+        isAutoCommitted: Boolean = false,
+    )
 
     /**
      * Is called when a previously automatically accepted suggestion has been reverted by the user with backspace. This
@@ -179,11 +190,13 @@ interface SuggestionProvider : NlpProvider {
      *
      * @param subtype Information about the current subtype, primarily used for getting the primary and secondary
      *  language for correct dictionary selection.
+     * @param canUsePersonalData Whether personal dictionary words and shortcuts may be included in
+     *  the glide vocabulary.
      *
      * @return The list of word for the given language(s). If the language is not supported, an empty list should be
      *  returned.
      */
-    suspend fun getListOfWords(subtype: Subtype): List<String>
+    suspend fun getListOfWords(subtype: Subtype, canUsePersonalData: Boolean = true): List<String>
 
     /**
      * Interop method allowing the glide typing logic to perform its own magic.
@@ -191,11 +204,12 @@ interface SuggestionProvider : NlpProvider {
      * @param subtype Information about the current subtype, primarily used for getting the primary and secondary
      *  language for correct dictionary selection.
      * @param word The word which frequency is requested.
+     * @param canUsePersonalData Whether personal dictionary words and shortcuts may be consulted.
      *
      * @return The frequency of [word] as a double precision floating value between 0.0 and 1.0. If [word] does not
      *  exist, 0.0 should be returned.
      */
-    suspend fun getFrequencyForWord(subtype: Subtype, word: String): Double
+    suspend fun getFrequencyForWord(subtype: Subtype, word: String, canUsePersonalData: Boolean = true): Double
 
     /**
      * When initializing composing text given a new context, the suggestion engine determines the composing range.
@@ -257,6 +271,7 @@ object FallbackNlpProvider : SpellingProvider, SuggestionProvider {
         maxSuggestionCount: Int,
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
+        canUsePersonalData: Boolean,
     ): SpellingResult {
         return SpellingResult.unspecified()
     }
@@ -267,11 +282,16 @@ object FallbackNlpProvider : SpellingProvider, SuggestionProvider {
         maxCandidateCount: Int,
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
+        canUsePersonalData: Boolean,
     ): List<SuggestionCandidate> {
         return emptyList()
     }
 
-    override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
+    override suspend fun notifySuggestionAccepted(
+        subtype: Subtype,
+        candidate: SuggestionCandidate,
+        isAutoCommitted: Boolean,
+    ) {
         // Do nothing
     }
 
@@ -283,11 +303,11 @@ object FallbackNlpProvider : SpellingProvider, SuggestionProvider {
         return false
     }
 
-    override suspend fun getListOfWords(subtype: Subtype): List<String> {
+    override suspend fun getListOfWords(subtype: Subtype, canUsePersonalData: Boolean): List<String> {
         return emptyList()
     }
 
-    override suspend fun getFrequencyForWord(subtype: Subtype, word: String): Double {
+    override suspend fun getFrequencyForWord(subtype: Subtype, word: String, canUsePersonalData: Boolean): Double {
         return 0.0
     }
 

@@ -108,6 +108,7 @@ import dev.patrickgold.florisboard.ime.keyboard.FlorisImeSizing
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
 import dev.patrickgold.florisboard.keyboardManager
+import dev.patrickgold.florisboard.nlpManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import kotlinx.coroutines.launch
 import org.florisboard.lib.android.AndroidKeyguardManager
@@ -159,6 +160,7 @@ fun EmojiPaletteView(
     val context = LocalContext.current
     val editorInstance by context.editorInstance()
     val keyboardManager by context.keyboardManager()
+    val nlpManager by context.nlpManager()
 
     val activeEditorInfo by editorInstance.activeInfoFlow.collectAsState()
     val systemFontPaint = remember(Typeface.DEFAULT) {
@@ -228,8 +230,10 @@ fun EmojiPaletteView(
             isRecent = isRecent,
             onEmojiInput = { emoji ->
                 keyboardManager.inputEventDispatcher.sendDownUp(emoji)
-                scope.launch {
-                    EmojiHistoryHelper.markEmojiUsed(prefs, emoji)
+                if (nlpManager.currentPrivacyDecision().canLearn) {
+                    scope.launch {
+                        EmojiHistoryHelper.markEmojiUsed(prefs, emoji)
+                    }
                 }
             },
             onHistoryAction = {
@@ -325,10 +329,12 @@ fun EmojiPaletteView(
                 },
                 onEmojiSelect = { emoji ->
                     keyboardManager.inputEventDispatcher.sendDownUp(emoji)
-                    scope.launch {
-                        EmojiHistoryHelper.markEmojiUsed(prefs, emoji)
+                    if (nlpManager.currentPrivacyDecision().canLearn) {
+                        scope.launch {
+                            EmojiHistoryHelper.markEmojiUsed(prefs, emoji)
+                        }
+                        recentlyUsedVersion++
                     }
-                    recentlyUsedVersion++
                 },
             )
         } else {

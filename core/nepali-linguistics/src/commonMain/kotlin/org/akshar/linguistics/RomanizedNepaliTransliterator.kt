@@ -91,7 +91,8 @@ class RomanizedNepaliTransliterator(
     ): List<TransliterationCandidate> {
         val token = romanizedWord.trim()
         if (token.isEmpty() || maxCandidates <= 0) return emptyList()
-        val expansion = if (maxCandidates >= 2) overlay?.expansionFor(token) else null
+        val activeOverlay = overlay?.takeIf { it.snapshot.hasActiveOverlayData }
+        val expansion = if (maxCandidates >= 2) activeOverlay?.expansionFor(token) else null
         if (isBypassedToken(token)) {
             val verbatim = TransliterationCandidate(token, 1.0, isAutoCommit = false, isVerbatim = true)
             return if (expansion != null) {
@@ -123,6 +124,7 @@ class RomanizedNepaliTransliterator(
         var hasExactNepaliReading = false
         var hasStrongNepaliLooseMatch = false
         val typedExactly = HashSet<String>()
+        val exactStaticWords = if (activeOverlay != null) HashSet<String>() else null
         val strictAspiration = enh.enabled && enh.enableAspirationFidelity
 
         fun scoreLexiconMatches(query: String, penalty: Double) {
@@ -170,7 +172,10 @@ class RomanizedNepaliTransliterator(
                 if (penalty == 0.0 && !suppressExactBonus && !m.entry.isExtendedVocabulary && m.quality >= 0.99 && m.entry.frequency >= 120) {
                     hasStrongNepaliLooseMatch = true
                 }
-                if (penalty == 0.0 && (m.explicitAlias || (m.autoExact && !suppressExactBonus))) typedExactly.add(m.entry.word)
+                if (penalty == 0.0 && (m.explicitAlias || (m.autoExact && !suppressExactBonus))) {
+                    typedExactly.add(m.entry.word)
+                    exactStaticWords?.add(m.entry.word)
+                }
                 offer(m.entry.word, s)
             }
         }
@@ -184,6 +189,7 @@ class RomanizedNepaliTransliterator(
                 if (idx == 0) {
                     hasExplicitNepaliAlias = true
                     typedExactly.add(cand)
+                    exactStaticWords?.add(cand)
                 }
             }
         }
@@ -201,10 +207,17 @@ class RomanizedNepaliTransliterator(
             }
         }
 
-        // Personal Nepali words of the user (phonetic match on their romanization).
-        if (overlay != null) {
-            for ((p, q) in overlay.personalWordsMatchingRoman(lower)) {
-                offer(p.word, 4.0 * q * q + 1.2 * frequencyNorm(p.frequency))
+        // Personal Nepali words of the user (whole-word phonetic match on their romanization).
+        // Explicit words require q >= 0.60; learned words require q >= 0.78 (enforced in overlay).
+        // Explicit words keep the weights they had before learning existed; learned words score lower.
+        if (activeOverlay != null && activeOverlay.snapshot.words.isNotEmpty()) {
+            for ((p, q) in activeOverlay.personalWordsMatchingRoman(lower)) {
+                val score = if (p.isExplicit) {
+                    EXPLICIT_WHOLE_MATCH_WEIGHT * q * q + EXPLICIT_WHOLE_MATCH_FREQ_WEIGHT * frequencyNorm(p.frequency)
+                } else {
+                    LEARNED_WHOLE_MATCH_WEIGHT * q * q + LEARNED_WHOLE_MATCH_FREQ_WEIGHT * frequencyNorm(p.frequency)
+                }
+                offer(p.word, score)
                 if (q >= 1.0) {
                     hasExactNepaliReading = true
                     typedExactly.add(p.word)
@@ -213,7 +226,7 @@ class RomanizedNepaliTransliterator(
         }
 
         // Morphological stem + vibhakti/verb-inflection decomposition (below exact lexicon matches).
-        for ((inflected, q) in NepaliMorphologyEngine.decomposeRomanizedInflection(lower, lexicon, overlay)) {
+        for ((inflected, q) in NepaliMorphologyEngine.decomposeRomanizedInflection(lower, lexicon, activeOverlay)) {
             offer(inflected, 3.4 + 1.5 * q)
         }
         if (enh.enabled && enh.enableEnhancedMorphology && !hasExplicitNepaliAlias && !hasExactNepaliReading) {
@@ -222,14 +235,14 @@ class RomanizedNepaliTransliterator(
             } else {
                 null
             }
-            for ((inflected, q) in NepaliMorphologyEngine.decomposeEnhancedRomanizedInflection(lower, lexicon, overlay, curatedStems)) {
+            for ((inflected, q) in NepaliMorphologyEngine.decomposeEnhancedRomanizedInflection(lower, lexicon, activeOverlay, curatedStems)) {
                 offer(inflected, 3.5 + 1.5 * q)
             }
             if (altProbe != null) {
-                for ((inflected, q) in NepaliMorphologyEngine.decomposeRomanizedInflection(altProbe, lexicon, overlay)) {
+                for ((inflected, q) in NepaliMorphologyEngine.decomposeRomanizedInflection(altProbe, lexicon, activeOverlay)) {
                     offer(inflected, 3.3 + 1.4 * q)
                 }
-                for ((inflected, q) in NepaliMorphologyEngine.decomposeEnhancedRomanizedInflection(altProbe, lexicon, overlay)) {
+                for ((inflected, q) in NepaliMorphologyEngine.decomposeEnhancedRomanizedInflection(altProbe, lexicon, activeOverlay)) {
                     offer(inflected, 3.3 + 1.4 * q)
                 }
             }
@@ -281,6 +294,10 @@ class RomanizedNepaliTransliterator(
             }
         }
 
+        // Snapshot whole-word/lattice/morphology candidates before adding prefix completions so
+        // personal prefix completions stay strictly non-auto-commit and never demote whole matches.
+        val nonPrefixCandidates = if (activeOverlay != null) HashSet(scores.keys) else null
+
         // Prefix completions of longer known words (low weight, fills remaining slots).
         for (key in NepaliPhonetics.looseKeys(lower)) {
             if (key.length >= 3) {
@@ -308,8 +325,8 @@ class RomanizedNepaliTransliterator(
                     val mweNorm = if (mw <= 100) mw / 100.0 else 1.0 + ((mw.coerceAtMost(255) - 100) / 155.0) * 0.25
                     boost += 0.85 + 0.50 * mweNorm
                 }
-                if (overlay != null) {
-                    val ubw = overlay.userBigramWeight(previous, w)
+                if (activeOverlay != null) {
+                    val ubw = activeOverlay.userBigramWeight(previous, w)
                     if (ubw > 0) boost += 0.9 + 0.7 * ubw / 100.0
                 }
                 if (boost > 0.0) scores[w] = scores.getValue(w) + boost
@@ -325,45 +342,148 @@ class RomanizedNepaliTransliterator(
             scores["\u092E\u093E"] = maxOf(baseMa, basePronoun) + POSTPOSITION_MA_BOOST
         }
 
-        // User overlay (blocked/personal/usage history) and offensive-word filtering.
+        // Inject confirmed non-verbatim Romanized preferences missing from candidates (never if blocked).
+        if (activeOverlay != null && activeOverlay.snapshot.romanPreferences.isNotEmpty()) {
+            for (pref in activeOverlay.activeRomanizedPreferences(lower)) {
+                if (pref.isVerbatim) continue
+                val target = pref.targetWord
+                if (activeOverlay.isBlocked(target)) continue
+                if (!allowPossiblyOffensive && lexicon.isPossiblyOffensive(target)) continue
+                nonPrefixCandidates?.add(target)
+                if (target !in scores) {
+                    offer(target, ROMAN_PREF_INJECT_BASE_SCORE)
+                }
+            }
+        }
+
+        // User overlay (blocked/personal/usage/preference/rejection) and offensive-word filtering.
         val noAutoCommit = HashSet<String>()
-        for (w in scores.keys.toList()) {
-            if (overlay != null && overlay.isBlocked(w)) {
-                scores.remove(w)
-                continue
+        if (activeOverlay != null) {
+            for (w in scores.keys.toList()) {
+                if (activeOverlay.isBlocked(w)) {
+                    scores.remove(w)
+                    continue
+                }
+                if (!allowPossiblyOffensive && lexicon.isPossiblyOffensive(w)) {
+                    if (w in typedExactly) noAutoCommit.add(w) else scores.remove(w)
+                    continue
+                }
+                val isWholeCandidate = nonPrefixCandidates == null || w in nonPrefixCandidates
+                val personalEntry = if (isWholeCandidate) activeOverlay.personalWord(w) else null
+                val personalBoost = when {
+                    personalEntry == null -> 0.0
+                    personalEntry.isExplicit -> EXPLICIT_PERSONAL_BOOST
+                    else -> LEARNED_PERSONAL_BOOST
+                }
+                val usageBoost = if (isWholeCandidate) activeOverlay.wordUsageBoost(w) else 0.0
+                val prefBoost = activeOverlay.romanizedPreferenceBoost(lower, w)
+                val isConfirmedPref = prefBoost > UserLexiconOverlay.ROMAN_PREF_SINGLE_ACCEPT_TIEBREAK
+                val boostCap = if (isConfirmedPref) MAX_PERSONALIZATION_BOOST_WITH_PREF else MAX_PERSONALIZATION_BOOST
+                val totalPositiveBoost = (personalBoost + usageBoost + prefBoost).coerceAtMost(boostCap)
+                if (totalPositiveBoost > 0.0) {
+                    scores[w] = scores.getValue(w) + totalPositiveBoost
+                }
+                val rejections = activeOverlay.rejectionCount(lower, w)
+                if (rejections > 0) {
+                    scores[w] = scores.getValue(w) - minOf(MAX_REJECTION_PENALTY, REJECTION_PENALTY_PER_COUNT * rejections)
+                    if (rejections >= UserLexiconOverlay.REJECTION_SUPPRESS_THRESHOLD) {
+                        noAutoCommit.add(w)
+                    }
+                }
             }
-            if (!allowPossiblyOffensive && lexicon.isPossiblyOffensive(w)) {
-                if (w in typedExactly) noAutoCommit.add(w) else scores.remove(w)
-                continue
+        } else if (!allowPossiblyOffensive) {
+            for (w in scores.keys.toList()) {
+                if (lexicon.isPossiblyOffensive(w)) {
+                    if (w in typedExactly) noAutoCommit.add(w) else scores.remove(w)
+                }
             }
-            if (overlay != null) {
-                if (overlay.isPersonalWord(w)) scores[w] = scores.getValue(w) + PERSONAL_BOOST
-                val usageBoost = overlay.wordUsageBoost(w)
-                if (usageBoost > 0.0) scores[w] = scores.getValue(w) + usageBoost
-                if (overlay.isCorrectionSuppressed(lower, w)) noAutoCommit.add(w)
+        }
+
+        val isNepaliOnlyMode = enh.enabled && enh.mode == TransliterationMode.NEPALI_ONLY
+        val confirmedVerbatimPref = !isNepaliOnlyMode && activeOverlay?.prefersVerbatimRoman(lower) == true
+        val confirmedNepaliPref = activeOverlay?.prefersNepaliRoman(lower) == true
+        val curatedEnglish = !isNepaliOnlyMode && lower in EnglishCodeSwitchWords.words
+        // Only Latin words the user saved for Nepali or "All languages" keep Romanized input Latin.
+        // Words from the English dictionary share the store for English suggestions, and learned
+        // words never steer this decision: verbatim picks are learned as Romanized preferences.
+        val personalEnglish = !isNepaliOnlyMode &&
+            activeOverlay?.personalWord(token)?.let {
+                it.isExplicit &&
+                    !DevanagariUnicodeComposer.containsDevanagari(it.word) &&
+                    !isEnglishLocaleTag(it.localeTag)
+            } == true
+        val engineEnglish = !isNepaliOnlyMode && !curatedEnglish && !personalEnglish && englishEngine != null &&
+            lower.length >= MIN_ENGINE_ENGLISH_LENGTH &&
+            (englishEngine.isKnownEnglishWord(token) || englishEngine.isKnownEnglishWord(lower.replaceFirstChar { it.uppercaseChar() })) &&
+            (allowPossiblyOffensive || !englishEngine.isPossiblyOffensive(token))
+        val isEnglish = curatedEnglish || personalEnglish || engineEnglish || confirmedVerbatimPref
+        val englishFirst = when {
+            isNepaliOnlyMode -> false
+            confirmedVerbatimPref -> true
+            confirmedNepaliPref -> false
+            curatedEnglish || personalEnglish -> !hasExplicitNepaliAlias
+            engineEnglish -> !hasExplicitNepaliAlias && !hasExactNepaliReading &&
+                !(lower.length <= 3 && hasStrongNepaliLooseMatch)
+            else -> false
+        }
+
+        // Personal Romanized prefix completions (limit 4, never auto-commit, always scored below
+        // any exact static-lexicon match and placed below the auto-commit eligible candidate so
+        // Space never changes because of prefix completions).
+        if (activeOverlay != null &&
+            lower.length >= UserLexiconOverlay.MIN_ROMAN_PREFIX_LENGTH &&
+            activeOverlay.snapshot.words.isNotEmpty()
+        ) {
+            val topBeforePrefixes = scores.entries
+                .sortedWith(compareByDescending<Map.Entry<String, Double>> { it.value }.thenBy { it.key })
+                .firstOrNull()
+            val protectedAutoCommit: Pair<String, Double>? = if (!englishFirst &&
+                topBeforePrefixes != null &&
+                topBeforePrefixes.key !in noAutoCommit
+            ) {
+                topBeforePrefixes.key to topBeforePrefixes.value
+            } else {
+                null
+            }
+            var minExactStaticScore: Double? = null
+            if (exactStaticWords != null) {
+                for (w in exactStaticWords) {
+                    val sc = scores[w]
+                    if (sc != null && (minExactStaticScore == null || sc < minExactStaticScore)) {
+                        minExactStaticScore = sc
+                    }
+                }
+            }
+            val personalPrefixes = activeOverlay.personalWordsWithRomanPrefix(lower, PERSONAL_ROMAN_PREFIX_LIMIT)
+            for (p in personalPrefixes) {
+                val word = p.word
+                if (activeOverlay.isBlocked(word)) continue
+                if (!allowPossiblyOffensive && lexicon.isPossiblyOffensive(word)) continue
+                if (nonPrefixCandidates != null && word in nonPrefixCandidates) continue
+                if (protectedAutoCommit != null && word == protectedAutoCommit.first) continue
+                val baseScore = PERSONAL_PREFIX_BASE + PERSONAL_PREFIX_FREQ_WEIGHT * frequencyNorm(p.frequency)
+                val personalAdj = if (p.isExplicit) EXPLICIT_PREFIX_BOOST else LEARNED_PERSONAL_BOOST
+                val usageAdj = activeOverlay.wordUsageBoost(word)
+                val boundedAdj = (personalAdj + usageAdj).coerceAtMost(MAX_PERSONALIZATION_BOOST)
+                var prefixScore = baseScore + boundedAdj
+                if (minExactStaticScore != null) {
+                    prefixScore = minOf(prefixScore, minExactStaticScore - PREFIX_BELOW_EXACT_MARGIN)
+                }
+                if (protectedAutoCommit != null) {
+                    prefixScore = minOf(prefixScore, protectedAutoCommit.second - PREFIX_BELOW_AUTO_MARGIN)
+                }
+                val rejections = activeOverlay.rejectionCount(lower, word)
+                if (rejections > 0) {
+                    prefixScore -= minOf(MAX_REJECTION_PENALTY, REJECTION_PENALTY_PER_COUNT * rejections)
+                }
+                offer(word, prefixScore)
+                noAutoCommit.add(word)
             }
         }
 
         val ranked = scores.entries
             .sortedWith(compareByDescending<Map.Entry<String, Double>> { it.value }.thenBy { it.key })
             .map { it.key to it.value }
-
-        val isNepaliOnlyMode = enh.enabled && enh.mode == TransliterationMode.NEPALI_ONLY
-        val curatedEnglish = !isNepaliOnlyMode && lower in EnglishCodeSwitchWords.words
-        val personalEnglish = !isNepaliOnlyMode &&
-            overlay?.personalWord(token)?.let { !DevanagariUnicodeComposer.containsDevanagari(it.word) } == true
-        val engineEnglish = !isNepaliOnlyMode && !curatedEnglish && !personalEnglish && englishEngine != null &&
-            lower.length >= MIN_ENGINE_ENGLISH_LENGTH &&
-            (englishEngine.isKnownEnglishWord(token) || englishEngine.isKnownEnglishWord(lower.replaceFirstChar { it.uppercaseChar() })) &&
-            (allowPossiblyOffensive || !englishEngine.isPossiblyOffensive(token))
-        val isEnglish = curatedEnglish || personalEnglish || engineEnglish
-        val englishFirst = when {
-            isNepaliOnlyMode -> false
-            curatedEnglish || personalEnglish -> !hasExplicitNepaliAlias
-            engineEnglish -> !hasExplicitNepaliAlias && !hasExactNepaliReading &&
-                !(lower.length <= 3 && hasStrongNepaliLooseMatch)
-            else -> false
-        }
         val bodyMax = if (expansion != null) maxCandidates - 1 else maxCandidates
         val devanagariSlots = if (bodyMax == 1) 1 else bodyMax - 1
         val top = ranked.take(devanagariSlots)
@@ -414,7 +534,27 @@ class RomanizedNepaliTransliterator(
             NikitInspiredEnhancements.directCandidates(romanizedWord)
 
         private const val VERBATIM_SCORE = 0.5
-        private const val PERSONAL_BOOST = 1.0
+        // Bounded personalization ranking constants (all within total caps of +1.15 / +1.60):
+        // - usage boost comes from UserLexiconOverlay.wordUsageBoost (capped at +0.45, <= +0.65);
+        // - Romanized preference boost comes from UserLexiconOverlay.romanizedPreferenceBoost (<= +1.15).
+        // Explicit (manually added) whole words keep their pre-learning weights (4.0 / 1.2 / +1.0).
+        private const val EXPLICIT_PERSONAL_BOOST = 1.0
+        private const val EXPLICIT_PREFIX_BOOST = 0.65
+        private const val LEARNED_PERSONAL_BOOST = 0.45
+        private const val MAX_PERSONALIZATION_BOOST = 1.15
+        private const val MAX_PERSONALIZATION_BOOST_WITH_PREF = 1.60
+        private const val EXPLICIT_WHOLE_MATCH_WEIGHT = 4.0
+        private const val EXPLICIT_WHOLE_MATCH_FREQ_WEIGHT = 1.2
+        private const val LEARNED_WHOLE_MATCH_WEIGHT = 3.6
+        private const val LEARNED_WHOLE_MATCH_FREQ_WEIGHT = 1.1
+        private const val PERSONAL_PREFIX_BASE = 1.40
+        private const val PERSONAL_PREFIX_FREQ_WEIGHT = 0.90
+        private const val PERSONAL_ROMAN_PREFIX_LIMIT = 4
+        private const val PREFIX_BELOW_EXACT_MARGIN = 0.05
+        private const val PREFIX_BELOW_AUTO_MARGIN = 0.05
+        private const val ROMAN_PREF_INJECT_BASE_SCORE = 4.6
+        private const val REJECTION_PENALTY_PER_COUNT = 0.40
+        private const val MAX_REJECTION_PENALTY = 2.0
         private const val EXTENDED_VOCAB_PENALTY = 0.75
         private const val EXTENDED_VOCAB_LATTICE_PENALTY = 0.45
         private const val EXTENDED_VOCAB_PREFIX_PENALTY = 0.40
@@ -431,6 +571,10 @@ class RomanizedNepaliTransliterator(
         private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
         private val DOMAIN = Regex("^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+(/\\S*)?$")
         private val CAMEL_CASE = Regex("[a-z][A-Z]")
+
+        /** `true` for English locale tags such as `en`, `en_US` or `en-GB` (case-insensitive). */
+        private fun isEnglishLocaleTag(localeTag: String): Boolean =
+            localeTag.trim().substringBefore('_').substringBefore('-').equals("en", ignoreCase = true)
 
         /**
          * Identifies bare bound verb roots ending in a trailing virama (`मर्`, `पर्`, `जम्`, `पट्`)

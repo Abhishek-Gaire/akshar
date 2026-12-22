@@ -31,6 +31,7 @@ import dev.patrickgold.florisboard.ime.nlp.SuggestionProvider
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.nepali.AksharLinguisticsStore
 import dev.patrickgold.florisboard.keyboardManager
+import dev.patrickgold.florisboard.nlpManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.MapSerializer
@@ -56,6 +57,7 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
     private val appContext by context.appContext()
     private val editorInstance by context.editorInstance()
     private val keyboardManager by context.keyboardManager()
+    private val nlpManager by context.nlpManager()
 
     private val wordData = guardedByLock { mutableMapOf<String, Int>() }
     private val wordDataSerializer = MapSerializer(String.serializer(), Int.serializer())
@@ -63,7 +65,9 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
     @Volatile
     private var cachedGlideEngine: org.akshar.linguistics.EnglishWordEngine? = null
     @Volatile
-    private var cachedGlideOverlayCount: Int = -1
+    private var cachedGlideOverlayVersion: Long = -1L
+    @Volatile
+    private var cachedGlideIncludesPersonal: Boolean = false
     @Volatile
     private var cachedGlideVocabulary: Map<String, Double> = emptyMap()
 
@@ -95,11 +99,12 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
         maxSuggestionCount: Int,
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
+        canUsePersonalData: Boolean,
     ): SpellingResult {
         AksharLinguisticsStore.ensureLoaded(context)
-        val overlay = AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
+        val overlay = if (canUsePersonalData) AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale) else null
         val engine = AksharLinguisticsStore.englishEngine
-        if (word.isBlank() || engine.isKnownEnglishWord(word) || overlay.isPersonalWord(word)) {
+        if (word.isBlank() || engine.isKnownEnglishWord(word) || overlay?.isPersonalWord(word) == true) {
             return SpellingResult.validWord()
         }
         val suggestions = engine.suggest(
@@ -125,17 +130,23 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
         maxCandidateCount: Int,
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
+        canUsePersonalData: Boolean,
     ): List<SuggestionCandidate> {
         val keyVariation = keyboardManager.activeState.keyVariation
-        val inputVariation = editorInstance.activeInfo.inputAttributes.variation
+        val inputAttributes = editorInstance.activeInfo.inputAttributes
+        val inputVariation = inputAttributes.variation
         if (AksharInputPolicy.isPasswordField(keyVariation, inputVariation)) {
             return emptyList()
         }
-        val allowAutoCommit = AksharInputPolicy.isAutoCommitAllowedForField(keyVariation, inputVariation)
+        val allowAutoCommit = AksharInputPolicy.isAutoCommitAllowedForField(
+            keyVariation = keyVariation,
+            inputVariation = inputVariation,
+            inputType = inputAttributes.type,
+        )
         AksharLinguisticsStore.ensureLoaded(context)
         val limit = maxCandidateCount.coerceIn(1, 8)
         val raw = content.composingText
-        val overlay = AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
+        val overlay = if (canUsePersonalData) AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale) else null
         val prevWord = if (raw.isNotBlank()) {
             extractPreviousWord(content.textBeforeSelection, raw)
         } else if (content.textBeforeSelection.endsWith(' ')) {
@@ -164,45 +175,50 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
         }
     }
 
-    override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
+    override suspend fun notifySuggestionAccepted(
+        subtype: Subtype,
+        candidate: SuggestionCandidate,
+        isAutoCommitted: Boolean,
+    ) {
         // Explicit user additions go through Personal Dictionary; no silent background collection.
     }
 
     override suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {
+        if (!nlpManager.currentPrivacyDecision().canLearn) return
         val rawTyped = (candidate as? WordSuggestionCandidate)?.rawTypedText?.toString()
             ?: candidate.secondaryText?.toString().orEmpty()
         val rejected = candidate.text.toString()
-        val activeState = keyboardManager.activeState
-        val activeInfo = editorInstance.activeInfo
-        val isPrivate = AksharInputPolicy.isPrivateOrSensitiveInput(
-            isIncognitoMode = activeState.isIncognitoMode,
-            flagNoPersonalizedLearning = activeInfo.imeOptions.flagNoPersonalizedLearning,
-            keyVariation = activeState.keyVariation,
-            inputVariation = activeInfo.inputAttributes.variation,
-        )
         if (rawTyped.isNotEmpty() && rejected.isNotEmpty()) {
             AksharLinguisticsStore.recordRejection(
                 rawTyped = rawTyped,
                 rejectedText = rejected,
-                isPrivateSession = isPrivate,
+                isPrivateSession = false,
             )
         }
     }
 
     override suspend fun removeSuggestion(subtype: Subtype, candidate: SuggestionCandidate): Boolean {
-        return AksharLinguisticsStore.blockSuggestion(candidate.text.toString())
+        if (!nlpManager.currentPrivacyDecision().canLearn) return false
+        return AksharLinguisticsStore.blockSuggestion(
+            word = candidate.text.toString(),
+            isPrivateSession = false,
+        )
     }
 
-    override suspend fun getListOfWords(subtype: Subtype): List<String> {
+    override suspend fun getListOfWords(subtype: Subtype, canUsePersonalData: Boolean): List<String> {
         AksharLinguisticsStore.ensureLoaded(context)
         ensureWordDataLoaded()
-        return ensureGlideVocabulary(subtype).keys.toList()
+        return ensureGlideVocabulary(subtype, includePersonalData = canUsePersonalData).keys.toList()
     }
 
-    override suspend fun getFrequencyForWord(subtype: Subtype, word: String): Double {
+    override suspend fun getFrequencyForWord(
+        subtype: Subtype,
+        word: String,
+        canUsePersonalData: Boolean,
+    ): Double {
         val key = word.trim().lowercase()
         if (key.isEmpty()) return 0.05
-        return ensureGlideVocabulary(subtype)[key]
+        return ensureGlideVocabulary(subtype, includePersonalData = canUsePersonalData)[key]
             ?: wordData.withLock { it.getOrDefault(key, 0) / 255.0 }.coerceAtLeast(0.05)
     }
 
@@ -218,21 +234,36 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
         }
     }
 
-    private suspend fun ensureGlideVocabulary(subtype: Subtype): Map<String, Double> {
+    private suspend fun ensureGlideVocabulary(
+        subtype: Subtype,
+        includePersonalData: Boolean,
+    ): Map<String, Double> {
         val engine = AksharLinguisticsStore.englishEngine
-        val overlay = AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
-        val personalWords = overlay.snapshot.personalWords
-        val overlayCount = personalWords.size
+        val snapshot = if (includePersonalData) {
+            AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale).snapshot
+        } else {
+            null
+        }
+        // Word-list version: changes only when personal words or shortcuts change, not per commit.
+        val overlayVersion = snapshot?.vocabularyVersion ?: -1L
         if (cachedGlideEngine === engine &&
-            cachedGlideOverlayCount == overlayCount &&
+            cachedGlideOverlayVersion == overlayVersion &&
+            cachedGlideIncludesPersonal == includePersonalData &&
             cachedGlideVocabulary.isNotEmpty()
         ) {
             return cachedGlideVocabulary
         }
         val extraWordData = wordData.withLock { HashMap(it) }
         return synchronized(glideVocabLock) {
+            val latestSnapshot = if (includePersonalData) {
+                AksharLinguisticsStore.userOverlay.snapshot
+            } else {
+                null
+            }
+            val latestVersion = latestSnapshot?.vocabularyVersion ?: -1L
             if (cachedGlideEngine === engine &&
-                cachedGlideOverlayCount == overlayCount &&
+                cachedGlideOverlayVersion == latestVersion &&
+                cachedGlideIncludesPersonal == includePersonalData &&
                 cachedGlideVocabulary.isNotEmpty()
             ) {
                 cachedGlideVocabulary
@@ -250,17 +281,20 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
                         vocab[w] = weight
                     }
                 }
-                for (pw in personalWords) {
-                    val w = pw.word.trim().lowercase()
-                    if (w.length !in 2..20 || !w.all { it in 'a'..'z' }) continue
-                    val weight = (pw.frequency.coerceIn(1, 1000) / 1000.0).coerceIn(0.55, 1.0)
-                    val existing = vocab[w]
-                    if (existing == null || weight > existing) {
-                        vocab[w] = weight
+                if (latestSnapshot != null) {
+                    for (pw in latestSnapshot.personalWords) {
+                        val w = pw.word.trim().lowercase()
+                        if (w.length !in 2..20 || !w.all { it in 'a'..'z' }) continue
+                        val weight = (pw.frequency.coerceIn(1, 1000) / 1000.0).coerceIn(0.55, 1.0)
+                        val existing = vocab[w]
+                        if (existing == null || weight > existing) {
+                            vocab[w] = weight
+                        }
                     }
                 }
                 cachedGlideEngine = engine
-                cachedGlideOverlayCount = overlayCount
+                cachedGlideOverlayVersion = latestVersion
+                cachedGlideIncludesPersonal = includePersonalData
                 cachedGlideVocabulary = vocab
                 vocab
             }

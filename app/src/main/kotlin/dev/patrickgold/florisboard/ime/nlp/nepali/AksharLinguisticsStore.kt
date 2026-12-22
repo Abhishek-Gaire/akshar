@@ -20,16 +20,19 @@ import android.content.Context
 import dev.patrickgold.florisboard.ime.dictionary.DictionaryManager
 import dev.patrickgold.florisboard.ime.dictionary.FREQUENCY_MAX
 import dev.patrickgold.florisboard.ime.dictionary.FREQUENCY_MIN
+import dev.patrickgold.florisboard.ime.dictionary.UserDictionaryEntry
 import dev.patrickgold.florisboard.lib.FlorisLocale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.akshar.linguistics.AksharDictionaryLoader
+import org.akshar.linguistics.DevanagariUnicodeComposer
 import org.akshar.linguistics.EnglishWordEngine
 import org.akshar.linguistics.NepaliAutocorrectEngine
 import org.akshar.linguistics.NepaliCoreLexicon
 import org.akshar.linguistics.NepaliWordPredictor
+import org.akshar.linguistics.PersonalizationNormalizer
 import org.akshar.linguistics.RomanizedNepaliTransliterator
 import org.akshar.linguistics.TransliterationEnhancementConfig
 import org.akshar.linguistics.UserLexiconOverlay
@@ -51,6 +54,13 @@ object AksharLinguisticsStore {
     private const val NEPALI_BINARY_DICT_ASSET = "ime/dict/ne_NP/akshar_ne_v1.akd"
     private const val NEPALI_DICT_ASSET = "ime/dict/ne_NP/akshar_ne_v1.tsv"
     private const val ENGLISH_DICT_ASSET = "ime/dict/en_US/akshar_en_v1.tsv"
+    private const val MILLIS_PER_DAY = 86_400_000L
+
+    /**
+     * BCP-47 "undetermined" tag for Latin entries saved for "All languages". It must not read as
+     * English: such words keep Romanized Nepali input Latin, as they did before cross-locale sync.
+     */
+    private const val ALL_LANGUAGES_LOCALE_TAG = "und"
 
     private val loadMutex = Mutex()
     private val syncLock = Any()
@@ -86,9 +96,9 @@ object AksharLinguisticsStore {
     val userOverlay: UserLexiconOverlay = UserLexiconOverlay()
 
     private var lastSyncedVersion: Long = -1L
-    private var lastSyncedLocaleTag: String? = null
-    private var lastSyncedPersonalWords: Set<String> = emptySet()
-    private var lastSyncedShortcuts: Set<String> = emptySet()
+    private var lastSyncedExtraLanguage: String? = null
+    private var lastSyncedPersonalWords: Map<String, String> = emptyMap()
+    private var lastSyncedShortcuts: Map<String, String> = emptyMap()
 
     /**
      * Lazily loads the bundled `ne_NP` compact binary lexicon (`AKD1` v1, falling back to TSV)
@@ -144,66 +154,146 @@ object AksharLinguisticsStore {
     }
 
     /**
-     * Synchronizes entries from [DictionaryManager] into [userOverlay] whenever the personal
-     * dictionary version or active [locale] changes, preserving runtime rejection learning and
-     * blocked words.
+     * Synchronizes manual personal dictionary entries from [DictionaryManager] across all
+     * supported locales (Nepali, English, and "All languages" entries) into [userOverlay] whenever
+     * the personal dictionary version changes, preserving cross-locale entries, learned entries,
+     * Romanized preferences, rejection learning, and blocked words.
      */
     fun syncedOverlay(locale: FlorisLocale): UserLexiconOverlay {
         val dictManager = DictionaryManager.defaultOrNull() ?: return userOverlay
         val version = dictManager.changeVersion.value
-        val localeTag = locale.localeTag()
-        if (version == lastSyncedVersion && localeTag == lastSyncedLocaleTag) {
+        val activeLang = locale.language.trim().lowercase()
+        val extraLang = activeLang.takeIf { it.isNotEmpty() && it != "ne" && it != "en" }
+        if (version == lastSyncedVersion && (extraLang == null || extraLang == lastSyncedExtraLanguage)) {
             return userOverlay
         }
         synchronized(syncLock) {
-            if (version == lastSyncedVersion && localeTag == lastSyncedLocaleTag) {
+            if (version == lastSyncedVersion && (extraLang == null || extraLang == lastSyncedExtraLanguage)) {
                 return userOverlay
             }
-            val entries = runCatching { dictManager.queryAllUserEntries(locale) }.getOrElse { emptyList() }
-            val currentWords = HashSet<String>(entries.size)
-            val currentShortcuts = HashSet<String>()
-
-            for (entry in entries) {
-                val word = entry.word.trim()
-                if (word.isEmpty()) continue
-                val scaledFreq = (entry.freq.coerceIn(FREQUENCY_MIN, FREQUENCY_MAX) * 1000.0 / FREQUENCY_MAX)
-                    .roundToInt()
-                    .coerceIn(1, 1000)
-                val entryLocale = entry.locale?.takeIf { it.isNotBlank() } ?: locale.language.ifBlank { "ne" }
-                userOverlay.addWord(word = word, frequency = scaledFreq, localeTag = entryLocale)
-                currentWords.add(word)
-                val shortcut = entry.shortcut?.trim()?.takeIf { it.isNotEmpty() }
-                if (shortcut != null) {
-                    userOverlay.addShortcut(shortcut = shortcut, expansion = word)
-                    currentShortcuts.add(shortcut)
-                }
-            }
-
-            // Remove entries deleted from the user dictionary since the previous sync
-            for (staleWord in lastSyncedPersonalWords) {
-                if (staleWord !in currentWords) {
-                    userOverlay.removeWord(staleWord)
-                }
-            }
-            for (staleShortcut in lastSyncedShortcuts) {
-                if (staleShortcut !in currentShortcuts) {
-                    userOverlay.removeShortcut(staleShortcut)
-                }
-            }
-
-            lastSyncedPersonalWords = currentWords
-            lastSyncedShortcuts = currentShortcuts
+            val entries = runCatching { dictManager.queryAllSupportedUserEntries(locale) }.getOrElse { emptyList() }
+            val (syncedWords, syncedShortcuts) = applyManualDictionaryEntries(
+                overlay = userOverlay,
+                entries = entries,
+                previousWords = lastSyncedPersonalWords,
+                previousShortcuts = lastSyncedShortcuts,
+            )
+            lastSyncedPersonalWords = syncedWords
+            lastSyncedShortcuts = syncedShortcuts
             lastSyncedVersion = version
-            lastSyncedLocaleTag = localeTag
+            if (extraLang != null) {
+                lastSyncedExtraLanguage = extraLang
+            }
         }
         return userOverlay
     }
+
+    /**
+     * Pure hydration helper applying manual [UserDictionaryEntry] rows into [overlay] while
+     * keeping each entry's own locale tag and removing only words/shortcuts deleted since the
+     * previous sync. Never removes entries that were not previously synced from the manual
+     * dictionary (such as auto-learned words).
+     */
+    internal fun applyManualDictionaryEntries(
+        overlay: UserLexiconOverlay,
+        entries: List<UserDictionaryEntry>,
+        previousWords: Map<String, String>,
+        previousShortcuts: Map<String, String>,
+    ): Pair<Map<String, String>, Map<String, String>> {
+        val currentWords = HashMap<String, String>(entries.size)
+        val currentShortcuts = HashMap<String, String>()
+
+        for (entry in entries) {
+            val word = entry.word.trim()
+            if (word.isEmpty()) continue
+            val wordKey = PersonalizationNormalizer.lookupKey(word)
+            if (wordKey.isEmpty()) continue
+            val scaledFreq = (entry.freq.coerceIn(FREQUENCY_MIN, FREQUENCY_MAX) * 1000.0 / FREQUENCY_MAX)
+                .roundToInt()
+                .coerceIn(1, 1000)
+            val entryLocale = entry.locale?.trim()?.takeIf { it.isNotEmpty() }
+                ?: if (DevanagariUnicodeComposer.containsDevanagari(word)) "ne" else ALL_LANGUAGES_LOCALE_TAG
+            overlay.addWord(word = word, frequency = scaledFreq, localeTag = entryLocale)
+            currentWords[wordKey] = word
+            val shortcut = entry.shortcut?.trim()?.takeIf { it.isNotEmpty() }
+            if (shortcut != null) {
+                val shortcutKey = PersonalizationNormalizer.lookupKey(shortcut)
+                if (shortcutKey.isNotEmpty()) {
+                    overlay.addShortcut(shortcut = shortcut, expansion = word)
+                    currentShortcuts[shortcutKey] = shortcut
+                }
+            }
+        }
+
+        // Remove only entries deleted from the manual user dictionary since the previous sync.
+        for ((staleKey, staleWord) in previousWords) {
+            if (staleKey !in currentWords) {
+                overlay.removeWord(staleWord)
+            }
+        }
+        for ((staleKey, staleShortcut) in previousShortcuts) {
+            if (staleKey !in currentShortcuts) {
+                overlay.removeShortcut(staleShortcut)
+            }
+        }
+
+        return currentWords to currentShortcuts
+    }
+
+    internal fun currentEpochDay(): Long = System.currentTimeMillis() / MILLIS_PER_DAY
 
     fun recordRejection(rawTyped: String, rejectedText: String, isPrivateSession: Boolean): Boolean {
         if (isPrivateSession) return false
         return userOverlay.recordRejection(
             rawTyped = rawTyped,
             rejectedText = rejectedText,
+            isPrivateSession = false,
+        )
+    }
+
+    fun recordRomanizedPreference(
+        romanInput: String,
+        targetWord: String,
+        isVerbatim: Boolean,
+        isPrivateSession: Boolean,
+        epochDay: Long = currentEpochDay(),
+    ): Boolean {
+        if (isPrivateSession) return false
+        return userOverlay.recordRomanizedPreference(
+            romanInput = romanInput,
+            targetWord = targetWord,
+            isVerbatim = isVerbatim,
+            epochDay = epochDay,
+            isPrivateSession = false,
+        )
+    }
+
+    fun refreshRomanizedPreferenceRecency(
+        romanInput: String,
+        targetWord: String,
+        isPrivateSession: Boolean,
+        epochDay: Long = currentEpochDay(),
+    ): Boolean {
+        if (isPrivateSession) return false
+        return userOverlay.refreshRomanizedPreferenceRecency(
+            romanInput = romanInput,
+            targetWord = targetWord,
+            epochDay = epochDay,
+            isPrivateSession = false,
+        )
+    }
+
+    fun recordRomanizedPreferenceRejection(
+        romanInput: String,
+        rejectedTarget: String,
+        isPrivateSession: Boolean,
+        epochDay: Long = currentEpochDay(),
+    ): Boolean {
+        if (isPrivateSession) return false
+        return userOverlay.recordRomanizedPreferenceRejection(
+            romanInput = romanInput,
+            rejectedTarget = rejectedTarget,
+            epochDay = epochDay,
             isPrivateSession = false,
         )
     }
@@ -234,7 +324,8 @@ object AksharLinguisticsStore {
         userOverlay.clearLearnedHistory()
     }
 
-    fun blockSuggestion(word: String): Boolean {
+    fun blockSuggestion(word: String, isPrivateSession: Boolean = false): Boolean {
+        if (isPrivateSession) return false
         val trimmed = word.trim()
         if (trimmed.isEmpty()) return false
         userOverlay.blockWord(trimmed)

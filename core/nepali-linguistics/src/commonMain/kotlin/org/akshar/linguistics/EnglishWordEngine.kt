@@ -201,10 +201,11 @@ class EnglishWordEngine(
         overlay: UserLexiconOverlay? = null,
     ): List<TransliterationCandidate> {
         if (maxCandidates <= 0) return emptyList()
+        val activeOverlay = overlay?.takeIf { it.snapshot.hasActiveOverlayData }
         val m = bigramsByPrevious[previousWord.trim().lowercase()] ?: return emptyList()
         val next = m.entries.filter { (w, _) ->
             val i = indexOf(w)
-            (i < 0 || allowed(i, allowPossiblyOffensive, overlay)) && overlay?.isBlocked(w) != true
+            (i < 0 || allowed(i, allowPossiblyOffensive, activeOverlay)) && activeOverlay?.isBlocked(w) != true
         }.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenByDescending { frequencyOf(it.key) })
             .take(maxCandidates)
         val total = next.sumOf { it.value }.toDouble()
@@ -271,12 +272,13 @@ class EnglishWordEngine(
         overlay: UserLexiconOverlay? = null,
     ): List<TransliterationCandidate> {
         if (maxCandidates <= 0) return emptyList()
+        val activeOverlay = overlay?.takeIf { it.snapshot.hasActiveOverlayData }
         val token = composing.trim()
         val previous = previousWord?.trim()?.takeIf { it.isNotEmpty() }
         if (token.isEmpty()) {
-            return if (previous != null) predictNextWords(previous, maxCandidates, allowPossiblyOffensive, overlay) else emptyList()
+            return if (previous != null) predictNextWords(previous, maxCandidates, allowPossiblyOffensive, activeOverlay) else emptyList()
         }
-        val expansion = overlay?.expansionFor(token)
+        val expansion = activeOverlay?.expansionFor(token)
         val head = ArrayList<TransliterationCandidate>()
         if (expansion != null) head.add(TransliterationCandidate(expansion, 1.0, isAutoCommit = false))
         if (!isWordToken(token)) {
@@ -285,12 +287,13 @@ class EnglishWordEngine(
         }
 
         val lower = token.lowercase()
-        val isPersonal = overlay?.isPersonalWord(token) == true
+        // Both explicit and learned personal words are valid words and never auto-corrected away.
+        val isPersonal = activeOverlay?.isPersonalWord(token) == true
         val known = isKnownEnglishWord(token) || isPersonal
         val scores = LinkedHashMap<String, Double>()
         fun offer(word: String, score: Double) {
             if (word.lowercase() == lower) return
-            if (overlay != null && overlay.isBlocked(word)) return
+            if (activeOverlay != null && activeOverlay.isBlocked(word)) return
             val old = scores[word]
             if (old == null || score > old) scores[word] = score
         }
@@ -300,27 +303,34 @@ class EnglishWordEngine(
             return if (w > 0) 1.0 + w / 100.0 else 0.0
         }
 
-        for (i in prefixIndices(lower, PREFIX_POOL, allowPossiblyOffensive, overlay)) {
+        for (i in prefixIndices(lower, PREFIX_POOL, allowPossiblyOffensive, activeOverlay)) {
             val w = applyCase(token, display[i])
-            offer(w, 1.0 + 1.5 * frequencyNorm(freqs[i]) + bigramBoost(keys[i]))
+            val usageBoost = activeOverlay?.wordUsageBoost(keys[i])?.coerceAtMost(MAX_USAGE_BOOST) ?: 0.0
+            offer(w, 1.0 + 1.5 * frequencyNorm(freqs[i]) + bigramBoost(keys[i]) + usageBoost)
         }
-        overlay?.personalWordsWithPrefix(token, limit = PREFIX_POOL)?.forEach { p ->
+        activeOverlay?.personalWordsWithPrefix(token, limit = PREFIX_POOL)?.forEach { p ->
             if (!DevanagariUnicodeComposer.containsDevanagari(p.word)) {
-                offer(applyCase(token, p.word), 1.8 + 1.5 * frequencyNorm(p.frequency) + bigramBoost(p.word))
+                val personalBoost = if (p.isExplicit) EXPLICIT_PERSONAL_BOOST else LEARNED_PERSONAL_BOOST
+                val usageBoost = activeOverlay.wordUsageBoost(p.word).coerceAtMost(MAX_USAGE_BOOST)
+                val totalPersonalBoost = (personalBoost + usageBoost).coerceAtMost(MAX_TOTAL_PERSONAL_BOOST)
+                offer(applyCase(token, p.word), 1.0 + 1.5 * frequencyNorm(p.frequency) + bigramBoost(p.word) + totalPersonalBoost)
             }
         }
 
+        // Autocorrect targets come exclusively from static dictionary entries (learned English
+        // words may be suggested above, but are never used as autocorrect targets).
         var autoCorrection: String? = null
         if (!known && lower.length >= 2) {
             val maxCost = if (lower.length >= 5) 2.0 else 1.0
-            val corr = corrections(lower, maxCost, allowPossiblyOffensive, overlay)
+            val corr = corrections(lower, maxCost, allowPossiblyOffensive, activeOverlay)
             var bestScore = Double.NEGATIVE_INFINITY
             var secondScore = Double.NEGATIVE_INFINITY
             var best: Correction? = null
             for (c in corr.take(CORRECTION_POOL)) {
                 val w = applyCase(token, display[c.index])
-                var s = 2.6 - 1.6 * c.cost + 1.2 * frequencyNorm(freqs[c.index]) + bigramBoost(keys[c.index])
-                if (overlay != null && overlay.isCorrectionSuppressed(token, w)) s -= 0.8
+                val usageBoost = activeOverlay?.wordUsageBoost(keys[c.index])?.coerceAtMost(MAX_USAGE_BOOST) ?: 0.0
+                var s = 2.6 - 1.6 * c.cost + 1.2 * frequencyNorm(freqs[c.index]) + bigramBoost(keys[c.index]) + usageBoost
+                if (activeOverlay != null && activeOverlay.isCorrectionSuppressed(token, w)) s -= 0.8
                 offer(w, s)
                 if (s > bestScore) {
                     secondScore = bestScore
@@ -338,8 +348,8 @@ class EnglishWordEngine(
                     costOk &&
                     freqs[best.index] >= MIN_AUTOCORRECT_FREQUENCY &&
                     bestScore - secondScore >= MIN_AUTOCORRECT_MARGIN &&
-                    !isProperPrefixOfKnownWord(lower, allowPossiblyOffensive, overlay) &&
-                    overlay?.isCorrectionSuppressed(token, target) != true
+                    !isProperPrefixOfKnownWord(lower, allowPossiblyOffensive, activeOverlay) &&
+                    activeOverlay?.isCorrectionSuppressed(token, target) != true
                 if (eligible) autoCorrection = target
             }
         }
@@ -377,6 +387,11 @@ class EnglishWordEngine(
         internal const val CHEAP_EDIT_COST: Double = 0.75
         private const val PREFIX_POOL = 12
         private const val CORRECTION_POOL = 8
+        // Bounded English personalization constants (usage <= +0.50, total personalization <= +1.15).
+        private const val EXPLICIT_PERSONAL_BOOST = 0.80
+        private const val LEARNED_PERSONAL_BOOST = 0.50
+        private const val MAX_USAGE_BOOST = 0.50
+        private const val MAX_TOTAL_PERSONAL_BOOST = 1.15
 
         /** `true` for tokens made of Latin letters with optional inner apostrophes/hyphens. */
         fun isWordToken(token: String): Boolean {

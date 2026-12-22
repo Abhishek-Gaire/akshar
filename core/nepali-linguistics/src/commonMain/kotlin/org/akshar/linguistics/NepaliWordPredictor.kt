@@ -40,6 +40,7 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
         previousPreviousNepaliWord: String? = null,
     ): List<TransliterationCandidate> {
         if (maxCandidates <= 0) return emptyList()
+        val activeOverlay = overlay?.takeIf { it.snapshot.hasActiveOverlayData }
         val prefix = DevanagariUnicodeComposer.normalizeDevanagari(devanagariPrefix.trim())
         val previous = previousNepaliWord?.trim()?.takeIf { it.isNotEmpty() }
             ?.let { DevanagariUnicodeComposer.normalizeDevanagari(it) }
@@ -47,12 +48,12 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
             ?.let { DevanagariUnicodeComposer.normalizeDevanagari(it) }
         if (prefix.isEmpty()) {
             return if (previous != null) {
-                predictNextWords(previous, maxCandidates, overlay, allowPossiblyOffensive, prevPrev)
+                predictNextWords(previous, maxCandidates, activeOverlay, allowPossiblyOffensive, prevPrev)
             } else {
                 emptyList()
             }
         }
-        val expansion = if (maxCandidates >= 2) overlay?.expansionFor(prefix) else null
+        val expansion = if (maxCandidates >= 2) activeOverlay?.expansionFor(prefix) else null
         if (!DevanagariUnicodeComposer.containsDevanagari(prefix)) {
             return if (expansion != null) listOf(TransliterationCandidate(expansion, 1.0, isAutoCommit = false)) else emptyList()
         }
@@ -77,7 +78,7 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
                     pool[w] = maxOf(pool[w] ?: 0, lexicon.frequencyOf(w))
                 }
             }
-            overlay?.userNextWords(previous, POOL_MARGIN)?.forEach { (w, _) ->
+            activeOverlay?.userNextWords(previous, POOL_MARGIN)?.forEach { (w, _) ->
                 if (w.startsWith(prefix) && DevanagariUnicodeComposer.containsDevanagari(w)) {
                     pool[w] = maxOf(pool[w] ?: 0, lexicon.frequencyOf(w))
                 }
@@ -85,7 +86,7 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
         } else {
             mweWeights = emptyMap()
         }
-        overlay?.personalWordsWithPrefix(prefix)?.forEach { p ->
+        activeOverlay?.personalWordsWithPrefix(prefix)?.forEach { p ->
             if (DevanagariUnicodeComposer.containsDevanagari(p.word)) {
                 pool[p.word] = maxOf(pool[p.word] ?: 0, p.frequency)
                 extendedWords.remove(p.word)
@@ -93,7 +94,7 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
         }
 
         val scored = pool.entries.filter { (w, _) ->
-            (allowPossiblyOffensive || !lexicon.isPossiblyOffensive(w)) && overlay?.isBlocked(w) != true
+            (allowPossiblyOffensive || !lexicon.isPossiblyOffensive(w)) && activeOverlay?.isBlocked(w) != true
         }.map { (w, freq) ->
             var s = 2.0 * frequencyNorm(freq)
             if (w in extendedWords) s -= EXTENDED_VOCAB_PENALTY
@@ -110,15 +111,21 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
                     val mweNorm = if (mw <= 100) mw / 100.0 else 1.0 + ((mw.coerceAtMost(255) - 100) / 155.0) * 0.25
                     s += 1.0 + 0.65 * mweNorm
                 }
-                if (overlay != null) {
-                    val ubw = overlay.userBigramWeight(previous, w)
+                if (activeOverlay != null) {
+                    val ubw = activeOverlay.userBigramWeight(previous, w)
                     if (ubw > 0) s += 1.2 + ubw / 100.0
                 }
             }
-            if (overlay != null) {
-                if (overlay.isPersonalWord(w)) s += PERSONAL_BOOST
-                val usageBoost = overlay.wordUsageBoost(w)
-                if (usageBoost > 0.0) s += usageBoost
+            if (activeOverlay != null) {
+                val personalEntry = activeOverlay.personalWord(w)
+                val personalBoost = when {
+                    personalEntry == null -> 0.0
+                    personalEntry.isExplicit -> EXPLICIT_PERSONAL_BOOST
+                    else -> LEARNED_PERSONAL_BOOST
+                }
+                val usageBoost = activeOverlay.wordUsageBoost(w).coerceAtMost(MAX_USAGE_BOOST)
+                val totalPersonalBoost = (personalBoost + usageBoost).coerceAtMost(MAX_TOTAL_PERSONAL_BOOST)
+                if (totalPersonalBoost > 0.0) s += totalPersonalBoost
             }
             w to s
         }.sortedWith(compareByDescending<Pair<String, Double>> { it.second }.thenBy { it.first })
@@ -138,6 +145,7 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
         previousPreviousNepaliWord: String? = null,
     ): List<TransliterationCandidate> {
         if (maxCandidates <= 0) return emptyList()
+        val activeOverlay = overlay?.takeIf { it.snapshot.hasActiveOverlayData }
         val previous = DevanagariUnicodeComposer.normalizeDevanagari(previousNepaliWord.trim())
         if (previous.isEmpty()) return emptyList()
         val prevPrev = previousPreviousNepaliWord?.trim()?.takeIf { it.isNotEmpty() }
@@ -155,7 +163,7 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
             }
             combined[w] = (combined[w] ?: 0) + scaled
         }
-        overlay?.userNextWords(previous, maxCandidates * 2)?.forEach { (w, ubw) ->
+        activeOverlay?.userNextWords(previous, maxCandidates * 2)?.forEach { (w, ubw) ->
             combined[w] = (combined[w] ?: 0) + ubw
         }
 
@@ -171,7 +179,7 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
         // Reuse each dictionary lookup for both filtering and tie-breaking.
         val ranked = ArrayList<NextWord>(combined.size)
         for ((word, weight) in combined) {
-            if (overlay?.isBlocked(word) == true) continue
+            if (activeOverlay?.isBlocked(word) == true) continue
             val frequency = if (allowPossiblyOffensive) null else {
                 val entry = lexicon.entry(word)
                 if (entry?.isPossiblyOffensive == true) continue
@@ -204,7 +212,12 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
 
     private companion object {
         const val POOL_MARGIN = 32
-        const val PERSONAL_BOOST = 1.0
+        // Bounded personalization boosts for Devanagari completion (total cap +1.15).
+        // Explicit (manually added) words keep the +1.0 they had before learning existed.
+        const val EXPLICIT_PERSONAL_BOOST = 1.0
+        const val LEARNED_PERSONAL_BOOST = 0.50
+        const val MAX_USAGE_BOOST = 0.60
+        const val MAX_TOTAL_PERSONAL_BOOST = 1.15
         const val EXTENDED_VOCAB_PENALTY = 0.55
 
         val PARTICIPLE_SUFFIXES: Set<String> = setOf(

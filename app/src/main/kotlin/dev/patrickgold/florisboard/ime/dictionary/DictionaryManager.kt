@@ -26,6 +26,7 @@ import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.lib.FlorisLocale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.akshar.linguistics.PersonalizationNormalizer
 import java.lang.ref.WeakReference
 
 /**
@@ -62,6 +63,20 @@ class DictionaryManager private constructor(context: Context) {
                     "${DictionaryManager::class.simpleName} has not been initialized previously. Make sure to call init(applicationContext) before using default()."
                 )
             }
+        }
+
+        /**
+         * Returns `true` if a manual dictionary entry tagged with [entryLocale] belongs to a
+         * locale Akshar hydrates into the shared overlay (Nepali, English, "All languages"
+         * `null`/blank entries, or an active custom locale's language).
+         */
+        internal fun isSupportedUserEntryLocale(entryLocale: String?, activeLanguage: String? = null): Boolean {
+            val trimmed = entryLocale?.trim()
+            if (trimmed.isNullOrEmpty()) return true
+            val baseLang = trimmed.substringBefore('_').substringBefore('-').lowercase()
+            if (baseLang == "ne" || baseLang == "en") return true
+            val activeBase = activeLanguage?.trim()?.lowercase()
+            return !activeBase.isNullOrEmpty() && baseLang == activeBase
         }
     }
 
@@ -130,6 +145,48 @@ class DictionaryManager private constructor(context: Context) {
         }
         if (prefs.dictionary.enableSystemUserDictionary.get()) {
             collect(runCatching { systemDao?.queryAllForLanguage(locale, baseLang) }.getOrNull())
+        }
+        return dedup.values.toList()
+    }
+
+    /**
+     * Loads manual personal dictionary entries across all locales used by Akshar (Nepali, English,
+     * and "All languages" `locale == null` entries, plus [activeLocale] if another locale is
+     * active), preserving each entry's own locale tag so subtype switches never evict another
+     * language's personal words.
+     */
+    fun queryAllSupportedUserEntries(activeLocale: FlorisLocale? = null): List<UserDictionaryEntry> {
+        loadUserDictionariesIfNecessary()
+        val florisDao = florisUserDictionaryDao()
+        val systemDao = systemUserDictionaryDao()
+        if (florisDao == null && systemDao == null) {
+            return emptyList()
+        }
+        val activeLang = activeLocale?.language?.takeIf { it.isNotBlank() }
+        val dedup = linkedMapOf<Pair<String, String?>, UserDictionaryEntry>()
+        fun collect(entries: List<UserDictionaryEntry>?) {
+            if (entries == null) return
+            for (entry in entries) {
+                if (!isSupportedUserEntryLocale(entry.locale, activeLang)) continue
+                val wordKey = PersonalizationNormalizer.lookupKey(entry.word)
+                if (wordKey.isEmpty()) continue
+                val shortcutKey = entry.shortcut?.trim()?.takeIf { it.isNotEmpty() }
+                    ?.let { PersonalizationNormalizer.lookupKey(it) }
+                val key = wordKey to shortcutKey
+                val existing = dedup[key]
+                val preferNew = existing == null ||
+                    entry.freq > existing.freq ||
+                    (entry.freq == existing.freq && existing.locale.isNullOrBlank() && !entry.locale.isNullOrBlank())
+                if (preferNew) {
+                    dedup[key] = entry
+                }
+            }
+        }
+        if (prefs.dictionary.enableFlorisUserDictionary.get()) {
+            collect(runCatching { florisDao?.queryAll() }.getOrNull())
+        }
+        if (prefs.dictionary.enableSystemUserDictionary.get()) {
+            collect(runCatching { systemDao?.queryAll() }.getOrNull())
         }
         return dedup.values.toList()
     }

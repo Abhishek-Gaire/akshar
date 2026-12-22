@@ -11,10 +11,11 @@
         domain="file"
         path="ime"/>
     <!--
-        database/floris_user_dictionary is intentionally excluded from cloud
-        backup by omission. Once any <include> rule is present, backup rules use
-        allowlist semantics: only the paths included above are backed up, and no
-        "database" domain path is included. An explicit <exclude> here is
+        Personal dictionary, learned vocabulary, and clipboard databases are
+        intentionally excluded from Android Auto Backup (API 30 and below) by
+        omission. Once any <include> rule is present, backup rules use
+        allowlist semantics: only the paths included above are backed up, and
+        no "database" domain path is included. An explicit <exclude> here is
         rejected by Android Lint (FullBackupContent) because the path is not
         inside an included path.
     -->

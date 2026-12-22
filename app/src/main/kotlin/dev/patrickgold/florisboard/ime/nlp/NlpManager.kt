@@ -28,8 +28,10 @@ import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.editor.EditorContent
 import dev.patrickgold.florisboard.ime.editor.EditorRange
 import dev.patrickgold.florisboard.ime.editor.InputAttributes
+import dev.patrickgold.florisboard.ime.keyboard.IncognitoMode
 import dev.patrickgold.florisboard.ime.media.emoji.EmojiSuggestionProvider
 import dev.patrickgold.florisboard.ime.nlp.latin.LatinLanguageProvider
+import dev.patrickgold.florisboard.ime.nlp.nepali.AksharLinguisticsStore
 import dev.patrickgold.florisboard.ime.nlp.nepali.NepaliDevanagariProvider
 import dev.patrickgold.florisboard.ime.nlp.nepali.NepaliRomanizedProvider
 import dev.patrickgold.florisboard.ime.text.key.KeyVariation
@@ -85,6 +87,10 @@ class NlpManager(context: Context) {
     private var lastSuggestedSubtypeId: Long = Subtype.DEFAULT.id
     @Volatile
     private var lastSuggestedComposing: String? = null
+    @Volatile
+    private var lastSuggestedCanUsePersonalData: Boolean = false
+    @Volatile
+    private var lastSuggestedOverlayVersion: Long = -1L
 
     private val _activeCandidatesFlow = MutableStateFlow(listOf<SuggestionCandidate>())
     val activeCandidatesFlow = _activeCandidatesFlow.asStateFlow()
@@ -162,6 +168,25 @@ class NlpManager(context: Context) {
     }
 
     /**
+     * Evaluates the centralized personalization privacy decision once for the current editor and
+     * incognito state. Every suggestion, spell-check, glide, accept, revert, remove, and emoji
+     * history path queries this single source of truth.
+     */
+    fun currentPrivacyDecision(): PersonalizationPrivacyDecision {
+        val activeState = keyboardManager.activeState
+        val activeInfo = editorInstance.activeInfo
+        val incognitoMode = prefs.suggestion.incognitoMode.get()
+        val isUserIncognitoToggled =
+            prefs.suggestion.forceIncognitoModeFromDynamic.get() || activeState.isIncognitoMode
+        return PersonalizationPrivacyGate.evaluate(
+            editorInfo = activeInfo,
+            keyVariation = activeState.keyVariation,
+            incognitoMode = incognitoMode,
+            isUserIncognitoToggled = isUserIncognitoToggled,
+        )
+    }
+
+    /**
      * Spell wrapper helper which calls the spelling provider and returns the result. Coroutine management must be done
      * by the source spell checker service.
      */
@@ -172,6 +197,7 @@ class NlpManager(context: Context) {
         followingWords: List<String>,
         maxSuggestionCount: Int,
     ): SpellingResult {
+        val decision = currentPrivacyDecision()
         return getSpellingProvider(subtype).spell(
             subtype = subtype,
             word = word,
@@ -179,7 +205,8 @@ class NlpManager(context: Context) {
             followingWords = followingWords,
             maxSuggestionCount = maxSuggestionCount,
             allowPossiblyOffensive = !prefs.suggestion.blockPossiblyOffensive.get(),
-            isPrivateSession = keyboardManager.activeState.isIncognitoMode,
+            isPrivateSession = decision.isPrivateSession,
+            canUsePersonalData = decision.canUsePersonalData,
         )
     }
 
@@ -231,6 +258,7 @@ class NlpManager(context: Context) {
             return
         }
         clearRevertedRawWordIfChanged(content.composingText)
+        val decision = currentPrivacyDecision()
         val reqSeq = suggestionRequestSeq.incrementAndGet()
         val targetSubtypeId = subtype.id
         scope.launch {
@@ -241,7 +269,8 @@ class NlpManager(context: Context) {
                         content = content,
                         maxCandidateCount = prefs.emoji.suggestionCandidateMaxCount.get(),
                         allowPossiblyOffensive = !prefs.suggestion.blockPossiblyOffensive.get(),
-                        isPrivateSession = keyboardManager.activeState.isIncognitoMode,
+                        isPrivateSession = decision.isPrivateSession,
+                        canUsePersonalData = decision.canUsePersonalData,
                     )
                 }
                 else -> emptyList()
@@ -256,7 +285,8 @@ class NlpManager(context: Context) {
                         content = content,
                         maxCandidateCount = 8,
                         allowPossiblyOffensive = !prefs.suggestion.blockPossiblyOffensive.get(),
-                        isPrivateSession = keyboardManager.activeState.isIncognitoMode,
+                        isPrivateSession = decision.isPrivateSession,
+                        canUsePersonalData = decision.canUsePersonalData,
                     )
                 }
             }
@@ -277,6 +307,12 @@ class NlpManager(context: Context) {
                 assembleCandidates()
                 lastSuggestedSubtypeId = targetSubtypeId
                 lastSuggestedComposing = content.composingText
+                lastSuggestedCanUsePersonalData = decision.canUsePersonalData
+                lastSuggestedOverlayVersion = if (decision.canUsePersonalData) {
+                    AksharLinguisticsStore.userOverlay.snapshot.version
+                } else {
+                    -1L
+                }
             }
         }
     }
@@ -313,6 +349,8 @@ class NlpManager(context: Context) {
         }
         lastSuggestedSubtypeId = targetSubtypeId
         lastSuggestedComposing = null
+        lastSuggestedCanUsePersonalData = false
+        lastSuggestedOverlayVersion = -1L
         activeCandidates = emptyList()
         scope.launch { assembleCandidates() }
     }
@@ -336,8 +374,16 @@ class NlpManager(context: Context) {
         val activeProviderId = activeSubtype.nlpProviders.suggestion
         val isRomanizedSubtype = AksharInputPolicy.isTransliterationInputMethod(activeProviderId)
         if (isRomanizedSubtype) {
+            val decision = currentPrivacyDecision()
+            val expectedOverlayVersion = if (decision.canUsePersonalData) {
+                AksharLinguisticsStore.userOverlay.snapshot.version
+            } else {
+                -1L
+            }
             val hasFreshRomanizedCandidates = lastSuggestedSubtypeId == activeSubtype.id &&
                 lastSuggestedComposing == composing &&
+                lastSuggestedCanUsePersonalData == decision.canUsePersonalData &&
+                lastSuggestedOverlayVersion == expectedOverlayVersion &&
                 activeCandidates.any {
                     AksharInputPolicy.isCandidateMatchingActiveSubtype(
                         candidateProviderId = it.sourceProvider?.providerId,
@@ -348,7 +394,8 @@ class NlpManager(context: Context) {
                 return nepaliRomanizedProvider.resolveAutoCommitCandidateSync(
                     content = content,
                     allowPossiblyOffensive = !prefs.suggestion.blockPossiblyOffensive.get(),
-                    isPrivateSession = keyboardManager.activeState.isIncognitoMode,
+                    isPrivateSession = decision.isPrivateSession,
+                    canUsePersonalData = decision.canUsePersonalData,
                 )
             }
         }
@@ -366,7 +413,30 @@ class NlpManager(context: Context) {
         return candidate
     }
 
+    suspend fun notifySuggestionAccepted(
+        subtype: Subtype,
+        candidate: SuggestionCandidate,
+        isAutoCommitted: Boolean = false,
+    ) {
+        val sourceProvider = candidate.sourceProvider ?: return
+        if (candidate !is ClipboardSuggestionCandidate && !currentPrivacyDecision().canLearn) {
+            return
+        }
+        sourceProvider.notifySuggestionAccepted(subtype, candidate, isAutoCommitted)
+    }
+
+    suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {
+        val sourceProvider = candidate.sourceProvider ?: return
+        if (!currentPrivacyDecision().canLearn) {
+            return
+        }
+        sourceProvider.notifySuggestionReverted(subtype, candidate)
+    }
+
     fun removeSuggestion(subtype: Subtype, candidate: SuggestionCandidate): Boolean {
+        if (candidate !is ClipboardSuggestionCandidate && !currentPrivacyDecision().canLearn) {
+            return false
+        }
         return runBlocking { candidate.sourceProvider?.removeSuggestion(subtype, candidate) == true }.also { result ->
             if (result) {
                 scope.launch {
@@ -381,12 +451,19 @@ class NlpManager(context: Context) {
         }
     }
 
-    fun getListOfWords(subtype: Subtype): List<String> {
-        return runBlocking { getSuggestionProvider(subtype).getListOfWords(subtype) }
+    fun getListOfWords(
+        subtype: Subtype,
+        canUsePersonalData: Boolean = currentPrivacyDecision().canUsePersonalData,
+    ): List<String> {
+        return runBlocking { getSuggestionProvider(subtype).getListOfWords(subtype, canUsePersonalData) }
     }
 
-    fun getFrequencyForWord(subtype: Subtype, word: String): Double {
-        return runBlocking { getSuggestionProvider(subtype).getFrequencyForWord(subtype, word) }
+    fun getFrequencyForWord(
+        subtype: Subtype,
+        word: String,
+        canUsePersonalData: Boolean = currentPrivacyDecision().canUsePersonalData,
+    ): Double {
+        return runBlocking { getSuggestionProvider(subtype).getFrequencyForWord(subtype, word, canUsePersonalData) }
     }
 
     private fun assembleCandidates() {
@@ -395,6 +472,9 @@ class NlpManager(context: Context) {
                 keyVariation = keyboardManager.activeState.keyVariation,
                 inputVariation = editorInstance.activeInfo.inputAttributes.variation,
             )
+            val decision = currentPrivacyDecision()
+            val clipboardPrivate = !decision.canUsePersonalData ||
+                editorInstance.activeInfo.imeOptions.flagNoPersonalizedLearning
             val candidates = when {
                 isPasswordField -> emptyList()
                 isSuggestionOn() -> {
@@ -403,7 +483,8 @@ class NlpManager(context: Context) {
                         content = editorInstance.activeContent,
                         maxCandidateCount = 8,
                         allowPossiblyOffensive = !prefs.suggestion.blockPossiblyOffensive.get(),
-                        isPrivateSession = keyboardManager.activeState.isIncognitoMode,
+                        isPrivateSession = clipboardPrivate,
+                        canUsePersonalData = decision.canUsePersonalData,
                     ).ifEmpty {
                         buildList {
                             internalSuggestionsGuard.withLock {
@@ -488,10 +569,11 @@ class NlpManager(context: Context) {
             maxCandidateCount: Int,
             allowPossiblyOffensive: Boolean,
             isPrivateSession: Boolean,
+            canUsePersonalData: Boolean,
         ): List<SuggestionCandidate> {
             // Check if enabled and never leak clipboard suggestions in incognito, password, or sensitive contexts
             if (!prefs.clipboard.suggestionEnabled.get()) return emptyList()
-            if (isPrivateSession) return emptyList()
+            if (isPrivateSession || !canUsePersonalData) return emptyList()
             if (keyboardManager.activeState.keyVariation == KeyVariation.PASSWORD) return emptyList()
             val variation = editorInstance.activeInfo.inputAttributes.variation
             if (variation == InputAttributes.Variation.PASSWORD ||
@@ -541,7 +623,11 @@ class NlpManager(context: Context) {
             }
         }
 
-        override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
+        override suspend fun notifySuggestionAccepted(
+            subtype: Subtype,
+            candidate: SuggestionCandidate,
+            isAutoCommitted: Boolean,
+        ) {
             if (candidate is ClipboardSuggestionCandidate) {
                 lastClipboardItemId = candidate.clipboardItem.id
             }
@@ -559,11 +645,15 @@ class NlpManager(context: Context) {
             return false
         }
 
-        override suspend fun getListOfWords(subtype: Subtype): List<String> {
+        override suspend fun getListOfWords(subtype: Subtype, canUsePersonalData: Boolean): List<String> {
             return emptyList()
         }
 
-        override suspend fun getFrequencyForWord(subtype: Subtype, word: String): Double {
+        override suspend fun getFrequencyForWord(
+            subtype: Subtype,
+            word: String,
+            canUsePersonalData: Boolean,
+        ): Double {
             return 0.0
         }
 

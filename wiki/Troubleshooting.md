@@ -69,7 +69,7 @@ This guide covers common installation, layout, voice typing, privacy, and Androi
   - The copied clip carries Android's **`EXTRA_IS_SENSITIVE`** flag (API 26–36).
 
 ### My Personal Dictionary Didn't Restore After Factory Reset
-- **Expected Privacy Behavior:** Akshar explicitly excludes `floris_user_dictionary` from Android cloud backups (`backup_rules.xml`) so personal words never silently leave your device. Use the explicit local export/import controls inside **Settings → Dictionary** before switching phones.
+- **Expected Privacy Behavior:** Akshar explicitly excludes `floris_user_dictionary` from Android cloud backup and device-to-device transfer (`backup_rules.xml` and `data_extraction_rules.xml`) so personal words never silently leave your device. Use the explicit local export/import controls inside **Settings → Dictionary** before switching phones.
 
 ---
 

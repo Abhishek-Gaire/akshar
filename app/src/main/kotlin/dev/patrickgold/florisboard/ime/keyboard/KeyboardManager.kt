@@ -303,7 +303,11 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
 
     fun commitCandidate(candidate: SuggestionCandidate, isAutoCommitted: Boolean = false) {
         scope.launch {
-            candidate.sourceProvider?.notifySuggestionAccepted(subtypeManager.activeSubtype, candidate)
+            nlpManager.notifySuggestionAccepted(
+                subtype = subtypeManager.activeSubtype,
+                candidate = candidate,
+                isAutoCommitted = isAutoCommitted,
+            )
         }
         when (candidate) {
             is ClipboardSuggestionCandidate -> editorInstance.commitClipboardItem(candidate.clipboardItem)
@@ -420,13 +424,11 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
 
     private fun revertPreviouslyAcceptedCandidate() {
         editorInstance.phantomSpace.candidateForRevert?.let { candidateForRevert ->
-            candidateForRevert.sourceProvider?.let { sourceProvider ->
-                scope.launch {
-                    sourceProvider.notifySuggestionReverted(
-                        subtype = subtypeManager.activeSubtype,
-                        candidate = candidateForRevert,
-                    )
-                }
+            scope.launch {
+                nlpManager.notifySuggestionReverted(
+                    subtype = subtypeManager.activeSubtype,
+                    candidate = candidateForRevert,
+                )
             }
         }
     }
@@ -440,13 +442,11 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         val reverted = editorInstance.tryRevertLastCommittedCandidate() ?: return false
         nlpManager.markRawWordReverted(reverted.rawTypedText)
         resetSuggestions(editorInstance.activeContent)
-        reverted.candidate.sourceProvider?.let { sourceProvider ->
-            scope.launch {
-                sourceProvider.notifySuggestionReverted(
-                    subtype = subtypeManager.activeSubtype,
-                    candidate = reverted.candidate,
-                )
-            }
+        scope.launch {
+            nlpManager.notifySuggestionReverted(
+                subtype = subtypeManager.activeSubtype,
+                candidate = reverted.candidate,
+            )
         }
         return true
     }
@@ -659,6 +659,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         prefs.suggestion.forceIncognitoModeFromDynamic.set(!prefs.suggestion.forceIncognitoModeFromDynamic.get())
         val newState = !activeState.isIncognitoMode
         activeState.isIncognitoMode = newState
+        resetSuggestions(editorInstance.activeContent)
         lastToastReference.get()?.cancel()
         lastToastReference = WeakReference(
             if (newState) {
@@ -860,7 +861,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             KeyCode.VIEW_SYMBOLS2 -> activeState.keyboardMode = KeyboardMode.SYMBOLS2
             else -> {
                 if (activeState.imeUiMode == ImeUiMode.MEDIA) {
-                    nlpManager.getAutoCommitCandidate()?.let { commitCandidate(it) }
+                    nlpManager.getAutoCommitCandidate()?.let { commitCandidate(it, isAutoCommitted = true) }
                     editorInstance.commitText(data.asString(isForDisplay = false))
                     return@batchEdit
                 }

@@ -23,6 +23,7 @@ import androidx.collection.SparseArrayCompat
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.keyboard.CaseSelector
 import dev.patrickgold.florisboard.ime.keyboard.KeyData
+import dev.patrickgold.florisboard.ime.nlp.nepali.AksharLinguisticsStore
 import dev.patrickgold.florisboard.ime.text.key.KeyCode
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKey
 import dev.patrickgold.florisboard.nlpManager
@@ -58,8 +59,11 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
     private var keyGeometries: List<GlideKeyGeometry> = emptyList()
     private var words: List<String> = emptyList()
     private var matcher: GlideGestureMatcher? = null
+    private var matcherIncludesPersonal: Boolean = false
     private var wordDataSubtype: Subtype? = null
     private var wordDataSize: Int = 0
+    private var wordDataIncludesPersonal: Boolean = false
+    private var wordDataOverlayVersion: Long = -1L
     private var layoutSubtype: Subtype? = null
     private var layoutGeometrySignature: Long = 0L
 
@@ -75,9 +79,29 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
                 matcher?.isReady == true
         }
 
-    private val matcherCache = LruCache<Pair<Long, Long>, GlideGestureMatcher>(MATCHER_CACHE_SIZE)
+    private data class MatcherCacheKey(
+        val subtypeId: Long,
+        val geometrySignature: Long,
+        val includesPersonal: Boolean,
+        val overlayVersion: Long,
+    )
+
+    private data class SuggestionCacheKey(
+        val gesture: Gesture,
+        val maxSuggestionCount: Int,
+        val includeKeyPathFallback: Boolean,
+        val includesPersonal: Boolean,
+        val overlayVersion: Long,
+    )
+
+    private val matcherCache = LruCache<MatcherCacheKey, GlideGestureMatcher>(MATCHER_CACHE_SIZE)
     private val lruSuggestionCache =
-        LruCache<Triple<Gesture, Int, Boolean>, List<ScoredGlideHypothesis>>(SUGGESTION_CACHE_SIZE)
+        LruCache<SuggestionCacheKey, List<ScoredGlideHypothesis>>(SUGGESTION_CACHE_SIZE)
+
+    // Word-list version: changes only when personal words or shortcuts change, so committing a
+    // word (usage learning) never forces a vocabulary and matcher rebuild on the next swipe.
+    private fun currentOverlayVersion(includePersonalData: Boolean): Long =
+        if (includePersonalData) AksharLinguisticsStore.userOverlay.snapshot.vocabularyVersion else -1L
 
     /**
      * The minimum distance squared between points to be added to a gesture.
@@ -131,14 +155,21 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
         if (letterGeoms.isEmpty()) return
 
         val geomSig = computeGeometrySignature(letterGeoms)
-        val loadedWords = nlpManager.getListOfWords(subtype)
+        val includePersonalData = nlpManager.currentPrivacyDecision().canUsePersonalData
+        val loadedWords = nlpManager.getListOfWords(subtype, canUsePersonalData = includePersonalData)
+        val overlayVersion = currentOverlayVersion(includePersonalData)
 
         synchronized(classifierLock) {
-            val wordsChanged = wordDataSubtype != subtype || loadedWords.size != wordDataSize
+            val wordsChanged = wordDataSubtype != subtype ||
+                wordDataIncludesPersonal != includePersonalData ||
+                wordDataOverlayVersion != overlayVersion ||
+                loadedWords.size != wordDataSize
             if (loadedWords.isNotEmpty() && wordsChanged) {
                 this.words = loadedWords
                 this.wordDataSubtype = subtype
                 this.wordDataSize = loadedWords.size
+                this.wordDataIncludesPersonal = includePersonalData
+                this.wordDataOverlayVersion = overlayVersion
             }
 
             val layoutChanged = layoutSubtype != subtype || layoutGeometrySignature != geomSig
@@ -160,15 +191,34 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
     }
 
     override fun setWordData(subtype: Subtype) {
-        val loadedWords = nlpManager.getListOfWords(subtype)
+        ensureWordData(subtype, includePersonalData = nlpManager.currentPrivacyDecision().canUsePersonalData)
+    }
+
+    fun ensureWordData(subtype: Subtype, includePersonalData: Boolean) {
+        val currentVersion = currentOverlayVersion(includePersonalData)
+        val needsReload = synchronized(classifierLock) {
+            wordDataSubtype != subtype ||
+                wordDataIncludesPersonal != includePersonalData ||
+                wordDataOverlayVersion != currentVersion ||
+                words.isEmpty()
+        }
+        if (!needsReload) return
+        val loadedWords = nlpManager.getListOfWords(subtype, canUsePersonalData = includePersonalData)
         if (loadedWords.isEmpty()) return
+        val loadedVersion = currentOverlayVersion(includePersonalData)
         synchronized(classifierLock) {
-            if (wordDataSubtype == subtype && loadedWords.size == wordDataSize) {
+            val wordsChanged = wordDataSubtype != subtype ||
+                wordDataIncludesPersonal != includePersonalData ||
+                wordDataOverlayVersion != loadedVersion ||
+                loadedWords.size != wordDataSize
+            if (!wordsChanged) {
                 return
             }
             this.words = loadedWords
             this.wordDataSubtype = subtype
             this.wordDataSize = loadedWords.size
+            this.wordDataIncludesPersonal = includePersonalData
+            this.wordDataOverlayVersion = loadedVersion
             if (wordDataSubtype == layoutSubtype && keyGeometries.isNotEmpty()) {
                 initializeMatcherLocked(invalidateCache = true)
                 lruSuggestionCache.evictAll()
@@ -189,13 +239,21 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
 
     private fun initializeMatcherLocked(invalidateCache: Boolean) {
         val activeSubtype = this.layoutSubtype ?: return
-        val cacheKey = activeSubtype.id to layoutGeometrySignature
+        val includesPersonal = wordDataIncludesPersonal
+        val cacheKey = MatcherCacheKey(
+            subtypeId = activeSubtype.id,
+            geometrySignature = layoutGeometrySignature,
+            includesPersonal = includesPersonal,
+            overlayVersion = wordDataOverlayVersion,
+        )
         val cached = if (invalidateCache) null else matcherCache.get(cacheKey)
         val resolved = if (cached == null) {
             val created = GlideGestureMatcher(
                 keys = this.keyGeometries,
                 words = this.words,
-                frequencyProvider = { word -> nlpManager.getFrequencyForWord(activeSubtype, word) },
+                frequencyProvider = { word ->
+                    nlpManager.getFrequencyForWord(activeSubtype, word, canUsePersonalData = includesPersonal)
+                },
             )
             matcherCache.put(cacheKey, created)
             created
@@ -203,6 +261,7 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
             cached
         }
         this.matcher = resolved
+        this.matcherIncludesPersonal = includesPersonal
         val threshold = resolved.distanceThresholdPx
         this.distanceThresholdSquared = threshold * threshold
         this.currentSubtype = activeSubtype
@@ -221,7 +280,12 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
     }
 
     override fun getSuggestions(maxSuggestionCount: Int, gestureCompleted: Boolean): List<String> {
-        return getScoredSuggestionsForGesture(snapshotGesture(), maxSuggestionCount).map { it.word }
+        val includePersonalData = nlpManager.currentPrivacyDecision().canUsePersonalData
+        return getScoredSuggestionsForGesture(
+            gestureSnapshot = snapshotGesture(),
+            maxSuggestionCount = maxSuggestionCount,
+            includePersonalData = includePersonalData,
+        ).map { it.word }
     }
 
     fun getScoredSuggestionsForGesture(
@@ -229,18 +293,29 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
         maxSuggestionCount: Int,
         includeKeyPathFallback: Boolean = false,
         precomputedKeyPath: String? = null,
+        includePersonalData: Boolean = true,
     ): List<ScoredGlideHypothesis> {
         if (gestureSnapshot.isEmpty || maxSuggestionCount <= 0) return emptyList()
-        val cacheKey = Triple(gestureSnapshot, maxSuggestionCount, includeKeyPathFallback)
+        val cacheKey = SuggestionCacheKey(
+            gesture = gestureSnapshot,
+            maxSuggestionCount = maxSuggestionCount,
+            includeKeyPathFallback = includeKeyPathFallback,
+            includesPersonal = includePersonalData,
+            overlayVersion = currentOverlayVersion(includePersonalData),
+        )
         lruSuggestionCache.get(cacheKey)?.let { return it }
-        val activeMatcher = synchronized(classifierLock) { matcher } ?: return emptyList()
+        val activeMatcher = synchronized(classifierLock) {
+            // A matcher built from personal words never scores a gesture in an editor that may not
+            // use personal data. ensureWordData normally swaps in a personal-free matcher first.
+            if (matcherIncludesPersonal && !includePersonalData) null else matcher
+        } ?: return emptyList()
         val computed = activeMatcher.match(
             gesture = gestureSnapshot.path,
             maxSuggestionCount = maxSuggestionCount,
             includeKeyPathFallback = includeKeyPathFallback,
             precomputedKeyPath = precomputedKeyPath,
         )
-        lruSuggestionCache.put(Triple(gestureSnapshot.clone(), maxSuggestionCount, includeKeyPathFallback), computed)
+        lruSuggestionCache.put(cacheKey.copy(gesture = gestureSnapshot.clone()), computed)
         return computed
     }
 
