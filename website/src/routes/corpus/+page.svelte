@@ -19,11 +19,11 @@
 		},
 		{
 			name: 'Compiled Nepali Offline Lexicon (AKD1 v1)',
-			scope: '136,940 Nepali words + 8,324 MWE/bigram heads',
-			license: 'LGPL-2.1 + CC-BY-4.0 + Owner-Integrated Headwords',
+			scope: '193,423 Nepali words + 8,324 MWE/bigram heads',
+			license: 'LGPL-2.1 + CC-BY-4.0 + Owner-Integrated Word Forms',
 			status: 'Bundled Offline',
 			notes:
-				'Combines 50,000 MPP ne_NP base words (LGPL-2.1), normalized headword-only vocabulary (word field only, zero definitions; integrated by project-owner decision 2026-12-19; source data license unknown), and Leipzig nep_news_2020_100K (CC-BY-4.0) empirical frequencies + 12,000 bigrams.'
+				'Combines 50,000 MPP ne_NP base words (LGPL-2.1), normalized word-only vocabulary (113,403 headwords integrated 2026-12-19 plus 61,010 definition-derived inflected word forms integrated 2026-12-22; word forms only, zero definitions; source data license unknown; excluded from official F-Droid pure-FOSS builds), and Leipzig nep_news_2020_100K (CC-BY-4.0) empirical frequencies + 12,000 bigrams.'
 		},
 		{
 			name: 'SCOWL English Wordlist (en_US)',
@@ -53,7 +53,7 @@
 
 	const targetTable = [
 		{ dataset: 'Romanized ↔ Devanagari Pairs', current: 'Baseline + Lab Queue', target: '25,000+ verified pairs (adjustable)', license: 'CC0-1.0' },
-		{ dataset: 'Bundled Offline Nepali Lexicon (AKD1)', current: '136,940 words (50k MPP + extended + Leipzig)', target: 'Continuous human-verified refinement', license: 'Mixed / CC0-1.0' },
+		{ dataset: 'Bundled Offline Nepali Lexicon (AKD1)', current: '193,423 words (50k MPP + extended + Leipzig)', target: 'Continuous human-verified refinement', license: 'Mixed / CC0-1.0' },
 		{ dataset: 'Parallel Romanized–Devanagari Sentences', current: 'Lab Queue + Eval Seed', target: '15,000+ tagged sentences', license: 'CC0-1.0' },
 		{ dataset: 'English Code-Switch Lexicon', current: '~58k SCOWL en_US', target: 'Maintained bilingual whitelist', license: 'Permissive' }
 	];
@@ -78,13 +78,14 @@
 <section class="container stack-lg">
 	<div class="callout callout-amber">
 		<strong>Lexicon Architecture &amp; Provenance Disclosure:</strong> Akshar compiles its offline
-		Nepali lexicon into the compact <code>AKD1</code> v1 binary format (<strong>136,940 Nepali
-		words</strong> + <strong>8,324 MWE/bigram heads</strong>, <code>13.67 MB</code> JVM heap),
-		combining the 50,000-word LibreOffice/MPP <code>ne_NP</code> (LGPL-2.1) base, normalized
-		headword-only vocabulary (zero definitions; integrated by project-owner decision on
-		<code>2026-12-19</code>), and empirical frequencies + 12,000 bigrams from University of Leipzig
-		<code>nep_news_2020_100K</code> (<code>CC-BY-4.0</code>), alongside the 58,000-word SCOWL
-		<code>en_US</code> lexicon and ~1,580-word starter fallback.
+		Nepali lexicon into the compact <code>AKD1</code> v1 binary format (<strong>193,423 Nepali
+		words</strong> + <strong>8,324 MWE/bigram heads</strong>), combining the 50,000-word
+		LibreOffice/MPP <code>ne_NP</code> (LGPL-2.1) base, normalized word-only vocabulary (headwords
+		integrated on <code>2026-12-19</code> and definition-derived inflected word forms integrated on
+		<code>2026-12-22</code>; word forms only, zero definitions; source data license unknown;
+		excluded from official F-Droid pure-FOSS builds), and empirical frequencies + 12,000 bigrams
+		from University of Leipzig <code>nep_news_2020_100K</code> (<code>CC-BY-4.0</code>), alongside
+		the 58,000-word SCOWL <code>en_US</code> lexicon and ~1,580-word starter fallback.
 	</div>
 
 	<div class="stack-md">

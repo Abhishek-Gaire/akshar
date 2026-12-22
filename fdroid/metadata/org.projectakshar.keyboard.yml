@@ -9,9 +9,10 @@
 # Notes on pure-FOSS dataset compliance:
 #   - Builds strictly the Strict Offline flavor (`gradle: [offline]`), which
 #     declares zero INTERNET and zero RECORD_AUDIO permissions.
-#   - Strips the owner-authorized unknown-license extended headword archives
-#     and prebuilt AKD1 blob before scanning, then deterministically recompiles
-#     `akshar_ne_v1.akd` purely from verified open-licensed datasets:
+#   - Strips the owner-authorized unknown-license extended headword and
+#     definition-derived word-form archives and prebuilt AKD1 blob before
+#     scanning, then deterministically recompiles `akshar_ne_v1.akd` purely
+#     from verified open-licensed datasets:
 #       * Madan Puraskar Pustakalaya ne_NP Hunspell base (50,000 words, LGPL-2.1-only)
 #       * University of Leipzig nep_news_2020_100K aggregate frequencies/bigrams (CC-BY-4.0)
 #   - Also builds the English SCOWL wordlist (MIT/Permissive) and Unicode CLDR v48
@@ -54,6 +55,7 @@ Builds:
     ndk: 29.0.14206865
     rm:
       - tools/dict-pipeline/sources/nepali_extended/extended_headwords.txt.gz
+      - tools/dict-pipeline/sources/nepali_extended/extended_definition_words.txt.gz
       - tools/dict-pipeline/sources/nepali_extended/extended_compounds.txt.gz
       - tools/dict-pipeline/sources/nepali_extended/extended_mwe.txt.gz
       - app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.akd

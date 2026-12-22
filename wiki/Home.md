@@ -24,11 +24,11 @@ Welcome to the official wiki of **Akshar (अक्षर)** - an independent, c
 | **Application ID** | `org.projectakshar.keyboard` (`.debug` suffix on debug builds) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **Android Support** | Android 8.0+ (`minSdk` `26`, `targetSdk` `36`, `compileSdk` `36`) | [`gradle.properties`](https://github.com/Rajsitaula/akshar/blob/main/gradle.properties) |
 | **Strict Offline Permissions** | Zero `INTERNET`, zero `RECORD_AUDIO` (`2` manifest permissions) | [`app/src/main/AndroidManifest.xml`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/AndroidManifest.xml) |
-| **Bundled Offline Dictionaries** | 136,940 Nepali words (50,000 MPP LGPL-2.1 base + extended headwords, Leipzig CC-BY-4.0 frequencies) + 58,000 English words (SCOWL Permissive) | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
+| **Bundled Offline Dictionaries** | 193,423 Nepali words (50,000 MPP LGPL-2.1 base + extended headwords & word forms, Leipzig CC-BY-4.0 frequencies) + 58,000 English words (SCOWL Permissive) | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
 | **Shared KMP Engine API** | 31 public declarations (`JVM` + `NepaliLinguisticsKit` XCFramework) | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
 | **Benchmark Seed Suite** | 215 provisional seed items (target: 5,000) | [`benchmarks/datasets/MANIFEST.json`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/datasets/MANIFEST.json) |
 | **Automated Test Suites** | 73 test files (626 test cases across KMP, Android, Python, Website) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
-| **Source Snapshot** | Commit `307107f8` (2026-12-22) | [307107f8](https://github.com/Rajsitaula/akshar/commit/307107f80ba0a3cb9f297f5ac0f601a5962e0ce5) |
+| **Source Snapshot** | Commit `85c8047a` (2026-12-22) | [85c8047a](https://github.com/Rajsitaula/akshar/commit/85c8047a3ec07d4dc14b4ea9dcbb15dd2e11d45a) |
 <!-- AKSHAR:GENERATED:END id="home-status" -->
 
 ---

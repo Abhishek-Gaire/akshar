@@ -58,6 +58,17 @@ class DictionaryAssetsTest(unittest.TestCase):
         ext_src = prov["extended_akd_sources"]["headword_only_vocabulary"]
         self.assertFalse(ext_src["definitions_or_editorial_content_included"])
         self.assertFalse(ext_src["redistribution_permission_obtained"])
+        self.assertIn("2026-12-22", ext_src["owner_integration_decision"])
+        self.assertIn("definition_words", ext_src["files"])
+        def_words_path = REPO_ROOT / ext_src["files"]["definition_words"]["path"]
+        self.assertTrue(def_words_path.is_file(), f"Missing extended definition words file: {def_words_path}")
+        self.assertEqual(sha256_of(def_words_path), ext_src["files"]["definition_words"]["sha256"])
+        def_words = akd.load_word_list([def_words_path])
+        self.assertEqual(len(def_words), 61010)
+        self.assertEqual(len(def_words), len(set(def_words)))
+        headwords_path = REPO_ROOT / ext_src["files"]["headwords"]["path"]
+        headword_set = set(akd.load_word_list([headwords_path]))
+        self.assertTrue(set(def_words).isdisjoint(headword_set), "definition_words must not duplicate extended_headwords")
         self.assertEqual(
             sha256_of(tsv_path),
             prov["outputs"]["akshar_ne_v1.tsv"]["sha256"],
@@ -77,10 +88,10 @@ class DictionaryAssetsTest(unittest.TestCase):
             prov["outputs"]["LICENSE_LGPL-2.1.txt"]["sha256"],
         )
 
-        # Verify AKD1 binary lexicon integrity, expanded headword coverage, and Leipzig calibration
+        # Verify AKD1 binary lexicon integrity, expanded headword + word-form coverage, and Leipzig calibration
         akd_info = akd.verify_akd(akd_path)
         self.assertEqual(akd_info["word_count"], prov["outputs"]["akshar_ne_v1.akd"]["entries"])
-        self.assertGreaterEqual(akd_info["word_count"], 135000)
+        self.assertEqual(akd_info["word_count"], 193423)
         self.assertGreaterEqual(akd_info["mwe_key_count"], 7000)
         self.assertIn("mpp-ne-np-lgpl2.1", akd_info["provenance"])
         self.assertIn("leipzig-nep-news-2020-100k-cc-by-4.0", akd_info["provenance"])
@@ -90,6 +101,17 @@ class DictionaryAssetsTest(unittest.TestCase):
         assert nepal_hit is not None
         self.assertGreater(nepal_hit[1], 900)
         self.assertEqual(nepal_hit[2], 0)
+        # Verify inflected definition-derived word forms are present with FLAG_EXTENDED_VOCABULARY
+        ram_hit = reader.lookup_word("राम")
+        self.assertIsNotNone(ram_hit)
+        assert ram_hit is not None
+        self.assertEqual(ram_hit[2], 0)
+        for inflected in ("रामले", "रामबाट", "रामद्वारा"):
+            hit = reader.lookup_word(inflected)
+            self.assertIsNotNone(hit, f"Expected inflected word form missing from AKD1: {inflected}")
+            assert hit is not None
+            self.assertEqual(hit[2] & akd.FLAG_EXTENDED_VOCABULARY, akd.FLAG_EXTENDED_VOCABULARY)
+            self.assertLess(hit[1], ram_hit[1])
         self.assertTrue(any(w == "हुन्छ" for w, _, _ in reader.lookup_roman("hunxa")))
         self.assertTrue(any(w == "क्षेत्र" for w, _, _ in reader.lookup_roman("xetra")))
         self.assertTrue(any(w == "विचार" for w, _, _ in reader.lookup_deva_skeleton("बिचार")))
@@ -225,14 +247,14 @@ class DictionaryAssetsTest(unittest.TestCase):
         total_bytes = sum(p.stat().st_size for p in DICT_DIR.rglob("*") if p.is_file())
         self.assertLess(
             total_bytes,
-            8 * 1024 * 1024,
-            f"Uncompressed dict assets (including both TSV + expanded 136k AKD1) should stay < 8 MB, got {total_bytes} bytes",
+            11 * 1024 * 1024,
+            f"Uncompressed dict assets (including both TSV + expanded 193k AKD1) should stay < 11 MB, got {total_bytes} bytes",
         )
         akd_info = akd.verify_akd(DICT_DIR / "ne_NP" / "akshar_ne_v1.akd")
         self.assertLess(
             akd_info["gzip_bytes"],
-            int(2.5 * 1024 * 1024),
-            f"Gzipped public akshar_ne_v1.akd should stay < 2.5 MB, got {akd_info['gzip_bytes']} bytes",
+            int(3.2 * 1024 * 1024),
+            f"Gzipped public akshar_ne_v1.akd should stay < 3.2 MB, got {akd_info['gzip_bytes']} bytes",
         )
 
     def test_aboutlibraries_configs_valid(self) -> None:

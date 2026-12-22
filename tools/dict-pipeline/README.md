@@ -125,10 +125,13 @@ python3 tools/dict-pipeline/process_vocabulary.py \
   - `single_words.txt`, `compounds.txt`, `multi_word_expressions.txt`, `rejected.tsv`, `processing_report.json`, `processing_report.md`, and `PROVENANCE_TEMPLATE.json` (`"redistribution_confirmed": false` by default).
 
 ### Compiling & Verifying Compact `AKD1` v1 Binary Lexicons (`.akd`)
-`build_dictionaries.py` compiles `app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.akd` (`136,940` Nepali words, `8,324` MWE/bigram heads) by merging the `50,000`-word MPP `LGPL-2.1` base (`akshar_ne_v1.tsv`) with the normalized headword-only sources and Leipzig `nep_news_2020_100K` (`CC-BY-4.0`) aggregate frequency/bigram tables under `tools/dict-pipeline/sources/nepali_extended/` (see `sources/nepali_extended/README.md` for concise provenance). To rebuild only `akshar_ne_v1.akd` offline from committed sources:
+`build_dictionaries.py` compiles `app/src/main/assets/ime/dict/ne_NP/akshar_ne_v1.akd` (`193,423` Nepali words, `8,324` MWE/bigram heads) by merging the `50,000`-word MPP `LGPL-2.1` base (`akshar_ne_v1.tsv`) with the normalized word-only extended sources (`extended_headwords.txt.gz`, `extended_definition_words.txt.gz`, `extended_compounds.txt.gz`, `extended_mwe.txt.gz`) and Leipzig `nep_news_2020_100K` (`CC-BY-4.0`) aggregate frequency/bigram tables under `tools/dict-pipeline/sources/nepali_extended/` (see `sources/nepali_extended/README.md` for concise provenance). To rebuild only `akshar_ne_v1.akd` offline from committed sources:
 
 ```bash
 python3 tools/dict-pipeline/build_dictionaries.py --rebuild-akd-only
+
+# Official F-Droid pure-FOSS build (excludes all four unknown-license extended_*.txt.gz files -> 50,000 words)
+python3 tools/dict-pipeline/build_dictionaries.py --rebuild-akd-only --foss-only
 ```
 
 To compile or verify a standalone local `.akd` overlay:
