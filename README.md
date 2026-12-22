@@ -13,14 +13,14 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84.svg" alt="Android 8.0+">
   <a href="https://github.com/Rajsitaula/akshar/actions/workflows/android.yml"><img src="https://github.com/Rajsitaula/akshar/actions/workflows/android.yml/badge.svg" alt="Akshar CI"></a>
-  <a href="https://github.com/Rajsitaula/akshar/releases/tag/v0.7.1-alpha.1"><img src="https://img.shields.io/badge/Alpha-v0.7.1--alpha.1-orange.svg" alt="Alpha: v0.7.1-alpha.1"></a>
+  <a href="https://github.com/Rajsitaula/akshar/releases/tag/v0.8.0-alpha.1"><img src="https://img.shields.io/badge/Alpha-v0.8.0--alpha.1-orange.svg" alt="Alpha: v0.8.0-alpha.1"></a>
   <a href="https://github.com/Rajsitaula/akshar/wiki"><img src="https://img.shields.io/badge/Wiki-English%20%2B%20%E0%A4%A8%E0%A5%87%E0%A4%AA%E0%A4%BE%E0%A4%B2%E0%A5%80-0969DA.svg" alt="Akshar Wiki"></a>
 </p>
 
 <p align="center">
   <a href="#google-play-closed-testing"><strong>Google Play Closed Testing</strong></a> &middot;
   <a href="#f-droid--obtainium"><strong>F-Droid &amp; Obtainium</strong></a> &middot;
-  <a href="https://github.com/Rajsitaula/akshar/releases/tag/v0.7.1-alpha.1"><strong>Download Android Alpha</strong></a> &middot;
+  <a href="https://github.com/Rajsitaula/akshar/releases/tag/v0.8.0-alpha.1"><strong>Download Android Alpha</strong></a> &middot;
   <a href="https://github.com/Rajsitaula/akshar/wiki"><strong>Wiki (EN / नेपाली)</strong></a> &middot;
   <a href="https://github.com/Rajsitaula/akshar/discussions"><strong>Community Discussions</strong></a> &middot;
   <a href="https://github.com/Rajsitaula/akshar/issues/new/choose"><strong>Report a Bug</strong></a>
@@ -28,7 +28,7 @@
 
 ---
 
-## Download Android Alpha (`v0.7.1-alpha.1`)
+## Download Android Alpha (`v0.8.0-alpha.1`)
 
 Install permanently signed Akshar on Android 8.0+ side-by-side with Gboard, Hamro Keyboard, or FlorisBoard (`org.projectakshar.keyboard`):
 
@@ -71,16 +71,16 @@ https://play.google.com/store/apps/details?id=org.projectakshar.keyboard
 
 | Edition | Direct APK Download | Permissions &amp; Best For |
 | :--- | :--- | :--- |
-| **Strict Offline Edition** *(Recommended)* | **[Download `akshar-v0.7.1-alpha.1-offline-release.apk`](https://github.com/Rajsitaula/akshar/releases/download/v0.7.1-alpha.1/akshar-v0.7.1-alpha.1-offline-release.apk)** | **CI-verified zero `INTERNET` and zero `RECORD_AUDIO`.** 100% offline Nepali &amp; English typing, transliteration, predictions, emoji search, offline stickers, and Nepali utilities. |
-| **Full Edition** | **[Download `akshar-v0.7.1-alpha.1-full-release.apk`](https://github.com/Rajsitaula/akshar/releases/download/v0.7.1-alpha.1/akshar-v0.7.1-alpha.1-full-release.apk)** | Everything in Strict Offline plus optional in-IME Voice Typing (`RECORD_AUDIO`, strictly blocked in password fields). |
+| **Strict Offline Edition** *(Recommended)* | **[Download `akshar-v0.8.0-alpha.1-offline-release.apk`](https://github.com/Rajsitaula/akshar/releases/download/v0.8.0-alpha.1/akshar-v0.8.0-alpha.1-offline-release.apk)** | **CI-verified zero `INTERNET` and zero `RECORD_AUDIO`.** 100% offline Nepali &amp; English typing, transliteration, predictions, emoji search, offline stickers, and Nepali utilities. |
+| **Full Edition** | **[Download `akshar-v0.8.0-alpha.1-full-release.apk`](https://github.com/Rajsitaula/akshar/releases/download/v0.8.0-alpha.1/akshar-v0.8.0-alpha.1-full-release.apk)** | Everything in Strict Offline plus optional in-IME Voice Typing (`RECORD_AUDIO`, strictly blocked in password fields). |
 
-- **[Release Notes, SBOMs, Signing Cert &amp; `SHA256SUMS.txt` (`v0.7.1-alpha.1`)](https://github.com/Rajsitaula/akshar/releases/tag/v0.7.1-alpha.1)** &middot; **[Installation Guide](https://github.com/Rajsitaula/akshar/wiki/Installation)** &middot; **[नेपाली इन्स्टलेसन गाइड](https://github.com/Rajsitaula/akshar/wiki/Installation-ne)**
+- **[Release Notes, SBOMs, Signing Cert &amp; `SHA256SUMS.txt` (`v0.8.0-alpha.1`)](https://github.com/Rajsitaula/akshar/releases/tag/v0.8.0-alpha.1)** &middot; **[Installation Guide](https://github.com/Rajsitaula/akshar/wiki/Installation)** &middot; **[नेपाली इन्स्टलेसन गाइड](https://github.com/Rajsitaula/akshar/wiki/Installation-ne)**
 
 ### F-Droid &amp; Obtainium
 
 - **Akshar Official F-Droid Repository (GitHub Pages - Strict Offline Edition):** `https://rajsitaula.github.io/akshar/fdroid/repo` - automated via [`.github/workflows/fdroid-repo.yml`](.github/workflows/fdroid-repo.yml) using a dedicated repository signing key and the same permanently signed `org.projectakshar.keyboard` APKs as GitHub Releases (seamless in-place upgrades with GitHub Releases and Obtainium). Scan the QR code and follow step-by-step setup at **[projectakshar.org/download#fdroid](https://projectakshar.org/download#fdroid)** or read **[docs/FDROID.md](docs/FDROID.md)** (including Alpha/Beta/Stable channels and signing compatibility across Google Play, GitHub, and F-Droid).
 - **Obtainium:** Import [`fastlane/obtainium/preview.json`](fastlane/obtainium/preview.json) *(Alpha/Beta)* or [`fastlane/obtainium/stable.json`](fastlane/obtainium/stable.json) *(Stable v1.0+)* for automatic updates straight from GitHub Releases.
-- **Official F-Droid.org Main Repository:** Pure-FOSS build recipe updated for `v0.7.1-alpha.1` in [`fdroid/metadata/org.projectakshar.keyboard.yml`](fdroid/metadata/org.projectakshar.keyboard.yml) (builds Strict Offline with verified open-licensed dictionaries only, excluding unknown-license headwords) - ready for `gitlab.com/fdroid/fdroiddata` Merge Request submission.
+- **Official F-Droid.org Main Repository:** Pure-FOSS build recipe updated for `v0.8.0-alpha.1` in [`fdroid/metadata/org.projectakshar.keyboard.yml`](fdroid/metadata/org.projectakshar.keyboard.yml) (builds Strict Offline with verified open-licensed dictionaries only, excluding unknown-license headwords) - ready for `gitlab.com/fdroid/fdroiddata` Merge Request submission.
 
 > [!WARNING]
 > **Early Alpha Notice:** Akshar is in active early development and is **not yet production-ready**. Starting with `v0.7.0-alpha.1`, GitHub Releases ship permanently signed `org.projectakshar.keyboard` APKs matching Google Play (see [docs/RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md) - if upgrading from earlier `org.akshar.keyboard.debug` alpha builds, this is a clean one-time install). Bundled Nepali dictionary frequencies remain provisional pending community-verified corpora, and broad physical-device QA is ongoing. An early native iOS prototype is in [`ios/`](ios/README.md) (build it from source; it is not on TestFlight or the App Store yet). Public SDK stability commitments remain deferred while Android daily-driver reliability and offline Nepali accuracy stay our focus.

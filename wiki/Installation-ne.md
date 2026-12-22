@@ -65,11 +65,12 @@ https://play.google.com/store/apps/details?id=org.projectakshar.keyboard *(न�
 ## प्रमाणित रिलिज र सिधा डाउनलोड लिंकहरू
 
 <!-- AKSHAR:GENERATED:START id="installation-releases-ne" -->
-- **न्यूनतम आवश्यकता:** Android 8.0+ (API `26`+), वर्तमान स्रोत संस्करण `0.7.1-alpha.1` (प्रारम्भिक अल्फा - अझै उत्पादन-तयार होइन)।
+- **न्यूनतम आवश्यकता:** Android 8.0+ (API `26`+), वर्तमान स्रोत संस्करण `0.8.0-alpha.1` (प्रारम्भिक अल्फा - अझै उत्पादन-तयार होइन)।
 - **आधिकारिक रिलिज पृष्ठ:** [GitHub Releases](https://github.com/Rajsitaula/akshar/releases) (रिलिज नोट्स: [`CHANGELOG.md`](https://github.com/Rajsitaula/akshar/blob/main/CHANGELOG.md))।
 
 | ट्याग | च्यानल | रिलिज नोट्स |
 | :--- | :--- | :--- |
+| `v0.8.0-alpha.1` | अल्फा प्रि-रिलिज | [`v0.8.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.8.0-alpha.1.md) |
 | `v0.7.1-alpha.1` | अल्फा प्रि-रिलिज | [`v0.7.1-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.7.1-alpha.1.md) |
 | `v0.7.0-alpha.1` | अल्फा प्रि-रिलिज | [`v0.7.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.7.0-alpha.1.md) |
 | `v0.6.0-alpha.1` | अल्फा प्रि-रिलिज | [`v0.6.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.6.0-alpha.1.md) |
@@ -95,7 +96,7 @@ https://play.google.com/store/apps/details?id=org.projectakshar.keyboard *(न�
 
 ### तरिका २: कम्प्युटरबाट `adb` प्रयोग गरेर
 ```bash
-adb install -r akshar-v0.7.1-alpha.1-offline-release.apk
+adb install -r akshar-v0.8.0-alpha.1-offline-release.apk
 ```
 
 ---
@@ -113,7 +114,7 @@ shasum -a 256 -c --ignore-missing SHA256SUMS.txt
 
 ### Windows (PowerShell) मा
 ```powershell
-Get-FileHash .\akshar-v0.7.1-alpha.1-offline-release.apk -Algorithm SHA256
+Get-FileHash .\akshar-v0.8.0-alpha.1-offline-release.apk -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 दुवै SHA-256 मान अक्षरशः मिल्नुपर्छ।

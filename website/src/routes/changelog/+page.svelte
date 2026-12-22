@@ -27,7 +27,7 @@
 <section class="container stack-lg">
 	<article class="card stack-sm">
 		<div class="row-wrap" style="justify-content: space-between;">
-			<h2 style="margin: 0;">{CURRENT_RELEASE_TAG} - Graphical Quick Guide Tour, 6 Nepali Themes, Offline Stickers, Redesigned Settings Home &amp; Native Size Optimization</h2>
+			<h2 style="margin: 0;">{CURRENT_RELEASE_TAG} - Nepali Calendar &amp; Date Widget, Swipe Typing, Romanized Search Fields, Physical Keyboards &amp; Animated Stickers</h2>
 			<div class="row-wrap">
 				<span class="badge badge-forest">Latest Pre-Release</span>
 				<a
@@ -39,6 +39,20 @@
 					GitHub Release ↗
 				</a>
 			</div>
+		</div>
+		<ul class="clean-list">
+			<li>Added a <strong>Nepali calendar month view</strong> to the keyboard's मिति / Date tool (<code>versionCode 9</code>): every day shows its BS and AD date, today is highlighted, <strong>Saturday and Sunday are red</strong>, and tapping a day inserts it in the chosen format. The same view opens full screen as the in-app <strong>नेपाली पात्रो</strong> (issue #76).</li>
+			<li>Added a <strong>Nepali date home screen widget</strong> with today's BS date, the Nepali weekday and the AD date. It changes on its own just after midnight with no new permission and opens the in-app calendar when tapped.</li>
+			<li>Made <strong>Romanized Nepali work in search fields</strong> and suggestion-disabled editors, turned on <strong>offline swipe typing</strong> for English and Romanized Nepali by default, added <strong>physical keyboard support</strong> for Nepali layouts, and activated the Architecture A Romanized Nepali transliteration upgrade.</li>
+			<li>Shipped <strong>animated Nepali stickers</strong> (the Momo Couple pack and animated character stickers), <strong>116 artistic Devanagari text stickers</strong>, a larger emoji grid with Emoji and Stickers tabs, and one-tap selection actions in the Smartbar.</li>
+			<li>Replaced setup with a <strong>one-step-per-screen wizard</strong> that starts with the app language (English / नेपाली) and ends with Theme &amp; Keyboard Height, and made the default keyboard 25% taller. Opening the layout settings from the keyboard no longer restarts the app first. Public holidays and an iOS app are not part of this release.</li>
+		</ul>
+	</article>
+
+	<article class="card stack-sm">
+		<div class="row-wrap" style="justify-content: space-between;">
+			<h2 style="margin: 0;">v0.7.1-alpha.1 - Graphical Quick Guide Tour, 6 Nepali Themes, Offline Stickers, Redesigned Settings Home &amp; Native Size Optimization</h2>
+			<span class="badge">Published Pre-Release</span>
 		</div>
 		<ul class="clean-list">
 			<li>Replaced the static guide list with a <strong>9-step graphical Quick Guide tour</strong> (<code>versionCode 8</code>) drawn on an interactive keyboard rendered in the user's active theme with spotlight callouts, reduced-motion support, and bilingual English/Nepali copy.</li>

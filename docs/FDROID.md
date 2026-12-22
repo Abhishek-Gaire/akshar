@@ -7,11 +7,11 @@ Akshar supports **two complementary F-Droid distribution paths** - both **100% f
    - Built automatically on every GitHub Release via [`.github/workflows/fdroid-repo.yml`](../.github/workflows/fdroid-repo.yml) and [`tools/fdroid/build_pages_repo.py`](../tools/fdroid/build_pages_repo.py).
    - Distributes our **permanently signed Strict Offline Edition APKs** (`akshar-*-offline-release.apk`), preserving the exact `org.projectakshar.keyboard` application ID and Akshar developer signing identity (`SIGNING_CERT_SHA256.txt`).
    - Hosted free on GitHub Pages (zero conflict with `projectakshar.org`).
-2. **Official F-Droid.org Main Repository (Ready for Submission on `v0.7.1-alpha.1`):**
-   - Recipe: [`fdroid/metadata/org.projectakshar.keyboard.yml`](../fdroid/metadata/org.projectakshar.keyboard.yml) (`0.7.1-alpha.1`, `versionCode 8`, `commit: v0.7.1-alpha.1`)
+2. **Official F-Droid.org Main Repository (Ready for Submission on `v0.8.0-alpha.1`):**
+   - Recipe: [`fdroid/metadata/org.projectakshar.keyboard.yml`](../fdroid/metadata/org.projectakshar.keyboard.yml) (`0.8.0-alpha.1`, `versionCode 9`, `commit: v0.8.0-alpha.1`)
    - Metadata: [`fastlane/metadata/android/`](../fastlane/metadata/android/) (`en-US` and `ne-NP`)
    - Builds strictly from source (`gradle: [offline]`), disables `dependenciesInfo` (`includeInApk = false`, `includeInBundle = false`), strips unknown-license `sabdakosh`-derived headwords before scanning, and recompiles `akshar_ne_v1.akd` deterministically using `--foss-only` (50,000 MPP `LGPL-2.1-only` words + Leipzig `CC-BY-4.0` frequencies/bigrams, plus future verified `CC0-1.0` Akshar Corpus community contributions via `--extra-nepali` / `--extra-bigrams`).
-   - **Submission gate:** Publish and verify tag `v0.7.1-alpha.1` on GitHub first, then open the Merge Request to `https://gitlab.com/fdroid/fdroiddata` adding `metadata/org.projectakshar.keyboard.yml`.
+   - **Submission gate:** Publish and verify tag `v0.8.0-alpha.1` on GitHub and get the project owner's approval first, then open the Merge Request to `https://gitlab.com/fdroid/fdroiddata` adding `metadata/org.projectakshar.keyboard.yml`.
 
 ---
 
@@ -21,7 +21,7 @@ Every release distributed through GitHub Releases, Akshar's self-hosted F-Droid 
 
 | Channel | Tag Pattern | Status Today | Recommended For |
 | :--- | :--- | :--- | :--- |
-| **Alpha** | `v0.x.y-alpha.N` | **Active (`v0.7.1-alpha.1`)** | Early testers willing to report bugs and typing edge cases |
+| **Alpha** | `v0.x.y-alpha.N` | **Active (`v0.8.0-alpha.1`)** | Early testers willing to report bugs and typing edge cases |
 | **Beta** | `v0.x.y-beta.N` / `v1.0.0-rc.N` | **Upcoming** | Broader community testing ahead of v1.0 |
 | **Stable** | `v1.x.y` | **Upcoming** | Daily-driver production installs (default in `fastlane/obtainium/stable.json`) |
 
@@ -101,7 +101,7 @@ Go to **GitHub -> Actions -> Akshar Self-Hosted F-Droid Repository (GitHub Pages
 
 Before opening a Merge Request to `https://gitlab.com/fdroid/fdroiddata`:
 
-1. Tag a release (e.g., `v0.7.1-alpha.1` or `v0.8.0-beta.1`) that includes:
+1. Tag a release (e.g., `v0.8.0-alpha.1` or `v0.9.0-beta.1`) that includes:
    - `dependenciesInfo { includeInApk = false; includeInBundle = false }` in `app/build.gradle.kts`
    - Rebranded `fastlane/metadata/android/{en-US,ne-NP}/` assets + matching `changelogs/<versionCode>.txt`
    - `tools/dict-pipeline/build_dictionaries.py --rebuild-akd-only --foss-only`
