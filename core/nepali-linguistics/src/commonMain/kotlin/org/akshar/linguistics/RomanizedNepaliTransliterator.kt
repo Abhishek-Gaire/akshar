@@ -209,9 +209,15 @@ class RomanizedNepaliTransliterator(
 
         // Personal Nepali words of the user (whole-word phonetic match on their romanization).
         // Explicit words require q >= 0.60; learned words require q >= 0.78 (enforced in overlay).
+        // Explicit words keep the weights they had before learning existed; learned words score lower.
         if (activeOverlay != null && activeOverlay.snapshot.words.isNotEmpty()) {
             for ((p, q) in activeOverlay.personalWordsMatchingRoman(lower)) {
-                offer(p.word, PERSONAL_WHOLE_MATCH_WEIGHT * q * q + PERSONAL_WHOLE_MATCH_FREQ_WEIGHT * frequencyNorm(p.frequency))
+                val score = if (p.isExplicit) {
+                    EXPLICIT_WHOLE_MATCH_WEIGHT * q * q + EXPLICIT_WHOLE_MATCH_FREQ_WEIGHT * frequencyNorm(p.frequency)
+                } else {
+                    LEARNED_WHOLE_MATCH_WEIGHT * q * q + LEARNED_WHOLE_MATCH_FREQ_WEIGHT * frequencyNorm(p.frequency)
+                }
+                offer(p.word, score)
                 if (q >= 1.0) {
                     hasExactNepaliReading = true
                     typedExactly.add(p.word)
@@ -397,8 +403,15 @@ class RomanizedNepaliTransliterator(
         val confirmedVerbatimPref = !isNepaliOnlyMode && activeOverlay?.prefersVerbatimRoman(lower) == true
         val confirmedNepaliPref = activeOverlay?.prefersNepaliRoman(lower) == true
         val curatedEnglish = !isNepaliOnlyMode && lower in EnglishCodeSwitchWords.words
+        // Only Latin words the user saved for Nepali or "All languages" keep Romanized input Latin.
+        // Words from the English dictionary share the store for English suggestions, and learned
+        // words never steer this decision: verbatim picks are learned as Romanized preferences.
         val personalEnglish = !isNepaliOnlyMode &&
-            activeOverlay?.personalWord(token)?.let { !DevanagariUnicodeComposer.containsDevanagari(it.word) } == true
+            activeOverlay?.personalWord(token)?.let {
+                it.isExplicit &&
+                    !DevanagariUnicodeComposer.containsDevanagari(it.word) &&
+                    !isEnglishLocaleTag(it.localeTag)
+            } == true
         val engineEnglish = !isNepaliOnlyMode && !curatedEnglish && !personalEnglish && englishEngine != null &&
             lower.length >= MIN_ENGINE_ENGLISH_LENGTH &&
             (englishEngine.isKnownEnglishWord(token) || englishEngine.isKnownEnglishWord(lower.replaceFirstChar { it.uppercaseChar() })) &&
@@ -408,8 +421,7 @@ class RomanizedNepaliTransliterator(
             isNepaliOnlyMode -> false
             confirmedVerbatimPref -> true
             confirmedNepaliPref -> false
-            personalEnglish -> true
-            curatedEnglish -> !hasExplicitNepaliAlias
+            curatedEnglish || personalEnglish -> !hasExplicitNepaliAlias
             engineEnglish -> !hasExplicitNepaliAlias && !hasExactNepaliReading &&
                 !(lower.length <= 3 && hasStrongNepaliLooseMatch)
             else -> false
@@ -450,7 +462,7 @@ class RomanizedNepaliTransliterator(
                 if (nonPrefixCandidates != null && word in nonPrefixCandidates) continue
                 if (protectedAutoCommit != null && word == protectedAutoCommit.first) continue
                 val baseScore = PERSONAL_PREFIX_BASE + PERSONAL_PREFIX_FREQ_WEIGHT * frequencyNorm(p.frequency)
-                val personalAdj = if (p.isExplicit) EXPLICIT_PERSONAL_BOOST else LEARNED_PERSONAL_BOOST
+                val personalAdj = if (p.isExplicit) EXPLICIT_PREFIX_BOOST else LEARNED_PERSONAL_BOOST
                 val usageAdj = activeOverlay.wordUsageBoost(word)
                 val boundedAdj = (personalAdj + usageAdj).coerceAtMost(MAX_PERSONALIZATION_BOOST)
                 var prefixScore = baseScore + boundedAdj
@@ -525,12 +537,16 @@ class RomanizedNepaliTransliterator(
         // Bounded personalization ranking constants (all within total caps of +1.15 / +1.60):
         // - usage boost comes from UserLexiconOverlay.wordUsageBoost (capped at +0.45, <= +0.65);
         // - Romanized preference boost comes from UserLexiconOverlay.romanizedPreferenceBoost (<= +1.15).
-        private const val EXPLICIT_PERSONAL_BOOST = 0.65
+        // Explicit (manually added) whole words keep their pre-learning weights (4.0 / 1.2 / +1.0).
+        private const val EXPLICIT_PERSONAL_BOOST = 1.0
+        private const val EXPLICIT_PREFIX_BOOST = 0.65
         private const val LEARNED_PERSONAL_BOOST = 0.45
         private const val MAX_PERSONALIZATION_BOOST = 1.15
         private const val MAX_PERSONALIZATION_BOOST_WITH_PREF = 1.60
-        private const val PERSONAL_WHOLE_MATCH_WEIGHT = 3.6
-        private const val PERSONAL_WHOLE_MATCH_FREQ_WEIGHT = 1.1
+        private const val EXPLICIT_WHOLE_MATCH_WEIGHT = 4.0
+        private const val EXPLICIT_WHOLE_MATCH_FREQ_WEIGHT = 1.2
+        private const val LEARNED_WHOLE_MATCH_WEIGHT = 3.6
+        private const val LEARNED_WHOLE_MATCH_FREQ_WEIGHT = 1.1
         private const val PERSONAL_PREFIX_BASE = 1.40
         private const val PERSONAL_PREFIX_FREQ_WEIGHT = 0.90
         private const val PERSONAL_ROMAN_PREFIX_LIMIT = 4
@@ -555,6 +571,10 @@ class RomanizedNepaliTransliterator(
         private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
         private val DOMAIN = Regex("^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+(/\\S*)?$")
         private val CAMEL_CASE = Regex("[a-z][A-Z]")
+
+        /** `true` for English locale tags such as `en`, `en_US` or `en-GB` (case-insensitive). */
+        private fun isEnglishLocaleTag(localeTag: String): Boolean =
+            localeTag.trim().substringBefore('_').substringBefore('-').equals("en", ignoreCase = true)
 
         /**
          * Identifies bare bound verb roots ending in a trailing virama (`मर्`, `पर्`, `जम्`, `पट्`)

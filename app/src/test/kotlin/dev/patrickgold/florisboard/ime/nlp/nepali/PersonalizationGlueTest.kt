@@ -64,7 +64,8 @@ class PersonalizationGlueTest {
         assertEquals("ne_NP", overlay.personalWord("सितौला")?.localeTag)
         assertEquals("en_US", overlay.personalWord("Akshar")?.localeTag)
         assertEquals("ne", overlay.personalWord("नमस्कारम्")?.localeTag)
-        assertEquals("en", overlay.personalWord("PokharaLab")?.localeTag)
+        // Untagged ("All languages") Latin entries are "und", never English.
+        assertEquals("und", overlay.personalWord("PokharaLab")?.localeTag)
         assertEquals("सितौला", overlay.expansionFor("सिन"))
         assertEquals("Akshar", overlay.expansionFor("aks"))
         // Auto-learned word stays untouched.

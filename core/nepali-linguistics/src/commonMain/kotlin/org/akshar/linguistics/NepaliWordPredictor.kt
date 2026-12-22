@@ -213,7 +213,8 @@ class NepaliWordPredictor(private val lexicon: NepaliCoreLexicon = NepaliCoreLex
     private companion object {
         const val POOL_MARGIN = 32
         // Bounded personalization boosts for Devanagari completion (total cap +1.15).
-        const val EXPLICIT_PERSONAL_BOOST = 0.80
+        // Explicit (manually added) words keep the +1.0 they had before learning existed.
+        const val EXPLICIT_PERSONAL_BOOST = 1.0
         const val LEARNED_PERSONAL_BOOST = 0.50
         const val MAX_USAGE_BOOST = 0.60
         const val MAX_TOTAL_PERSONAL_BOOST = 1.15

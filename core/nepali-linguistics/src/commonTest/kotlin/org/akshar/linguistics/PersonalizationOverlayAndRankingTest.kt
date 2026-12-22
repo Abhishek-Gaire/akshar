@@ -332,6 +332,58 @@ class PersonalizationOverlayAndRankingTest {
         assertFalse("कस्टमशब्द" in transliterator.transliterate("xyzcustom", overlay = injectOverlay).texts())
     }
 
+    @Test
+    fun romanizedPreferencesNeverStoreSensitiveOrDevanagariInput() {
+        val overlay = UserLexiconOverlay()
+        val rejected = listOf(
+            "abc123" to "एबीसी",
+            "user@example.com" to "user@example.com",
+            "example.com" to "example.com",
+            "kathmandu" to "काठमाडौँ१२३",
+            "नमस्ते" to "नमस्ते",
+        )
+        for ((input, target) in rejected) {
+            repeat(2) {
+                assertFalse(
+                    overlay.recordRomanizedPreference(input, target, isVerbatim = input == target, epochDay = 20_000L),
+                    "must not store a preference for '$input' -> '$target'",
+                )
+            }
+        }
+        assertTrue(overlay.snapshot.romanPreferenceList.isEmpty())
+        assertTrue(overlay.recordRomanizedPreference("kathmandu", "काठमाडौँ", isVerbatim = false, epochDay = 20_000L))
+        assertEquals(1, overlay.snapshot.romanPreferenceList.size)
+    }
+
+    // ------------------------------------------------------------------ B5: Latin personal words
+
+    @Test
+    fun onlyLatinWordsSavedForNepaliOrAllLanguagesKeepRomanizedInputLatin() {
+        val baseline = transliterator.transliterate("pokharalab")
+        assertFalse(baseline.first().isVerbatim, "baseline=${baseline.texts()}")
+
+        // English dictionary words and learned Latin words leave Romanized output unchanged.
+        val englishOverlay = UserLexiconOverlay().apply { addWord("PokharaLab", localeTag = "en_US") }
+        val learnedOverlay = UserLexiconOverlay().apply {
+            addLearnedWord("pokharalab", frequency = 200, localeTag = "ne", confirmCount = 3, lastUsedEpochDay = 10L)
+        }
+        assertNotNull(learnedOverlay.personalWord("pokharalab"))
+        for ((label, overlay) in listOf("en_US" to englishOverlay, "learned" to learnedOverlay)) {
+            val result = transliterator.transliterate("pokharalab", overlay = overlay)
+            assertEquals(baseline.texts(), result.texts(), "[$label]")
+            assertEquals(baseline.autoCommitText(), result.autoCommitText(), "[$label]")
+        }
+
+        // A Latin word saved for Nepali or "All languages" (und) still keeps the typed Latin first.
+        for (tag in listOf("ne", "und")) {
+            val overlay = UserLexiconOverlay().apply { addWord("PokharaLab", localeTag = tag) }
+            val result = transliterator.transliterate("pokharalab", overlay = overlay)
+            assertEquals("pokharalab", result.first().text, "[$tag] ${result.texts()}")
+            assertTrue(result.first().isVerbatim, "[$tag]")
+            assertTrue(result.none { it.isAutoCommit }, "[$tag]")
+        }
+    }
+
     // ------------------------------------------------------------------ B5: Verbatim escape hatch
 
     @Test
@@ -625,6 +677,36 @@ class PersonalizationOverlayAndRankingTest {
         assertNotEquals(0L, overlay.snapshot.version)
     }
 
+    @Test
+    fun vocabularyVersionChangesOnlyWhenWordsOrShortcutsChange() {
+        val overlay = UserLexiconOverlay()
+        val start = overlay.snapshot.vocabularyVersion
+
+        // Usage, rejections and Romanized preferences never invalidate word-list caches.
+        overlay.recordCommittedWord("नमस्ते", isPrivateSession = false)
+        overlay.recordRejection("teh", "the", isPrivateSession = false)
+        overlay.recordRomanizedPreference("kathmandu", "काठमाडौँ", isVerbatim = false, epochDay = 1L)
+        assertEquals(start, overlay.snapshot.vocabularyVersion)
+
+        overlay.addWord("सितौला")
+        val afterAdd = overlay.snapshot.vocabularyVersion
+        assertTrue(afterAdd > start)
+        // Same word again with another frequency keeps the same word set.
+        overlay.addWord("सितौला", frequency = 900)
+        assertEquals(afterAdd, overlay.snapshot.vocabularyVersion)
+
+        overlay.addShortcut("नम", "नमस्ते")
+        val afterShortcut = overlay.snapshot.vocabularyVersion
+        assertTrue(afterShortcut > afterAdd)
+
+        overlay.removeWord("सितौला")
+        val afterRemove = overlay.snapshot.vocabularyVersion
+        assertTrue(afterRemove > afterShortcut)
+
+        overlay.clear()
+        assertTrue(overlay.snapshot.vocabularyVersion > afterRemove)
+    }
+
     // ------------------------------------------------------------------ B5: TSV round-trip & old-format import
 
     @Test
@@ -702,7 +784,7 @@ class PersonalizationOverlayAndRankingTest {
 
     @Test
     fun predictorAndEnglishEngineRespectExplicitLearnedAndAutocorrectRules() {
-        // NepaliWordPredictor: explicit (+0.80) outranks learned (+0.50) at equal frequency.
+        // NepaliWordPredictor: explicit (+1.00) outranks learned (+0.50) at equal frequency.
         val predLex = NepaliCoreLexicon.fromText("कमल 500 kamal\nकमला 500 kamala\n")
         val pred = NepaliWordPredictor(predLex)
         val predOverlay = UserLexiconOverlay().apply {

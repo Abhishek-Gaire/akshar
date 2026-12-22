@@ -103,7 +103,13 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
         val words: Array<PersonalWord>,
     )
 
-    /** Immutable state of an overlay. All maps are keyed by [lookupKey]. */
+    /**
+     * Immutable state of an overlay. All maps are keyed by [lookupKey].
+     *
+     * [version] increases on every mutation. [vocabularyVersion] increases only when the set of
+     * personal words or shortcuts changes, so word-list caches (such as swipe typing vocabularies)
+     * are not rebuilt after every committed word, usage update, preference or rejection.
+     */
     class Snapshot internal constructor(
         internal val words: Map<String, PersonalWord>,
         internal val shortcuts: Map<String, Shortcut>,
@@ -115,6 +121,7 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
         internal val romanPreferences: Map<String, List<RomanizedPreference>> = emptyMap(),
         internal val staging: Map<String, StagedWord> = emptyMap(),
         val version: Long = 0L,
+        val vocabularyVersion: Long = 0L,
     ) {
         val personalWords: List<PersonalWord> get() = words.values.toList()
         val explicitWords: List<PersonalWord> get() = words.values.filter { it.isExplicit }
@@ -196,6 +203,11 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
             romanPreferences: Map<String, List<RomanizedPreference>> = this.romanPreferences,
             staging: Map<String, StagedWord> = this.staging,
             version: Long = this.version + 1L,
+            vocabularyVersion: Long = if (sameKeys(words, this.words) && sameKeys(shortcuts, this.shortcuts)) {
+                this.vocabularyVersion
+            } else {
+                this.vocabularyVersion + 1L
+            },
         ) = Snapshot(
             words = words,
             shortcuts = shortcuts,
@@ -207,9 +219,13 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
             romanPreferences = romanPreferences,
             staging = staging,
             version = version,
+            vocabularyVersion = vocabularyVersion,
         )
 
         companion object {
+            private fun sameKeys(a: Map<String, *>, b: Map<String, *>): Boolean =
+                a === b || (a.size == b.size && a.keys == b.keys)
+
             val EMPTY: Snapshot = Snapshot(
                 words = emptyMap(),
                 shortcuts = emptyMap(),
@@ -659,8 +675,10 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
     /**
      * Records an explicit user pick of [targetWord] for Romanized input [romanInput].
      *
-     * Strictly a no-op when [isPrivateSession] is `true`, inputs are blank, or [targetWord] is
-     * blocked. Stores up to [MAX_ROMAN_PREFS_PER_INPUT] (4) targets per input and up to
+     * Strictly a no-op when [isPrivateSession] is `true`, inputs are blank, [targetWord] is
+     * blocked, [romanInput] contains Devanagari, or either side fails
+     * [SensitiveTokenFilter.isLearnable] (codes, numbers, emails, URLs and similar tokens are never
+     * kept). Stores up to [MAX_ROMAN_PREFS_PER_INPUT] (4) targets per input and up to
      * [MAX_ROMAN_PREFERENCES] (1,500) total entries with recency-weighted eviction.
      */
     fun recordRomanizedPreference(
@@ -671,6 +689,12 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
         isPrivateSession: Boolean = false,
     ): Boolean {
         if (isPrivateSession) return false
+        if (DevanagariUnicodeComposer.containsDevanagari(romanInput) ||
+            !SensitiveTokenFilter.isLearnable(romanInput) ||
+            !SensitiveTokenFilter.isLearnable(targetWord)
+        ) {
+            return false
+        }
         val rawKey = lookupKey(romanInput)
         val displayTarget = canonical(targetWord)
         val targetKey = lookupKey(displayTarget)
@@ -1166,6 +1190,7 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
                     romanPreferences = emptyMap(),
                     staging = emptyMap(),
                     version = s.version + 1L,
+                    vocabularyVersion = s.vocabularyVersion + 1L,
                 )
             }
         }
@@ -1426,6 +1451,7 @@ class UserLexiconOverlay(initial: Snapshot = Snapshot.EMPTY) {
                 romanPreferences = boundedPrefs,
                 staging = mergedStaging,
                 version = s.version + 1L,
+                vocabularyVersion = s.vocabularyVersion + 1L,
             )
         }
         return imported

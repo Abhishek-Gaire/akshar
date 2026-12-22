@@ -106,8 +106,10 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
 
     private val prunerCache = LruCache<PrunerCacheKey, Pruner>(PRUNER_CACHE_SIZE)
 
+    // Word-list version: changes only when personal words or shortcuts change, so committing a
+    // word (usage learning) never forces a vocabulary and pruner rebuild on the next swipe.
     private fun currentOverlayVersion(includePersonalData: Boolean): Long =
-        if (includePersonalData) AksharLinguisticsStore.userOverlay.snapshot.version else -1L
+        if (includePersonalData) AksharLinguisticsStore.userOverlay.snapshot.vocabularyVersion else -1L
 
     /**
      * The minimum distance squared between points to be added to a gesture.

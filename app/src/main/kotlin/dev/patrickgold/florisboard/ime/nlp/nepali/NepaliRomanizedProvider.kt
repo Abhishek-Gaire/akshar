@@ -418,7 +418,8 @@ class NepaliRomanizedProvider(
         val currentLexicon = AksharLinguisticsStore.nepaliLexicon
         val currentEnglish = AksharLinguisticsStore.englishEngine
         val overlay = if (includePersonalData) AksharLinguisticsStore.userOverlay else null
-        val overlayVersion = overlay?.snapshot?.version ?: -1L
+        // Word-list version: changes only when personal words or shortcuts change, not per commit.
+        val overlayVersion = overlay?.snapshot?.vocabularyVersion ?: -1L
         if (cachedGlideLexicon === currentLexicon &&
             cachedGlideEnglish === currentEnglish &&
             cachedGlideOverlayVersion == overlayVersion &&
@@ -430,7 +431,7 @@ class NepaliRomanizedProvider(
         return synchronized(glideVocabLock) {
             val latestLexicon = AksharLinguisticsStore.nepaliLexicon
             val latestEnglish = AksharLinguisticsStore.englishEngine
-            val latestVersion = overlay?.snapshot?.version ?: -1L
+            val latestVersion = overlay?.snapshot?.vocabularyVersion ?: -1L
             if (cachedGlideLexicon === latestLexicon &&
                 cachedGlideEnglish === latestEnglish &&
                 cachedGlideOverlayVersion == latestVersion &&

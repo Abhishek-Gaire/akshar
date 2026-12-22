@@ -244,7 +244,8 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
         } else {
             null
         }
-        val overlayVersion = snapshot?.version ?: -1L
+        // Word-list version: changes only when personal words or shortcuts change, not per commit.
+        val overlayVersion = snapshot?.vocabularyVersion ?: -1L
         if (cachedGlideEngine === engine &&
             cachedGlideOverlayVersion == overlayVersion &&
             cachedGlideIncludesPersonal == includePersonalData &&
@@ -259,7 +260,7 @@ class LatinLanguageProvider(private val context: Context) : SpellingProvider, Su
             } else {
                 null
             }
-            val latestVersion = latestSnapshot?.version ?: -1L
+            val latestVersion = latestSnapshot?.vocabularyVersion ?: -1L
             if (cachedGlideEngine === engine &&
                 cachedGlideOverlayVersion == latestVersion &&
                 cachedGlideIncludesPersonal == includePersonalData &&

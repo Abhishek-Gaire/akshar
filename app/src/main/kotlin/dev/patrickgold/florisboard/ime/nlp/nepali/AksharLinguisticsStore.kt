@@ -56,6 +56,12 @@ object AksharLinguisticsStore {
     private const val ENGLISH_DICT_ASSET = "ime/dict/en_US/akshar_en_v1.tsv"
     private const val MILLIS_PER_DAY = 86_400_000L
 
+    /**
+     * BCP-47 "undetermined" tag for Latin entries saved for "All languages". It must not read as
+     * English: such words keep Romanized Nepali input Latin, as they did before cross-locale sync.
+     */
+    private const val ALL_LANGUAGES_LOCALE_TAG = "und"
+
     private val loadMutex = Mutex()
     private val syncLock = Any()
 
@@ -206,7 +212,7 @@ object AksharLinguisticsStore {
                 .roundToInt()
                 .coerceIn(1, 1000)
             val entryLocale = entry.locale?.trim()?.takeIf { it.isNotEmpty() }
-                ?: if (DevanagariUnicodeComposer.containsDevanagari(word)) "ne" else "en"
+                ?: if (DevanagariUnicodeComposer.containsDevanagari(word)) "ne" else ALL_LANGUAGES_LOCALE_TAG
             overlay.addWord(word = word, frequency = scaledFreq, localeTag = entryLocale)
             currentWords[wordKey] = word
             val shortcut = entry.shortcut?.trim()?.takeIf { it.isNotEmpty() }
