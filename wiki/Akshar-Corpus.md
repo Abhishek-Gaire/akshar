@@ -6,7 +6,7 @@ It exists to solve a core problem in Nepali language technology: growing high-qu
 
 > [!IMPORTANT]
 > **Provenance & Data Boundary Summary:**
-> - **Bundled Offline Lexicon (`akshar_ne_v1.akd`, `136,940` Nepali words + `8,324` MWE/bigram heads):** combines the `50,000`-word Madan Puraskar Pustakalaya (`LGPL-2.1-only`) base (`akshar_ne_v1.tsv`), normalized headword-only Nepali vocabulary (`word` field only, zero definitions) from `bikashpadhikari/nepali-brihat-sabdakosh-json` (underlying work: Nepal Academy's *Nepali Brihat Sabdakosh* extracted from a third-party Android app; MIT covers code only, dictionary data license unknown; integrated by explicit project-owner decision on `2026-12-19`, recorded separately in [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json)), and empirical frequencies + `12,000` adjacent bigrams from University of Leipzig `nep_news_2020_100K` (`CC-BY-4.0`, aggregate counts only).
+> - **Bundled Offline Lexicon (`akshar_ne_v1.akd`, `193,423` Nepali words + `8,324` MWE/bigram heads):** combines the `50,000`-word Madan Puraskar Pustakalaya (`LGPL-2.1-only`) base (`akshar_ne_v1.tsv`), normalized word-only Nepali vocabulary (`113,403` single headwords + `14` compounds + `9,966` MWEs integrated on `2026-12-19`, plus `61,010` inflected single word forms appearing in definition text integrated on `2026-12-22`; word forms only, zero definitions) from `bikashpadhikari/nepali-brihat-sabdakosh-json` (underlying work: Nepal Academy's *Nepali Brihat Sabdakosh* extracted from a third-party Android app; MIT covers code only, dictionary data license unknown, no redistribution permission obtained, tracked as an owner-approved compliance exception separately in [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json), and excluded from official F-Droid pure-FOSS builds), and empirical frequencies + `12,000` adjacent bigrams from University of Leipzig `nep_news_2020_100K` (`CC-BY-4.0`, aggregate counts only).
 > - **English & Starter Fallback:** bundled `58,000`-word English dictionary (`en_US/akshar_en_v1.tsv`, SCOWL Size 60, permissive) and the Phase 1 starter fallback (`1,575` Nepali words + `110` bigrams, `generated` / provisional).
 > - Long-term community targets (`100k` human-verified Nepali words, `200k` Romanized pairs, `50k` sentences, `1M` n-grams, `5k` benchmarks) are **adjustable collection goals**, not completed counts.
 
@@ -34,7 +34,7 @@ Key automated invariants:
 ## Current Dataset Catalog & Collection Targets
 
 <!-- AKSHAR:GENERATED:START id="corpus-catalog" -->
-> This catalog reports exact, verifiable counts and provenance separately from project-owner integration decisions. Akshar's compiled akshar_ne_v1.akd merges the 50,000-word Madan Puraskar Pustakalaya ne_NP base (LGPL-2.1) with 113,417 normalized headwords and 9,966 MWEs (word field only; zero definitions/editorial content) extracted from bikashpadhikari/nepali-brihat-sabdakosh-json (underlying: Nepal Academy's Nepali Brihat Sabdakosh from a third-party Android app; MIT covers code only, dictionary data license unknown, integrated by explicit project-owner decision on 2026-12-19), calibrated with independent empirical frequencies and 12,000 bigrams from University of Leipzig nep_news_2020_100K (CC-BY-4.0).
+> This catalog reports exact, verifiable counts and provenance separately from project-owner integration decisions. Akshar's compiled akshar_ne_v1.akd (193,423 words + 8,324 MWE/bigram heads) merges the 50,000-word Madan Puraskar Pustakalaya ne_NP base (LGPL-2.1) with 113,403 normalized headwords, 61,010 inflected word forms appearing in definition text, 14 compounds, and 9,966 MWEs (word forms only; zero definitions/editorial content) derived from bikashpadhikari/nepali-brihat-sabdakosh-json (underlying: Nepal Academy's Nepali Brihat Sabdakosh from a third-party Android app; MIT covers code only, dictionary data license unknown, no redistribution permission obtained; integrated by explicit project-owner decisions on 2026-12-19 and 2026-12-22 and excluded from official F-Droid pure-FOSS builds), calibrated with independent empirical frequencies and 12,000 bigrams from University of Leipzig nep_news_2020_100K (CC-BY-4.0).
 
 ### Collection Targets vs. Verified Counts
 
@@ -63,7 +63,7 @@ Key automated invariants:
 | Locale | Dictionary Version | Words | License | Provisional Frequencies | Provenance |
 | :--- | :--- | ---: | :--- | :--- | :--- |
 | `en-US` | `akshar_en_v1` | 58,000 | `MIT` | Yes | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/en_US/PROVENANCE.json) |
-| `ne-NP` | `akshar_ne_v1` | 136,940 (`AKD1`; 50,000 MPP TSV) | `LGPL-2.1-only` | No (Leipzig CC-BY-4.0) | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
+| `ne-NP` | `akshar_ne_v1` | 193,423 (`AKD1`; 50,000 MPP TSV) | `LGPL-2.1-only` | No (Leipzig CC-BY-4.0) | [`PROVENANCE.json`](https://github.com/Rajsitaula/akshar/blob/main/app/src/main/assets/ime/dict/ne_NP/PROVENANCE.json) |
 
 *Catalog source: [`corpus/manifests/catalog.json`](https://github.com/Rajsitaula/akshar/blob/main/corpus/manifests/catalog.json)*
 <!-- AKSHAR:GENERATED:END id="corpus-catalog" -->

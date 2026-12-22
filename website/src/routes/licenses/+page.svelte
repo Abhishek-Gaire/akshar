@@ -46,10 +46,10 @@
 			notes: 'Aggregate word frequencies (20,493) and adjacent word-pair bigrams (12,000) only; zero raw sentences bundled.'
 		},
 		{
-			component: 'Extended Nepali Headword Vocabulary (AKD1 Offline Supplement)',
+			component: 'Extended Nepali Headword & Word-Form Vocabulary (AKD1 Offline Supplement)',
 			license: 'Unknown Data License (Owner-Authorized)',
-			attribution: 'bikashpadhikari/nepali-brihat-sabdakosh-json (headword list only)',
-			notes: 'Word forms only (zero definitions/editorial text); explicitly excluded from the pure-FOSS Official F-Droid.org build recipe.'
+			attribution: 'bikashpadhikari/nepali-brihat-sabdakosh-json (headwords and definition-derived word forms only)',
+			notes: 'Word forms only (113,403 headwords + 61,010 definition-derived word forms + 14 compounds + 9,966 MWEs; zero definitions/editorial text; owner decisions 2026-12-19 and 2026-12-22); explicitly excluded from the pure-FOSS Official F-Droid.org build recipe.'
 		},
 		{
 			component: 'Devanagari Display Fonts for Artistic Stickers (Yatra One, Kalam Bold, Rozha One)',

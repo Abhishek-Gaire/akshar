@@ -57,7 +57,7 @@ All keyboard data remains strictly inside Android's private application sandbox:
 ## 4. Strict Offline vs. Full Edition & Optional Connected Features
 
 - **Strict Offline Edition (`offline`):** Never declares `INTERNET` or `RECORD_AUDIO` (enforced by GitHub Actions CI). Receives updated dictionaries strictly through app releases or explicit local user imports - never via automatic network requests.
-- **Full Edition (`full`):** Core typing intelligence, 136,940-word Nepali & 58,000-word English dictionaries, handwriting, clipboard, text editing, and Nepali utilities still run **100% offline**. Optional connected features require explicit user activation:
+- **Full Edition (`full`):** Core typing intelligence, 193,423-word Nepali & 58,000-word English dictionaries, handwriting, clipboard, text editing, and Nepali utilities still run **100% offline**. Optional connected features require explicit user activation:
   - **Voice Typing (`ne-NP` / `en-US`):** Requests `RECORD_AUDIO` only after displaying a clear privacy notice and only captures audio when the user taps **Speak**. Audio is routed to your device's installed `SpeechRecognizer` service (subject to that provider's policy), immediately stops on password fields or panel dismissal, and is never recorded in the background.
   - **Future Optional Dictionary Updates (Full Edition only):** Will require explicit user approval and SHA-256 package integrity verification before installation.
 

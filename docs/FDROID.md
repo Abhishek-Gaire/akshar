@@ -10,7 +10,7 @@ Akshar supports **two complementary F-Droid distribution paths** - both **100% f
 2. **Official F-Droid.org Main Repository (Ready for Submission on `v0.8.0-alpha.1`):**
    - Recipe: [`fdroid/metadata/org.projectakshar.keyboard.yml`](../fdroid/metadata/org.projectakshar.keyboard.yml) (`0.8.0-alpha.1`, `versionCode 9`, `commit: v0.8.0-alpha.1`)
    - Metadata: [`fastlane/metadata/android/`](../fastlane/metadata/android/) (`en-US` and `ne-NP`)
-   - Builds strictly from source (`gradle: [offline]`), disables `dependenciesInfo` (`includeInApk = false`, `includeInBundle = false`), strips unknown-license `sabdakosh`-derived headwords before scanning, and recompiles `akshar_ne_v1.akd` deterministically using `--foss-only` (50,000 MPP `LGPL-2.1-only` words + Leipzig `CC-BY-4.0` frequencies/bigrams, plus future verified `CC0-1.0` Akshar Corpus community contributions via `--extra-nepali` / `--extra-bigrams`).
+   - Builds strictly from source (`gradle: [offline]`), disables `dependenciesInfo` (`includeInApk = false`, `includeInBundle = false`), strips unknown-license `sabdakosh`-derived headwords and definition-derived word forms before scanning, and recompiles `akshar_ne_v1.akd` deterministically using `--foss-only` (50,000 MPP `LGPL-2.1-only` words + Leipzig `CC-BY-4.0` frequencies/bigrams, plus future verified `CC0-1.0` Akshar Corpus community contributions via `--extra-nepali` / `--extra-bigrams`).
    - **Submission gate:** Publish and verify tag `v0.8.0-alpha.1` on GitHub and get the project owner's approval first, then open the Merge Request to `https://gitlab.com/fdroid/fdroiddata` adding `metadata/org.projectakshar.keyboard.yml`.
 
 ---
@@ -127,7 +127,7 @@ To minimize signing-key conflicts across distribution channels, we audited every
 | **Pure-FOSS `akshar_ne_v1.akd`** | **Verified Deterministic** | Automated unit test (`tools/fdroid/test_fdroid.py`) confirms identical SHA-256 across repeated `--rebuild-akd-only --foss-only` builds (50,000 verified MPP `LGPL-2.1-only` words + Leipzig `CC-BY-4.0` bigrams). |
 | **Rust JNI Native Library (`libfl_native.so`)** | **Hardened** | `lib/native/src/main/rust/CMakeLists.txt` uses pinned Rust `1.93.0`, `--locked` Cargo builds, `-Wl,--build-id=none`, and `--remap-path-prefix` for source and `.cargo` paths to prevent host path leakage across build machines. |
 | **Git Commit Metadata** | **Deterministic on Tags** | `BUILD_COMMIT_HASH` comes from `git rev-parse HEAD` at the tagged commit. |
-| **APK Contents Parity (Current Gap)** | **Documented** | Standard GitHub Release APKs currently bundle the owner-authorized `136,940`-word `akshar_ne_v1.akd`, whereas the official F-Droid.org build recipe compiles the pure-FOSS `50,000`-word `akshar_ne_v1.akd` (excluding unknown-license `sabdakosh` headwords). |
+| **APK Contents Parity (Current Gap)** | **Documented** | Standard GitHub Release APKs currently bundle the owner-authorized `193,423`-word `akshar_ne_v1.akd`, whereas the official F-Droid.org build recipe compiles the pure-FOSS `50,000`-word `akshar_ne_v1.akd` (excluding unknown-license `sabdakosh` headwords and definition-derived word forms). |
 
 ### How to achieve bit-for-bit Official F-Droid.org Reproducible Builds (`Binaries:`)
 Because of the dictionary content difference above, official F-Droid.org will initially sign its source-built APK with F-Droid's own signing key (meaning users cannot upgrade in-place between official F-Droid.org and GitHub Releases / Akshar's self-hosted F-Droid repo). Two clean paths resolve this permanently:
