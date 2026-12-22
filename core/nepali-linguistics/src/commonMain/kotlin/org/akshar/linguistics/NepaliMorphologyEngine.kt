@@ -284,7 +284,7 @@ object NepaliMorphologyEngine {
                     if (m.quality < minQ) continue
                     if (!isVerbInfinitive(m.entry.word)) continue
                     val fidelity = stemPhoneticFidelity(probe, m)
-                    if (probe.length >= 4 && fidelity < MIN_STEM_FIDELITY) continue
+                    if (probe.length >= 4 && fidelity < MIN_STEM_FIDELITY && !dropsOnlyAspiration(probe, m)) continue
                     val fused = fuseVerbInflection(m.entry.word, suf) ?: continue
                     val exact = m.explicitAlias || m.autoExact
                     val effectiveQuality = minOf(m.quality, fidelity)
@@ -356,7 +356,7 @@ object NepaliMorphologyEngine {
                 for (m in lexicon.lookupRomanized(probe)) {
                     if (m.quality < MIN_STEM_QUALITY || !isVerbInfinitive(m.entry.word)) continue
                     val fidelity = stemPhoneticFidelity(probe, m)
-                    if (probe.length >= 4 && fidelity < MIN_STEM_FIDELITY) continue
+                    if (probe.length >= 4 && fidelity < MIN_STEM_FIDELITY && !dropsOnlyAspiration(probe, m)) continue
                     val fused = fuseVerbInflection(m.entry.word, suf) ?: continue
                     val exact = m.explicitAlias || m.autoExact
                     val effectiveQuality = minOf(m.quality, fidelity)
@@ -761,6 +761,22 @@ object NepaliMorphologyEngine {
         )
     }
 
+    /**
+     * True when [probe] spells the stem of [match] exactly except for aspirates typed without
+     * their `h`, such as `padnu` for पढ्नु or `utnu` for उठ्नु. Casual Romanized Nepali drops that
+     * `h` all the time, so such stems stay as candidates instead of failing [MIN_STEM_FIDELITY].
+     * They still rank below exact spellings, because the score uses the strict fidelity.
+     */
+    private fun dropsOnlyAspiration(probe: String, match: NepaliCoreLexicon.RomanMatch): Boolean {
+        val roman = match.romanization.ifEmpty { NepaliPhonetics.romanize(match.entry.word) }
+        val typed = NepaliPhonetics.precomputeFineKey(probe)
+        val target = NepaliPhonetics.precomputeFineKey(roman)
+        if (typed.length != target.length) return false
+        return typed.indices.all { i ->
+            typed[i] == target[i] || (target[i] in FINE_KEY_ASPIRATES && typed[i] == target[i].lowercaseChar())
+        }
+    }
+
     private fun fuseVerbInflection(infinitive: String, suf: VerbSuffix): String? {
         val stem = when {
             infinitive.endsWith("नु") -> infinitive.removeSuffix("नु")
@@ -839,5 +855,8 @@ object NepaliMorphologyEngine {
 
     private const val MIN_STEM_QUALITY = 0.9
     private const val MIN_STEM_FIDELITY = 0.78
+
+    /** Aspirated consonants in `NepaliPhonetics` fine keys (`kh`, `gh`, `jh`, `th`, `dh`, `ph`, `bh`). */
+    private const val FINE_KEY_ASPIRATES = "KGJTDPB"
     private const val MAX_DECOMPOSITIONS = 6
 }

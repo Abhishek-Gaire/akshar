@@ -89,6 +89,12 @@ object NepaliStickerRenderer {
     /** Keeps everything (art + die-cut + shadow) inside the 512px canvas. */
     private const val SAFE_MARGIN_PX = 26f
 
+    /** Suffix of the temporary files that sticker writes go through before their rename. */
+    private const val TEMP_FILE_SUFFIX = ".tmp"
+
+    /** Age after which a leftover temporary sticker file is deleted (10 minutes). */
+    private const val STALE_TEMP_FILE_AGE_MS = 10 * 60 * 1000L
+
     /** WebP qualities tried, best first, until a still WhatsApp sticker fits WhatsApp's size limit. */
     private val WHATSAPP_STILL_QUALITIES = intArrayOf(90, 82, 74, 66, 58, 50, 42)
 
@@ -1796,59 +1802,37 @@ object NepaliStickerRenderer {
         return dir
     }
 
-    private fun writePngAtomically(dir: File, outFile: File, bitmap: Bitmap): Boolean {
-        val tempFile = File(dir, "${outFile.name}.tmp")
-        return try {
-            FileOutputStream(tempFile).use { stream ->
-                if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)) return false
-                stream.flush()
-            }
-            if (outFile.exists()) outFile.delete()
-            if (!tempFile.renameTo(outFile)) {
-                tempFile.copyTo(outFile, overwrite = true)
-                tempFile.delete()
-            }
-            true
-        } finally {
-            if (tempFile.exists()) tempFile.delete()
-        }
-    }
+    private fun writePngAtomically(dir: File, outFile: File, bitmap: Bitmap): Boolean =
+        writeAtomically(dir, outFile) { stream -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream) }
 
     private fun writeGifAtomically(
         dir: File,
         outFile: File,
         frames: List<AnimatedGifEncoder.GifFrame>,
-    ): Boolean {
-        val tempFile = File(dir, "${outFile.name}.tmp")
-        return try {
-            FileOutputStream(tempFile).use { stream ->
-                if (!AnimatedGifEncoder.encode(frames, stream, loopCount = 0)) return false
-                stream.flush()
-            }
-            if (outFile.exists()) outFile.delete()
-            if (!tempFile.renameTo(outFile)) {
-                tempFile.copyTo(outFile, overwrite = true)
-                tempFile.delete()
-            }
-            true
-        } finally {
-            if (tempFile.exists()) tempFile.delete()
-        }
-    }
+    ): Boolean = writeAtomically(dir, outFile) { stream -> AnimatedGifEncoder.encode(frames, stream, loopCount = 0) }
 
-    private fun writeBytesAtomically(dir: File, outFile: File, bytes: ByteArray): Boolean {
-        val tempFile = File(dir, "${outFile.name}.tmp")
-        return try {
-            FileOutputStream(tempFile).use { stream ->
-                stream.write(bytes)
-                stream.flush()
-            }
-            if (outFile.exists()) outFile.delete()
-            if (!tempFile.renameTo(outFile)) {
-                tempFile.copyTo(outFile, overwrite = true)
-                tempFile.delete()
-            }
+    private fun writeBytesAtomically(dir: File, outFile: File, bytes: ByteArray): Boolean =
+        writeAtomically(dir, outFile) { stream ->
+            stream.write(bytes)
             true
+        }
+
+    /**
+     * Writes [outFile] through a temporary file and renames it into place. Every call gets its own
+     * temporary file, so two quick taps on the same sticker never truncate each other's file, and
+     * [outFile] is always either the previous complete file or the new complete file.
+     */
+    private fun writeAtomically(dir: File, outFile: File, write: (FileOutputStream) -> Boolean): Boolean {
+        val tempFile = File.createTempFile(outFile.name, TEMP_FILE_SUFFIX, dir)
+        return try {
+            val written = FileOutputStream(tempFile).use { stream ->
+                write(stream).also { ok -> if (ok) stream.flush() }
+            }
+            // A rename replaces an existing file in one step on Android, so there is no delete first.
+            if (written && !tempFile.renameTo(outFile)) {
+                tempFile.copyTo(outFile, overwrite = true)
+            }
+            written
         } finally {
             if (tempFile.exists()) tempFile.delete()
         }
@@ -1875,6 +1859,11 @@ object NepaliStickerRenderer {
     private fun pruneCache(dir: File) {
         dir.listFiles { file -> file.isFile && NepaliStickerPacks.isStaleCacheFile(file.name) }
             ?.forEach { stale -> runCatching { stale.delete() } }
+        // A temporary file outlives its write only when the process died during that write.
+        val tempCutoff = System.currentTimeMillis() - STALE_TEMP_FILE_AGE_MS
+        dir.listFiles { file ->
+            file.isFile && file.name.endsWith(TEMP_FILE_SUFFIX) && file.lastModified() < tempCutoff
+        }?.forEach { stale -> runCatching { stale.delete() } }
         val cached = dir.listFiles { file ->
             file.isFile && (file.name.endsWith(".png") || file.name.endsWith(".gif") || file.name.endsWith(".webp"))
         }?.sortedBy { it.lastModified() } ?: return

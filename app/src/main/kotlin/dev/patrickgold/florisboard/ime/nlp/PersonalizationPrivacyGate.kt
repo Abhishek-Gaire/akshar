@@ -21,6 +21,7 @@ import dev.patrickgold.florisboard.ime.editor.InputAttributes
 import dev.patrickgold.florisboard.ime.keyboard.IncognitoMode
 import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import org.akshar.linguistics.DevanagariScript
+import org.akshar.linguistics.SensitiveTokenFilter
 
 /**
  * Immutable privacy decision for personalization in the active editor session.
@@ -60,15 +61,21 @@ data class PersonalizationPrivacyDecision(
  */
 object PersonalizationPrivacyGate {
     /**
-     * Whole-word markers indicating OTP, PIN, passcode, or payment security fields.
+     * Whole-word markers indicating OTP, PIN, passcode, password, or payment security fields.
      *
      * Matched strictly on full tokens (never as substrings of ordinary words such as "spinning",
-     * "opinion", "desktop", or "पिनास").
+     * "opinion", "desktop", or "पिनास"). Covers plain-text fields that apps label as password or
+     * mobile banking PIN (MPIN, TPIN) without using a password input type.
      */
     val SENSITIVE_SINGLE_TOKEN_MARKERS: Set<String> = setOf(
         "otp",
         "passcode",
+        "password",
+        "passphrase",
         "pin",
+        "mpin",
+        "tpin",
+        "pincode",
         "cvv",
         "cvc",
         "expiry",
@@ -76,6 +83,7 @@ object PersonalizationPrivacyGate {
         "ओटीपी",
         "ओटिपी",
         "पिन",
+        "पासवर्ड",
     )
 
     /**
@@ -92,7 +100,42 @@ object PersonalizationPrivacyGate {
         "debit" to "card",
         "routing" to "number",
         "account" to "number",
+        "security" to "code",
+        "secret" to "key",
+        "secret" to "code",
+        "recovery" to "phrase",
+        "seed" to "phrase",
     )
+
+    /** Most space-separated words one recordable candidate may hold (multi-word expressions). */
+    private const val MAX_RECORDABLE_WORDS: Int = 4
+
+    /** Longest short everyday word that [isRecordableText] keeps although it is too short to learn. */
+    private const val MAX_SHORT_WORD_LENGTH: Int = 4
+
+    /**
+     * Returns `true` when [text] may be kept in the in-memory word usage, next-word, and rejection
+     * records.
+     *
+     * Every space-separated word must pass [SensitiveTokenFilter.isLearnable] (no digits, email or
+     * web addresses, symbols, mixed scripts, or code-like tokens) or be a short everyday word that
+     * is too short to learn as vocabulary, such as म, छ, हो, ok, or hi. An OTP, phone number,
+     * email address, or password typed in an ordinary text field is therefore never recorded and
+     * never comes back as a next-word prediction.
+     */
+    fun isRecordableText(text: String): Boolean {
+        val words = text.trim().split(' ').filter { it.isNotEmpty() }
+        return words.isNotEmpty() && words.size <= MAX_RECORDABLE_WORDS && words.all { isRecordableWord(it) }
+    }
+
+    private fun isRecordableWord(word: String): Boolean {
+        if (SensitiveTokenFilter.isLearnable(word)) return true
+        if (word.length > MAX_SHORT_WORD_LENGTH) return false
+        if (word.all { isAsciiLetter(it) }) return word.length < SensitiveTokenFilter.MIN_LATIN_LETTERS
+        val first = word[0]
+        return (DevanagariScript.isConsonant(first) || DevanagariScript.isIndependentVowel(first)) &&
+            word.drop(1).all { DevanagariScript.isCombiningMark(it) }
+    }
 
     /**
      * Evaluates personalization permissions for the active input session from plain values.

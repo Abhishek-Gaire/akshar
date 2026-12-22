@@ -201,6 +201,15 @@ class PersonalizationPrivacyGateTest {
             "ओटिपी कोड",
             "पिन",
             "४ अंकको पिन नम्बर",
+            "Enter password",
+            "Passphrase",
+            "MPIN",
+            "TPIN",
+            "Security code",
+            "Secret key",
+            "Recovery phrase",
+            "Seed phrase",
+            "पासवर्ड",
         )
         for (hint in sensitiveHints) {
             assertEquals(
@@ -262,6 +271,10 @@ class PersonalizationPrivacyGateTest {
             "गोपिनी गीत",
             "com.google.android.inputmethod.latin.noMicrophoneKey",
             "nm",
+            "Security news",
+            "Secret recipe",
+            "Recovery tips",
+            "Seed bank",
         )
         for (hint in benignHints) {
             assertEquals(
@@ -276,6 +289,44 @@ class PersonalizationPrivacyGateTest {
             PersonalizationPrivacyDecision.ALLOW_ALL,
             eval(hintText = "Step one", fieldName = "time"),
         )
+    }
+
+    @Test
+    fun `isRecordableText keeps everyday words and drops codes, numbers, and addresses`() {
+        val recordable = listOf(
+            "नेपाल",
+            "म",
+            "छ",
+            "हो",
+            "ok",
+            "Hi",
+            "I",
+            "travel",
+            "don't",
+            "नमस्ते हजुर",
+            "गर्\u200Dयो",
+        )
+        for (text in recordable) {
+            assertTrue(PersonalizationPrivacyGate.isRecordableText(text), "Expected '$text' to be recordable")
+        }
+        val notRecordable = listOf(
+            "",
+            "  ",
+            "482910",
+            "4829",
+            "9841000000",
+            "user@bank.com",
+            "https://x.com",
+            "Pass@123",
+            "४८२९१०",
+            "a1",
+            "deadbeefcafe",
+            "my otp 482910",
+            "one two three four five",
+        )
+        for (text in notRecordable) {
+            assertFalse(PersonalizationPrivacyGate.isRecordableText(text), "Expected '$text' not to be recordable")
+        }
     }
 
     @Test

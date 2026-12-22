@@ -21,6 +21,7 @@ import dev.patrickgold.florisboard.ime.dictionary.DictionaryManager
 import dev.patrickgold.florisboard.ime.dictionary.FREQUENCY_MAX
 import dev.patrickgold.florisboard.ime.dictionary.FREQUENCY_MIN
 import dev.patrickgold.florisboard.ime.dictionary.UserDictionaryEntry
+import dev.patrickgold.florisboard.ime.nlp.PersonalizationPrivacyGate
 import dev.patrickgold.florisboard.lib.FlorisLocale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -244,6 +245,11 @@ object AksharLinguisticsStore {
 
     fun recordRejection(rawTyped: String, rejectedText: String, isPrivateSession: Boolean): Boolean {
         if (isPrivateSession) return false
+        if (!PersonalizationPrivacyGate.isRecordableText(rawTyped) ||
+            !PersonalizationPrivacyGate.isRecordableText(rejectedText)
+        ) {
+            return false
+        }
         return userOverlay.recordRejection(
             rawTyped = rawTyped,
             rejectedText = rejectedText,
@@ -298,16 +304,31 @@ object AksharLinguisticsStore {
         )
     }
 
+    /**
+     * Records a committed word for in-memory usage ranking. Codes, numbers, email and web
+     * addresses, and other tokens rejected by [PersonalizationPrivacyGate.isRecordableText] are
+     * never recorded, even in ordinary text fields.
+     */
     fun recordCommittedWord(word: String, isPrivateSession: Boolean) {
-        if (isPrivateSession) return
+        if (isPrivateSession || !PersonalizationPrivacyGate.isRecordableText(word)) return
         userOverlay.recordCommittedWord(
             word = word,
             isPrivateSession = false,
         )
     }
 
+    /**
+     * Records an in-memory next-word transition. Skipped when either word fails
+     * [PersonalizationPrivacyGate.isRecordableText], so a code or number never becomes a
+     * next-word prediction.
+     */
     fun recordCommittedBigram(previousWord: String, nextWord: String, isPrivateSession: Boolean) {
         if (isPrivateSession) return
+        if (!PersonalizationPrivacyGate.isRecordableText(previousWord) ||
+            !PersonalizationPrivacyGate.isRecordableText(nextWord)
+        ) {
+            return
+        }
         userOverlay.recordCommittedBigram(
             previousWord = previousWord,
             nextWord = nextWord,
