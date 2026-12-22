@@ -37,8 +37,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.FormatQuote
@@ -48,7 +46,6 @@ import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Surface
@@ -57,7 +54,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -87,7 +83,6 @@ import dev.patrickgold.florisboard.ime.keyboard.FlorisImeSizing
 import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
 import dev.patrickgold.florisboard.keyboardManager
-import org.akshar.linguistics.BikramSambatCalendar
 import org.akshar.linguistics.DevanagariScript
 import org.akshar.linguistics.NepaliSnippets
 import org.akshar.linguistics.PreetiUnicodeConverter
@@ -103,7 +98,6 @@ import org.florisboard.lib.snygg.ui.SnyggIcon
 import org.florisboard.lib.snygg.ui.SnyggRow
 import org.florisboard.lib.snygg.ui.SnyggText
 import org.florisboard.lib.snygg.ui.rememberSnyggThemeQuery
-import java.util.TimeZone
 
 private enum class NepaliUtilityTab(val label: String) {
     DATE("मिति / Date"),
@@ -139,7 +133,7 @@ private val QuickTranslatePhrases = listOf(
 /**
  * Dedicated Nepali-specific utilities panel powered by the shared KMP `:core:nepali-linguistics`
  * module and offline Akshar helpers:
- * - Bikram Sambat (1970-2100 BS) & Gregorian date insertion with day stepper;
+ * - Bikram Sambat (1970-2100 BS) month calendar with the AD date of every day; tap a day to insert it;
  * - Categorized Nepali greetings, honorifics, formal letter, administrative & symbol snippets;
  * - Nepali (`०-९`) <-> ASCII (`0-9`) numeral conversion on selected or non-sensitive clipboard text;
  * - Clean-room Preeti <-> Unicode legacy text conversion (strictly separate from normal typing);
@@ -479,340 +473,123 @@ internal fun snippetCategoryLabels(category: NepaliSnippets.Category): Pair<Stri
     NepaliSnippets.Category.PUNCTUATION -> "चिह्न/प्रतीक" to "Symbols"
 }
 
+/** The date format the keyboard date tool inserts, kept while the keyboard process runs. */
+private object DateToolState {
+    var insertFormat by mutableStateOf(BsDateInsertFormat.NEPALI)
+}
+
+/**
+ * Month view of the Bikram Sambat calendar: every day shows its BS and AD date, today is
+ * highlighted and Saturdays are red. Tapping a day inserts that date in the chosen format (for
+ * forms and letters); the format chips below the calendar pick the format.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BikramSambatDateSection(
     palette: UtilitiesPalette,
     onInsert: (String) -> Unit,
 ) {
     val todayEpochDay = remember { currentLocalEpochDay() }
-    var dayOffset by remember { mutableIntStateOf(0) }
-    val targetEpochDay = todayEpochDay + dayOffset
-    val adDate = remember(targetEpochDay) { BikramSambatCalendar.adFromEpochDay(targetEpochDay) }
-    val bsDate = remember(targetEpochDay) {
-        runCatching { BikramSambatCalendar.bsFromEpochDay(targetEpochDay) }.getOrNull()
+    var visibleMonth by remember { mutableStateOf(BsYearMonth.containing(todayEpochDay)) }
+    var selectedEpochDay by remember { mutableStateOf<Long?>(null) }
+    var lastInserted by remember { mutableStateOf<String?>(null) }
+    val insertFormat = DateToolState.insertFormat
+    val calendarColors = remember(palette) {
+        BsCalendarColors(
+            content = palette.onSurface,
+            muted = palette.muted,
+            accent = palette.accent,
+            onAccent = palette.onAccent,
+            saturday = saturdayRedFor(palette.surface),
+            controlBackground = palette.subtleAccentSurface,
+        )
     }
 
-    if (bsDate != null) {
-        val nepaliDate = remember(bsDate) { BikramSambatCalendar.formatNepali(bsDate) }
-        val nepaliWithWeekday = remember(bsDate) { BikramSambatCalendar.formatNepaliWithWeekday(bsDate) }
-        val nepaliNumeric = remember(bsDate) { BikramSambatCalendar.formatNepaliNumeric(bsDate) }
-        val bsEnglish = remember(bsDate) { BikramSambatCalendar.formatEnglish(bsDate) }
-        val weekdayNepali = remember(bsDate) { BikramSambatCalendar.weekdayNepali(bsDate) }
-        val adIso = remember(adDate) { adDate.toString() }
-        val bsIso = remember(bsDate) { bsDate.toString() }
-        val dayBadge = remember(dayOffset) { formatDayOffsetBadge(dayOffset) }
-
-        // Hero date card with integrated day stepper controls
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = palette.surface,
-            border = BorderStroke(1.dp, palette.cardBorder),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .semantics(mergeDescendants = true) {
-                            contentDescription = "$dayBadge: $nepaliDate ($weekdayNepali, $adIso). Tap to insert."
-                            role = Role.Button
-                        }
-                        .clickable(role = Role.Button) { onInsert(nepaliDate) },
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = dayBadge,
-                            color = palette.accent,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(palette.badgeSurface)
-                                .padding(horizontal = 10.dp, vertical = 3.dp),
-                        ) {
-                            Text(
-                                text = "Tap to insert",
-                                color = palette.muted,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 1,
-                            )
-                        }
-                    }
-                    Text(
-                        text = nepaliDate,
-                        color = palette.onSurface,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = "$weekdayNepali · $adIso",
-                        color = palette.muted,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Normal,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-
-                HorizontalDivider(
-                    thickness = 1.dp,
-                    color = palette.divider,
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    DateStepperPillButton(
-                        modifier = Modifier.weight(1f),
-                        text = "Prev",
-                        leadingIcon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                        filled = false,
-                        palette = palette,
-                        onClick = { dayOffset -= 1 },
-                    )
-                    DateStepperPillButton(
-                        modifier = Modifier.weight(1f),
-                        text = "आज / Today",
-                        filled = true,
-                        palette = palette,
-                        onClick = { dayOffset = 0 },
-                    )
-                    DateStepperPillButton(
-                        modifier = Modifier.weight(1f),
-                        text = "Next",
-                        trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        filled = false,
-                        palette = palette,
-                        onClick = { dayOffset += 1 },
-                    )
-                }
-            }
-        }
-
-        // Section 1: Nepali (वि.सं.)
-        Text(
-            text = "Nepali (वि.सं.)",
-            color = palette.muted,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(start = 2.dp, top = 2.dp),
-        )
-        DateFormatCard(
-            label = "बार सहित",
-            value = nepaliWithWeekday,
-            palette = palette,
-            modifier = Modifier.fillMaxWidth(),
-            onClick = { onInsert(nepaliWithWeekday) },
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            DateFormatCard(
-                label = "नेपाली मिति",
-                value = nepaliDate,
-                palette = palette,
-                modifier = Modifier.weight(1f),
-                onClick = { onInsert(nepaliDate) },
-            )
-            DateFormatCard(
-                label = "अङ्क (वि.सं.)",
-                value = nepaliNumeric,
-                palette = palette,
-                modifier = Modifier.weight(1f),
-                onClick = { onInsert(nepaliNumeric) },
-            )
-        }
-
-        // Section 2: English & ISO
-        Text(
-            text = "English & ISO",
-            color = palette.muted,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(start = 2.dp, top = 2.dp),
-        )
-        DateFormatCard(
-            label = "BS (English)",
-            value = bsEnglish,
-            palette = palette,
-            modifier = Modifier.fillMaxWidth(),
-            onClick = { onInsert(bsEnglish) },
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            DateFormatCard(
-                label = "AD (ISO)",
-                value = adIso,
-                palette = palette,
-                modifier = Modifier.weight(1f),
-                onClick = { onInsert(adIso) },
-            )
-            DateFormatCard(
-                label = "BS (ISO)",
-                value = bsIso,
-                palette = palette,
-                modifier = Modifier.weight(1f),
-                onClick = { onInsert(bsIso) },
-            )
-        }
-    } else {
-        Surface(
-            shape = RoundedCornerShape(14.dp),
-            color = palette.surface,
-            border = BorderStroke(1.dp, palette.cardBorder),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(
-                modifier = Modifier.padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    text = "AD: $adDate (outside BS ${BikramSambatCalendar.SUPPORTED_RANGE} range)",
-                    color = palette.onSurface,
-                    fontSize = 13.sp,
-                )
-                DateStepperPillButton(
-                    text = "आज / Today",
-                    filled = true,
-                    palette = palette,
-                    onClick = { dayOffset = 0 },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun DateStepperPillButton(
-    text: String,
-    filled: Boolean,
-    palette: UtilitiesPalette,
-    modifier: Modifier = Modifier,
-    leadingIcon: ImageVector? = null,
-    trailingIcon: ImageVector? = null,
-    onClick: () -> Unit,
-) {
     Surface(
-        onClick = onClick,
-        shape = CircleShape,
-        color = if (filled) palette.accent else palette.subtleAccentSurface,
-        contentColor = if (filled) palette.onAccent else palette.onSurface,
-        border = if (filled) null else BorderStroke(1.dp, palette.cardBorder),
-        modifier = modifier.height(36.dp),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (leadingIcon != null) {
-                Icon(
-                    imageVector = leadingIcon,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                )
-                Spacer(modifier = Modifier.width(2.dp))
-            }
-            Text(
-                text = text,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (trailingIcon != null) {
-                Spacer(modifier = Modifier.width(2.dp))
-                Icon(
-                    imageVector = trailingIcon,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun DateFormatCard(
-    label: String,
-    value: String,
-    palette: UtilitiesPalette,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    val cardA11y = "$label: $value"
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(18.dp),
         color = palette.surface,
-        contentColor = palette.onSurface,
         border = BorderStroke(1.dp, palette.cardBorder),
-        modifier = modifier.semantics(mergeDescendants = true) {
-            contentDescription = cardA11y
-            role = Role.Button
-        },
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(
+        BsMonthCalendar(
+            yearMonth = visibleMonth,
+            todayEpochDay = todayEpochDay,
+            selectedEpochDay = selectedEpochDay,
+            colors = calendarColors,
+            onYearMonthChange = { visibleMonth = it },
+            onDayClick = { day ->
+                val text = insertFormat.format(day.bs, day.ad)
+                onInsert(text)
+                selectedEpochDay = day.epochDay
+                lastInserted = text
+            },
+            dayClickLabel = stringRes(R.string.akshar__calendar__insert_action),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = label,
-                    color = palette.muted,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Normal,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Icon(
-                    imageVector = Icons.Default.ContentCopy,
-                    contentDescription = null,
-                    tint = palette.muted.copy(alpha = 0.78f),
-                    modifier = Modifier.size(14.dp),
-                )
-            }
-            Text(
-                text = value,
-                color = palette.onSurface,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                .padding(horizontal = 8.dp, vertical = 10.dp),
+        )
+    }
+
+    val inserted = lastInserted
+    Text(
+        text = if (inserted != null) {
+            stringRes(R.string.akshar__calendar__inserted, "date" to inserted)
+        } else {
+            stringRes(R.string.akshar__calendar__tap_day_hint, "format" to insertFormat.label)
+        },
+        color = if (inserted != null) palette.accent else palette.muted,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Medium,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(horizontal = 2.dp),
+    )
+
+    Text(
+        text = stringRes(R.string.akshar__calendar__insert_as),
+        color = palette.muted,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Medium,
+        modifier = Modifier.padding(start = 2.dp, top = 2.dp),
+    )
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        for (format in BsDateInsertFormat.entries) {
+            DateFormatChip(
+                label = format.label,
+                isSelected = format == insertFormat,
+                palette = palette,
+                onClick = { DateToolState.insertFormat = format },
             )
         }
+    }
+}
+
+@Composable
+private fun DateFormatChip(
+    label: String,
+    isSelected: Boolean,
+    palette: UtilitiesPalette,
+    onClick: () -> Unit,
+) {
+    Surface(
+        selected = isSelected,
+        onClick = onClick,
+        shape = CircleShape,
+        color = if (isSelected) palette.accent else palette.subtleAccentSurface,
+        contentColor = if (isSelected) palette.onAccent else palette.onSurface,
+        border = if (isSelected) null else BorderStroke(1.dp, palette.cardBorder),
+    ) {
+        Text(
+            text = label,
+            fontSize = 12.sp,
+            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+        )
     }
 }
 
@@ -1519,10 +1296,4 @@ private fun UtilityInsertCard(
             )
         }
     }
-}
-
-private fun currentLocalEpochDay(): Long {
-    val nowMs = System.currentTimeMillis()
-    val localMs = nowMs + TimeZone.getDefault().getOffset(nowMs)
-    return Math.floorDiv(localMs, 86_400_000L)
 }

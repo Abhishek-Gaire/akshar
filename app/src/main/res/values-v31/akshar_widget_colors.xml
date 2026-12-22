@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 The Akshar Contributors
+    Licensed under the Apache License, Version 2.0
+
+    Android 12+ light: dynamic colours, so the widget matches the wallpaper and the other widgets.
+-->
+<resources>
+    <color name="akshar_widget_background">@android:color/system_neutral1_50</color>
+    <color name="akshar_widget_text">@android:color/system_neutral1_900</color>
+    <color name="akshar_widget_text_secondary">@android:color/system_neutral2_700</color>
+    <color name="akshar_widget_accent">@android:color/system_accent1_600</color>
+</resources>
