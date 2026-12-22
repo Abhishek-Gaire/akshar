@@ -618,16 +618,28 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
     }
 
     /**
-     * Negotiates the preferred sticker delivery format (`image/gif` animated or `image/png` static)
-     * supported by the active editor, or `null` when the editor accepts neither.
+     * The preferred sticker delivery format for the active editor (the first entry of
+     * [stickerDeliveryPlan]), or `null` when the editor accepts no sticker format.
      */
     fun supportedStickerDeliveryFormat(
         preferAnimated: Boolean = true,
     ): dev.patrickgold.florisboard.ime.utilities.StickerDeliveryFormat? {
-        val supportedMimeTypes = EditorInfoCompat.getContentMimeTypes(activeInfo.base)
-        return dev.patrickgold.florisboard.ime.utilities.NepaliStickerPacks.resolveDeliveryFormat(
-            supportedMimeTypes = supportedMimeTypes,
+        return stickerDeliveryPlan(preferAnimated).firstOrNull()
+    }
+
+    /**
+     * Sticker formats to try for the active editor, best first: a real WhatsApp sticker
+     * (`image/webp.wasticker`) in WhatsApp chat boxes, then `image/gif` or `image/png`.
+     * Empty when the editor accepts no sticker format.
+     */
+    fun stickerDeliveryPlan(
+        preferAnimated: Boolean = true,
+    ): List<dev.patrickgold.florisboard.ime.utilities.StickerDeliveryFormat> {
+        val info = activeInfo.base
+        return dev.patrickgold.florisboard.ime.utilities.NepaliStickerPacks.deliveryPlan(
+            supportedMimeTypes = EditorInfoCompat.getContentMimeTypes(info),
             preferAnimated = preferAnimated,
+            packageName = info.packageName,
         )
     }
 
@@ -640,8 +652,8 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
     }
 
     /**
-     * Commits an offline generated sticker image (static PNG or animated GIF) via
-     * [InputConnectionCompat.commitContent].
+     * Commits an offline generated sticker image (static PNG, animated GIF or a WhatsApp WebP
+     * sticker) via [InputConnectionCompat.commitContent].
      *
      * Returns false gracefully when the active editor does not declare support for [mimeType]
      * or no input connection is attached.

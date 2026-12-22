@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Sticker Panel & Real WhatsApp Stickers
+- **Real WhatsApp stickers (`StickerWebp`, `NepaliStickerRenderer`, `NepaliStickerPacks.deliveryPlan`, `NepaliStickerSender`):** In WhatsApp and WhatsApp Business chat boxes, every sticker (characters, Momo Couple, artistic text and custom text) now arrives as a real WhatsApp sticker instead of a GIF or photo: an exactly 512x512 WebP sent under WhatsApp's own `image/webp.wasticker` type. With Animated on it is a looping animated WebP within WhatsApp's 500 KB limit, otherwise a still WebP within 100 KB. Android has no animated WebP encoder, so each frame is encoded as a still WebP on the phone and a small pure-Kotlin muxer joins the frames into a looping animated WebP; when all frames cannot fit the limit, every other frame is kept and shown twice as long. If WhatsApp refuses a sticker, the keyboard tries the still sticker next, then a GIF or PNG where the chat box takes one. Other apps are unchanged (GIF where accepted, PNG otherwise), and everything is still rendered offline into the app's cache.
+- **Sticker grids reach both edges (`StickerGrid`, `StickerGridSizing`):** Character and Momo Couple stickers no longer sit three to a row with the right side empty. Every sticker grid now uses as many equal columns as fit (four on a typical phone, three on small ones, up to eight in landscape), stretched to the panel width, with the last row lined up with the rows above. Tiles in a character row share one height so their captions line up, and every artistic text tile has the same size, with its text shrinking to fit instead of making some tiles longer than others.
+- **Tiles follow the keyboard theme (`NepaliStickerTile`, `NepaliArtTextStickerTile`, `StickerTileColors`):** Tiles now use the theme's card colour and border instead of a fixed cream or black background. Artwork gets a thin white die-cut outline like the sent sticker, and Momo Couple captions and artistic text use whichever of the sticker's own colours reads well on the theme (contrast of at least 3:1), or the theme's text colour when none does.
+- **Tests:** Added `StickerWebpTest` (picture chunks, animated WebP byte layout, WhatsApp size and timing limits, canvas size), `StickerPanelLayoutTest` (column counts on small and typical phones and in landscape, readable colours on light and dark themes) and WhatsApp delivery and cache name tests in `NepaliStickerPacksTest`.
+
 ---
 
 ## [0.8.0-alpha.1] - 2026-12-22

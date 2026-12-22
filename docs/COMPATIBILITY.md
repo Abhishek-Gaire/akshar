@@ -81,6 +81,7 @@ flowchart TD
 
 ### Observed Real-World App MIME Behavior (Assumptions to Re-Verify Per Release)
 - **Typically Support Rich Media (`image/png`, `image/webp`, `image/gif`)**: WhatsApp, Viber, Messenger, Telegram, Signal, Google Messages, Discord, Gmail compose body.
+- **WhatsApp Stickers (`image/webp.wasticker`)**: WhatsApp and WhatsApp Business chat boxes post a picture as a real sticker only when it arrives under this type as an exactly 512x512 WebP (still up to 100 KB, animated up to 500 KB). Akshar sends its stickers that way there (`NepaliStickerPacks.deliveryPlan`, `StickerWebp`), and as GIF or PNG everywhere else. Messenger shows keyboard stickers as a GIF or photo, and Facebook comment boxes may refuse keyboard images altogether (reported on a test phone, December 2026).
 - **Typically Reject Rich Media (Empty MIME List)**: Plain `EditText` forms, browser URL/search bars, SMS-only legacy apps, banking apps, terminal/code editors, Notes apps accepting plain text only.
 - **UX Guardrail**: When the active editor advertises zero image MIME types, display a subtle banner inside the sticker/media tray (*"Direct image insertion isn't supported in this app - tap to copy instead"*) rather than failing silently.
 
