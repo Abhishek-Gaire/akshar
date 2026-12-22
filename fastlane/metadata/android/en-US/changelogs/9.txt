@@ -1,0 +1,8 @@
+[Alpha] v0.8.0-alpha.1
+- Nepali calendar: month view in the keyboard date tool, in-app calendar and a BS date home screen widget
+- Saturday and Sunday shown in red
+- Romanized Nepali now works in search fields
+- Offline swipe typing for English and Romanized Nepali, on by default
+- Physical keyboard support for Nepali layouts
+- Animated Nepali stickers, 116 artistic text stickers and a larger emoji grid
+- New setup wizard with app language choice and a taller keyboard

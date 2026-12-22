@@ -59,11 +59,12 @@ Akshar builds two Android flavors from the same open-source codebase ([ADR-0004]
 ## Verified Releases & Direct Downloads
 
 <!-- AKSHAR:GENERATED:START id="installation-releases" -->
-- **Minimum Android Version:** Android 8.0+ (`minSdk` `26`) · Current repository version: `0.7.1-alpha.1` *(Early Alpha - not yet production-ready)*.
+- **Minimum Android Version:** Android 8.0+ (`minSdk` `26`) · Current repository version: `0.8.0-alpha.1` *(Early Alpha - not yet production-ready)*.
 - **Official Releases Page:** [GitHub Releases](https://github.com/Rajsitaula/akshar/releases) · Release workflow: [`.github/workflows/release.yml`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/release.yml).
 
 | Tag | Channel | Release Notes (Repository) | Releases Index |
 | :--- | :--- | :--- | :--- |
+| `v0.8.0-alpha.1` | Pre-Release | [`v0.8.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.8.0-alpha.1.md) | [GitHub Releases](https://github.com/Rajsitaula/akshar/releases) |
 | `v0.7.1-alpha.1` | Pre-Release | [`v0.7.1-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.7.1-alpha.1.md) | [GitHub Releases](https://github.com/Rajsitaula/akshar/releases) |
 | `v0.7.0-alpha.1` | Pre-Release | [`v0.7.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.7.0-alpha.1.md) | [GitHub Releases](https://github.com/Rajsitaula/akshar/releases) |
 | `v0.6.0-alpha.1` | Pre-Release | [`v0.6.0-alpha.1.md`](https://github.com/Rajsitaula/akshar/blob/main/.github/release-notes/v0.6.0-alpha.1.md) | [GitHub Releases](https://github.com/Rajsitaula/akshar/releases) |
@@ -91,7 +92,7 @@ Akshar builds two Android flavors from the same open-source codebase ([ADR-0004]
 If you use Android Developer Tools:
 
 ```bash
-adb install -r akshar-v0.7.1-alpha.1-offline-release.apk
+adb install -r akshar-v0.8.0-alpha.1-offline-release.apk
 ```
 
 ---
@@ -110,7 +111,7 @@ shasum -a 256 -c --ignore-missing SHA256SUMS.txt
 
 ### On Windows (PowerShell)
 ```powershell
-Get-FileHash .\akshar-v0.7.1-alpha.1-offline-release.apk -Algorithm SHA256
+Get-FileHash .\akshar-v0.8.0-alpha.1-offline-release.apk -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 Confirm that the SHA-256 hex digest matches byte-for-byte.

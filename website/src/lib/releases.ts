@@ -45,7 +45,7 @@ export interface ReleaseChannelInfo {
 	summaryNe: string;
 }
 
-export const CURRENT_RELEASE_TAG = 'v0.7.1-alpha.1';
+export const CURRENT_RELEASE_TAG = 'v0.8.0-alpha.1';
 
 export const PLAY_CLOSED_TESTING: PlayClosedTestingConfig = {
 	active: true,
@@ -119,21 +119,21 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 		nameNe: 'पूर्ण अफलाइन संस्करण (हस्ताक्षरित अल्फा)',
 		badgeEn: 'Zero INTERNET permission',
 		badgeNe: 'शून्य इन्टरनेट अनुमति',
-		filename: 'akshar-v0.7.1-alpha.1-offline-release.apk',
+		filename: 'akshar-v0.8.0-alpha.1-offline-release.apk',
 		sha256: null,
 		internetPermission: false,
 		recordAudioPermission: false,
 		highlightsEn: [
-			'Permanently signed org.projectakshar.keyboard APK (versionCode 8) matching Google Play & Akshar F-Droid repo with CI-verified zero INTERNET & zero RECORD_AUDIO',
-			'New graphical 9-step Quick Guide tour on a themed keyboard with spotlight callouts, polished Welcome setup & grouped Settings Home',
-			'Six new original Nepali themes (Everest, Chandra-Surya, Jhanda, Rastriya, Dhaka Topi, Daura) with deterministic artwork & WCAG AA contrast',
-			'18 offline Nepali cultural stickers & 512px Devanagari text-to-sticker generator + ~4 MB native library size optimization'
+			'Permanently signed org.projectakshar.keyboard APK (versionCode 9) matching Google Play & Akshar F-Droid repo with CI-verified zero INTERNET & zero RECORD_AUDIO',
+			'Nepali calendar month view in the keyboard date tool, an in-app Nepali calendar & a home screen BS date widget, with Saturday & Sunday in red',
+			'Offline swipe typing for English & Romanized Nepali (on by default), Romanized Nepali in search fields & physical keyboard support for Nepali layouts',
+			'Animated Nepali stickers, 116 artistic Devanagari text stickers, a larger emoji grid & a new setup wizard with app language choice'
 		],
 		highlightsNe: [
-			'Google Play र अक्षर F-Droid रिपोजिटरीसँग मिल्ने स्थायी हस्ताक्षरित org.projectakshar.keyboard APK (versionCode 8) - शून्य INTERNET र शून्य RECORD_AUDIO',
-			'थिमयुक्त किबोर्डमा स्पटलाइटसहित ९-चरणको चित्रात्मक द्रुत गाइड, सुधारिएको स्वागत सेटअप र समूहबद्ध सेटिङ गृहपृष्ठ',
-			'छवटा नयाँ नेपाली थिम (सगरमाथा, चन्द्र-सूर्य, झन्डा, राष्ट्रिय, ढाका टोपी र दौरा) र WCAG AA कन्ट्रास्ट',
-			'१८ अफलाइन नेपाली सांस्कृतिक स्टिकर, देवनागरी टेक्स्ट-टु-स्टिकर जेनेरेटर र ~4 MB नेटिभ लाइब्रेरी आकार कटौती'
+			'Google Play र अक्षर F-Droid रिपोजिटरीसँग मिल्ने स्थायी हस्ताक्षरित org.projectakshar.keyboard APK (versionCode 9) - शून्य INTERNET र शून्य RECORD_AUDIO',
+			'किबोर्डको मिति उपकरणमा महिनाको पात्रो, एपभित्र नेपाली पात्रो र होम स्क्रिन मिति विजेट, शनिबार र आइतबार रातो रङमा',
+			'अङ्ग्रेजी र रोमनाइज्ड नेपालीमा अफलाइन स्वाइप टाइपिङ, खोज फिल्डमा रोमनाइज्ड नेपाली र भौतिक किबोर्ड समर्थन',
+			'एनिमेटेड नेपाली स्टिकर, ११६ कलात्मक अक्षर स्टिकर, ठूलो इमोजी ग्रिड र एपको भाषा छनोटसहितको नयाँ सेटअप'
 		]
 	},
 	{
@@ -142,20 +142,20 @@ export const RELEASE_ARTIFACTS: ReleaseArtifact[] = [
 		nameNe: 'पूर्ण संस्करण (हस्ताक्षरित अल्फा)',
 		badgeEn: 'Optional Voice Typing (RECORD_AUDIO)',
 		badgeNe: 'ऐच्छिक भ्वाइस टाइपिङ (RECORD_AUDIO)',
-		filename: 'akshar-v0.7.1-alpha.1-full-release.apk',
+		filename: 'akshar-v0.8.0-alpha.1-full-release.apk',
 		sha256: null,
 		internetPermission: false,
 		recordAudioPermission: true,
 		highlightsEn: [
-			'Includes everything in Strict Offline Edition (org.projectakshar.keyboard, versionCode 8) plus optional in-IME Voice Typing (RECORD_AUDIO, blocked in password fields)',
-			'Graphical 9-step Quick Guide tour, 6 new original Nepali themes, polished Welcome setup & grouped Settings Home',
-			'18 offline Nepali cultural stickers & Devanagari text-to-sticker generator, ~4 MB native library size optimization & CycloneDX 1.5 SBOMs',
+			'Includes everything in Strict Offline Edition (org.projectakshar.keyboard, versionCode 9) plus optional in-IME Voice Typing (RECORD_AUDIO, blocked in password fields)',
+			'Nepali calendar month view, in-app Nepali calendar & home screen BS date widget, plus offline swipe typing for English & Romanized Nepali',
+			'Romanized Nepali in search fields, physical keyboard support, animated Nepali stickers & CycloneDX 1.5 SBOMs',
 			'Zero ads, zero trackers, zero background telemetry, zero keystroke uploads'
 		],
 		highlightsNe: [
 			'पूर्ण अफलाइन संस्करणका सबै सुविधाका साथ ऐच्छिक भ्वाइस टाइपिङ (RECORD_AUDIO, पासवर्ड फिल्डमा बन्द)',
-			'९-चरणको चित्रात्मक द्रुत गाइड, ६ नयाँ नेपाली थिम, सुधारिएको स्वागत सेटअप र समूहबद्ध सेटिङ गृहपृष्ठ',
-			'१८ अफलाइन नेपाली स्टिकर, देवनागरी टेक्स्ट-टु-स्टिकर जेनेरेटर, नेटिभ लाइब्रेरी सुधार र CycloneDX 1.5 SBOM',
+			'महिनाको पात्रो, एपभित्र नेपाली पात्रो, होम स्क्रिन मिति विजेट र अफलाइन स्वाइप टाइपिङ',
+			'खोज फिल्डमा रोमनाइज्ड नेपाली, भौतिक किबोर्ड समर्थन, एनिमेटेड स्टिकर र CycloneDX 1.5 SBOM',
 			'शून्य विज्ञापन, शून्य ट्र्याकर, शून्य पृष्ठभूमि टेलिमेट्री'
 		]
 	}
