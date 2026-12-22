@@ -81,7 +81,7 @@ Akshar places a clear **Flag Language Switch** button (`🇳🇵`, `🇳🇵प`
 
 ### Quick Access to Nepali Productivity Tools
 Open the Smartbar quick-actions tray to access:
-- **Nepali Utilities Panel:** Bikram Sambat (`1970–2100 BS`) & Gregorian date picker, categorized Nepali snippets, `१२३ ↔ 123` numeral converter, and clean-room **Preeti ↔ Unicode** converter.
+- **Nepali Utilities Panel:** Bikram Sambat (`1970–2100 BS`) month calendar with AD dates (tap a day to insert it), categorized Nepali snippets, `१२३ ↔ 123` numeral converter, and clean-room **Preeti ↔ Unicode** converter.
 - **Text Editing Panel:** 4×4 cursor/selection/copy/cut/paste/undo/redo panel with **Devanagari akshara-aware** left/right movement.
 - **Offline Handwriting Panel *(Experimental)*:** Draw Nepali or English characters directly on-device with zero network calls.
 - **Voice Typing *(Full Edition only)*:** Dictate in Nepali (`ne-NP`) or English (`en-US`) with explicit tap-to-speak privacy disclosure (automatically blocked in password fields).

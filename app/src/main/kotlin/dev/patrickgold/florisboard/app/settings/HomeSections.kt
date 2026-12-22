@@ -19,6 +19,7 @@ package dev.patrickgold.florisboard.app.settings
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Assignment
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Gesture
 import androidx.compose.material.icons.filled.Language
@@ -133,6 +134,13 @@ object HomeSections {
         HomeSection(
             titleRes = R.string.akshar__home__section_extras,
             entries = listOf(
+                HomeEntry(
+                    key = "calendar",
+                    icon = Icons.Default.CalendarMonth,
+                    titleRes = R.string.akshar__calendar__title,
+                    summaryRes = R.string.akshar__home__calendar__summary,
+                    route = Routes.Tools.Calendar,
+                ),
                 HomeEntry(
                     key = "clipboard",
                     icon = Icons.AutoMirrored.Outlined.Assignment,

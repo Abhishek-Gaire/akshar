@@ -18,6 +18,7 @@ package dev.patrickgold.florisboard.app.settings
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Assignment
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Gesture
 import androidx.compose.material.icons.filled.Language
@@ -83,21 +84,21 @@ class HomeSectionsTest {
             listOf(
                 listOf("localization", "keyboard", "typing", "gestures"),
                 listOf("theme", "smartbar"),
-                listOf("clipboard", "media", "extensions"),
+                listOf("calendar", "clipboard", "media", "extensions"),
                 listOf("other", "about"),
             ),
             groupedKeys,
         )
 
         val allEntries = HomeSections.ALL.flatMap { it.entries }
-        assertEquals(11, allEntries.size)
-        assertEquals(11, allEntries.map { it.key }.distinct().size)
-        assertEquals(11, allEntries.map { it.titleRes }.distinct().size)
-        assertEquals(11, allEntries.map { it.summaryRes }.distinct().size)
+        assertEquals(12, allEntries.size)
+        assertEquals(12, allEntries.map { it.key }.distinct().size)
+        assertEquals(12, allEntries.map { it.titleRes }.distinct().size)
+        assertEquals(12, allEntries.map { it.summaryRes }.distinct().size)
     }
 
     @Test
-    fun `union of routes equals the 11 settings routes previously on HomeScreen`() {
+    fun `union of routes equals the 11 settings routes previously on HomeScreen plus the Nepali calendar`() {
         val allEntries = HomeSections.ALL.flatMap { it.entries }
         val expectedRoutes = setOf<Any>(
             Routes.Settings.Localization,
@@ -111,6 +112,7 @@ class HomeSectionsTest {
             Routes.Ext.Home,
             Routes.Settings.Other,
             Routes.Settings.About,
+            Routes.Tools.Calendar,
         )
 
         val actualRoutes = allEntries.map { it.route }
@@ -185,6 +187,16 @@ class HomeSectionsTest {
                 route = Routes.Settings.Smartbar,
             ),
             byKey.getValue("smartbar"),
+        )
+        assertEquals(
+            HomeEntry(
+                key = "calendar",
+                icon = Icons.Default.CalendarMonth,
+                titleRes = R.string.akshar__calendar__title,
+                summaryRes = R.string.akshar__home__calendar__summary,
+                route = Routes.Tools.Calendar,
+            ),
+            byKey.getValue("calendar"),
         )
         assertEquals(
             HomeEntry(
@@ -263,6 +275,7 @@ class HomeSectionsTest {
             add("settings__home__title")
             add("settings__home__ime_not_enabled")
             add("settings__home__ime_not_selected")
+            add("akshar__calendar__title")
             for (entry in HomeSections.ALL.flatMap { it.entries }) {
                 add("akshar__home__${entry.key}__summary")
             }

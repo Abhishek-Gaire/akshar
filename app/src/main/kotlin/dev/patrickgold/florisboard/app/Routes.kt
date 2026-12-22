@@ -38,6 +38,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import dev.patrickgold.florisboard.BuildConfig
+import dev.patrickgold.florisboard.app.calendar.NepaliCalendarScreen
 import dev.patrickgold.florisboard.app.devtools.AndroidLocalesScreen
 import dev.patrickgold.florisboard.app.devtools.AndroidSettingsScreen
 import dev.patrickgold.florisboard.app.devtools.DevtoolsScreen
@@ -208,6 +209,13 @@ object Routes {
         object ThirdPartyLicenses
     }
 
+    object Tools {
+        /** In-app Nepali calendar, also reachable as `ui://akshar/tools/calendar`. */
+        @Serializable
+        @Deeplink("tools/calendar")
+        object Calendar
+    }
+
     object Devtools {
         @Serializable
         @Deeplink("devtools")
@@ -333,6 +341,8 @@ object Routes {
             composableWithDeepLink(Settings.About::class) { AboutScreen() }
             composableWithDeepLink(Settings.ProjectLicense::class) { ProjectLicenseScreen() }
             composableWithDeepLink(Settings.ThirdPartyLicenses::class) { ThirdPartyLicensesScreen() }
+
+            composableWithDeepLink(Tools.Calendar::class) { NepaliCalendarScreen() }
 
             if (BuildConfig.DEBUG) {
                 composableWithDeepLink(Devtools.Home::class) { DevtoolsScreen() }
