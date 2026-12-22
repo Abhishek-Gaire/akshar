@@ -136,7 +136,11 @@ class FlorisAppActivity : ComponentActivity() {
                     }
                 }
             }
-            onNewIntent(intent)
+            // The NavController opens the launch intent's deep link by itself when it creates its graph,
+            // before the first frame, and remembers across recreation that it did. Handing the link to
+            // AppContent as well would open it twice: the screens would be rebuilt and slide in again, and
+            // rotating the phone would reset them to the linked screen. Only an import is left to handle here.
+            intentToBeHandled = intentToHandle(intent)?.takeUnless { it.isDeepLinkIntent() }
         }
     }
 
@@ -168,31 +172,33 @@ class FlorisAppActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        intentToBeHandled = intentToHandle(intent)
+    }
 
+    /** The intent [AppContent] should act on: a permitted deep link, an extension to import, or `null`. */
+    private fun intentToHandle(intent: Intent): Intent? {
         val data = intent.data
         val isUiScheme = data?.scheme.equals("ui", ignoreCase = true)
         if (intent.action == Intent.ACTION_VIEW && isUiScheme) {
             val isBrowsable = intent.categories?.contains(Intent.CATEGORY_BROWSABLE) == true
-            intentToBeHandled = if (isBrowsable && !isBlockedReleaseDevtoolsDeepLink(data)) {
-                intent
-            } else {
-                null
-            }
-            return
+            return if (isBrowsable && !isBlockedReleaseDevtoolsDeepLink(data)) intent else null
         }
         if (intent.action == Intent.ACTION_VIEW && intent.categories?.contains(Intent.CATEGORY_BROWSABLE) == true) {
-            intentToBeHandled = if (isBlockedReleaseDevtoolsDeepLink(data)) null else intent
-            return
+            return if (isBlockedReleaseDevtoolsDeepLink(data)) null else intent
         }
         if (intent.action == Intent.ACTION_VIEW && data != null) {
-            intentToBeHandled = intent
-            return
+            return intent
         }
         if (intent.action == Intent.ACTION_SEND && intent.clipData != null) {
-            intentToBeHandled = intent
-            return
+            return intent
         }
-        intentToBeHandled = null
+        return null
+    }
+
+    /** A link [AppContent] hands to the NavController, as opposed to an extension to import. */
+    private fun Intent.isDeepLinkIntent(): Boolean {
+        val isBrowsable = categories?.contains(Intent.CATEGORY_BROWSABLE) == true
+        return action == Intent.ACTION_VIEW && (isBrowsable || data?.scheme.equals("ui", ignoreCase = true))
     }
 
     @Composable
@@ -233,9 +239,8 @@ class FlorisAppActivity : ComponentActivity() {
         LaunchedEffect(intentToBeHandled) {
             val intent = intentToBeHandled
             if (intent != null) {
-                val isBrowsable = intent.categories?.contains(Intent.CATEGORY_BROWSABLE) == true
-                val isUiScheme = intent.data?.scheme.equals("ui", ignoreCase = true)
-                if (intent.action == Intent.ACTION_VIEW && (isBrowsable || isUiScheme)) {
+                if (intent.isDeepLinkIntent()) {
+                    val isBrowsable = intent.categories?.contains(Intent.CATEGORY_BROWSABLE) == true
                     if (isBrowsable && !isBlockedReleaseDevtoolsDeepLink(intent.data)) {
                         navController.handleDeepLink(intent)
                     }

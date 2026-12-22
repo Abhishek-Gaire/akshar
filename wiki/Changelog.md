@@ -19,7 +19,7 @@ All notable changes to **Akshar (अक्षर)** are tracked canonically in [
 - **Tests:** Added `BsDateWidgetTest` (content for a normal day and a Saturday, out-of-range clocks, next local midnight in Nepal and across a daylight saving jump, the midnight change of BS day, no added permission, a non-exported receiver, provider info and bilingual strings).
 - **Today stays current (`rememberTodayEpochDay`, `NepaliCalendarScreen`, `NepaliUtilitiesPanel`):** The keyboard date tool and the in-app calendar read the date again when they come back on screen and just after local midnight, so a calendar left open overnight no longer highlights yesterday. A calendar left on the current month (and, in the app, a selection left on today) moves to the new day; a month or day the user picked stays.
 - **Today button selects today (`BsMonthCalendar`, `NepaliCalendarScreen`):** In the in-app calendar the Today button now also selects today, so the details card matches the month shown.
-- *…and 42 additional entries in [`CHANGELOG.md`](https://github.com/Rajsitaula/akshar/blob/main/CHANGELOG.md).*
+- *…and 44 additional entries in [`CHANGELOG.md`](https://github.com/Rajsitaula/akshar/blob/main/CHANGELOG.md).*
 
 ### [0.7.1-alpha.1] - 2026-12-21
 
