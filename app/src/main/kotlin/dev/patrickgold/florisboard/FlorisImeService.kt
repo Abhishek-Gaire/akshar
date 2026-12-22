@@ -107,19 +107,26 @@ class FlorisImeService : LifecycleInputMethodService() {
         /**
          * Hides the IME and launches [FlorisAppActivity], optionally navigating directly to an
          * internal `ui://akshar/<deepLinkPath>` route (e.g. `"settings/localization"`).
+         *
+         * A deep link starts in a clean task. Navigation handles a deep link that has NEW_TASK
+         * without CLEAR_TASK by finishing the activity and starting the whole task again, so ask
+         * for the clean task up front: one launch, with the linked screen on top of the app's home
+         * screen for Back. A plain launch keeps the existing task as before.
          */
         fun launchSettings(deepLinkPath: String? = null) {
             val ims = FlorisImeServiceReference.get() ?: return
             ims.requestHideSelf(0)
             ims.launchActivity(FlorisAppActivity::class) {
-                if (!deepLinkPath.isNullOrBlank()) {
+                if (deepLinkPath.isNullOrBlank()) {
+                    it.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED or
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP
+                } else {
                     it.action = Intent.ACTION_VIEW
                     it.addCategory(Intent.CATEGORY_BROWSABLE)
                     it.data = Uri.parse("ui://akshar/${deepLinkPath.trimStart('/')}")
+                    it.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 }
-                it.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED or
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP
             }
         }
 
