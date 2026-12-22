@@ -8,5 +8,5 @@
     <color name="akshar_widget_text">#FFE6E1E5</color>
     <color name="akshar_widget_text_secondary">#FFCAC4D0</color>
     <color name="akshar_widget_accent">#FFA8C7FA</color>
-    <color name="akshar_widget_saturday">#FFFF8A80</color>
+    <color name="akshar_widget_weekend">#FFFF8A80</color>
 </resources>

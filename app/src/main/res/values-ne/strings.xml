@@ -1247,7 +1247,7 @@
     <string name="akshar__home__extensions__summary">किबोर्ड, थिम र भाषा प्याक एक्सटेन्सन आयात वा व्यवस्थापन गर्नुहोस्</string>
     <string name="akshar__home__other__summary">एप भाषा (नेपाली / अङ्ग्रेजी), एप थिम, भौतिक किबोर्ड र ब्याकअप</string>
     <string name="akshar__home__about__summary">संस्करण, अफलाइन संस्करण स्थिति र खुला-स्रोत इजाजतपत्र</string>
-    <string name="akshar__home__calendar__summary">अङ्ग्रेजी मितिसहित वि.सं. महिना, आज र शनिबार छुट्टै देखिने</string>
+    <string name="akshar__home__calendar__summary">अङ्ग्रेजी मितिसहित वि.सं. महिना, आज र शनिबार-आइतबार छुट्टै देखिने</string>
 
     <string name="akshar__keyboard__height__label">किबोर्ड उचाइ</string>
     <string name="akshar__keyboard__height__summary">ठाडो (Portrait): {portrait}% / तेर्सो (Landscape): {landscape}%</string>

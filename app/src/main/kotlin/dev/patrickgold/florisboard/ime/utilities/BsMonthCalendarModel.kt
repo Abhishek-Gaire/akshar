@@ -86,12 +86,16 @@ internal data class BsCalendarDay(
     val dayOfWeek: Int,
     val isToday: Boolean,
 ) {
-    /** Saturday (शनिबार), the weekly public holiday in Nepal, drawn in red. */
-    val isSaturday: Boolean
-        get() = dayOfWeek == SATURDAY
+    /** Saturday (शनिबार) or Sunday (आइतबार), Nepal's two-day weekend, drawn in red. */
+    val isWeekend: Boolean
+        get() = isWeekend(dayOfWeek)
 
     companion object {
+        const val SUNDAY = 0
         const val SATURDAY = 6
+
+        /** Saturday and Sunday, the weekly public holidays in Nepal. */
+        fun isWeekend(dayOfWeek: Int): Boolean = dayOfWeek == SATURDAY || dayOfWeek == SUNDAY
     }
 }
 

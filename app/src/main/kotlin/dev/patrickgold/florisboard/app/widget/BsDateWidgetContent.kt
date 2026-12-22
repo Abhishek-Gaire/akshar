@@ -38,8 +38,8 @@ internal data class BsDateWidgetContent(
     val weekday: String,
     /** The AD date of the same day: `22 Dec 2026`. */
     val adDate: String,
-    /** Saturday (शनिबार), the weekly holiday, drawn in red like the month calendar. */
-    val isSaturday: Boolean,
+    /** Saturday (शनिबार) or Sunday (आइतबार), Nepal's weekend, drawn in red like the month calendar. */
+    val isWeekend: Boolean,
     /** What a screen reader says: `मंगलबार, २०८३ पुस ७, Tuesday, 22 December 2026`. */
     val contentDescription: String,
 ) {
@@ -58,7 +58,7 @@ internal data class BsDateWidgetContent(
                 monthYear = BsCalendarText.monthTitleNepali(BsYearMonth(bs.year, bs.month)),
                 weekday = BikramSambatCalendar.WEEKDAY_NAMES_NEPALI[dayOfWeek],
                 adDate = BsCalendarText.adShort(ad),
-                isSaturday = dayOfWeek == BsCalendarDay.SATURDAY,
+                isWeekend = BsCalendarDay.isWeekend(dayOfWeek),
                 contentDescription = "${BikramSambatCalendar.formatNepaliWithWeekday(bs)}, " +
                     BsCalendarText.adLong(ad),
             )
