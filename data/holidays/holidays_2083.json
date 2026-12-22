@@ -188,20 +188,12 @@
           "name_en": "Fulpati"
         },
         {
-          "date_bs": "2083-07-03",
-          "weekday": "मङ्गलबार",
-          "date_ad": "2026-10-20",
-          "name": "विजया दशमी",
-          "name_en": "Vijaya Dashami",
-          "note": "गजेटमा दशमी मिति स्पष्ट रूपमा उल्लेख छैन; बिदा दायराबाट"
-        },
-        {
           "date_bs": "2083-07-06",
           "weekday": "शुक्रबार",
           "date_ad": "2026-10-23",
           "name": "द्वादशी (दशैं बिदा अन्तिम दिन)",
           "name_en": "Dwadashi",
-          "note": "गजेटमा उल्लेख छैन; बिदा दायराबाट"
+          "note": "गजेटको बिदा दायराको अन्तिम दिन"
         }
       ],
       "source": {
@@ -231,20 +223,12 @@
           "name_en": "Laxmi Puja"
         },
         {
-          "date_bs": "2083-07-25",
-          "weekday": "बुधबार",
-          "date_ad": "2026-11-11",
-          "name": "भाइटिका",
-          "name_en": "Bhai Tika",
-          "note": "गजेटमा भाइटिका मिति स्पष्ट रूपमा उल्लेख छैन (लक्ष्मीपूजादेखि भाइटिकाको भोलिपल्टसम्म)"
-        },
-        {
           "date_bs": "2083-07-26",
           "weekday": "बिहीबार",
           "date_ad": "2026-11-12",
           "name": "भाइटिकाको भोलिपल्ट (तिहार बिदा अन्तिम दिन)",
           "name_en": "Day after Bhai Tika",
-          "note": "गजेटमा उल्लेख छैन; बिदा दायराबाट"
+          "note": "गजेटको बिदा दायराको अन्तिम दिन"
         }
       ],
       "source": {
@@ -495,7 +479,8 @@
       "name": "गौरा पर्व",
       "name_en": "Gaura Parva",
       "type": "public_limited",
-      "scope": "nationwide",
+      "scope": "सम्बन्धित क्षेत्र/समुदायका लागि मात्र",
+      "note": "गजेट प्रकरण २.२ — सम्बन्धित क्षेत्र/समुदायका लागि मात्र सार्वजनिक बिदा",
       "source": {
         "gazette": "खण्ड ७५, संख्या ६७, नेपाल राजपत्र भाग ५, मिति २०८२/११/१८",
         "gazette_date_bs": "2082-11-18",
@@ -508,8 +493,8 @@
       "end_date_bs": null,
       "weekday": "बुधबार",
       "date_ad": "2026-12-30",
-      "name": "दुरा म्हेपु नकुमा",
-      "name_en": "Dura Mhepu Nakuma (Dura community)",
+      "name": "दुरा म्हैप्रु नकुमा",
+      "name_en": "Dura Mhaiphru Nakuma (Dura community)",
       "type": "public_limited",
       "scope": "देशभरका दुरा समुदायका लागि मात्र",
       "source": {
@@ -524,7 +509,7 @@
       "end_date_bs": null,
       "weekday": null,
       "date_ad": null,
-      "name": "सिरुवा पाबनीको दिन",
+      "name": "सिरुवा पावनीको दिन",
       "name_en": "Siruwa Pawni",
       "type": "public_limited",
       "scope": "सो पर्व मनाउने झापा, मोरङ, सुनसरी, सिराहा र सप्तरी जिल्लामा",
@@ -541,7 +526,7 @@
       "end_date_bs": null,
       "weekday": "सोमबार",
       "date_ad": "2026-09-14",
-      "name": "हरितालिका (तीज) ब्रत",
+      "name": "हरितालिका (तीज) व्रत",
       "name_en": "Haritalika Teej",
       "type": "public_women",
       "scope": "महिला कर्मचारीको लागि मात्र",
@@ -621,8 +606,8 @@
       "end_date_bs": null,
       "weekday": null,
       "date_ad": null,
-      "name": "मच्छिन्द्रनाथको भोटो देखाउने जात्रा",
-      "name_en": "Matseyendranath Bhoto Jatra",
+      "name": "मत्स्येन्द्रनाथको भोटो देखाउने जात्रा",
+      "name_en": "Matsyendranath Bhoto Jatra",
       "type": "jatra_valley",
       "scope": "काठमाडौं उपत्यकालाई मात्र",
       "note": "गजेटमा 'सो जात्रा हुने दिन' — मिति पछि सूचनाबाट तोकिन्छ",
@@ -882,11 +867,11 @@
       "end_date_bs": null,
       "weekday": "मङ्गलबार",
       "date_ad": "2026-09-08",
-      "name": "जनजी सहिद दिवस",
-      "name_en": "Janeshee Sahid Diwas (name unclear in scan)",
+      "name": "जेनजी सहिद दिवस",
+      "name_en": "Gen Z Martyrs' Day",
       "type": "office_open",
       "scope": "nationwide",
-      "note": "कार्यालय खुल्ने दिवस (बिदा होइन); गजेटमा छपाइअनुसार 'जनजी सहिद दिवस' (en: Janaji Sahid Diwas) — नयाँ दिवस, स्क्यानमा नाम राम्ररी पढिएको",
+      "note": "कार्यालय खुल्ने दिवस (बिदा होइन); गजेट प्रकरण ८ (ग) मा 'जेनजी सहिद दिवस' — नयाँ दिवस",
       "source": {
         "gazette": "खण्ड ७५, संख्या ६७, नेपाल राजपत्र भाग ५, मिति २०८२/११/१८",
         "gazette_date_bs": "2082-11-18",

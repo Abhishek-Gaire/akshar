@@ -205,20 +205,12 @@
           "name_en": "Fulpati"
         },
         {
-          "date_bs": "2081-06-26",
-          "weekday": "शनिबार",
-          "date_ad": "2024-10-12",
-          "name": "विजया दशमी",
-          "name_en": "Vijaya Dashami",
-          "note": "गजेटमा दशमी मिति स्पष्ट रूपमा उल्लेख छैन; बिदा दायराबाट"
-        },
-        {
           "date_bs": "2081-06-28",
           "weekday": "सोमबार",
           "date_ad": "2024-10-14",
           "name": "द्वादशी (दशैं बिदा अन्तिम दिन)",
           "name_en": "Dwadashi",
-          "note": "गजेटमा उल्लेख छैन; बिदा दायराबाट"
+          "note": "गजेटको बिदा दायराको अन्तिम दिन"
         }
       ],
       "source": {
@@ -510,7 +502,8 @@
       "name": "गौरा पर्व",
       "name_en": "Gaura Parva",
       "type": "public_limited",
-      "scope": "nationwide",
+      "scope": "सम्बन्धित क्षेत्र/समुदायका लागि मात्र",
+      "note": "गजेट प्रकरण २.२ — सम्बन्धित क्षेत्र/समुदायका लागि मात्र सार्वजनिक बिदा",
       "source": {
         "gazette": "खण्ड ७३, संख्या ५४, नेपाल राजपत्र भाग ५, मिति २०८०/१०/२९",
         "gazette_date_bs": "2080-10-29",
@@ -540,7 +533,7 @@
       "end_date_bs": null,
       "weekday": "शुक्रबार",
       "date_ad": "2024-09-06",
-      "name": "हरितालिका (तीज) ब्रत",
+      "name": "हरितालिका (तीज) व्रत",
       "name_en": "Haritalika Teej",
       "type": "public_women",
       "scope": "महिला कर्मचारीको लागि मात्र",
@@ -621,15 +614,15 @@
       "weekday": "आइतबार",
       "date_ad": "2024-08-04",
       "name": "मत्स्येन्द्रनाथको भोटो देखाउने जात्रा",
-      "name_en": "Matseyendranath Bhoto Jatra",
+      "name_en": "Matsyendranath Bhoto Jatra",
       "type": "jatra_valley",
       "scope": "काठमाडौं उपत्यकाका ३ जिल्लामा",
       "note": "गजेटमा 'सो जात्रा हुने दिन' भनी मिति तोकिएको थिएन; सूचना (मिति २०८१/४/१८) बाट श्रावण २० गते तोकिएको",
       "source": {
-        "gazette": "खण्ड ७३, संख्या ५४, नेपाल राजपत्र भाग ५, मिति २०८०/१०/२९",
-        "gazette_date_bs": "2080-10-29",
+        "gazette": null,
+        "gazette_date_bs": null,
         "page_url": "https://www.moha.gov.np/post/sa-ra-vajana-ka-b-tha-sama-bna-thha-sa-cana-19",
-        "pdf_url": "https://www.moha.gov.np/upload/e66443e81e8cc9c4fa5c099a1fb1bb87/files/२०८१_सालको_सरकारी_तथा_सार्वजनिक_विदा_(५४_१०_२९)(1).pdf",
+        "pdf_url": null,
         "is_supplementary_notice": true,
         "notice": "सार्वजनिक बिदा सम्बन्धी सूचना, मिति २०८१/४/१८: मत्स्येन्द्रनाथको भोटो देखाउने जात्रा (राजपत्र मिति २०८०/१०/२९ को सूचना अनुसार) — श्रावण २० गते काठमाडौं उपत्यकाका ३ जिल्लामा बिदा"
       }
@@ -889,8 +882,8 @@
       "scope": "nationwide",
       "note": "मुख्य गजेटमा रामनवमी वैशाख ५ गते मात्र थियो; पछि राजपत्र खण्ड ७४, संख्या ६२ (मिति २०८१/१२/११) बाट चैत्र २४ गते पनि सार्वजनिक बिदा घोषणा भएको",
       "source": {
-        "gazette": "खण्ड ७३, संख्या ५४, नेपाल राजपत्र भाग ५, मिति २०८०/१०/२९",
-        "gazette_date_bs": "2080-10-29",
+        "gazette": "खण्ड ७४, संख्या ६२, नेपाल राजपत्र भाग ५, मिति २०८१/१२/११",
+        "gazette_date_bs": "2081-12-11",
         "page_url": "https://www.moha.gov.np/en/post/notice-regarding-public-holidays-on-the-occasion-of-ram-navami-festival",
         "pdf_url": "https://www.moha.gov.np/upload/e66443e81e8cc9c4fa5c099a1fb1bb87/files/रामनवमी_पर्वको_अवसरमा_सार्वजनिक_बिदा_सम्बन्धी_सूचना.pdf",
         "is_supplementary_notice": true,

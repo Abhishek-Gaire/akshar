@@ -188,20 +188,12 @@
           "name_en": "Fulpati"
         },
         {
-          "date_bs": "2080-07-08",
-          "weekday": "बुधबार",
-          "date_ad": "2023-10-25",
-          "name": "विजया दशमी",
-          "name_en": "Vijaya Dashami",
-          "note": "गजेटमा दशमी मिति स्पष्ट रूपमा उल्लेख छैन; दशैं बिदा फूलपातीदेखि द्वादशीसम्म (कात्तिक ४-९)"
-        },
-        {
           "date_bs": "2080-07-09",
           "weekday": "बिहीबार",
           "date_ad": "2023-10-26",
-          "name": "एकादशी/द्वादशी (दशैं बिदा अन्तिम दिन)",
-          "name_en": "Ekadashi/Dwadashi",
-          "note": "गजेटमा उल्लेख छैन; बिदा दायराबाट"
+          "name": "द्वादशी (दशैं बिदा अन्तिम दिन)",
+          "name_en": "Dwadashi",
+          "note": "गजेटको बिदा दायराको अन्तिम दिन"
         }
       ],
       "source": {
@@ -398,20 +390,22 @@
       }
     },
     {
-      "date_bs": null,
+      "date_bs": "2080-03-14",
       "end_date_bs": null,
-      "weekday": null,
-      "date_ad": null,
+      "weekday": "बिहीबार",
+      "date_ad": "2023-06-29",
       "name": "इस्लाम धर्मावलम्बीहरूको पर्व बकर ईद (ईद उल अजहा) का दिन",
       "name_en": "Bakar Id (Eid ul-Adha)",
       "type": "public",
       "scope": "nationwide",
-      "note": "गजेटमा मिति तोकिएको छैन; पछिको सूचनाअनुसार मिति २०८०/०३/१४ गते बिदा हुने घोषणा भयो — माथिल्लो entry हेर्नुहोस्",
+      "note": "गजेटमा मिति तोकिएको थिएन; गृह मन्त्रालयको सूचना (मिति २०८०/०३/१२) बाट असार १४ तोकिएको",
       "source": {
-        "gazette": "खण्ड ७२, संख्या ६५, नेपाल राजपत्र भाग ५, मिति २०७९/१२/०२",
-        "gazette_date_bs": "2079-12-02",
-        "page_url": "https://www.moha.gov.np/en/post/public-holidays-for-2080-2",
-        "pdf_url": "https://www.moha.gov.np/upload/e66443e81e8cc9c4fa5c099a1fb1bb87/files/२०८०_साल_भरिको_सार्वजनिक_विदा_संम्वन्धी_(६५)(1).pdf"
+        "gazette": null,
+        "gazette_date_bs": null,
+        "page_url": "https://www.moha.gov.np/en/post/sa-ra-vajana-ka-b-tha-sama-bna-thha-sa-cana-bkara-iitha-iitha-ul-ajaha-ka",
+        "pdf_url": "https://www.moha.gov.np/upload/e66443e81e8cc9c4fa5c099a1fb1bb87/files/सार्वजनिक_विदा(1).pdf",
+        "is_supplementary_notice": true,
+        "notice": "सार्वजनिक बिदा सम्बन्धी सूचना, मिति २०८०/०३/१२ (गृह मन्त्रालय): नेपाल राजपत्रमा मिति २०७९/१२/०२ मा प्रकाशित सूचनाअनुसार इस्लाम धर्मालम्बीहरूको पर्व बकर ईद (ईद उल अजहा) वि.सं. २०८० साल असार १४ गते बिहीबारका दिन सार्वजनिक बिदा (सहसचिव/प्रवक्ता: केदारनाथ शर्मा)"
       }
     },
     {
@@ -477,7 +471,8 @@
       "name": "गौरा पर्व",
       "name_en": "Gaura Parva",
       "type": "public_limited",
-      "scope": "nationwide",
+      "scope": "सम्बन्धित क्षेत्र/समुदायका लागि मात्र",
+      "note": "गजेट प्रकरण २.२ — सम्बन्धित क्षेत्र/समुदायका लागि मात्र सार्वजनिक बिदा",
       "source": {
         "gazette": "खण्ड ७२, संख्या ६५, नेपाल राजपत्र भाग ५, मिति २०७९/१२/०२",
         "gazette_date_bs": "2079-12-02",
@@ -523,7 +518,7 @@
       "end_date_bs": null,
       "weekday": "सोमबार",
       "date_ad": "2023-09-18",
-      "name": "हरितालिका (तीज) ब्रत",
+      "name": "हरितालिका (तीज) व्रत",
       "name_en": "Haritalika Teej",
       "type": "public_women",
       "scope": "महिला कर्मचारीको लागि मात्र",
@@ -599,20 +594,22 @@
       }
     },
     {
-      "date_bs": null,
+      "date_bs": "2080-02-11",
       "end_date_bs": null,
-      "weekday": null,
-      "date_ad": null,
+      "weekday": "बिहीबार",
+      "date_ad": "2023-05-25",
       "name": "मत्स्येन्द्रनाथको भोटो देखाउने जात्रा",
-      "name_en": "Matseyendranath Bhoto Jatra",
+      "name_en": "Matsyendranath Bhoto Jatra",
       "type": "jatra_valley",
-      "scope": "काठमाडौं उपत्यकालाई मात्र",
-      "note": "गजेटमा 'सो जात्रा हुने दिन' — मिति पछि सूचनाबाट तोकिन्छ",
+      "scope": "काठमाडौं उपत्यकाका ३ जिल्लामा",
+      "note": "गजेटमा 'सो जात्रा हुने दिन' भनी मिति तोकिएको थिएन; सूचना (मिति २०८०/२/१०) बाट जेठ ११ गते तोकिएको",
       "source": {
-        "gazette": "खण्ड ७२, संख्या ६५, नेपाल राजपत्र भाग ५, मिति २०७९/१२/०२",
-        "gazette_date_bs": "2079-12-02",
-        "page_url": "https://www.moha.gov.np/en/post/public-holidays-for-2080-2",
-        "pdf_url": "https://www.moha.gov.np/upload/e66443e81e8cc9c4fa5c099a1fb1bb87/files/२०८०_साल_भरिको_सार्वजनिक_विदा_संम्वन्धी_(६५)(1).pdf"
+        "gazette": null,
+        "gazette_date_bs": null,
+        "page_url": "https://www.moha.gov.np/en/post/sa-ra-vajana-ka-b-tha-sama-bna-thha-sa-cana-mata-sa-ya-na-tha-rana-thaka-bha-ta",
+        "pdf_url": null,
+        "is_supplementary_notice": true,
+        "notice": "सार्वजनिक बिदा सम्बन्धी सूचना, मिति २०८०/०२/१० (गृह मन्त्रालय): वि.सं. २०८० साल जेष्ठ ११ गते बिहीबारका दिन रातो मत्स्येन्द्रनाथको भोटो देखाउने जात्राको अवसरमा काठमाडौं उपत्यकाका ३ जिल्लाहरूमा सार्वजनिक बिदा (सहसचिव/प्रवक्ता: जितेन्द्र बस्नेत)"
       }
     },
     {
@@ -689,7 +686,7 @@
       "type": "public_day",
       "scope": "nationwide",
       "cancelled": {
-        "status": "cancelled — बिदा कायम नरहने",
+        "status": "cancelled",
         "note": "यो बिदा नेपाल सरकारको पछिको निर्णयबाट कायम नरहने भएको छ — माथिको cancellation विवरण हेर्नुहोस्",
         "source": {
           "notice": "सूचना २ (नेपाल राजपत्र खण्ड ७३, संख्या ५४, भाग ५, मिति २०८०/१०/२९): २०८० साल फागुन १ गते मङ्गलबारका लागि निर्धारण गरिएको जनयुद्ध दिवसको बिदा कायम नरहने (सचिव: दिनेश भट्टराई)",
@@ -885,25 +882,6 @@
       }
     },
     {
-      "date_bs": "2080-03-14",
-      "end_date_bs": null,
-      "weekday": "बिहीबार",
-      "date_ad": "2023-06-29",
-      "name": "बकर ईद (ईद उल अजहा)",
-      "name_en": "Bakar Id (Eid ul-Adha)",
-      "type": "public",
-      "scope": "nationwide",
-      "note": "गजेटमा मिति तोकिएको थिएन; गृह मन्त्रालयको पछिको सूचनाबाट मिति २०८०/०३/१४ तोकिएको",
-      "source": {
-        "gazette": "खण्ड ७२, संख्या ६५, नेपाल राजपत्र भाग ५, मिति २०७९/१२/०२",
-        "gazette_date_bs": "2079-12-02",
-        "page_url": "https://www.moha.gov.np/en/post/ma-ta-gata-bkara-iitha-iitha-ul-ajaha-ka-avasarama-sa-ra-vajana-ka-b-tha",
-        "pdf_url": "https://www.moha.gov.np/upload/e66443e81e8cc9c4fa5c099a1fb1bb87/files/२०८०_साल_भरिको_सार्वजनिक_विदा_संम्वन्धी_(६५)(1).pdf",
-        "is_supplementary_notice": true,
-        "notice": "विज्ञप्ति: मिति २०८०।०३।१४ गते बकर ईद (ईद उल अजहा) को अवसरमा सार्वजनिक बिदा (गृह मन्त्रालय)"
-      }
-    },
-    {
       "date_bs": "2080-05-28",
       "end_date_bs": null,
       "weekday": "बिहीबार",
@@ -911,15 +889,15 @@
       "name": "शोक बिदा — संविधानसभाका अध्यक्ष एवं प्रतिनिधिसभा सदस्य सुवासचन्द्र नेम्वाङको अन्तिम संस्कार",
       "name_en": "Mourning holiday - final rites of Subas Chandra Nembang",
       "type": "public",
-      "scope": "नेपालभरका सबै सरकारी कार्यालय, विदेशस्थित नेपाली दुतावास र नियोगहरूमा",
-      "note": "गजेटमा नभएको विशेष बिदा; मन्त्रिपरिषद्को निर्णय (मिति २०८०/०५/२६) बाट",
+      "scope": "नेपालभरका सबै सरकारी कार्यालयहरू, विदेशस्थित नेपाली दुतावास र नियोगहरूमा",
+      "note": "गजेटमा नभएको विशेष बिदा; विज्ञप्ति मिति २०८०/०५/२६, बिदा भने भदौ २८ (2080-05-28) मा",
       "source": {
-        "gazette": "खण्ड ७२, संख्या ६५, नेपाल राजपत्र भाग ५, मिति २०७९/१२/०२",
-        "gazette_date_bs": "2079-12-02",
+        "gazette": null,
+        "gazette_date_bs": null,
         "page_url": "https://www.moha.gov.np/en/post/sa-va-thha-nasabha-ka-athha-yaka-shha-eva-vara-tama-na-pa-rata-na-thha-sabha",
-        "pdf_url": "https://www.moha.gov.np/upload/e66443e81e8cc9c4fa5c099a1fb1bb87/files/२०८०_साल_भरिको_सार्वजनिक_विदा_संम्वन्धी_(६५)(1).pdf",
+        "pdf_url": null,
         "is_supplementary_notice": true,
-        "notice": "विज्ञप्ति, मिति २०८०/०५/२६: संविधानसभाका अध्यक्ष सुवासचन्द्र नेम्वाङको अन्तिम संस्कार हुने दिन (भदौ २८) सार्वजनिक बिदा"
+        "notice": "विज्ञप्ति, मिति २०८०/०५/२६ (गृह मन्त्रालय): संविधानसभाका अध्यक्ष एवं प्रतिनिधिसभा सदस्य सुवासचन्द्र नेम्वाङको निधनमा मन्त्रिपरिषद्को बैठकबाट शोक मनाउन अन्तिम संस्कार हुने दिन (२०८० साल भदौ २८ गते बिहीबार) नेपालभरका सरकारी कार्यालय, विदेशस्थित नेपाली दुतावास र नियोगहरूमा सार्वजनिक बिदा; राष्ट्रिय झण्डा आधा झुकाउने (सहसचिव/प्रवक्ता: केदारनाथ शर्मा)"
       }
     }
   ],
@@ -938,9 +916,9 @@
     }
   ],
   "meta": {
-    "total_entries": 46,
-    "dated_entries": 41,
-    "undated_entries": 5,
+    "total_entries": 45,
+    "dated_entries": 42,
+    "undated_entries": 3,
     "undated_reason": "गजेटमा मिति तोकिएको छैन (मुस्लिम पात्रो/जात्रा/सिरुवा आदि) — पछि गृह मन्त्रालयको सूचनाबाट तोकिन्छ",
     "verification": {
       "weekday_check": "हरेक मितिको बार आधिकारिक बिक्रम सम्वत् पात्रो (nepali_datetime, AD conversion verified) संग मिलेको छ",

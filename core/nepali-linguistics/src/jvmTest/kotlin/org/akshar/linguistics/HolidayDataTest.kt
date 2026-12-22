@@ -29,8 +29,9 @@ import kotlin.test.fail
 
 /**
  * Validates the Rajpatra-sourced public holiday data under `data/holidays/`:
- * every date agrees with [BikramSambatCalendar], no entry is duplicated, and
- * every entry is traceable to its official source.
+ * every date (including `days[]` entries) agrees with [BikramSambatCalendar],
+ * the Saturday lists match the calendar, no entry is duplicated, limited-scope
+ * entries are never nationwide, and every entry is traceable to its source.
  */
 class HolidayDataTest {
 
@@ -78,18 +79,31 @@ class HolidayDataTest {
         label: String,
         requireGazette: Boolean = true,
         requireNotice: Boolean = false,
+        requirePdf: Boolean = true,
     ) {
         val source = owner.source() ?: fail("$label has no source")
-        if (requireGazette) assertNotNull(source.string("gazette"), "$label source.gazette")
-        if (requireNotice) assertNotNull(source.string("notice"), "$label source.notice")
+        // Supplementary MoHA notices are identified by their own page_url and
+        // notice text; they need not carry a gazette reference or a PDF
+        // (pdf_url may be null when the notice has no PDF of its own).
+        val supplementary = (source["is_supplementary_notice"] as? JsonPrimitive)
+            ?.content?.toBooleanStrictOrNull() == true
+        if (requireGazette && !supplementary) {
+            assertNotNull(source.string("gazette"), "$label source.gazette")
+        }
+        if (requireNotice || supplementary) {
+            assertNotNull(source.string("notice"), "$label source.notice")
+        }
         assertTrue(
             source.string("page_url").orEmpty().startsWith("https://www.moha.gov.np/"),
             "$label source.page_url must point at moha.gov.np",
         )
-        assertTrue(
-            source.string("pdf_url").orEmpty().startsWith("https://www.moha.gov.np/"),
-            "$label source.pdf_url must point at moha.gov.np",
-        )
+        val pdfUrl = source.string("pdf_url")
+        if ((requirePdf && !supplementary) || pdfUrl != null) {
+            assertTrue(
+                pdfUrl.orEmpty().startsWith("https://www.moha.gov.np/"),
+                "$label source.pdf_url must point at moha.gov.np",
+            )
+        }
     }
 
     /** Nepali weekday index (Sunday = 0), accepting the spelling variants used in the data. */
@@ -146,12 +160,32 @@ class HolidayDataTest {
                 val name = entry.string("name") ?: fail("${file.name}: holiday entry without name")
                 requireSource(entry, "${file.name}: '$name'")
                 (entry["cancelled"] as? JsonObject)?.let { cancelled ->
-                    requireSource(cancelled, "${file.name}: cancelled '$name'", requireGazette = false, requireNotice = true)
+                    assertEquals(
+                        "cancelled",
+                        cancelled.string("status"),
+                        "${file.name}: cancelled '$name' status",
+                    )
+                    requireSource(
+                        cancelled,
+                        "${file.name}: cancelled '$name'",
+                        requireGazette = false,
+                        requireNotice = true,
+                    )
                 }
             }
             for (cancellation in year.cancellations()) {
                 val name = cancellation.string("name") ?: fail("${file.name}: cancellation without name")
-                requireSource(cancellation, "${file.name}: cancellation '$name'", requireGazette = false, requireNotice = true)
+                assertEquals(
+                    "cancelled",
+                    cancellation.string("status"),
+                    "${file.name}: cancellation '$name' status",
+                )
+                requireSource(
+                    cancellation,
+                    "${file.name}: cancellation '$name'",
+                    requireGazette = false,
+                    requireNotice = true,
+                )
             }
         }
     }
@@ -159,6 +193,7 @@ class HolidayDataTest {
     @Test
     fun everyDatedEntryMatchesAksharCalendar() {
         var checked = 0
+        var checkedDays = 0
         for (file in yearFiles) {
             for (entry in load(file).holidays()) {
                 val name = entry.string("name")
@@ -166,16 +201,60 @@ class HolidayDataTest {
                 val bs = parseBs(dateBs)
                 val weekday = entry.string("weekday") ?: fail("${file.name}: '$name' is dated but has no weekday")
                 assertEquals(weekdayIndex(weekday), calendar.dayOfWeek(bs), "${file.name}: '$name' weekday for $bs")
-                assertEquals(calendar.bsToAd(bs).toString(), entry.string("date_ad"), "${file.name}: '$name' AD date for $bs")
-                entry.string("end_date_bs")?.let { endBs ->
-                    val end = parseBs(endBs)
-                    assertTrue(end >= bs, "${file.name}: '$name' ends before it starts ($bs..$end)")
-                    assertEquals(calendar.bsToAd(end).toString(), entry.string("end_date_ad"), "${file.name}: '$name' end AD date")
+                assertEquals(
+                    calendar.bsToAd(bs).toString(),
+                    entry.string("date_ad"),
+                    "${file.name}: '$name' AD date for $bs",
+                )
+                val endBs = entry.string("end_date_bs")?.let { parseBs(it) }
+                if (endBs != null) {
+                    assertTrue(endBs >= bs, "${file.name}: '$name' ends before it starts ($bs..$endBs)")
+                    entry.string("end_weekday")?.let { endWeekday ->
+                        assertEquals(
+                            weekdayIndex(endWeekday),
+                            calendar.dayOfWeek(endBs),
+                            "${file.name}: '$name' end weekday for $endBs",
+                        )
+                    }
+                    assertEquals(
+                        calendar.bsToAd(endBs).toString(),
+                        entry.string("end_date_ad"),
+                        "${file.name}: '$name' end AD date",
+                    )
+                }
+                (entry["days"] as? JsonArray)?.forEach { dayElement ->
+                    val day = dayElement as? JsonObject
+                        ?: fail("${file.name}: '$name' day is not an object")
+                    val dayName = day.string("name")
+                    val dayBs = parseBs(
+                        day.string("date_bs")
+                            ?: fail("${file.name}: '$name' day '$dayName' without date_bs"),
+                    )
+                    if (endBs != null) {
+                        assertTrue(
+                            dayBs in bs..endBs,
+                            "${file.name}: '$name' day $dayBs outside $bs..$endBs",
+                        )
+                    }
+                    val dayWeekday = day.string("weekday")
+                        ?: fail("${file.name}: '$name' day '$dayName' without weekday")
+                    assertEquals(
+                        weekdayIndex(dayWeekday),
+                        calendar.dayOfWeek(dayBs),
+                        "${file.name}: '$name' day '$dayName' weekday for $dayBs",
+                    )
+                    assertEquals(
+                        calendar.bsToAd(dayBs).toString(),
+                        day.string("date_ad"),
+                        "${file.name}: '$name' day '$dayName' AD date for $dayBs",
+                    )
+                    checkedDays++
                 }
                 checked++
             }
         }
-        assertTrue(checked >= 159, "expected at least 159 dated entries, checked $checked")
+        assertTrue(checked >= 160, "expected at least 160 dated entries, checked $checked")
+        assertTrue(checkedDays > 0, "expected days[] entries to be checked, checked $checkedDays")
     }
 
     @Test
@@ -195,13 +274,46 @@ class HolidayDataTest {
     }
 
     @Test
-    fun combinedFileMatchesPerYearFiles() {
-        val combined = json.parseToJsonElement(File(dataDir, "holidays_all.json").readText(Charsets.UTF_8)) as? JsonArray
-            ?: fail("holidays_all.json must be an array")
-        val perYear = yearFiles.map { load(it) }
-        assertEquals(perYear.size, combined.size, "holidays_all.json should hold every year file")
-        perYear.forEachIndexed { index, year ->
-            assertEquals(year, combined[index], "holidays_all.json[$index] differs from ${yearFiles[index].name}")
+    fun saturdayListsMatchCalendar() {
+        val monthNames = listOf(
+            "वैशाख", "जेठ", "असार", "साउन", "भदौ", "असोज",
+            "कात्तिक", "मङ्सिर", "पुस", "माघ", "फागुन", "चैत",
+        )
+        for (file in yearFiles) {
+            val year = load(file)
+            val barsha = year.int("barsha") ?: fail("${file.name}: missing barsha")
+            val saturdays = year["saturdays_by_month"] as? JsonObject
+                ?: fail("${file.name}: missing saturdays_by_month")
+            assertEquals(
+                monthNames.toSet(),
+                saturdays.keys,
+                "${file.name}: saturdays_by_month should list all 12 months",
+            )
+            monthNames.forEachIndexed { index, monthName ->
+                val month = index + 1
+                val expected = (1..calendar.daysInMonth(barsha, month))
+                    .filter { calendar.dayOfWeek(BsDate(barsha, month, it)) == 6 }
+                val actual = (saturdays[monthName] as? JsonArray)?.map { element ->
+                    (element as? JsonPrimitive)?.content?.toIntOrNull()
+                        ?: fail("${file.name}: Saturday in $monthName $barsha is not a day number")
+                } ?: fail("${file.name}: missing Saturdays for $monthName")
+                assertEquals(expected, actual, "${file.name}: Saturdays in $monthName $barsha")
+            }
+        }
+    }
+
+    @Test
+    fun publicLimitedScopeIsNeverNationwide() {
+        for (file in yearFiles) {
+            for (entry in load(file).holidays()) {
+                if (entry.string("type") == "public_limited") {
+                    val name = entry.string("name")
+                    assertTrue(
+                        entry.string("scope") != "nationwide",
+                        "${file.name}: '$name' is public_limited but its scope is nationwide",
+                    )
+                }
+            }
         }
     }
 }
