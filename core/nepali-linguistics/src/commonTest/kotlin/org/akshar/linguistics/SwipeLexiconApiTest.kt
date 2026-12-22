@@ -101,4 +101,36 @@ class SwipeLexiconApiTest {
         assertTrue(NepaliMorphologyEngine.isValidInflectedDevanagari("फर्केर", customLexicon))
         assertTrue(NepaliMorphologyEngine.isValidInflectedDevanagari("पर्खेर", customLexicon))
     }
+
+    @Test
+    fun verbStemsTypedWithoutAspirationStillDecompose() {
+        val customLexicon = NepaliCoreLexicon.fromText(
+            """
+            पढ्नु 400
+            बुझ्नु 300
+            देख्नु 350
+            उठ्नु 250
+            फर्कनु 300
+            पर्खनु 300
+            """.trimIndent(),
+        )
+        fun decomposed(latin: String): List<String> =
+            NepaliMorphologyEngine.decomposeRomanizedInflection(latin, customLexicon).map { it.first }
+
+        // Everyday tap typing leaves out the h of aspirates; these must still reach the right verb.
+        val casual = listOf(
+            "padena" to "पढेन",
+            "bujena" to "बुझेन",
+            "dekdaina" to "देख्दैन",
+            "utnuhos" to "उठ्नुहोस्",
+        )
+        for ((latin, expected) in casual) {
+            val forms = decomposed(latin)
+            assertTrue(expected in forms, "$latin -> $forms")
+        }
+        // The fidelity floor still keeps a stem with a different aspiration pattern out.
+        val parkhera = decomposed("parkhera")
+        assertFalse("फर्केर" in parkhera, "parkhera -> $parkhera")
+        assertTrue("पर्खेर" in parkhera, "parkhera -> $parkhera")
+    }
 }
