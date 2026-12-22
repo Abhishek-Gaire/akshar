@@ -31,6 +31,7 @@ import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.ime.smartbar.AksharCandidatePresentation
 import dev.patrickgold.florisboard.ime.text.gestures.AksharSwipeTypingPolicy
 import dev.patrickgold.florisboard.keyboardManager
+import dev.patrickgold.florisboard.nlpManager
 import org.akshar.linguistics.NepaliCoreLexicon
 
 /**
@@ -52,6 +53,7 @@ class NepaliRomanizedProvider(
 
     private val editorInstance by context.editorInstance()
     private val keyboardManager by context.keyboardManager()
+    private val nlpManager by context.nlpManager()
     @Volatile
     private var lastContextWordForLearn: String? = null
     private val glideVocabLock = Any()
@@ -61,6 +63,8 @@ class NepaliRomanizedProvider(
     private var cachedGlideEnglish: org.akshar.linguistics.EnglishWordEngine? = null
     @Volatile
     private var cachedGlideOverlayCount: Int = -1
+    @Volatile
+    private var cachedGlideIncludesPersonal: Boolean = false
     @Volatile
     private var cachedGlideVocabulary: Map<String, Double> = emptyMap()
 
@@ -74,7 +78,7 @@ class NepaliRomanizedProvider(
     override suspend fun preload(subtype: Subtype) {
         AksharLinguisticsStore.ensureLoaded(context)
         AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
-        ensureGlideVocabulary()
+        ensureGlideVocabulary(includePersonalData = false)
     }
 
     override suspend fun destroy() {
@@ -89,9 +93,10 @@ class NepaliRomanizedProvider(
         maxSuggestionCount: Int,
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
+        canUsePersonalData: Boolean,
     ): SpellingResult {
         AksharLinguisticsStore.ensureLoaded(context)
-        val overlay = AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
+        val overlay = if (canUsePersonalData) AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale) else null
         if (AksharLinguisticsStore.nepaliAutocorrect.isValidWord(word, overlay) ||
             AksharLinguisticsStore.englishEngine.isKnownEnglishWord(word)
         ) {
@@ -116,6 +121,7 @@ class NepaliRomanizedProvider(
         maxCandidateCount: Int,
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
+        canUsePersonalData: Boolean,
     ): List<SuggestionCandidate> {
         val keyVariation = keyboardManager.activeState.keyVariation
         val inputAttributes = editorInstance.activeInfo.inputAttributes
@@ -135,7 +141,7 @@ class NepaliRomanizedProvider(
         AksharLinguisticsStore.ensureLoaded(context)
         val limit = maxCandidateCount.coerceIn(1, 8)
         val raw = content.composingText
-        val overlay = AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
+        val overlay = if (canUsePersonalData) AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale) else null
         if (raw.isBlank()) {
             val textBefore = content.textBeforeSelection
             if (!textBefore.endsWith(' ')) return emptyList()
@@ -198,6 +204,7 @@ class NepaliRomanizedProvider(
         content: EditorContent,
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
+        canUsePersonalData: Boolean = !isPrivateSession,
     ): SuggestionCandidate? {
         val keyVariation = keyboardManager.activeState.keyVariation
         val inputAttributes = editorInstance.activeInfo.inputAttributes
@@ -212,14 +219,12 @@ class NepaliRomanizedProvider(
         val raw = content.composingText
         if (raw.isBlank()) return null
         val (prevWord, prevPrevWord) = extractPreviousTwoWords(content.textBeforeSelection, raw)
-        if (!isPrivateSession) {
-            lastContextWordForLearn = prevWord
-        }
+        lastContextWordForLearn = if (isPrivateSession) null else prevWord
         val top = AksharLinguisticsStore.romanizedTransliterator.transliterate(
             romanizedWord = raw,
             previousNepaliWord = prevWord,
             maxCandidates = 4,
-            overlay = AksharLinguisticsStore.userOverlay,
+            overlay = if (canUsePersonalData) AksharLinguisticsStore.userOverlay else null,
             allowPossiblyOffensive = allowPossiblyOffensive,
             englishEngine = AksharLinguisticsStore.englishEngine,
             previousPreviousNepaliWord = prevPrevWord,
@@ -262,7 +267,7 @@ class NepaliRomanizedProvider(
     }
 
     override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
-        if (isPrivateOrSensitiveInput()) return
+        if (!nlpManager.currentPrivacyDecision().canLearn) return
         val accepted = candidate.text.toString().trim()
         if (accepted.isEmpty()) return
         AksharLinguisticsStore.recordCommittedWord(
@@ -279,52 +284,55 @@ class NepaliRomanizedProvider(
         }
     }
 
-    private fun isPrivateOrSensitiveInput(): Boolean {
-        val activeState = keyboardManager.activeState
-        val activeInfo = editorInstance.activeInfo
-        return AksharInputPolicy.isPrivateOrSensitiveInput(
-            isIncognitoMode = activeState.isIncognitoMode,
-            flagNoPersonalizedLearning = activeInfo.imeOptions.flagNoPersonalizedLearning,
-            keyVariation = activeState.keyVariation,
-            inputVariation = activeInfo.inputAttributes.variation,
-        )
-    }
-
     override suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {
+        if (!nlpManager.currentPrivacyDecision().canLearn) return
         val rawTyped = (candidate as? WordSuggestionCandidate)?.rawTypedText?.toString()
             ?: candidate.secondaryText?.toString().orEmpty()
         val rejected = candidate.text.toString()
-        val isPrivate = isPrivateOrSensitiveInput()
         if (rawTyped.isNotEmpty() && rejected.isNotEmpty()) {
             AksharLinguisticsStore.recordRejection(
                 rawTyped = rawTyped,
                 rejectedText = rejected,
-                isPrivateSession = isPrivate,
+                isPrivateSession = false,
             )
         }
     }
 
     override suspend fun removeSuggestion(subtype: Subtype, candidate: SuggestionCandidate): Boolean {
-        return AksharLinguisticsStore.blockSuggestion(candidate.text.toString())
+        if (!nlpManager.currentPrivacyDecision().canLearn) return false
+        return AksharLinguisticsStore.blockSuggestion(
+            word = candidate.text.toString(),
+            isPrivateSession = false,
+        )
     }
 
-    override suspend fun getListOfWords(subtype: Subtype): List<String> {
+    override suspend fun getListOfWords(subtype: Subtype, canUsePersonalData: Boolean): List<String> {
         AksharLinguisticsStore.ensureLoaded(context)
-        return ensureGlideVocabulary().keys.toList()
+        return ensureGlideVocabulary(includePersonalData = canUsePersonalData).keys.toList()
     }
 
-    override suspend fun getFrequencyForWord(subtype: Subtype, word: String): Double {
-        return ensureGlideVocabulary()[word.lowercase()] ?: 0.05
+    override suspend fun getFrequencyForWord(
+        subtype: Subtype,
+        word: String,
+        canUsePersonalData: Boolean,
+    ): Double {
+        return ensureGlideVocabulary(includePersonalData = canUsePersonalData)[word.lowercase()] ?: 0.05
     }
 
-    private fun ensureGlideVocabulary(): Map<String, Double> {
+    private fun ensureGlideVocabulary(includePersonalData: Boolean): Map<String, Double> {
         val currentLexicon = AksharLinguisticsStore.nepaliLexicon
         val currentEnglish = AksharLinguisticsStore.englishEngine
-        val overlay = AksharLinguisticsStore.userOverlay
-        val overlayCount = overlay.snapshot.personalWords.size + overlay.snapshot.shortcutList.size
+        val overlay = if (includePersonalData) AksharLinguisticsStore.userOverlay else null
+        val overlayCount = if (overlay != null) {
+            overlay.snapshot.personalWords.size + overlay.snapshot.shortcutList.size
+        } else {
+            0
+        }
+        val effectivePersonal = includePersonalData && overlayCount > 0
         if (cachedGlideLexicon === currentLexicon &&
             cachedGlideEnglish === currentEnglish &&
             cachedGlideOverlayCount == overlayCount &&
+            cachedGlideIncludesPersonal == effectivePersonal &&
             cachedGlideVocabulary.isNotEmpty()
         ) {
             return cachedGlideVocabulary
@@ -332,10 +340,16 @@ class NepaliRomanizedProvider(
         return synchronized(glideVocabLock) {
             val latestLexicon = AksharLinguisticsStore.nepaliLexicon
             val latestEnglish = AksharLinguisticsStore.englishEngine
-            val latestCount = overlay.snapshot.personalWords.size + overlay.snapshot.shortcutList.size
+            val latestCount = if (overlay != null) {
+                overlay.snapshot.personalWords.size + overlay.snapshot.shortcutList.size
+            } else {
+                0
+            }
+            val latestPersonal = includePersonalData && latestCount > 0
             if (cachedGlideLexicon === latestLexicon &&
                 cachedGlideEnglish === latestEnglish &&
                 cachedGlideOverlayCount == latestCount &&
+                cachedGlideIncludesPersonal == latestPersonal &&
                 cachedGlideVocabulary.isNotEmpty()
             ) {
                 cachedGlideVocabulary
@@ -343,11 +357,12 @@ class NepaliRomanizedProvider(
                 val built = AksharSwipeTypingPolicy.buildRomanizedGlideVocabulary(
                     lexicon = latestLexicon,
                     englishEngine = latestEnglish,
-                    overlay = overlay,
+                    overlay = if (latestPersonal) overlay else null,
                 )
                 cachedGlideLexicon = latestLexicon
                 cachedGlideEnglish = latestEnglish
                 cachedGlideOverlayCount = latestCount
+                cachedGlideIncludesPersonal = latestPersonal
                 cachedGlideVocabulary = built
                 built
             }

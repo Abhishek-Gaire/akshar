@@ -234,7 +234,8 @@ object AksharLinguisticsStore {
         userOverlay.clearLearnedHistory()
     }
 
-    fun blockSuggestion(word: String): Boolean {
+    fun blockSuggestion(word: String, isPrivateSession: Boolean = false): Boolean {
+        if (isPrivateSession) return false
         val trimmed = word.trim()
         if (trimmed.isEmpty()) return false
         userOverlay.blockWord(trimmed)

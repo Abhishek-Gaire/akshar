@@ -29,6 +29,7 @@ import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.SuggestionProvider
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.keyboardManager
+import dev.patrickgold.florisboard.nlpManager
 import org.akshar.linguistics.TransliterationCandidate
 
 /**
@@ -48,6 +49,7 @@ class NepaliDevanagariProvider(
 
     private val editorInstance by context.editorInstance()
     private val keyboardManager by context.keyboardManager()
+    private val nlpManager by context.nlpManager()
     @Volatile
     private var lastContextWordForLearn: String? = null
 
@@ -75,9 +77,10 @@ class NepaliDevanagariProvider(
         maxSuggestionCount: Int,
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
+        canUsePersonalData: Boolean,
     ): SpellingResult {
         AksharLinguisticsStore.ensureLoaded(context)
-        val overlay = AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
+        val overlay = if (canUsePersonalData) AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale) else null
         if (AksharLinguisticsStore.nepaliAutocorrect.isValidWord(word, overlay)) {
             return SpellingResult.validWord()
         }
@@ -100,6 +103,7 @@ class NepaliDevanagariProvider(
         maxCandidateCount: Int,
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
+        canUsePersonalData: Boolean,
     ): List<SuggestionCandidate> {
         if (AksharInputPolicy.isPasswordField(
                 keyVariation = keyboardManager.activeState.keyVariation,
@@ -111,7 +115,7 @@ class NepaliDevanagariProvider(
         AksharLinguisticsStore.ensureLoaded(context)
         val limit = maxCandidateCount.coerceIn(1, 8)
         val composing = content.composingText
-        val overlay = AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale)
+        val overlay = if (canUsePersonalData) AksharLinguisticsStore.syncedOverlay(subtype.primaryLocale) else null
         val results: List<TransliterationCandidate> = if (composing.isNotBlank()) {
             val (prevWord, prevPrevWord) = extractPreviousTwoWords(content.textBeforeSelection, composing)
             lastContextWordForLearn = if (isPrivateSession) null else prevWord
@@ -190,7 +194,7 @@ class NepaliDevanagariProvider(
     }
 
     override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
-        if (isPrivateOrSensitiveInput()) return
+        if (!nlpManager.currentPrivacyDecision().canLearn) return
         val accepted = candidate.text.toString().trim()
         if (accepted.isEmpty()) return
         AksharLinguisticsStore.recordCommittedWord(
@@ -207,38 +211,35 @@ class NepaliDevanagariProvider(
         }
     }
 
-    private fun isPrivateOrSensitiveInput(): Boolean {
-        val activeState = keyboardManager.activeState
-        val activeInfo = editorInstance.activeInfo
-        return AksharInputPolicy.isPrivateOrSensitiveInput(
-            isIncognitoMode = activeState.isIncognitoMode,
-            flagNoPersonalizedLearning = activeInfo.imeOptions.flagNoPersonalizedLearning,
-            keyVariation = activeState.keyVariation,
-            inputVariation = activeInfo.inputAttributes.variation,
-        )
-    }
-
     override suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {
+        if (!nlpManager.currentPrivacyDecision().canLearn) return
         val rawTyped = (candidate as? WordSuggestionCandidate)?.rawTypedText?.toString()
             ?: candidate.secondaryText?.toString().orEmpty()
         val rejected = candidate.text.toString()
-        val isPrivate = isPrivateOrSensitiveInput()
         if (rawTyped.isNotEmpty() && rejected.isNotEmpty()) {
             AksharLinguisticsStore.recordRejection(
                 rawTyped = rawTyped,
                 rejectedText = rejected,
-                isPrivateSession = isPrivate,
+                isPrivateSession = false,
             )
         }
     }
 
     override suspend fun removeSuggestion(subtype: Subtype, candidate: SuggestionCandidate): Boolean {
-        return AksharLinguisticsStore.blockSuggestion(candidate.text.toString())
+        if (!nlpManager.currentPrivacyDecision().canLearn) return false
+        return AksharLinguisticsStore.blockSuggestion(
+            word = candidate.text.toString(),
+            isPrivateSession = false,
+        )
     }
 
-    override suspend fun getListOfWords(subtype: Subtype): List<String> = emptyList()
+    override suspend fun getListOfWords(subtype: Subtype, canUsePersonalData: Boolean): List<String> = emptyList()
 
-    override suspend fun getFrequencyForWord(subtype: Subtype, word: String): Double = 0.0
+    override suspend fun getFrequencyForWord(
+        subtype: Subtype,
+        word: String,
+        canUsePersonalData: Boolean,
+    ): Double = 0.0
 
     private fun extractPreviousTwoWords(
         textBeforeSelection: String,

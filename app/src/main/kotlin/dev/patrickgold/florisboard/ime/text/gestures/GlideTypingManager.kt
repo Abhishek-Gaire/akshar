@@ -137,15 +137,27 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
         val evalSeq = gestureEvalSeq.incrementAndGet()
         val (prevWord, prevPrevWord) = extractPreviousTwoWords(editorInstance.activeContent.textBeforeSelection)
         val allowPossiblyOffensive = !prefs.suggestion.blockPossiblyOffensive.get()
+        val privacyDecision = nlpManager.currentPrivacyDecision()
+        val canUsePersonalData = privacyDecision.canUsePersonalData
 
         scope.launch(Dispatchers.Default) {
             AksharLinguisticsStore.ensureLoaded(appContext)
+            glideTypingClassifier.ensureWordData(
+                subtype = activeSubtype,
+                includePersonalData = canUsePersonalData,
+            )
             val scoredHypotheses = glideTypingClassifier.getScoredSuggestionsForGesture(
                 gestureSnapshot = gestureSnapshot,
                 maxSuggestionCount = MAX_SUGGESTION_COUNT,
+                includePersonalData = canUsePersonalData,
             )
             val keyPathFallback = if (routingMode == GlideRoutingMode.ROMANIZED_NEPALI) {
                 glideTypingClassifier.extractKeyPathFallback(gestureSnapshot)
+            } else {
+                null
+            }
+            val overlay = if (canUsePersonalData) {
+                AksharLinguisticsStore.syncedOverlay(activeSubtype.primaryLocale)
             } else {
                 null
             }
@@ -156,7 +168,7 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
                 previousWord = prevWord,
                 previousPreviousWord = prevPrevWord,
                 maxCandidates = MAX_SUGGESTION_COUNT,
-                overlay = AksharLinguisticsStore.syncedOverlay(activeSubtype.primaryLocale),
+                overlay = overlay,
                 allowPossiblyOffensive = allowPossiblyOffensive,
                 englishEngine = AksharLinguisticsStore.englishEngine,
                 keyPathFallback = keyPathFallback,

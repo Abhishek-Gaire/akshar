@@ -73,6 +73,7 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
     private var pruner: Pruner? = null
     private var wordDataSubtype: Subtype? = null
     private var wordDataSize: Int = 0
+    private var wordDataIncludesPersonal: Boolean = false
     private var layoutSubtype: Subtype? = null
     private var layoutGeometrySignature: Long = 0L
     @Volatile
@@ -87,7 +88,7 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
                 pruner != null
         }
 
-    private val prunerCache = LruCache<Pair<Long, Long>, Pruner>(PRUNER_CACHE_SIZE)
+    private val prunerCache = LruCache<Triple<Long, Long, Boolean>, Pruner>(PRUNER_CACHE_SIZE)
 
     /**
      * The minimum distance squared between points to be added to a gesture.
@@ -128,14 +129,18 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
         if (validKeys.isEmpty()) return
 
         val geomSig = computeGeometrySignature(validKeys)
-        val loadedWords = nlpManager.getListOfWords(subtype)
+        val includePersonalData = nlpManager.currentPrivacyDecision().canUsePersonalData
+        val loadedWords = nlpManager.getListOfWords(subtype, canUsePersonalData = includePersonalData)
 
         synchronized(classifierLock) {
-            val wordsChanged = wordDataSubtype != subtype || loadedWords.size != wordDataSize
+            val wordsChanged = wordDataSubtype != subtype ||
+                wordDataIncludesPersonal != includePersonalData ||
+                loadedWords.size != wordDataSize
             if (loadedWords.isNotEmpty() && wordsChanged) {
                 this.words = loadedWords
                 this.wordDataSubtype = subtype
                 this.wordDataSize = loadedWords.size
+                this.wordDataIncludesPersonal = includePersonalData
             }
 
             val layoutChanged = layoutSubtype != subtype || layoutGeometrySignature != geomSig
@@ -167,15 +172,27 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
     }
 
     override fun setWordData(subtype: Subtype) {
-        val loadedWords = nlpManager.getListOfWords(subtype)
+        ensureWordData(subtype, includePersonalData = nlpManager.currentPrivacyDecision().canUsePersonalData)
+    }
+
+    fun ensureWordData(subtype: Subtype, includePersonalData: Boolean) {
+        val needsReload = synchronized(classifierLock) {
+            wordDataSubtype != subtype || wordDataIncludesPersonal != includePersonalData || words.isEmpty()
+        }
+        if (!needsReload) return
+        val loadedWords = nlpManager.getListOfWords(subtype, canUsePersonalData = includePersonalData)
         if (loadedWords.isEmpty()) return
         synchronized(classifierLock) {
-            if (wordDataSubtype == subtype && loadedWords.size == wordDataSize) {
+            val wordsChanged = wordDataSubtype != subtype ||
+                wordDataIncludesPersonal != includePersonalData ||
+                loadedWords.size != wordDataSize
+            if (!wordsChanged) {
                 return
             }
             this.words = loadedWords
             this.wordDataSubtype = subtype
             this.wordDataSize = loadedWords.size
+            this.wordDataIncludesPersonal = includePersonalData
             if (wordDataSubtype == layoutSubtype && keys.isNotEmpty()) {
                 initializePrunerLocked(invalidateCache = true)
                 lruSuggestionCache.evictAll()
@@ -196,7 +213,7 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
 
     private fun initializePrunerLocked(invalidateCache: Boolean) {
         val activeSubtype = this.layoutSubtype ?: return
-        val cacheKey = activeSubtype.id to layoutGeometrySignature
+        val cacheKey = Triple(activeSubtype.id, layoutGeometrySignature, wordDataIncludesPersonal)
         val cached = if (invalidateCache) null else prunerCache.get(cacheKey)
         if (cached == null) {
             val created = Pruner(PRUNING_LENGTH_THRESHOLD, this.words, keysByCharacter)
@@ -224,21 +241,28 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
         }
     }
 
-    private val lruSuggestionCache = LruCache<Pair<Gesture, Int>, List<ScoredGlideHypothesis>>(SUGGESTION_CACHE_SIZE)
+    private val lruSuggestionCache =
+        LruCache<Triple<Gesture, Int, Boolean>, List<ScoredGlideHypothesis>>(SUGGESTION_CACHE_SIZE)
 
     override fun getSuggestions(maxSuggestionCount: Int, gestureCompleted: Boolean): List<String> {
-        return getScoredSuggestionsForGesture(snapshotGesture(), maxSuggestionCount).map { it.word }
+        val includePersonalData = nlpManager.currentPrivacyDecision().canUsePersonalData
+        return getScoredSuggestionsForGesture(
+            gestureSnapshot = snapshotGesture(),
+            maxSuggestionCount = maxSuggestionCount,
+            includePersonalData = includePersonalData,
+        ).map { it.word }
     }
 
     fun getScoredSuggestionsForGesture(
         gestureSnapshot: Gesture,
         maxSuggestionCount: Int,
+        includePersonalData: Boolean = true,
     ): List<ScoredGlideHypothesis> {
         if (gestureSnapshot.isEmpty || maxSuggestionCount <= 0) return emptyList()
-        val cacheKey = Pair(gestureSnapshot, maxSuggestionCount)
+        val cacheKey = Triple(gestureSnapshot, maxSuggestionCount, includePersonalData)
         lruSuggestionCache.get(cacheKey)?.let { return it }
-        val computed = unCachedGetScoredSuggestions(gestureSnapshot, maxSuggestionCount)
-        lruSuggestionCache.put(Pair(gestureSnapshot.clone(), maxSuggestionCount), computed)
+        val computed = unCachedGetScoredSuggestions(gestureSnapshot, maxSuggestionCount, includePersonalData)
+        lruSuggestionCache.put(Triple(gestureSnapshot.clone(), maxSuggestionCount, includePersonalData), computed)
         return computed
     }
 
@@ -278,6 +302,7 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
     private fun unCachedGetScoredSuggestions(
         gestureSnapshot: Gesture,
         maxSuggestionCount: Int,
+        includePersonalData: Boolean,
     ): List<ScoredGlideHypothesis> {
         val activePruner: Pruner
         val activeKeys: List<TextKey>
@@ -310,7 +335,10 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
         for (i in remainingWords.indices) {
             val word = remainingWords[i]
             val idealGestures = Gesture.generateIdealGestures(word, activeKeyMap)
-            val freq = max(255.0 * nlpManager.getFrequencyForWord(activeSubtype, word), 0.01)
+            val freq = max(
+                255.0 * nlpManager.getFrequencyForWord(activeSubtype, word, canUsePersonalData = includePersonalData),
+                0.01,
+            )
             val logFreq = ln(freq)
 
             for (idealGesture in idealGestures) {

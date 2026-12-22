@@ -18,6 +18,7 @@ package dev.patrickgold.florisboard.ime.nlp
 
 import dev.patrickgold.florisboard.ime.editor.EditorRange
 import dev.patrickgold.florisboard.ime.editor.InputAttributes
+import dev.patrickgold.florisboard.ime.keyboard.IncognitoMode
 import dev.patrickgold.florisboard.ime.nlp.nepali.NepaliRomanizedProvider
 import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import org.akshar.linguistics.DevanagariScript
@@ -104,9 +105,10 @@ object AksharInputPolicy {
 
     /**
      * Returns `true` when user typing must never be recorded into local word frequency, bigram,
-     * or rejection-learning overlays (Incognito, Android's `flagNoPersonalizedLearning`, or any
-     * password/PIN field).
+     * or rejection-learning overlays (Incognito, Android's `flagNoPersonalizedLearning`,
+     * password/PIN/OTP/payment fields, or structured/raw editors).
      *
+     * Delegates to [PersonalizationPrivacyGate] so every privacy check shares one source of truth.
      * Note: Private sessions disable learning and data retention only; offline Romanized Nepali
      * transliteration remains active in ordinary and search fields.
      */
@@ -115,9 +117,25 @@ object AksharInputPolicy {
         flagNoPersonalizedLearning: Boolean,
         keyVariation: KeyVariation,
         inputVariation: InputAttributes.Variation,
+        inputType: InputAttributes.Type = InputAttributes.Type.TEXT,
+        incognitoMode: IncognitoMode = if (isIncognitoMode) IncognitoMode.FORCE_ON else IncognitoMode.DYNAMIC_ON_OFF,
+        hintText: String? = null,
+        privateImeOptions: String? = null,
+        fieldName: String? = null,
+        label: String? = null,
     ): Boolean {
-        if (isIncognitoMode || flagNoPersonalizedLearning) return true
-        return isPasswordField(keyVariation, inputVariation)
+        return !PersonalizationPrivacyGate.evaluate(
+            inputType = inputType,
+            inputVariation = inputVariation,
+            keyVariation = keyVariation,
+            flagNoPersonalizedLearning = flagNoPersonalizedLearning,
+            incognitoMode = incognitoMode,
+            isUserIncognitoToggled = isIncognitoMode,
+            hintText = hintText,
+            privateImeOptions = privateImeOptions,
+            fieldName = fieldName,
+            label = label,
+        ).canLearn
     }
 
     /**

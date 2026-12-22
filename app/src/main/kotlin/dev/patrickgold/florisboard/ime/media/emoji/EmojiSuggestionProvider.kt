@@ -28,6 +28,7 @@ import dev.patrickgold.florisboard.ime.nlp.EmojiSuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.SuggestionProvider
 import dev.patrickgold.florisboard.lib.FlorisLocale
+import dev.patrickgold.florisboard.nlpManager
 import io.github.reactivecircus.cache4k.Cache
 
 /**
@@ -43,6 +44,7 @@ class EmojiSuggestionProvider(private val context: Context) : SuggestionProvider
     override val providerId = "org.florisboard.nlp.providers.emoji"
 
     private val prefs by FlorisPreferenceStore
+    private val nlpManager by context.nlpManager()
     private val validQueryRegex = "^[A-Za-z\\u0900-\\u097F:]+$".toRegex()
 
     private val cachedEmojiMappings = Cache.Builder<FlorisLocale, EmojiDataBySkinTone>().build()
@@ -65,7 +67,8 @@ class EmojiSuggestionProvider(private val context: Context) : SuggestionProvider
         content: EditorContent,
         maxCandidateCount: Int,
         allowPossiblyOffensive: Boolean,
-        isPrivateSession: Boolean
+        isPrivateSession: Boolean,
+        canUsePersonalData: Boolean,
     ): List<SuggestionCandidate> {
         val preferredSkinTone = prefs.emoji.preferredSkinTone.get()
         val showName = prefs.emoji.suggestionCandidateShowName.get()
@@ -132,6 +135,9 @@ class EmojiSuggestionProvider(private val context: Context) : SuggestionProvider
         if (!updateHistory || candidate !is EmojiSuggestionCandidate) {
             return
         }
+        if (!nlpManager.currentPrivacyDecision().canLearn) {
+            return
+        }
         EmojiHistoryHelper.markEmojiUsed(prefs, candidate.emoji)
     }
 
@@ -141,9 +147,13 @@ class EmojiSuggestionProvider(private val context: Context) : SuggestionProvider
 
     override suspend fun removeSuggestion(subtype: Subtype, candidate: SuggestionCandidate) = false
 
-    override suspend fun getListOfWords(subtype: Subtype) = emptyList<String>()
+    override suspend fun getListOfWords(subtype: Subtype, canUsePersonalData: Boolean) = emptyList<String>()
 
-    override suspend fun getFrequencyForWord(subtype: Subtype, word: String) = 0.0
+    override suspend fun getFrequencyForWord(
+        subtype: Subtype,
+        word: String,
+        canUsePersonalData: Boolean,
+    ) = 0.0
 
     override suspend fun destroy() {
         cachedEmojiMappings.invalidateAll()
