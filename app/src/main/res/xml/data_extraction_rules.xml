@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2021-2025 The FlorisBoard Contributors
+    Modified 2026 by The Akshar Contributors
+-->
+<data-extraction-rules>
+    <!--
+        Personal dictionary, learned vocabulary, and clipboard databases are
+        intentionally excluded from both cloud backup and device-to-device
+        transfer by omission. Once any <include> rule is present, extraction
+        rules use allowlist semantics: only the paths included below are
+        transferred, and no "database" domain path is included anywhere.
+        Explicit <exclude> entries outside an <include> path are rejected by
+        Android Lint (DataExtractionRules / FullBackupContent).
+    -->
+    <cloud-backup>
+        <include
+            domain="root"
+            path="jetpref_datastore"/>
+        <include
+            domain="file"
+            path="ime"/>
+    </cloud-backup>
+    <device-transfer>
+        <include
+            domain="root"
+            path="jetpref_datastore"/>
+        <include
+            domain="file"
+            path="ime"/>
+    </device-transfer>
+</data-extraction-rules>
