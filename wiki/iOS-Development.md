@@ -1,12 +1,12 @@
 # iOS Development
 
-Akshar's iOS architecture pairs a planned **native Swift UIKit keyboard extension (`UIInputViewController`) + SwiftUI companion app** with Akshar's shared Kotlin Multiplatform engine compiled as static **`NepaliLinguisticsKit.xcframework`** - reusing 100% of Akshar's Nepali linguistic logic without embedding Compose Multiplatform inside Apple's memory-constrained keyboard extension process.
+Akshar's iOS app pairs an early-prototype **native Swift UIKit keyboard extension (`UIInputViewController`) + SwiftUI companion app** with Akshar's shared Kotlin Multiplatform engine compiled as static **`NepaliLinguisticsKit.xcframework`** - reusing 100% of Akshar's Nepali linguistic logic without embedding Compose Multiplatform inside Apple's memory-constrained keyboard extension process.
 
 > [!IMPORTANT]
-> **Priority Revision - Deferred (Android-First, iOS-Last):**
-> Active native iOS implementation is **Deferred** until Akshar reaches a stable Android v1.0 release, mature offline Romanized Nepali accuracy/prediction, operational Akshar Corpus/Lab/Website, and explicit project-owner authorization.
-> - **Preserved Today:** The shared KMP engine [`:core:nepali-linguistics`](Akshar-Engine) retains KMP compatibility (`iosArm64`, `iosSimulatorArm64`, `iosX64`, static `NepaliLinguisticsKit.xcframework`), and existing `ios/` Swift bridge scaffolds ([`AksharLinguisticsBridge.swift`](https://github.com/Rajsitaula/akshar/blob/main/ios/AksharKeyboard/Sources/AksharLinguisticsBridge.swift), [`AksharKeyboardViewModel.swift`](https://github.com/Rajsitaula/akshar/blob/main/ios/AksharKeyboard/Sources/AksharKeyboardViewModel.swift)) and milestones (`Milestone 7`, `Milestone 8`) remain preserved for future reactivation.
-> - **Not In Active Development:** Zero active engineering resources are allocated to Xcode, UIKit keyboard UI, SwiftUI companion app, TestFlight, or App Store submission at this stage.
+> **Status - Early prototype (Android stays the priority):**
+> An early native iOS app is in [`ios/`](https://github.com/Rajsitaula/akshar/tree/main/ios): a SwiftUI companion app and a UIKit keyboard extension with Bakaman, Romanized Nepali, Direct Alphabet and English modes, running on the shared KMP engine [`:core:nepali-linguistics`](Akshar-Engine). Build it from source in Xcode ([`ios/README.md`](https://github.com/Rajsitaula/akshar/blob/main/ios/README.md)); CI builds it for the iOS Simulator on macOS.
+> - **Not released:** no TestFlight or App Store build, and no testing on physical iPhones yet. See the known limitations in [`ios/README.md`](https://github.com/Rajsitaula/akshar/blob/main/ios/README.md).
+> - **Maintainer time:** none planned until Android v1.0. The prototype is community-contributed, and Milestones 7–8 remain open without dates.
 
 ---
 
@@ -19,8 +19,8 @@ Akshar's iOS architecture pairs a planned **native Swift UIKit keyboard extensio
 | **Linkage** | `isStatic = true` | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
 | **Apple Targets** | `iosArm64`, `iosSimulatorArm64`, `iosX64` | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
 | **KMP-Only Gradle Flag** | `-Pakshar.kmpOnly=true` (skips Android modules on macOS CI) | [`settings.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/settings.gradle.kts) |
-| **Swift Bridge Scaffold** | [`AksharKeyboardViewModel.swift`](https://github.com/Rajsitaula/akshar/blob/main/ios/AksharKeyboard/Sources/AksharKeyboardViewModel.swift), [`AksharLinguisticsBridge.swift`](https://github.com/Rajsitaula/akshar/blob/main/ios/AksharKeyboard/Sources/AksharLinguisticsBridge.swift) | [`ios/README.md`](https://github.com/Rajsitaula/akshar/blob/main/ios/README.md) |
-| **macOS CI Job** | `ios-kmp-verify` (`compileKotlinIosArm64`, `iosSimulatorArm64Test`, `linkDebugFrameworkIosSimulatorArm64`) | [`.github/workflows/android.yml`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
+| **Swift Sources** | [`AksharKeyboardLayoutView.swift`](https://github.com/Rajsitaula/akshar/blob/main/ios/AksharKeyboard/Sources/AksharKeyboardLayoutView.swift), [`AksharKeyboardViewController.swift`](https://github.com/Rajsitaula/akshar/blob/main/ios/AksharKeyboard/Sources/AksharKeyboardViewController.swift), [`AksharKeyboardViewModel.swift`](https://github.com/Rajsitaula/akshar/blob/main/ios/AksharKeyboard/Sources/AksharKeyboardViewModel.swift), [`AksharLinguisticsBridge.swift`](https://github.com/Rajsitaula/akshar/blob/main/ios/AksharKeyboard/Sources/AksharLinguisticsBridge.swift) | [`ios/README.md`](https://github.com/Rajsitaula/akshar/blob/main/ios/README.md) |
+| **macOS CI Job** | `ios-kmp-verify` (`compileKotlinIosArm64`, `iosSimulatorArm64Test`, `linkDebugFrameworkIosSimulatorArm64`, then `xcodebuild` of the app for the iOS Simulator) | [`.github/workflows/android.yml`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
 <!-- AKSHAR:GENERATED:END id="ios-targets" -->
 
 ---
@@ -56,7 +56,10 @@ flowchart LR
     Bridge -. "Optional Sync" .-> AppGroup
 ```
 
-### Scaffolded Swift Files (`ios/AksharKeyboard/Sources/`)
+### Swift Files (`ios/`)
+- **`AksharApp/AksharApp.swift`, `AksharApp/AksharHomeView.swift`:** SwiftUI companion app with keyboard setup steps, privacy notes and a typing test area.
+- **`AksharKeyboard/Sources/AksharKeyboardViewController.swift`:** The `UIInputViewController` host. Creates the engine and view model, wires the system globe key and writes text through `UITextDocumentProxy`.
+- **`AksharKeyboard/Sources/AksharKeyboardLayoutView.swift`:** UIKit key layouts for all four modes and the suggestion bar.
 - **`AksharLinguisticsBridge.swift`:** Defines protocol `AksharLinguisticsEngine`, Swifty value types (`AksharCandidate`, `AksharComposeResult`, `AksharInputMode`, `AksharBakamanVariant`), `#if canImport(NepaliLinguisticsKit)` KMP adapter (`KmpAksharLinguisticsBridge`), and explicit unlinked stub error (`AksharBridgeError.xcframeworkNotLinked`).
 - **`AksharKeyboardViewModel.swift`:** Coordinates Bakaman, Romanized Nepali, Direct Alphabet, and English modes, manages composing buffers cleanly over Apple's `UITextDocumentProxy` (`AksharTextDocumentSink`, UTF-16 code unit indexing), implements 1-tap auto-commit revert with private-session-safe rejection learning, and purges caches on memory warnings.
 

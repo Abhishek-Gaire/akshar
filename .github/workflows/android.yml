@@ -444,6 +444,19 @@ jobs:
             :core:nepali-linguistics:iosSimulatorArm64Test \
             :core:nepali-linguistics:linkDebugFrameworkIosSimulatorArm64
 
+      - name: Build iOS companion app and keyboard extension (Simulator, unsigned)
+        run: |
+          bash scripts/ci/gradlew-retry.sh -Pakshar.kmpOnly=true \
+            :core:nepali-linguistics:assembleNepaliLinguisticsKitReleaseXCFramework
+          xcodebuild \
+            -project ios/Akshar.xcodeproj \
+            -scheme Akshar \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/ios-derived-data \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
   website-and-lab-ci:
     needs: changes
     if: needs.changes.outputs.website == 'true'

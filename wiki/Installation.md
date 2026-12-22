@@ -18,7 +18,7 @@ Akshar Keyboard is distributed through **Google Play Closed Testing** (Strict Of
 | **Package ID (Local Dev Debug)** | `org.projectakshar.keyboard.debug` |
 | **Google Play** | **Active Closed Testing** (Strict Offline Edition, `org.projectakshar.keyboard`) - see steps below |
 | **F-Droid (Self-Hosted &amp; Official)** | **Self-Hosted Akshar F-Droid Repo** automated on GitHub Pages (`https://rajsitaula.github.io/akshar/fdroid/repo`, QR &amp; setup at `projectakshar.org/download#fdroid`); **Official F-Droid.org** pure-FOSS recipe prepared (pending compliance check &amp; owner approval) - see [`docs/FDROID.md`](https://github.com/Rajsitaula/akshar/blob/main/docs/FDROID.md) |
-| **iOS** | **Deferred** - shared KMP engine (`NepaliLinguisticsKit.xcframework`) builds and passes tests on macOS CI; native Swift keyboard app is deferred until Android maturity ([iOS Development](iOS-Development)) |
+| **iOS** | **Early prototype** - not on the App Store or TestFlight yet; developers can build the app and keyboard from source in Xcode ([iOS Development](iOS-Development)) |
 
 ---
 

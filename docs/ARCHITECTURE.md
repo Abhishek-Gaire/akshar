@@ -45,7 +45,7 @@ Akshar builds directly on the verified baseline by adding a pure Kotlin Multipla
 flowchart TD
     subgraph Platforms["Platform Shells"]
         AndroidIME["Android :app (FlorisImeService + FlorisAppActivity)"]
-        iOSShell["Planned iOS Shell (Swift UIInputViewController + SwiftUI App)"]
+        iOSShell["iOS Shell, early prototype (Swift UIInputViewController + SwiftUI App)"]
     end
 
     subgraph SharedCore["Shared Cross-Platform Linguistic Core (KMP)"]

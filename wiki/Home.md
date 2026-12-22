@@ -28,7 +28,7 @@ Welcome to the official wiki of **Akshar (अक्षर)** - an independent, c
 | **Shared KMP Engine API** | 31 public declarations (`JVM` + `NepaliLinguisticsKit` XCFramework) | [`core/nepali-linguistics/build.gradle.kts`](https://github.com/Rajsitaula/akshar/blob/main/core/nepali-linguistics/build.gradle.kts) |
 | **Benchmark Seed Suite** | 215 provisional seed items (target: 5,000) | [`benchmarks/datasets/MANIFEST.json`](https://github.com/Rajsitaula/akshar/blob/main/benchmarks/datasets/MANIFEST.json) |
 | **Automated Test Suites** | 68 test files (577 test cases across KMP, Android, Python, Website) | [`Akshar CI`](https://github.com/Rajsitaula/akshar/blob/main/.github/workflows/android.yml) |
-| **Source Snapshot** | Commit `4d54a2a8` (2026-12-21) | [4d54a2a8](https://github.com/Rajsitaula/akshar/commit/4d54a2a8cf70aa95e033086a3b93a1fe2ce0d116) |
+| **Source Snapshot** | Commit `97b8c81b` (2026-12-22) | [97b8c81b](https://github.com/Rajsitaula/akshar/commit/97b8c81badfcf8510e05045186763d73e123f208) |
 <!-- AKSHAR:GENERATED:END id="home-status" -->
 
 ---
@@ -106,7 +106,7 @@ Statuses reflect the verified repository state on `main`:
 | **10 Built-In Nepali Themes, 9-Step Quick Guide Tour, 1-Step Onboarding & Smartbar Selection Actions** | Available *(Alpha)* | 100% Offline | [Features](Features) |
 | **Voice Typing (`ne-NP` / `en-US`)** | Available *(Full Edition only)* | Online (`ne-NP`) | [Offline & Privacy](Offline-Privacy) |
 | **Optional Ad-Free GIFs & Physical-Device Comparative Benchmarks** | Planned *(Phase 4-5)* | Opt-in (`full`) | [Roadmap](Roadmap) |
-| **Native iOS Keyboard App (`UIInputViewController` + SwiftUI)** | Deferred *(KMP core verified)* | Offline Core | [iOS Development](iOS-Development) |
+| **Native iOS Keyboard App (`UIInputViewController` + SwiftUI)** | Early prototype *(build from source)* | Offline Core | [iOS Development](iOS-Development) |
 
 Explore the complete capability breakdown in **[Features](Features)**.
 
@@ -118,7 +118,7 @@ All six components live in one unified open-source repository ([`Rajsitaula/aksh
 
 | Component | Wiki Guide | Role |
 | :--- | :--- | :--- |
-| **Akshar Keyboard** | [Akshar Keyboard](Akshar-Keyboard) | Flagship Android (8.0+) keyboard (Strict Offline & Full editions) plus planned native iOS keyboard app |
+| **Akshar Keyboard** | [Akshar Keyboard](Akshar-Keyboard) | Flagship Android (8.0+) keyboard (Strict Offline & Full editions) plus an early native iOS keyboard prototype |
 | **Akshar Engine** | [Akshar Engine](Akshar-Engine) | Shared 100% offline Kotlin Multiplatform Nepali & bilingual linguistic core (`:core:nepali-linguistics`, Android/JVM + Apple `NepaliLinguisticsKit.xcframework`) |
 | **Akshar Corpus** | [Akshar Corpus](Akshar-Corpus) | Open, versioned, 4-tier provenance-separated Nepali linguistic datasets, schemas, and SHA-256 package tooling |
 | **Akshar Lab & Website** | [Akshar Lab](Akshar-Lab) | Bilingual Nepali/English SvelteKit + PostgreSQL community platform for submitting and verifying Romanized pairs, words, and sentences |

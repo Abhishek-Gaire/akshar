@@ -24,7 +24,7 @@ import Combine
 
 /// Minimal host text-field contract mirroring what iOS `UITextDocumentProxy` actually supports.
 ///
-/// Weeks 6–10 wiring note: in the Xcode `AksharKeyboardExtension` target, a thin adapter wraps
+/// In the Xcode `AksharKeyboardExtension` target, a thin adapter wraps
 /// `UIInputViewController.textDocumentProxy`:
 /// - `documentContextBeforeInput` returns `proxy.documentContextBeforeInput ?? ""`
 /// - `applyComposeResult(_:)` deletes `deleteUtf16UnitsBeforeCursor` UTF-16 units before the cursor
@@ -75,16 +75,14 @@ public struct AksharRevertRecord: Equatable, Hashable, Sendable {
     }
 }
 
-// MARK: - Keyboard State Coordinator (Weeks 6–10 Scaffold)
+// MARK: - Keyboard State Coordinator
 
 /// Platform-independent Swift state coordinator for Akshar's iOS keyboard extension and companion
 /// typing sandbox.
 ///
-/// **Status (Honest Disclosure):** This class is a **Weeks 6–10 architectural scaffold** ready for
-/// Xcode UIKit (`UIInputViewController`) and SwiftUI view wiring on macOS. It owns zero UIKit/SwiftUI
-/// views and duplicates zero linguistic algorithms - all composition, transliteration, deletion,
-/// prediction, and conservative autocorrection flow through `AksharLinguisticsEngine`
-/// (`NepaliLinguisticsKit.xcframework`).
+/// This class owns zero UIKit/SwiftUI views and duplicates zero linguistic algorithms - all
+/// composition, transliteration, deletion, prediction, and conservative autocorrection flow through
+/// `AksharLinguisticsEngine` (`NepaliLinguisticsKit.xcframework`).
 ///
 /// Observation note: conforms to `ObservableObject` (`Combine`) when built on Apple platforms so it
 /// drives both UIKit (`UIInputViewController` via `AnyCancellable`) and SwiftUI (`@StateObject` /

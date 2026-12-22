@@ -20,7 +20,7 @@
 
 ### के अक्षर Google Play, F-Droid वा iOS मा उपलब्ध छ?
 - **Android (हाल):** सिधै **[GitHub Releases](https://github.com/Rajsitaula/akshar/releases)** बाट APK डाउनलोड गर्न सकिन्छ (**[इन्स्टलेसन](Installation-ne)** हेर्नुहोस्)। Google Play र F-Droid (Strict Offline) प्रकाशन Beta / v1.0 का लागि **योजनामा (Planned)** छन्।
-- **iOS:** साझा KMP इन्जिन (`NepaliLinguisticsKit.xcframework`) macOS CI मा सफलतापूर्वक निर्माण र परीक्षण भइसकेको छ, तर मूल Swift iOS किबोर्ड एप अझै **योजनामा (Planned)** छ ([iOS Development](iOS-Development))।
+- **iOS:** एन्ड्रोइडकै साझा KMP इन्जिनमा बनेको प्रारम्भिक iOS प्रोटोटाइप (SwiftUI एप + किबोर्ड एक्सटेन्सन) `ios/` मा छ। यो अझै **TestFlight वा App Store मा उपलब्ध छैन**; डेभलपरहरूले Xcode मा सोर्सबाट बनाउन सक्छन् ([iOS Development](iOS-Development))।
 
 ---
 

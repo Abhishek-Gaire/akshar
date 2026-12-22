@@ -1,0 +1,348 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		100000000000000000000001 /* AksharApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000001 /* AksharApp.swift */; };
+		100000000000000000000002 /* AksharHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000002 /* AksharHomeView.swift */; };
+		100000000000000000000003 /* AksharLinguisticsBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000003 /* AksharLinguisticsBridge.swift */; };
+		100000000000000000000004 /* AksharKeyboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000004 /* AksharKeyboardViewModel.swift */; };
+		100000000000000000000005 /* AksharKeyboardLayoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000005 /* AksharKeyboardLayoutView.swift */; };
+		100000000000000000000006 /* AksharKeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000006 /* AksharKeyboardViewController.swift */; };
+		100000000000000000000007 /* NepaliLinguisticsKit.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 200000000000000000000007 /* NepaliLinguisticsKit.xcframework */; };
+		100000000000000000000008 /* AksharKeyboardExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 200000000000000000000008 /* AksharKeyboardExtension.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		300000000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 400000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 500000000000000000000002;
+			remoteInfo = AksharKeyboardExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		600000000000000000000001 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				100000000000000000000008 /* AksharKeyboardExtension.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		200000000000000000000001 /* AksharApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AksharApp.swift; sourceTree = "<group>"; };
+		200000000000000000000002 /* AksharHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AksharHomeView.swift; sourceTree = "<group>"; };
+		200000000000000000000003 /* AksharLinguisticsBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AksharLinguisticsBridge.swift; sourceTree = "<group>"; };
+		200000000000000000000004 /* AksharKeyboardViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AksharKeyboardViewModel.swift; sourceTree = "<group>"; };
+		200000000000000000000005 /* AksharKeyboardLayoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AksharKeyboardLayoutView.swift; sourceTree = "<group>"; };
+		200000000000000000000006 /* AksharKeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AksharKeyboardViewController.swift; sourceTree = "<group>"; };
+		200000000000000000000007 /* NepaliLinguisticsKit.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = NepaliLinguisticsKit.xcframework; path = ../core/nepali-linguistics/build/XCFrameworks/release/NepaliLinguisticsKit.xcframework; sourceTree = SOURCE_ROOT; };
+		200000000000000000000008 /* AksharKeyboardExtension.appex */ = {isa = PBXFileReference; explicitFileType = wrapper.app-extension; includeInIndex = 0; path = AksharKeyboardExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		200000000000000000000009 /* Akshar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Akshar.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		20000000000000000000000A /* AksharKeyboardExtension-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		700000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		700000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000000000007 /* NepaliLinguisticsKit.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		800000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				800000000000000000000002 /* AksharApp */,
+				800000000000000000000003 /* AksharKeyboard */,
+				800000000000000000000004 /* AksharKeyboardExtension */,
+				800000000000000000000005 /* Frameworks */,
+				800000000000000000000006 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		800000000000000000000002 /* AksharApp */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000001 /* AksharApp.swift */,
+				200000000000000000000002 /* AksharHomeView.swift */,
+			);
+			path = AksharApp;
+			sourceTree = "<group>";
+		};
+		800000000000000000000003 /* AksharKeyboard */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000003 /* AksharLinguisticsBridge.swift */,
+				200000000000000000000004 /* AksharKeyboardViewModel.swift */,
+				200000000000000000000005 /* AksharKeyboardLayoutView.swift */,
+				200000000000000000000006 /* AksharKeyboardViewController.swift */,
+			);
+			path = AksharKeyboard/Sources;
+			sourceTree = "<group>";
+		};
+		800000000000000000000004 /* AksharKeyboardExtension */ = {
+			isa = PBXGroup;
+			children = (
+				20000000000000000000000A /* AksharKeyboardExtension-Info.plist */,
+			);
+			path = AksharKeyboardExtension;
+			sourceTree = "<group>";
+		};
+		800000000000000000000005 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000007 /* NepaliLinguisticsKit.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		800000000000000000000006 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000009 /* Akshar.app */,
+				200000000000000000000008 /* AksharKeyboardExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		500000000000000000000001 /* AksharApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 900000000000000000000001 /* Build configuration list for PBXNativeTarget "AksharApp" */;
+			buildPhases = (
+				700000000000000000000003 /* Sources */,
+				700000000000000000000001 /* Frameworks */,
+				700000000000000000000004 /* Resources */,
+				600000000000000000000001 /* Embed App Extensions */,
+			);
+			buildRules = ();
+			dependencies = (
+				300000000000000000000002 /* PBXTargetDependency */,
+			);
+			name = AksharApp;
+			productName = Akshar;
+			productReference = 200000000000000000000009 /* Akshar.app */;
+			productType = "com.apple.product-type.application";
+		};
+		500000000000000000000002 /* AksharKeyboardExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 900000000000000000000002 /* Build configuration list for PBXNativeTarget "AksharKeyboardExtension" */;
+			buildPhases = (
+				700000000000000000000005 /* Sources */,
+				700000000000000000000002 /* Frameworks */,
+				700000000000000000000006 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = AksharKeyboardExtension;
+			productName = AksharKeyboardExtension;
+			productReference = 200000000000000000000008 /* AksharKeyboardExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		400000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2730;
+				TargetAttributes = {
+					500000000000000000000001 = {CreatedOnToolsVersion = 27.3; };
+					500000000000000000000002 = {CreatedOnToolsVersion = 27.3; };
+				};
+			};
+			buildConfigurationList = 900000000000000000000003 /* Build configuration list for PBXProject "Akshar" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base, );
+			mainGroup = 800000000000000000000001;
+			productRefGroup = 800000000000000000000006 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				500000000000000000000001 /* AksharApp */,
+				500000000000000000000002 /* AksharKeyboardExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		700000000000000000000004 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		700000000000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		700000000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000000000001 /* AksharApp.swift in Sources */,
+				100000000000000000000002 /* AksharHomeView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		700000000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000000000003 /* AksharLinguisticsBridge.swift in Sources */,
+				100000000000000000000004 /* AksharKeyboardViewModel.swift in Sources */,
+				100000000000000000000005 /* AksharKeyboardLayoutView.swift in Sources */,
+				100000000000000000000006 /* AksharKeyboardViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		300000000000000000000002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 500000000000000000000002 /* AksharKeyboardExtension */;
+			targetProxy = 300000000000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A00000000000000000000001 /* Project Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A00000000000000000000002 /* Project Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A00000000000000000000003 /* App Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Akshar;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Automatic;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.projectakshar.keyboard.ios;
+				PRODUCT_NAME = Akshar;
+			};
+			name = Debug;
+		};
+		A00000000000000000000004 /* App Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Akshar;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Automatic;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.projectakshar.keyboard.ios;
+				PRODUCT_NAME = Akshar;
+			};
+			name = Release;
+		};
+		A00000000000000000000005 /* Extension Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = AksharKeyboardExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.projectakshar.keyboard.ios.keyboard;
+				PRODUCT_NAME = AksharKeyboardExtension;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		A00000000000000000000006 /* Extension Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = AksharKeyboardExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.projectakshar.keyboard.ios.keyboard;
+				PRODUCT_NAME = AksharKeyboardExtension;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		900000000000000000000001 /* Build configuration list for PBXNativeTarget "AksharApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (A00000000000000000000003, A00000000000000000000004, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		900000000000000000000002 /* Build configuration list for PBXNativeTarget "AksharKeyboardExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (A00000000000000000000005, A00000000000000000000006, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		900000000000000000000003 /* Build configuration list for PBXProject "Akshar" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (A00000000000000000000001, A00000000000000000000002, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 400000000000000000000001 /* Project object */;
+}

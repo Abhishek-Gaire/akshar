@@ -21,7 +21,7 @@
 | **प्याकेज ID (स्थानीय Debug बिल्ड)** | `org.projectakshar.keyboard.debug` |
 | **Google Play** | **क्लोज्ड टेस्टिङ सक्रिय (Active)** - Strict Offline संस्करण (`org.projectakshar.keyboard`) |
 | **F-Droid (स्वतन्त्र रिपो र आधिकारिक तयारी)** | **अक्षर आधिकारिक F-Droid रिपोजिटरी** (`https://rajsitaula.github.io/akshar/fdroid/repo`, QR र गाइड: `projectakshar.org/download#fdroid`); **आधिकारिक F-Droid.org** शुद्ध FOSS रेसिपी तयार (स्वीकृति बाँकी) - हेर्नुहोस् [`docs/FDROID.md`](https://github.com/Rajsitaula/akshar/blob/main/docs/FDROID.md) |
-| **iOS** | **स्थगित (Deferred)** - साझा KMP इन्जिन (`NepaliLinguisticsKit.xcframework`) macOS CI मा प्रमाणित छ; मूल iOS किबोर्ड एप एन्ड्रोइड परिपक्व भएपछि अघि बढाइनेछ ([iOS Development](iOS-Development)) |
+| **iOS** | **प्रारम्भिक प्रोटोटाइप (Early prototype)** - App Store वा TestFlight मा अझै उपलब्ध छैन; डेभलपरहरूले Xcode मा सोर्सबाट एप र किबोर्ड बनाउन सक्छन् ([iOS Development](iOS-Development)) |
 
 ---
 

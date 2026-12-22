@@ -17,7 +17,7 @@ We do **not** claim to beat Gboard without published, reproducible evidence. Goo
 
 ### Is Akshar available on Google Play, F-Droid, or iOS?
 - **Android today:** Direct `.apk` downloads are available on **[GitHub Releases](https://github.com/Rajsitaula/akshar/releases)** (see **[Installation](Installation)**). Google Play and F-Droid (Strict Offline Edition) submissions are **Planned** for Beta / v1.0.
-- **iOS:** The shared Kotlin Multiplatform engine (`NepaliLinguisticsKit.xcframework`) already compiles and passes tests on macOS CI, and a Swift bridge scaffold exists in `ios/`. The native Swift `UIInputViewController` keyboard extension and SwiftUI companion app are **Planned** (not yet on TestFlight or the App Store). See **[iOS Development](iOS-Development)**.
+- **iOS:** An early native iOS prototype (SwiftUI companion app + keyboard extension) is in `ios/`, built on the same Kotlin Multiplatform engine as Android. It is **not yet on TestFlight or the App Store**; developers can build it from source in Xcode. See **[iOS Development](iOS-Development)**.
 
 ---
 

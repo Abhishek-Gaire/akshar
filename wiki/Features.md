@@ -90,4 +90,4 @@ Tracked transparently in **[Roadmap](Roadmap)**:
 | **Optional Ad-Free Replaceable GIF Provider & On-Device Neural Translation** | Planned | Phase 4-5 |
 | **Broad Physical-Device QA, TalkBack Accessibility Audit, Official F-Droid.org Submission & Comparative Benchmarks** | In development | Phase 5 (Android v1.0) |
 | **Public SDK API Stability Guarantees** *(internal KMP APIs already active)* | Deferred | Post-Android v1.0 |
-| **Native iOS Keyboard Extension & SwiftUI Companion App** *(shared KMP core CI-verified)* | Deferred | Phases 6-8 |
+| **Native iOS Keyboard Extension & SwiftUI Companion App** *(shared KMP core CI-verified)* | Early prototype | Phases 6-8 |

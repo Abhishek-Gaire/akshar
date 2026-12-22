@@ -6,6 +6,7 @@
     "experimental": "Functional prototype available in Android Alpha; accuracy or UX is actively evolving.",
     "in_development": "Active engineering work underway.",
     "planned": "On the roadmap; not yet implemented.",
+    "prototype": "Early prototype in the repository; build it from source. Not distributed through any store yet.",
     "deferred": "Intentionally deferred until Android daily-driver v1.0 maturity."
   },
   "resource_allocation_percent": {
@@ -274,7 +275,7 @@
       "id": "native_ios_keyboard",
       "name": "Native iOS Keyboard Extension & Companion App",
       "android_status": "deferred",
-      "ios_status": "deferred",
+      "ios_status": "prototype",
       "editions": ["ios"],
       "offline": true,
       "drift_keywords": [],
