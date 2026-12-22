@@ -172,6 +172,16 @@
       "evidence": "app/src/main/kotlin/dev/patrickgold/florisboard/ime/utilities/BsMonthCalendar.kt"
     },
     {
+      "id": "nepali_date_home_screen_widget",
+      "name": "Nepali Date Home Screen Widget (today's BS date, weekday and AD date)",
+      "android_status": "available_alpha",
+      "ios_status": "deferred",
+      "editions": ["offline", "full"],
+      "offline": true,
+      "drift_keywords": ["Nepali Date Widget"],
+      "evidence": "app/src/main/kotlin/dev/patrickgold/florisboard/app/widget/BsDateWidgetProvider.kt"
+    },
+    {
       "id": "devanagari_text_editing",
       "name": "Devanagari-Safe Text Editing Panel",
       "android_status": "available_alpha",

@@ -1398,4 +1398,9 @@
     <string name="akshar__calendar__copied">मिति कपी गरियो</string>
     <string name="akshar__calendar__footnote">वि.सं. १९७० देखि २१०० सम्मका मिति तपाईंको उपकरणमै निकालिन्छन्। करिब वि.सं. २०९० पछिका महिनाका दिन अनुमानित हुन् र फेरिन सक्छन्। सार्वजनिक बिदा अहिले देखाइँदैन।</string>
 
+    <!-- Home screen widget: today's Nepali date (issue #76) -->
+    <string name="akshar__widget__bs_date__label">नेपाली मिति</string>
+    <string name="akshar__widget__bs_date__description">आजको वि.सं. मिति, बार र अङ्ग्रेजी मिति। मध्यरातपछि मिति आफैँ फेरिन्छ। ट्याप गर्दा नेपाली पात्रो खुल्छ।</string>
+    <string name="akshar__widget__bs_date__unsupported">नेपाली मिति हेर्न उपकरणको मिति जाँच गर्नुहोस्</string>
+
 </resources>

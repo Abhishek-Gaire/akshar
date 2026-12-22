@@ -174,6 +174,9 @@ internal object BsCalendarText {
         day.ad.day.toString()
     }
 
+    /** `22 Dec 2026` */
+    fun adShort(ad: AdDate): String = "${ad.day} ${AD_MONTH_SHORT[ad.month - 1]} ${ad.year}"
+
     /** `Tuesday, 22 December 2026` */
     fun adLong(ad: AdDate): String =
         "${BikramSambatCalendar.WEEKDAY_NAMES_ENGLISH[BikramSambatCalendar.dayOfWeek(ad)]}, " +
