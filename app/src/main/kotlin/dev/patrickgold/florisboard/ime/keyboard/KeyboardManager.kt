@@ -303,7 +303,11 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
 
     fun commitCandidate(candidate: SuggestionCandidate, isAutoCommitted: Boolean = false) {
         scope.launch {
-            nlpManager.notifySuggestionAccepted(subtypeManager.activeSubtype, candidate)
+            nlpManager.notifySuggestionAccepted(
+                subtype = subtypeManager.activeSubtype,
+                candidate = candidate,
+                isAutoCommitted = isAutoCommitted,
+            )
         }
         when (candidate) {
             is ClipboardSuggestionCandidate -> editorInstance.commitClipboardItem(candidate.clipboardItem)
@@ -857,7 +861,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             KeyCode.VIEW_SYMBOLS2 -> activeState.keyboardMode = KeyboardMode.SYMBOLS2
             else -> {
                 if (activeState.imeUiMode == ImeUiMode.MEDIA) {
-                    nlpManager.getAutoCommitCandidate()?.let { commitCandidate(it) }
+                    nlpManager.getAutoCommitCandidate()?.let { commitCandidate(it, isAutoCommitted = true) }
                     editorInstance.commitText(data.asString(isForDisplay = false))
                     return@batchEdit
                 }

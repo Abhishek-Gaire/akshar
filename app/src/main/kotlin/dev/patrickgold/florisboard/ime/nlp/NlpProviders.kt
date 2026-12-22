@@ -154,8 +154,14 @@ interface SuggestionProvider : NlpProvider {
      * @param subtype Information about the current subtype, primarily used for getting the primary and secondary
      *  language for correct dictionary selection.
      * @param candidate The exact suggestion candidate which has been accepted.
+     * @param isAutoCommitted `true` when the candidate was committed automatically (e.g. on Space/Enter/punctuation),
+     *  `false` when the user explicitly tapped the suggestion chip.
      */
-    suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate)
+    suspend fun notifySuggestionAccepted(
+        subtype: Subtype,
+        candidate: SuggestionCandidate,
+        isAutoCommitted: Boolean = false,
+    )
 
     /**
      * Is called when a previously automatically accepted suggestion has been reverted by the user with backspace. This
@@ -281,7 +287,11 @@ object FallbackNlpProvider : SpellingProvider, SuggestionProvider {
         return emptyList()
     }
 
-    override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
+    override suspend fun notifySuggestionAccepted(
+        subtype: Subtype,
+        candidate: SuggestionCandidate,
+        isAutoCommitted: Boolean,
+    ) {
         // Do nothing
     }
 
